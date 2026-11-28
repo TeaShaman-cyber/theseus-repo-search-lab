@@ -31,6 +31,16 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/evidence"
+          lake query --json +CountedRoute.Main:lean +Wrap.Main:lean +Solution:lean > "$RUNNER_TEMP/evidence/paths.jsonl"
+          python3 - "$RUNNER_TEMP/evidence/paths.jsonl" <<'PYMAP'
+          import json, sys
+          from pathlib import Path
+          paths = [Path(json.loads(line)).resolve().relative_to(Path.cwd()) for line in Path(sys.argv[1]).read_text().splitlines()]
+          assert paths == [Path("proof/maintheorem/CountedRoute/Main.lean"), Path("proof/machines/Wrap/Main.lean"), Path("Solution.lean")], paths
+          assert all(p.is_file() for p in paths)
+          print("NATIVE_QUERY_PATHS_PASS", paths)
+          PYMAP
+          test ! -e .lake/build/lib/lean/Solution.olean
           lake -v build 2>&1 | tee "$RUNNER_TEMP/evidence/build.log"
           lake env lean --deps Solution.lean | tee "$RUNNER_TEMP/evidence/deps.log"
           grep -F 'proof/maintheorem/CountedRoute/Main.lean' "$RUNNER_TEMP/evidence/build.log"
