@@ -9,7 +9,12 @@ from hashlib import sha256
 from pathlib import Path
 
 from .errors import RepoSearchError
-from .json_contract import require_integer, require_string, strict_json_loads
+from .json_contract import (
+    require_fields,
+    require_integer,
+    require_string,
+    strict_json_loads,
+)
 from .model import (
     ArchiveAuthority,
     ArtifactManifest,
@@ -541,6 +546,7 @@ def _node_from_dict(data: dict[str, object], *, revision_key: str) -> Node:
     forbidden_key = "source_revision" if revision_key == "source_commit" else "source_commit"
     if forbidden_key in data:
         raise TypeError(f"{forbidden_key} is not valid for this artifact schema")
+    require_fields(data, "node", {"id", "full_name", "name", "kind", "module", "source_path", "source_start_line", "source_end_line", revision_key})
     return Node(
         id=require_string(data["id"], "id"),
         full_name=require_string(data["full_name"], "full_name"),
@@ -555,6 +561,7 @@ def _node_from_dict(data: dict[str, object], *, revision_key: str) -> Node:
 
 
 def _edge_from_dict(data: dict[str, object]) -> Edge:
+    require_fields(data, "edge", {"source_id", "target_id", "relation", "evidence_grade", "producer"})
     return Edge(
         source_id=require_string(data["source_id"], "source_id"),
         target_id=require_string(data["target_id"], "target_id"),
@@ -568,6 +575,7 @@ def _source_from_dict(data: dict[str, object], *, revision_key: str) -> SourceCh
     forbidden_key = "source_revision" if revision_key == "source_commit" else "source_commit"
     if forbidden_key in data:
         raise TypeError(f"{forbidden_key} is not valid for this artifact schema")
+    require_fields(data, "source", {"id", revision_key, "source_path", "source_start_line", "source_end_line", "declaration_hint", "text", "content_sha256"})
     return SourceChunk(
         id=require_string(data["id"], "id"),
         source_commit=require_string(data[revision_key], revision_key),
