@@ -2,6 +2,11 @@ name: Lean source repository lens producer smoke
 
 on:
   workflow_dispatch:
+    inputs:
+      recover_vpvnp:
+        description: Recover the exact verified VP VNP checkpoint (issue 242)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -12,6 +17,7 @@ concurrency:
 
 jobs:
   produce-and-replay:
+    if: ${{ !inputs.recover_vpvnp }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -554,3 +560,79 @@ jobs:
           name: ${{ matrix.artifact_name }}-research-smoke-receipt
           path: _smoke/*-research-smoke-receipt.json
           if-no-files-found: error
+
+  recover-vpvnp:
+    if: ${{ inputs.recover_vpvnp && github.ref == 'refs/heads/corpus/vpvnp-242' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify and recover exact prior checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15270509283" | jq -e '
+            .id == 15270509283 and .name == "anthropic-vp-vnp-repo-index-v1"
+            and .expired == false and .workflow_run.id == 46161426624
+            and .workflow_run.head_sha == "1d31ba19a3f18412798ea5cc25a64daa857f0215"
+            and .digest == "sha256:d95c624db30d12ff6ffc91c8f33af793fba8c35d6322dbe6c354acd069541c0b"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15270509283/zip" > "$RUNNER_TEMP/vpvnp.zip"
+          echo "d95c624db30d12ff6ffc91c8f33af793fba8c35d6322dbe6c354acd069541c0b  $RUNNER_TEMP/vpvnp.zip" | sha256sum --check
+          mkdir -p _out
+          unzip -q "$RUNNER_TEMP/vpvnp.zip" -d _out
+          cp _out/anthropic-vp-vnp-replay.json "$RUNNER_TEMP/original-replay.json"
+          python3 -m theseus_repo_search verify-artifact --artifact _out/anthropic-vp-vnp-artifact
+          python3 -m theseus_repo_search build-index --artifact _out/anthropic-vp-vnp-artifact --db "$RUNNER_TEMP/vpvnp.sqlite"
+          python3 scripts/replay_queued_intake.py --db "$RUNNER_TEMP/vpvnp.sqlite" --artifact _out/anthropic-vp-vnp-artifact --descriptor producer/sources/anthropic-vp-vnp.json --runner producer/runner.json --out _out/anthropic-vp-vnp-replay.json
+          cmp "$RUNNER_TEMP/original-replay.json" _out/anthropic-vp-vnp-replay.json
+          jq -e '.status=="PASS" and .artifact_identity=="1d275f2832b27bd04d7651a70b599769a1ae73dc133d1ca19e21746505b492bd"' _out/anthropic-vp-vnp-replay.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: anthropic-vp-vnp-repo-index-v1
+          path: _out/
+          if-no-files-found: error
+          retention-days: 7
+
+  consume-vpvnp-recovery:
+    needs: recover-vpvnp
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: anthropic-vp-vnp-repo-index-v1
+          path: _consumer/download
+      - name: Verify and independently replay recovered artifact
+        env:
+          RECEIPT_WORKFLOW_REF: ${{ github.workflow_ref }}
+          RECEIPT_WORKFLOW_SHA: ${{ github.workflow_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          artifact=_consumer/download/anthropic-vp-vnp-artifact
+          db=_consumer/anthropic-vp-vnp.sqlite
+          python3 -m theseus_repo_search verify-artifact --artifact "$artifact"
+          python3 -m theseus_repo_search build-index --artifact "$artifact" --db "$db"
+          python3 scripts/replay_queued_intake.py --db "$db" --artifact "$artifact" --descriptor producer/sources/anthropic-vp-vnp.json --runner producer/runner.json --out _consumer/anthropic-vp-vnp-replay.json
+          cmp _consumer/anthropic-vp-vnp-replay.json _consumer/download/anthropic-vp-vnp-replay.json
+          python3 scripts/write_consumer_receipt.py --artifact "$artifact" --db "$db" --replay _consumer/anthropic-vp-vnp-replay.json --source-descriptor producer/sources/anthropic-vp-vnp.json --source-descriptor-path producer/sources/anthropic-vp-vnp.json --runner-config producer/runner.json --runner-config-path producer/runner.json --artifact-name anthropic-vp-vnp-repo-index-v1 --repository-head "$GITHUB_SHA" --workflow-run-id "$GITHUB_RUN_ID" --workflow-run-attempt "$GITHUB_RUN_ATTEMPT" --workflow-ref "$RECEIPT_WORKFLOW_REF" --workflow-sha "$RECEIPT_WORKFLOW_SHA" --out _consumer/anthropic-vp-vnp-consumer-receipt.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: anthropic-vp-vnp-repo-index-v1-consumer-receipt
+          path: _consumer/anthropic-vp-vnp-consumer-receipt.json
+          if-no-files-found: error
+          retention-days: 7

@@ -1,8 +1,7 @@
 name: VP VNP bounded corpus producer and consumer
 
 on:
-  push:
-    branches: [corpus/vpvnp-242]
+  workflow_dispatch:
 
 permissions:
   contents: read
