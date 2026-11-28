@@ -12,6 +12,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from theseus_repo_search.errors import RepoSearchError
+from theseus_repo_search.json_contract import strict_json_loads
+from theseus_repo_search.lake_module_paths import (
+    MODULE_PATH_RECEIPT_SCHEMA,
+    resolve_lake_module_paths,
+)
+from theseus_repo_search.normalize import normalize_leandepviz
 from theseus_repo_search.producer_config import (
     LeanArchiveSource,
     LeanGitSource,
@@ -138,6 +144,7 @@ def run_bound_extraction(
     producer_tool_repo: str,
     producer_tool_commit: str,
     producer_tool_hash: str,
+    lake_module_paths: bool = False,
 ) -> None:
     repo_root = repo_dir.resolve()
     expected_source_root = (repo_root / source_subdir).resolve() if source_subdir else repo_root
@@ -180,7 +187,7 @@ def run_bound_extraction(
             f"exact extraction did not produce raw dependency graph: {raw_depgraph}",
         ) from exc
 
-    receipt = {
+    receipt: dict[str, object] = {
         "schema": "theseus.raw-depgraph-receipt.v2",
         "source": {
             "repo": source_repo,
@@ -197,6 +204,24 @@ def run_bound_extraction(
         "observed": {"lean_toolchain": observed_toolchain},
         "raw_depgraph": {"sha256": sha256(raw_bytes).hexdigest()},
     }
+    if lake_module_paths:
+        if cwd.resolve() != expected_source_root:
+            raise RepoSearchError("BLOCKED_SOURCE_BINDING", "native module path query requires project source root")
+        try:
+            raw = strict_json_loads(raw_bytes.decode("utf-8"))
+        except (ValueError, UnicodeError) as exc:
+            raise RepoSearchError("BLOCKED_SOURCE_BINDING", "invalid raw graph for module path query") from exc
+        if not isinstance(raw, dict):
+            raise RepoSearchError("BLOCKED_SOURCE_BINDING", "invalid raw graph for module path query")
+        nodes, _ = normalize_leandepviz(
+            raw, source_commit=expected_commit, root_modules=root_modules,
+            producer_ref=f"{producer_tool_repo}@{producer_tool_commit}",
+        )
+        paths = resolve_lake_module_paths(cwd, tuple(sorted({n.module for n in nodes})))
+        verify_checked_out_commit(repo_dir, expected_commit)
+        verify_tracked_source_clean(repo_dir, tracked_scope)
+        receipt["schema"] = MODULE_PATH_RECEIPT_SCHEMA
+        receipt["module_source_paths"] = paths
     receipt_path.parent.mkdir(parents=True, exist_ok=True)
     temp = receipt_path.with_name(f".{receipt_path.name}.tmp-{os.getpid()}")
     try:
@@ -298,6 +323,7 @@ def run_bound_source_extraction(
     producer_tool_repo: str,
     producer_tool_commit: str,
     producer_tool_hash: str,
+    lake_module_paths: bool = False,
 ) -> None:
     source = load_lean_source(descriptor_path)
     if isinstance(source, LeanGitSource):
@@ -315,9 +341,12 @@ def run_bound_source_extraction(
             producer_tool_repo=producer_tool_repo,
             producer_tool_commit=producer_tool_commit,
             producer_tool_hash=producer_tool_hash,
+            lake_module_paths=lake_module_paths,
         )
         return
     if isinstance(source, LeanArchiveSource):
+        if lake_module_paths:
+            raise RepoSearchError("BLOCKED_SOURCE_BINDING", "native module path receipts currently require Git authority")
         if materialization_receipt is None:
             raise RepoSearchError(
                 "BLOCKED_SOURCE_BINDING",
@@ -472,6 +501,7 @@ def build_parser() -> argparse.ArgumentParser:
     extract.add_argument("--producer-tool-repo", required=True)
     extract.add_argument("--producer-tool-commit", required=True)
     extract.add_argument("--producer-tool-hash", required=True)
+    extract.add_argument("--lake-module-paths", action="store_true")
     extract.add_argument("argv", nargs=argparse.REMAINDER)
 
     extract_source = subparsers.add_parser("extract-source")
@@ -485,6 +515,7 @@ def build_parser() -> argparse.ArgumentParser:
     extract_source.add_argument("--producer-tool-repo", required=True)
     extract_source.add_argument("--producer-tool-commit", required=True)
     extract_source.add_argument("--producer-tool-hash", required=True)
+    extract_source.add_argument("--lake-module-paths", action="store_true")
     extract_source.add_argument("argv", nargs=argparse.REMAINDER)
 
     extract_archive = subparsers.add_parser("extract-archive")
@@ -542,6 +573,7 @@ def main(argv: list[str] | None = None) -> int:
                 producer_tool_repo=args.producer_tool_repo,
                 producer_tool_commit=args.producer_tool_commit,
                 producer_tool_hash=args.producer_tool_hash,
+                lake_module_paths=args.lake_module_paths,
             )
         elif args.command == "extract-archive":
             command = list(args.argv)
@@ -589,6 +621,7 @@ def main(argv: list[str] | None = None) -> int:
                 producer_tool_repo=args.producer_tool_repo,
                 producer_tool_commit=args.producer_tool_commit,
                 producer_tool_hash=args.producer_tool_hash,
+                lake_module_paths=args.lake_module_paths,
             )
         return 0
     except RepoSearchError as exc:

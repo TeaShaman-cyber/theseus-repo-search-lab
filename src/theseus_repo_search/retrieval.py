@@ -113,7 +113,8 @@ def _required_node_id(conn: QueryConnection, query: str) -> str:
 
 
 def _source_row_for_node(
-    conn: QueryConnection, node_row, *, revision_column: str, require_bound_location: bool = False
+    conn: QueryConnection, node_row, *, revision_column: str, require_bound_location: bool = False,
+    allow_qualified_hint: bool = False,
 ):
     _, name, source_path, source_start_line, source_end_line, _, module = node_row
     if require_bound_location:
@@ -122,8 +123,8 @@ def _source_row_for_node(
         rows = conn.execute(
             f"SELECT id, {revision_column}, source_path, source_start_line, source_end_line, "
             "declaration_hint, text FROM sources WHERE source_path = ? AND source_start_line = ? "
-            "AND source_end_line = ? AND declaration_hint = ?",
-            (source_path, source_start_line, source_end_line, name),
+            "AND source_end_line = ? AND declaration_hint IN (?, ?)",
+            (source_path, source_start_line, source_end_line, name, str(node_row[0]).removeprefix("lean:") if allow_qualified_hint else name),
         ).fetchall()
         return rows[0] if len(rows) == 1 else None
     if source_path is not None:
@@ -168,7 +169,8 @@ def _exact_hit(
     assert node_row is not None
     source_row = _source_row_for_node(
         conn, node_row, revision_column=provenance.revision_column,
-        require_bound_location=provenance.producer_kind == "olean-export-deps-preview",
+        require_bound_location=provenance.requires_exact_source_binding,
+        allow_qualified_hint=provenance.source_binding_policy is not None,
     )
     if source_row is None:
         return SearchHit(
@@ -210,13 +212,14 @@ def _declaration_id_for_hit(
     source_start_line: int,
     source_end_line: int,
     require_exact_binding: bool = False,
+    allow_qualified_hint: bool = False,
 ) -> str | None:
     if hint is None:
         return None
     rows = conn.execute(
         "SELECT id, source_path, source_start_line, source_end_line "
-        "FROM nodes WHERE name = ? ORDER BY id",
-        (hint,),
+        "FROM nodes WHERE name = ? OR (? AND id = ?) ORDER BY id",
+        (hint, allow_qualified_hint, f"lean:{hint}"),
     ).fetchall()
     if not rows:
         return None
@@ -304,7 +307,8 @@ def search_connection(
                 source_path=str(row[2]),
                 source_start_line=int(row[3]),
                 source_end_line=int(row[4]),
-                require_exact_binding=provenance.producer_kind == "olean-export-deps-preview",
+                require_exact_binding=provenance.requires_exact_source_binding,
+                allow_qualified_hint=provenance.source_binding_policy is not None,
             ),
             declaration_hint=None if row[5] is None else str(row[5]),
             source_kind=provenance.source_kind,
@@ -335,7 +339,8 @@ def _context_chunk(
         return None
     source_row = _source_row_for_node(
         conn, node_row, revision_column=provenance.revision_column,
-        require_bound_location=provenance.producer_kind == "olean-export-deps-preview",
+        require_bound_location=provenance.requires_exact_source_binding,
+        allow_qualified_hint=provenance.source_binding_policy is not None,
     )
     if source_row is None:
         return None

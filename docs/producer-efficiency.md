@@ -38,3 +38,20 @@ Before changing the pinned extractor: establish differential parity on larger re
 - [Poincare interactive results #102](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/issues/102#issuecomment-7220306221): sample cache and extractor comparison, retained evidence.
 - [Poincare stage run 46010142690](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/actions/runs/46010142690): two completed groups and verified restores, third group in progress as of 2026-11-27. First two checkpoint ZIP sizes 305,154,391 and 650,131,307 bytes. Final corpus acceptance is not implied.
 - [Issue #8](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/issues/8) tracks general performance follow-up. Record the chosen route, measurements, any exception, and final disposition in the relevant intake issue.
+
+
+## Git sources with multiple Lake library source directories (#248)
+
+Opt in to native module path resolution with `producer_guard.py extract-source
+--lake-module-paths` (place the flag before the extraction command separator).
+This uses the verified project's Lake `:lean` query, not suffix discovery.
+Every normalized graph module must map to exactly one tracked regular file
+inside the pinned source root. The v5 raw-graph receipt binds this map alongside
+the existing source, producer, scope and graph hash. The source-free consumer
+recomputes declaration bindings using the receipt and source chunks. Missing
+or ambiguous declaration locations stay unbound; exact, lexical and context
+retrieval must not guess a declaration location. Full and split projection
+fingerprints include the new binding policy only for v5 artifacts. Existing
+v2/v3/v4 receipts and accepted projections keep their original behavior.
+Archive-authority sources and sharded extraction are not enabled for this
+opt-in. See #248 for native fixture and compatibility evidence.
