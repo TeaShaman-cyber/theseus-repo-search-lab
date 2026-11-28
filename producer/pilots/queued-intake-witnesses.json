@@ -146,5 +146,12 @@
     "corpus_class": "STATEMENT_CORPUS",
     "issue": 35,
     "source_hint": "riemannZeta.simple_prop_two_thirds"
+  },
+  "anthropic-eth": {
+    "declaration": "MainResults.ethIsFalse",
+    "path": "Solution.lean",
+    "corpus_class": "PROOF_CORPUS",
+    "issue": 256,
+    "source_hint": "MainResults.ethIsFalse"
   }
 }
