@@ -13,7 +13,10 @@ from typing import TYPE_CHECKING
 
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.json_contract import strict_json_loads
-from theseus_repo_search.lake_module_paths import MODULE_PATH_RECEIPT_SCHEMA, resolve_lake_module_paths
+from theseus_repo_search.lake_module_paths import (
+    MODULE_PATH_RECEIPT_SCHEMA,
+    resolve_lake_module_paths,
+)
 from theseus_repo_search.normalize import normalize_leandepviz
 from theseus_repo_search.producer_config import (
     LeanArchiveSource,

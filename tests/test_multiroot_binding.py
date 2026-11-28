@@ -1,17 +1,18 @@
 """Producer/consumer regression for #248."""
 import json
 import tempfile
-from unittest.mock import patch
-from scripts import producer_guard
-from theseus_repo_search.cli import _verify_raw_depgraph_receipt
 import unittest
 from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from raw_fixture import raw_depgraph_bytes, receipt_bytes
-from types import SimpleNamespace
+
+from scripts import producer_guard
 from theseus_repo_search.artifact import load_artifact, write_artifact
+from theseus_repo_search.cli import _verify_raw_depgraph_receipt
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.model import ArtifactScope, Node, ProducerPin
 from theseus_repo_search.sources import _chunks_from_text, bind_node_sources
@@ -63,9 +64,8 @@ class MultiRootBindingTests(unittest.TestCase):
 
     def test_mapping_must_cover_exact_graph_modules(self):
         for paths in ({}, {"Other": self.path}, {**self.paths, "Extra": "Extra.lean"}):
-            with self.subTest(paths=paths), tempfile.TemporaryDirectory() as d:
-                with self.assertRaises(RepoSearchError):
-                    self.write(Path(d) / "artifact", receipt={**self.receipt, "module_source_paths": paths})
+            with self.subTest(paths=paths), tempfile.TemporaryDirectory() as d, self.assertRaises(RepoSearchError):
+                self.write(Path(d) / "artifact", receipt={**self.receipt, "module_source_paths": paths})
 
     def test_legacy_receipt_does_not_authorize_non_root_location(self):
         receipt = dict(self.receipt)
@@ -76,9 +76,8 @@ class MultiRootBindingTests(unittest.TestCase):
 
     def test_mapping_rejects_traversal_wrong_suffix_and_missing_source(self):
         for path in ("../CountedRoute/Main.lean", "proof/Other.lean", "other/CountedRoute/Main.lean"):
-            with self.subTest(path=path), tempfile.TemporaryDirectory() as d:
-                with self.assertRaises(RepoSearchError):
-                    self.write(Path(d) / "artifact", receipt={**self.receipt, "module_source_paths": {self.node.module: path}})
+            with self.subTest(path=path), tempfile.TemporaryDirectory() as d, self.assertRaises(RepoSearchError):
+                self.write(Path(d) / "artifact", receipt={**self.receipt, "module_source_paths": {self.node.module: path}})
 
     def test_rehashed_node_location_still_rejected(self):
         with tempfile.TemporaryDirectory() as d:
@@ -127,3 +126,52 @@ class MultiRootBindingTests(unittest.TestCase):
                 producer_tool_hash=self.producer.tool_hash,
             )
             self.assertEqual(value, self.paths)
+
+    def test_unbound_node_never_guesses_root_file_in_full_or_split_search(self):
+        from theseus_repo_search.projection import build_projection
+        from theseus_repo_search.retrieval import search
+        from theseus_repo_search.split_projection import build_split_projection
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            chunks = _chunks_from_text(self.path, "def unrelated := 1\n", source_revision="a" * 40)
+            chunks += _chunks_from_text("CountedRoute/Main.lean",
+                "theorem mainTheoremHolds : True := by trivial -- misleadingRoot\n",
+                source_revision="a" * 40)
+            self.write(p / "artifact", node=self.node, chunks=chunks)
+            full = p / "full.sqlite"
+            fingerprint = build_projection(p / "artifact", full)
+            build_split_projection(full, p / "split", fingerprint)
+            for db in (full, p / "split/search.sqlite"):
+                with self.subTest(db=db):
+                    hit = search(db, self.node.full_name)[0]
+                    self.assertIsNone(hit.source_path)
+                    self.assertIsNone(hit.text)
+                    lexical = search(db, "misleadingRoot")[0]
+                    self.assertIsNone(lexical.declaration_id)
+
+    def test_bound_node_keeps_non_root_context_in_full_and_split_search(self):
+        from theseus_repo_search.projection import build_projection
+        from theseus_repo_search.retrieval import search
+        from theseus_repo_search.split_projection import build_split_projection
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            self.write(p / "artifact")
+            full = p / "full.sqlite"
+            fingerprint = build_projection(p / "artifact", full)
+            build_split_projection(full, p / "split", fingerprint)
+            for db in (full, p / "split/search.sqlite"):
+                hit = search(db, self.node.full_name)[0]
+                self.assertEqual(hit.source_path, self.path)
+                self.assertIn("theorem mainTheoremHolds", hit.text)
+
+    def test_qualified_declaration_hint_keeps_exact_binding(self):
+        from theseus_repo_search.projection import build_projection
+        from theseus_repo_search.retrieval import search
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            chunks = [replace(self.chunks[0], declaration_hint=self.node.full_name)]
+            self.write(p / "artifact", chunks=chunks)
+            full = p / "full.sqlite"
+            build_projection(p / "artifact", full)
+            self.assertEqual(search(full, self.node.full_name)[0].source_path, self.path)
+            self.assertEqual(search(full, "theorem trivial")[0].declaration_id, self.node.id)

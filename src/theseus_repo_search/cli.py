@@ -25,10 +25,10 @@ from .artifact import (
     write_artifact,
 )
 from .errors import RepoSearchError
-from .lake_module_paths import MODULE_PATH_RECEIPT_SCHEMA, validate_module_source_paths
 from .graph import GraphResult, dependencies, reverse_dependencies
 from .graph import path as graph_path
 from .kusto_query import KustoClient, expand_search_hits, federated_reach, reach
+from .lake_module_paths import MODULE_PATH_RECEIPT_SCHEMA, validate_module_source_paths
 from .local_graph_cache import prepare_catalog_graph
 from .model import (
     ArchiveAuthority,
