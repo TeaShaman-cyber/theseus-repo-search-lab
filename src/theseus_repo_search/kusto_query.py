@@ -4,13 +4,13 @@ from __future__ import annotations
 import json
 import re
 import subprocess
-import urllib.error
 import urllib.request
 from collections.abc import Sequence
 from pathlib import Path
 
 from .accepted_catalog import AcceptedCatalog, AcceptedCorpus, accepted_catalog_sha256
 from .errors import RepoSearchError
+from .http_json import request_json
 from .multicorpus import MultiCorpusHit, ordered_fanout
 
 
@@ -36,22 +36,33 @@ class KustoClient:
             data=json.dumps({"db": self.database, "csl": kql}).encode(),
             headers={"Authorization": "Bearer " + self._token, "Content-Type": "application/json"},
         )
-        try:
-            with urllib.request.urlopen(req, timeout=60) as response:
-                frames = json.load(response)
-        except urllib.error.HTTPError as exc:
-            raise RepoSearchError("UNAVAILABLE_KUSTO_QUERY", f"ADX query HTTP {exc.code}") from exc
-        except (OSError, ValueError) as exc:
-            raise RepoSearchError("UNAVAILABLE_KUSTO_QUERY", "ADX query transport/response failure") from exc
-        if not isinstance(frames, list) or not all(isinstance(f, dict) for f in frames):
-            raise RepoSearchError("UNAVAILABLE_KUSTO_QUERY", "invalid ADX response")
-        completion = [f for f in frames if f.get("FrameType") == "DataSetCompletion"]
-        if len(completion) != 1 or any(f.get("HasErrors") or f.get("OneApiErrors") or f.get("Cancelled") for f in frames):
-            raise RepoSearchError("DEGRADED_KUSTO_QUERY", "ADX incomplete query")
-        primary = [f for f in frames if f.get("TableKind") == "PrimaryResult"]
-        if len(primary) != 1 or not isinstance(primary[0].get("Rows"), list):
-            raise RepoSearchError("UNAVAILABLE_KUSTO_QUERY", "invalid ADX result")
-        return primary[0]["Rows"]
+        frames = request_json(
+            req, timeout=60, transport_code="UNAVAILABLE_KUSTO_QUERY",
+            invalid_code="UNAVAILABLE_KUSTO_QUERY", service="ADX query",
+        )
+        return decode_kusto_rows(frames)
+
+
+def decode_kusto_rows(frames: object) -> list[list[object]]:
+    if not isinstance(frames, list) or len(frames) < 3 or not all(isinstance(f, dict) for f in frames):
+        raise RepoSearchError("UNAVAILABLE_KUSTO_QUERY", "invalid ADX response")
+    header, completion = frames[0], frames[-1]
+    if (header.get("FrameType") != "DataSetHeader" or header.get("Version") != "v2.0"
+            or header.get("IsProgressive") is not False
+            or completion.get("FrameType") != "DataSetCompletion"
+            or any(f.get("FrameType") != "DataTable" for f in frames[1:-1])):
+        raise RepoSearchError("UNAVAILABLE_KUSTO_QUERY", "invalid ADX frame sequence")
+    if (completion.get("HasErrors") is not False or completion.get("Cancelled") is not False
+            or any(f.get("HasErrors") or f.get("OneApiErrors") or f.get("Cancelled") for f in frames)):
+        raise RepoSearchError("DEGRADED_KUSTO_QUERY", "ADX incomplete query")
+    primary = [f for f in frames[1:-1] if f.get("TableKind") == "PrimaryResult"]
+    if len(primary) != 1:
+        raise RepoSearchError("UNAVAILABLE_KUSTO_QUERY", "invalid ADX result count")
+    rows, columns = primary[0].get("Rows"), primary[0].get("Columns")
+    if (not isinstance(rows, list) or not isinstance(columns, list)
+            or any(not isinstance(row, list) or len(row) != len(columns) for row in rows)):
+        raise RepoSearchError("UNAVAILABLE_KUSTO_QUERY", "invalid ADX result rows")
+    return rows
 
 
 def tables(item: AcceptedCorpus) -> tuple[str, str, str]:

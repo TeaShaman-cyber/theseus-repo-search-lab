@@ -3,11 +3,11 @@ from __future__ import annotations
 import hashlib
 import http.client
 import json
+import math
 import re
 import shutil
 import sqlite3
 import tempfile
-import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Protocol
 
 from .errors import RepoSearchError
+from .http_json import request_json
 from .multicorpus import LocalCorpusState
 
 _TURSO_NAME = re.compile(r"^[a-z0-9-]{1,52}$")
@@ -360,33 +361,11 @@ class TursoHttpClient:
             url, data=data, headers=headers, method=method
         )
         timeout = self.timeout_seconds if timeout_seconds is None else timeout_seconds
-        try:
-            with urllib.request.urlopen(
-                request, timeout=timeout
-            ) as response:
-                body = response.read()
-        except urllib.error.HTTPError as exc:
-            if allow_not_found and exc.code == 404:
-                return None
-            detail = exc.read().decode("utf-8", errors="replace")[:500]
-            raise RepoSearchError(
-                "TURSO_HTTP_ERROR",
-                f"Turso HTTP {exc.code} for {method} {url}: {detail}",
-            ) from exc
-        except (urllib.error.URLError, TimeoutError) as exc:
-            raise RepoSearchError(
-                "TURSO_HTTP_ERROR", f"Turso request failed for {method} {url}: {exc}"
-            ) from exc
-
-        if not body:
-            return {}
-        try:
-            return json.loads(body)
-        except json.JSONDecodeError as exc:
-            raise RepoSearchError(
-                "TURSO_API_INVALID_RESPONSE",
-                f"Turso returned invalid JSON for {method} {url}",
-            ) from exc
+        return request_json(
+            request, timeout=timeout, transport_code="TURSO_HTTP_ERROR",
+            invalid_code="TURSO_API_INVALID_RESPONSE", service="Turso",
+            allow_not_found=allow_not_found, allow_empty=True,
+        )
 
     def get_database(self, name: str) -> dict[str, object] | None:
         encoded = urllib.parse.quote(name, safe="")
@@ -477,47 +456,80 @@ class TursoHttpClient:
                 while chunk := handle.read(1024 * 1024):
                     connection.send(chunk)
             response = connection.getresponse()
-            body = response.read()
+            response.read()
             if response.status < 200 or response.status >= 300:
-                detail = body.decode("utf-8", errors="replace")[:500]
                 raise RepoSearchError(
                     "TURSO_UPLOAD_FAILED",
-                    f"Turso upload HTTP {response.status}: {detail}",
+                    f"Turso upload HTTP {response.status}",
                 )
+        except (OSError, http.client.HTTPException):
+            raise RepoSearchError("TURSO_UPLOAD_FAILED", "Turso upload transport failure") from None
         finally:
             connection.close()
 
     @staticmethod
     def _decode_cell(cell: object) -> object:
         if not isinstance(cell, dict):
-            raise RepoSearchError(
-                "TURSO_API_INVALID_RESPONSE", "invalid Hrana cell"
-            )
+            raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "invalid Hrana cell")
         kind = cell.get("type")
         if kind == "null":
             return None
         value = cell.get("value")
         if kind == "integer":
             if not isinstance(value, (str, int)) or isinstance(value, bool):
-                raise RepoSearchError(
-                    "TURSO_API_INVALID_RESPONSE", "invalid Hrana integer cell"
-                )
-            return int(value)
+                raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "invalid Hrana integer cell")
+            if isinstance(value, str) and not re.fullmatch(r"-?[0-9]+", value):
+                raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "invalid Hrana integer cell")
+            try:
+                integer = int(value)
+            except ValueError:
+                raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "invalid Hrana integer cell") from None
+            if not -(2**63) <= integer < 2**63:
+                raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "out-of-range Hrana integer cell")
+            return integer
         if kind == "float":
             if not isinstance(value, (str, int, float)) or isinstance(value, bool):
-                raise RepoSearchError(
-                    "TURSO_API_INVALID_RESPONSE", "invalid Hrana float cell"
-                )
-            return float(value)
-        if kind == "text":
-            if not isinstance(value, str):
-                raise RepoSearchError(
-                    "TURSO_API_INVALID_RESPONSE", "invalid Hrana text cell"
-                )
+                raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "invalid Hrana float cell")
+            try:
+                number = float(value)
+            except (ValueError, OverflowError):
+                raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "invalid Hrana float cell") from None
+            if not math.isfinite(number):
+                raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "nonfinite Hrana float cell")
+            return number
+        if kind == "text" and isinstance(value, str):
             return value
-        raise RepoSearchError(
-            "TURSO_API_INVALID_RESPONSE", f"unsupported Hrana cell type: {kind!r}"
-        )
+        raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "invalid or unsupported Hrana cell")
+
+    @classmethod
+    def _decode_pipeline(cls, payload: object, statement_count: int) -> list[list[tuple[object, ...]]]:
+        if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):
+            raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "invalid Turso pipeline response")
+        results = payload["results"]
+        if len(results) != statement_count + 1:
+            raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "invalid Turso pipeline result count")
+        closed = results[-1]
+        if (not isinstance(closed, dict) or closed.get("type") != "ok"
+                or not isinstance(closed.get("response"), dict)
+                or closed["response"].get("type") != "close"):
+            raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "Turso pipeline close failed")
+        return [cls._decode_execute(result) for result in results[:-1]]
+
+    @classmethod
+    def _decode_execute(cls, result: object) -> list[tuple[object, ...]]:
+        if not isinstance(result, dict) or result.get("type") != "ok":
+            raise RepoSearchError("TURSO_SQL_ERROR", "Turso SQL statement failed")
+        response = result.get("response")
+        if not isinstance(response, dict) or response.get("type") != "execute":
+            raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "invalid Turso SQL response")
+        result_set = response.get("result")
+        if not isinstance(result_set, dict):
+            raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "invalid Turso SQL result set")
+        rows, cols = result_set.get("rows"), result_set.get("cols")
+        if (not isinstance(rows, list) or not isinstance(cols, list)
+                or any(not isinstance(row, list) or len(row) != len(cols) for row in rows)):
+            raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "invalid Turso SQL result rows")
+        return [tuple(cls._decode_cell(cell) for cell in row) for row in rows]
 
     def _pipeline(
         self, hostname: str, token: str, statements: list[str]
@@ -534,39 +546,7 @@ class TursoHttpClient:
             token=token,
             timeout_seconds=self.verification_timeout_seconds,
         )
-        if not isinstance(payload, dict) or not isinstance(
-            payload.get("results"), list
-        ):
-            raise RepoSearchError(
-                "TURSO_API_INVALID_RESPONSE", "invalid Turso pipeline response"
-            )
-        decoded: list[list[tuple[object, ...]]] = []
-        results = payload["results"]
-        for index, result in enumerate(results[:-1]):
-            if not isinstance(result, dict) or result.get("type") != "ok":
-                raise RepoSearchError(
-                    "TURSO_SQL_ERROR",
-                    f"Turso SQL statement {index} failed: {result!r}",
-                )
-            response = result.get("response")
-            if not isinstance(response, dict):
-                raise RepoSearchError(
-                    "TURSO_API_INVALID_RESPONSE", "invalid Turso SQL response"
-                )
-            result_set = response.get("result")
-            if not isinstance(result_set, dict) or not isinstance(
-                result_set.get("rows"), list
-            ):
-                raise RepoSearchError(
-                    "TURSO_API_INVALID_RESPONSE", "invalid Turso SQL result set"
-                )
-            decoded.append(
-                [
-                    tuple(self._decode_cell(cell) for cell in row)
-                    for row in result_set["rows"]
-                ]
-            )
-        return decoded
+        return self._decode_pipeline(payload, len(statements))
 
     def query_rows(
         self, hostname: str, token: str, sql: str, parameters: tuple[object, ...] = (),
@@ -588,20 +568,7 @@ class TursoHttpClient:
             token=token,
             timeout_seconds=self.verification_timeout_seconds if verification else None,
         )
-        if not isinstance(payload, dict) or not isinstance(payload.get("results"), list) or len(payload["results"]) != 2:
-            raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "invalid read-query result count")
-        result, closed = payload["results"]
-        if not isinstance(result, dict) or result.get("type") != "ok":
-            raise RepoSearchError("TURSO_SQL_ERROR", "read query failed")
-        if not isinstance(closed, dict) or closed.get("type") != "ok":
-            raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "read query close failed")
-        response = result.get("response")
-        result_set = response.get("result") if isinstance(response, dict) else None
-        if not isinstance(result_set, dict) or not isinstance(result_set.get("rows"), list):
-            raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "invalid read-query rows")
-        if any(not isinstance(row, list) for row in result_set["rows"]):
-            raise RepoSearchError("TURSO_API_INVALID_RESPONSE", "invalid read-query row")
-        return [tuple(self._decode_cell(cell) for cell in row) for row in result_set["rows"]]
+        return self._decode_pipeline(payload, 1)[0]
 
     def read_projection_state(
         self, hostname: str, token: str
@@ -622,10 +589,10 @@ class TursoHttpClient:
                 "PRAGMA journal_mode",
             ],
         )
-        if any(not item for item in rows):
+        if len(rows) != 10 or any(len(item) != 1 or len(item[0]) != 1 for item in rows):
             raise RepoSearchError(
                 "TURSO_API_INVALID_RESPONSE",
-                "Turso projection verification returned an empty scalar result",
+                "Turso projection verification returned invalid scalar results",
             )
         values = [item[0][0] for item in rows]
         return {
