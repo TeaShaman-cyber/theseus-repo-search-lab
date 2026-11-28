@@ -336,6 +336,17 @@
       "split_projection_sha256": "85a34a09851415611bd3d90bd869e901b332564d51454072ae02f3eb824859b6"
     },
     {
+      "source_id": "teorth-pfr",
+      "release_tag": "accepted-artifact/teorth-pfr/b375f752c2a205bd",
+      "package_asset": "teorth-pfr-accepted.tar.gz",
+      "receipt_asset": "teorth-pfr-release-receipt.json",
+      "source_descriptor": "producer/sources/teorth-pfr.json",
+      "artifact_identity": "b375f752c2a205bd23e6f566cd5bb126c0fd0adcbe36437d9e41237a7efc1764",
+      "fingerprint_sha256": "05139c7946be6380e76b3828e9bacd87d686b81709d6758aeae7d984859342ed",
+      "runner_config": "producer/runners/leandepviz-lean436-adapted.json",
+      "split_projection_sha256": "3bb8897e1e515119752afecc218b7e8e989fdc8cc35c6c1901c00f3368827271"
+    },
+    {
       "source_id": "zeta23",
       "release_tag": "accepted-artifact/zeta23/786b5ab339dd85b7",
       "package_asset": "zeta23-accepted.tar.gz",

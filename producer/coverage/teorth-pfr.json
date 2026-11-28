@@ -1,0 +1,1213 @@
+{
+  "artifact_identity": "b375f752c2a205bd23e6f566cd5bb126c0fd0adcbe36437d9e41237a7efc1764",
+  "catalog_sha256": "7ceddc5e6c95768928ea3cbf3d37be59aa4f982233ad03d9321f9628d6f02a8d",
+  "fingerprint_sha256": "05139c7946be6380e76b3828e9bacd87d686b81709d6758aeae7d984859342ed",
+  "plan": {
+    "excluded_raw_declarations": {},
+    "excluded_raw_modules": {},
+    "lexical_boundary": "PFR umbrella imports only; Examples anonymous examples; two MeasurableSpace modules attribute-only, MeasureSpace TODO comment. PFRPalomar separate comparator excluded. Generated unbound nodes retained in graph; no source claim.",
+    "producer_kind": "lean-dep-viz",
+    "purpose": "PFR covering theorem, entropic Ruzsa distance, improved covering bounds and bridge to Annals Marton statement",
+    "required_modules": [
+      "PFR.ApproxHomPFR",
+      "PFR.BoundingMutual",
+      "PFR.Endgame",
+      "PFR.EntropyPFR",
+      "PFR.Fibring",
+      "PFR.FirstEstimate",
+      "PFR.ForMathlib.AffineSpaceDim",
+      "PFR.ForMathlib.ConditionalIndependence",
+      "PFR.ForMathlib.Entropy.Basic",
+      "PFR.ForMathlib.Entropy.Group",
+      "PFR.ForMathlib.Entropy.Kernel.Basic",
+      "PFR.ForMathlib.Entropy.Kernel.Group",
+      "PFR.ForMathlib.Entropy.Kernel.MutualInfo",
+      "PFR.ForMathlib.Entropy.Kernel.RuzsaDist",
+      "PFR.ForMathlib.Entropy.Measure",
+      "PFR.ForMathlib.Entropy.RuzsaDist",
+      "PFR.ForMathlib.Entropy.RuzsaSetDist",
+      "PFR.ForMathlib.FiniteRange.ConditionalProbability",
+      "PFR.ForMathlib.FiniteRange.Defs",
+      "PFR.ForMathlib.FiniteRange.IdentDistrib",
+      "PFR.ForMathlib.FourVariables",
+      "PFR.ForMathlib.Pair",
+      "PFR.ForMathlib.ThreeVariables",
+      "PFR.ForMathlib.Uniform",
+      "PFR.HomPFR",
+      "PFR.HundredPercent",
+      "PFR.ImprovedPFR",
+      "PFR.Kullback",
+      "PFR.Main",
+      "PFR.Mathlib.Algebra.BigOperators.Fin",
+      "PFR.Mathlib.Algebra.Group.Action.Pointwise.Set.Basic",
+      "PFR.Mathlib.Analysis.SpecialFunctions.NegMulLog",
+      "PFR.Mathlib.Data.Fin.Basic",
+      "PFR.Mathlib.Data.Set.Card",
+      "PFR.Mathlib.Data.Set.Insert",
+      "PFR.Mathlib.Data.ZMod.Basic",
+      "PFR.Mathlib.LinearAlgebra.Basis.VectorSpace",
+      "PFR.Mathlib.LinearAlgebra.Dimension.Finrank",
+      "PFR.Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition",
+      "PFR.Mathlib.LinearAlgebra.Quotient.Basic",
+      "PFR.Mathlib.MeasureTheory.Constructions.Pi",
+      "PFR.Mathlib.MeasureTheory.Group.Arithmetic",
+      "PFR.Mathlib.MeasureTheory.Integral.Lebesgue.Basic",
+      "PFR.Mathlib.MeasureTheory.Integral.Lebesgue.Countable",
+      "PFR.Mathlib.MeasureTheory.Measure.Dirac.Def",
+      "PFR.Mathlib.MeasureTheory.Measure.MeasureSpaceDef",
+      "PFR.Mathlib.MeasureTheory.Measure.ProbabilityMeasure",
+      "PFR.Mathlib.MeasureTheory.Measure.Prod",
+      "PFR.Mathlib.MeasureTheory.Measure.Real",
+      "PFR.Mathlib.MeasureTheory.Measure.Typeclasses.Probability",
+      "PFR.Mathlib.Order.Interval.Finset.Defs",
+      "PFR.Mathlib.Order.Interval.Finset.Fin",
+      "PFR.Mathlib.Probability.ConditionalProbability",
+      "PFR.Mathlib.Probability.IdentDistrib",
+      "PFR.Mathlib.Probability.Independence.Basic",
+      "PFR.Mathlib.Probability.Independence.Kernel.IndepFun",
+      "PFR.Mathlib.Probability.Kernel.Composition.Comp",
+      "PFR.Mathlib.Probability.Kernel.Disintegration",
+      "PFR.Mathlib.Probability.UniformOn",
+      "PFR.MoreRuzsaDist",
+      "PFR.MultiTauFunctional",
+      "PFR.RhoFunctional",
+      "PFR.SecondEstimate",
+      "PFR.Tactic.RPowSimp",
+      "PFR.TauFunctional",
+      "PFR.TorsionEndgame",
+      "PFR.WeakPFR"
+    ],
+    "witnesses": [
+      {
+        "declaration": "PFR.Main.PFR_conjecture",
+        "direction": "forward",
+        "neighbor": "PFR.Main.PFR_conjecture_aux",
+        "source_path": "PFR/Main.lean"
+      },
+      {
+        "declaration": "PFR.EntropyPFR.entropic_PFR_conjecture",
+        "direction": "forward",
+        "neighbor": "PFR.EntropyPFR.tau_strictly_decreases",
+        "source_path": "PFR/EntropyPFR.lean"
+      },
+      {
+        "declaration": "PFR.RhoFunctional.better_PFR_conjecture",
+        "direction": "forward",
+        "neighbor": "PFR.RhoFunctional.better_PFR_conjecture_aux",
+        "source_path": "PFR/RhoFunctional.lean"
+      }
+    ]
+  },
+  "plan_sha256": "153f1b38977bb7797b0374f66314ecf134cc7a42a008b0ed35f2ab49c63804a2",
+  "schema": "theseus.corpus-selection-coverage.v1",
+  "source_id": "teorth-pfr",
+  "split_evidence": {
+    "graph": {
+      "edges": 7373,
+      "nodes": 1266,
+      "status": "CREATED",
+      "tables": [
+        "my_db.main.rs_split_eb5935fc29d19da746bfa946333a307f_nodes",
+        "my_db.main.rs_split_eb5935fc29d19da746bfa946333a307f_edges",
+        "my_db.main.rs_split_eb5935fc29d19da746bfa946333a307f_meta"
+      ]
+    },
+    "search": {
+      "artifact_identity": "b375f752c2a205bd23e6f566cd5bb126c0fd0adcbe36437d9e41237a7efc1764",
+      "database": "repo-search-s-teorth-pfr-eb5935fc29d19da7",
+      "database_id": "01a222e4-b701-7ed5-9170-cc67331e54b3",
+      "split_projection_sha256": "3bb8897e1e515119752afecc218b7e8e989fdc8cc35c6c1901c00f3368827271",
+      "sqlite_bytes": 2293760,
+      "status": "CREATED"
+    },
+    "split": {
+      "artifact_identity": "b375f752c2a205bd23e6f566cd5bb126c0fd0adcbe36437d9e41237a7efc1764",
+      "edges": 7373,
+      "files": {
+        "edges.csv": {
+          "bytes": 985087,
+          "sha256": "fdd33663ba98621951bd9c28ae40cadcd051affca1db92f767b6dbc85ec7896e"
+        },
+        "nodes.csv": {
+          "bytes": 63387,
+          "sha256": "0fe2a4f8035e4c5a9341834ced8342f82830a83bb2acfaabc15fb3f2286bdb26"
+        },
+        "search.sqlite": {
+          "bytes": 2293760,
+          "sha256": "a63e2c49a46d057b0e09b2a3d896bafc00084900f338f1c3c2f971728e335356"
+        }
+      },
+      "full_projection_fingerprint": "34ae464bb3aee5e1dd4b8fcab51b6cceb4d2aff14b120a68c9f25d8a06785dc9",
+      "nodes": 1266,
+      "profile": "repo-search-split-v1",
+      "search_projection_fingerprint": "4c9c7fe85a49a9333ac884cd151322a57a2caa85bc3a4e8a4b9c31ad0f3b861e",
+      "sources": 978
+    }
+  },
+  "witnesses": [
+    {
+      "context": {
+        "artifact_identity": "b375f752c2a205bd23e6f566cd5bb126c0fd0adcbe36437d9e41237a7efc1764",
+        "catalog_sha256": "7ceddc5e6c95768928ea3cbf3d37be59aa4f982233ad03d9321f9628d6f02a8d",
+        "chunks": [
+          {
+            "declaration_hint": "PFR_conjecture",
+            "declaration_id": "lean:PFR.Main.PFR_conjecture",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 337,
+            "source_path": "PFR/Main.lean",
+            "source_start_line": 255
+          },
+          {
+            "declaration_hint": "PFR_conjecture_pos_aux'",
+            "declaration_id": "lean:PFR.Main.PFR_conjecture_pos_aux'",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 111,
+            "source_path": "PFR/Main.lean",
+            "source_start_line": 101
+          },
+          {
+            "declaration_hint": "PFR_conjecture_aux",
+            "declaration_id": "lean:PFR.Main.PFR_conjecture_aux",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 254,
+            "source_path": "PFR/Main.lean",
+            "source_start_line": 148
+          },
+          {
+            "declaration_hint": "atom_pow_pf",
+            "declaration_id": "lean:Mathlib.Tactic.RPowRing.atom_pow_pf",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 81,
+            "source_path": "PFR/Tactic/RPowSimp.lean",
+            "source_start_line": 81
+          },
+          {
+            "declaration_hint": "mul_pf_left",
+            "declaration_id": "lean:Mathlib.Tactic.RPowRing.mul_pf_left",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 103,
+            "source_path": "PFR/Tactic/RPowSimp.lean",
+            "source_start_line": 101
+          },
+          {
+            "declaration_hint": "mul_pp_pf_overlap",
+            "declaration_id": "lean:Mathlib.Tactic.RPowRing.mul_pp_pf_overlap",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 144,
+            "source_path": "PFR/Tactic/RPowSimp.lean",
+            "source_start_line": 107
+          },
+          {
+            "declaration_hint": "pow_pos",
+            "declaration_id": "lean:Mathlib.Tactic.RPowRing.pow_pos",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 147,
+            "source_path": "PFR/Tactic/RPowSimp.lean",
+            "source_start_line": 145
+          },
+          {
+            "declaration_hint": "pow_pf",
+            "declaration_id": "lean:Mathlib.Tactic.RPowRing.pow_pf",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 151,
+            "source_path": "PFR/Tactic/RPowSimp.lean",
+            "source_start_line": 148
+          },
+          {
+            "declaration_hint": "pow_congr",
+            "declaration_id": "lean:Mathlib.Tactic.RPowRing.pow_congr",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 163,
+            "source_path": "PFR/Tactic/RPowSimp.lean",
+            "source_start_line": 162
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 3360,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.Main.PFR_conjecture",
+            "target_id": "lean:Mathlib.Tactic.RPowRing.atom_pow_pf"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.Main.PFR_conjecture",
+            "target_id": "lean:Mathlib.Tactic.RPowRing.mul_pf_left"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.Main.PFR_conjecture",
+            "target_id": "lean:Mathlib.Tactic.RPowRing.mul_pp_pf_overlap"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.Main.PFR_conjecture",
+            "target_id": "lean:Mathlib.Tactic.RPowRing.pow_congr"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.Main.PFR_conjecture",
+            "target_id": "lean:Mathlib.Tactic.RPowRing.pow_pf"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.Main.PFR_conjecture",
+            "target_id": "lean:Mathlib.Tactic.RPowRing.pow_pos"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.Main.PFR_conjecture",
+            "target_id": "lean:PFR.Main.PFR_conjecture_aux"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.Main.PFR_conjecture",
+            "target_id": "lean:PFR.Main.PFR_conjecture_pos_aux'"
+          }
+        ],
+        "query": "lean:PFR.Main.PFR_conjecture",
+        "scope_root_modules": [
+          "PFR"
+        ],
+        "source_id": "teorth-pfr",
+        "source_kind": "git",
+        "source_revision": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+        "split_projection_sha256": "3bb8897e1e515119752afecc218b7e8e989fdc8cc35c6c1901c00f3368827271",
+        "status": "FOUND",
+        "target_id": "lean:PFR.Main.PFR_conjecture",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "7ceddc5e6c95768928ea3cbf3d37be59aa4f982233ad03d9321f9628d6f02a8d",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "b375f752c2a205bd23e6f566cd5bb126c0fd0adcbe36437d9e41237a7efc1764",
+            "backend": "kusto",
+            "candidate_id": "teorth-pfr::lean:PFR.Main.PFR_conjecture",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Mathlib.Tactic.RPowRing.atom_pow_pf"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Mathlib.Tactic.RPowRing.mul_pf_left"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Mathlib.Tactic.RPowRing.mul_pp_pf_overlap"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Mathlib.Tactic.RPowRing.pow_congr"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Mathlib.Tactic.RPowRing.pow_pf"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Mathlib.Tactic.RPowRing.pow_pos"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PFR.Main.PFR_conjecture_aux"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PFR.Main.PFR_conjecture_pos_aux'"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 7373,
+            "projection_nodes": 1266,
+            "root": "lean:PFR.Main.PFR_conjecture",
+            "scope_root_modules": [
+              "PFR"
+            ],
+            "source_authority": null,
+            "source_id": "teorth-pfr",
+            "source_kind": "git",
+            "source_revision": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "b375f752c2a205bd23e6f566cd5bb126c0fd0adcbe36437d9e41237a7efc1764",
+            "candidate_id": "teorth-pfr::lean:PFR.Main.PFR_conjecture",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "PFR_conjecture",
+            "declaration_id": "lean:PFR.Main.PFR_conjecture",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 337,
+            "source_id": "teorth-pfr",
+            "source_path": "PFR/Main.lean",
+            "source_row_id": "src:PFR/Main.lean:255:337",
+            "source_start_line": 255
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:PFR.Main.PFR_conjecture",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "teorth-pfr",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "b375f752c2a205bd23e6f566cd5bb126c0fd0adcbe36437d9e41237a7efc1764",
+        "catalog_sha256": "7ceddc5e6c95768928ea3cbf3d37be59aa4f982233ad03d9321f9628d6f02a8d",
+        "chunks": [
+          {
+            "declaration_hint": "entropic_PFR_conjecture",
+            "declaration_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 73,
+            "source_path": "PFR/EntropyPFR.lean",
+            "source_start_line": 50
+          },
+          {
+            "declaration_hint": "tau_strictly_decreases",
+            "declaration_id": "lean:PFR.EntropyPFR.tau_strictly_decreases",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 49,
+            "source_path": "PFR/EntropyPFR.lean",
+            "source_start_line": 37
+          },
+          {
+            "declaration_hint": "rdist",
+            "declaration_id": "lean:PFR.ForMathlib.Entropy.RuzsaDist.rdist",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 75,
+            "source_path": "PFR/ForMathlib/Entropy/RuzsaDist.lean",
+            "source_start_line": 68
+          },
+          {
+            "declaration_hint": "rdist_symm",
+            "declaration_id": "lean:PFR.ForMathlib.Entropy.RuzsaDist.rdist_symm",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 249,
+            "source_path": "PFR/ForMathlib/Entropy/RuzsaDist.lean",
+            "source_start_line": 236
+          },
+          {
+            "declaration_hint": "rdist_triangle",
+            "declaration_id": "lean:PFR.ForMathlib.Entropy.RuzsaDist.rdist_triangle",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 472,
+            "source_path": "PFR/ForMathlib/Entropy/RuzsaDist.lean",
+            "source_start_line": 441
+          },
+          {
+            "declaration_hint": "IsUniform",
+            "declaration_id": "lean:ProbabilityTheory.IsUniform",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 26,
+            "source_path": "PFR/ForMathlib/Uniform.lean",
+            "source_start_line": 17
+          },
+          {
+            "declaration_hint": "exists_isUniform_of_rdist_eq_zero",
+            "declaration_id": "lean:PFR.HundredPercent.exists_isUniform_of_rdist_eq_zero",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 175,
+            "source_path": "PFR/HundredPercent.lean",
+            "source_start_line": 157
+          },
+          {
+            "declaration_hint": "refPackage",
+            "declaration_id": "lean:PFR.TauFunctional.refPackage",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 57,
+            "source_path": "PFR/TauFunctional.lean",
+            "source_start_line": 33
+          },
+          {
+            "declaration_hint": "tau",
+            "declaration_id": "lean:PFR.TauFunctional.tau",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 77,
+            "source_path": "PFR/TauFunctional.lean",
+            "source_start_line": 58
+          },
+          {
+            "declaration_hint": "TauMinimizes",
+            "declaration_id": "lean:PFR.TauFunctional.TauMinimizes",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 116,
+            "source_path": "PFR/TauFunctional.lean",
+            "source_start_line": 107
+          },
+          {
+            "declaration_hint": "tau_minimizer_exists",
+            "declaration_id": "lean:PFR.TauFunctional.tau_minimizer_exists",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 168,
+            "source_path": "PFR/TauFunctional.lean",
+            "source_start_line": 145
+          },
+          {
+            "declaration_hint": "is_tau_min",
+            "declaration_id": "lean:PFR.TauFunctional.is_tau_min",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 178,
+            "source_path": "PFR/TauFunctional.lean",
+            "source_start_line": 169
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 2810,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:PFR.ForMathlib.Entropy.RuzsaDist.rdist"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:PFR.TauFunctional.refPackage"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:ProbabilityTheory.IsUniform"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:refPackage.X₀₁"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:refPackage.X₀₂"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:refPackage.η"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:PFR.EntropyPFR.tau_strictly_decreases"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:PFR.ForMathlib.Entropy.RuzsaDist.rdist"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:PFR.ForMathlib.Entropy.RuzsaDist.rdist_symm"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:PFR.ForMathlib.Entropy.RuzsaDist.rdist_triangle"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:PFR.ForMathlib.FiniteRange.Defs.instFiniteRangeOfFinite"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:PFR.HundredPercent.exists_isUniform_of_rdist_eq_zero"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:PFR.TauFunctional.TauMinimizes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:PFR.TauFunctional.is_tau_min"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:PFR.TauFunctional.refPackage"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:PFR.TauFunctional.tau"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:PFR.TauFunctional.tau_minimizer_exists"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:ProbabilityTheory.IsUniform"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:refPackage.X₀₁"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:refPackage.X₀₂"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:refPackage.hmeas1"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:refPackage.hmeas2"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "target_id": "lean:refPackage.η"
+          }
+        ],
+        "query": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+        "scope_root_modules": [
+          "PFR"
+        ],
+        "source_id": "teorth-pfr",
+        "source_kind": "git",
+        "source_revision": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+        "split_projection_sha256": "3bb8897e1e515119752afecc218b7e8e989fdc8cc35c6c1901c00f3368827271",
+        "status": "FOUND",
+        "target_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "7ceddc5e6c95768928ea3cbf3d37be59aa4f982233ad03d9321f9628d6f02a8d",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "b375f752c2a205bd23e6f566cd5bb126c0fd0adcbe36437d9e41237a7efc1764",
+            "backend": "kusto",
+            "candidate_id": "teorth-pfr::lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:PFR.EntropyPFR.tau_strictly_decreases"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PFR.ForMathlib.Entropy.RuzsaDist.rdist"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PFR.ForMathlib.Entropy.RuzsaDist.rdist_symm"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PFR.ForMathlib.Entropy.RuzsaDist.rdist_triangle"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PFR.ForMathlib.FiniteRange.Defs.instFiniteRangeOfFinite"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PFR.HundredPercent.exists_isUniform_of_rdist_eq_zero"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PFR.TauFunctional.TauMinimizes"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PFR.TauFunctional.is_tau_min"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PFR.TauFunctional.refPackage"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PFR.TauFunctional.tau"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PFR.TauFunctional.tau_minimizer_exists"
+              },
+              {
+                "depth": 1,
+                "id": "lean:ProbabilityTheory.IsUniform"
+              },
+              {
+                "depth": 1,
+                "id": "lean:refPackage.X₀₁"
+              },
+              {
+                "depth": 1,
+                "id": "lean:refPackage.X₀₂"
+              },
+              {
+                "depth": 1,
+                "id": "lean:refPackage.hmeas1"
+              },
+              {
+                "depth": 1,
+                "id": "lean:refPackage.hmeas2"
+              },
+              {
+                "depth": 1,
+                "id": "lean:refPackage.η"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 7373,
+            "projection_nodes": 1266,
+            "root": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "scope_root_modules": [
+              "PFR"
+            ],
+            "source_authority": null,
+            "source_id": "teorth-pfr",
+            "source_kind": "git",
+            "source_revision": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "b375f752c2a205bd23e6f566cd5bb126c0fd0adcbe36437d9e41237a7efc1764",
+            "candidate_id": "teorth-pfr::lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "entropic_PFR_conjecture",
+            "declaration_id": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 73,
+            "source_id": "teorth-pfr",
+            "source_path": "PFR/EntropyPFR.lean",
+            "source_row_id": "src:PFR/EntropyPFR.lean:50:73",
+            "source_start_line": 50
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:PFR.EntropyPFR.entropic_PFR_conjecture",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "teorth-pfr",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "b375f752c2a205bd23e6f566cd5bb126c0fd0adcbe36437d9e41237a7efc1764",
+        "catalog_sha256": "7ceddc5e6c95768928ea3cbf3d37be59aa4f982233ad03d9321f9628d6f02a8d",
+        "chunks": [
+          {
+            "declaration_hint": "better_PFR_conjecture",
+            "declaration_id": "lean:PFR.RhoFunctional.better_PFR_conjecture",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 2134,
+            "source_path": "PFR/RhoFunctional.lean",
+            "source_start_line": 2044
+          },
+          {
+            "declaration_hint": "PFR_conjecture_pos_aux'",
+            "declaration_id": "lean:PFR.Main.PFR_conjecture_pos_aux'",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 111,
+            "source_path": "PFR/Main.lean",
+            "source_start_line": 101
+          },
+          {
+            "declaration_hint": "better_PFR_conjecture_aux",
+            "declaration_id": "lean:PFR.RhoFunctional.better_PFR_conjecture_aux",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 2043,
+            "source_path": "PFR/RhoFunctional.lean",
+            "source_start_line": 1998
+          },
+          {
+            "declaration_hint": "atom_pow_pf",
+            "declaration_id": "lean:Mathlib.Tactic.RPowRing.atom_pow_pf",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 81,
+            "source_path": "PFR/Tactic/RPowSimp.lean",
+            "source_start_line": 81
+          },
+          {
+            "declaration_hint": "mul_pf_left",
+            "declaration_id": "lean:Mathlib.Tactic.RPowRing.mul_pf_left",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 103,
+            "source_path": "PFR/Tactic/RPowSimp.lean",
+            "source_start_line": 101
+          },
+          {
+            "declaration_hint": "mul_pf_right",
+            "declaration_id": "lean:Mathlib.Tactic.RPowRing.mul_pf_right",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 106,
+            "source_path": "PFR/Tactic/RPowSimp.lean",
+            "source_start_line": 104
+          },
+          {
+            "declaration_hint": "mul_pp_pf_overlap",
+            "declaration_id": "lean:Mathlib.Tactic.RPowRing.mul_pp_pf_overlap",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 144,
+            "source_path": "PFR/Tactic/RPowSimp.lean",
+            "source_start_line": 107
+          },
+          {
+            "declaration_hint": "pow_pos",
+            "declaration_id": "lean:Mathlib.Tactic.RPowRing.pow_pos",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 147,
+            "source_path": "PFR/Tactic/RPowSimp.lean",
+            "source_start_line": 145
+          },
+          {
+            "declaration_hint": "pow_pf",
+            "declaration_id": "lean:Mathlib.Tactic.RPowRing.pow_pf",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 151,
+            "source_path": "PFR/Tactic/RPowSimp.lean",
+            "source_start_line": 148
+          },
+          {
+            "declaration_hint": "pow_congr",
+            "declaration_id": "lean:Mathlib.Tactic.RPowRing.pow_congr",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 163,
+            "source_path": "PFR/Tactic/RPowSimp.lean",
+            "source_start_line": 162
+          },
+          {
+            "declaration_hint": "inv_congr",
+            "declaration_id": "lean:Mathlib.Tactic.RPowRing.inv_congr",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 166,
+            "source_path": "PFR/Tactic/RPowSimp.lean",
+            "source_start_line": 164
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 2657,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.RhoFunctional.better_PFR_conjecture",
+            "target_id": "lean:Mathlib.Tactic.RPowRing.atom_pow_pf"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.RhoFunctional.better_PFR_conjecture",
+            "target_id": "lean:Mathlib.Tactic.RPowRing.inv_congr"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.RhoFunctional.better_PFR_conjecture",
+            "target_id": "lean:Mathlib.Tactic.RPowRing.mul_pf_left"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.RhoFunctional.better_PFR_conjecture",
+            "target_id": "lean:Mathlib.Tactic.RPowRing.mul_pf_right"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.RhoFunctional.better_PFR_conjecture",
+            "target_id": "lean:Mathlib.Tactic.RPowRing.mul_pp_pf_overlap"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.RhoFunctional.better_PFR_conjecture",
+            "target_id": "lean:Mathlib.Tactic.RPowRing.pow_congr"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.RhoFunctional.better_PFR_conjecture",
+            "target_id": "lean:Mathlib.Tactic.RPowRing.pow_pf"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.RhoFunctional.better_PFR_conjecture",
+            "target_id": "lean:Mathlib.Tactic.RPowRing.pow_pos"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.RhoFunctional.better_PFR_conjecture",
+            "target_id": "lean:PFR.Main.PFR_conjecture_pos_aux'"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:PFR.RhoFunctional.better_PFR_conjecture",
+            "target_id": "lean:PFR.RhoFunctional.better_PFR_conjecture_aux"
+          }
+        ],
+        "query": "lean:PFR.RhoFunctional.better_PFR_conjecture",
+        "scope_root_modules": [
+          "PFR"
+        ],
+        "source_id": "teorth-pfr",
+        "source_kind": "git",
+        "source_revision": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+        "split_projection_sha256": "3bb8897e1e515119752afecc218b7e8e989fdc8cc35c6c1901c00f3368827271",
+        "status": "FOUND",
+        "target_id": "lean:PFR.RhoFunctional.better_PFR_conjecture",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "7ceddc5e6c95768928ea3cbf3d37be59aa4f982233ad03d9321f9628d6f02a8d",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "b375f752c2a205bd23e6f566cd5bb126c0fd0adcbe36437d9e41237a7efc1764",
+            "backend": "kusto",
+            "candidate_id": "teorth-pfr::lean:PFR.RhoFunctional.better_PFR_conjecture",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Mathlib.Tactic.RPowRing.atom_pow_pf"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Mathlib.Tactic.RPowRing.inv_congr"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Mathlib.Tactic.RPowRing.mul_pf_left"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Mathlib.Tactic.RPowRing.mul_pf_right"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Mathlib.Tactic.RPowRing.mul_pp_pf_overlap"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Mathlib.Tactic.RPowRing.pow_congr"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Mathlib.Tactic.RPowRing.pow_pf"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Mathlib.Tactic.RPowRing.pow_pos"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PFR.Main.PFR_conjecture_pos_aux'"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PFR.RhoFunctional.better_PFR_conjecture_aux"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 7373,
+            "projection_nodes": 1266,
+            "root": "lean:PFR.RhoFunctional.better_PFR_conjecture",
+            "scope_root_modules": [
+              "PFR"
+            ],
+            "source_authority": null,
+            "source_id": "teorth-pfr",
+            "source_kind": "git",
+            "source_revision": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "b375f752c2a205bd23e6f566cd5bb126c0fd0adcbe36437d9e41237a7efc1764",
+            "candidate_id": "teorth-pfr::lean:PFR.RhoFunctional.better_PFR_conjecture",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "better_PFR_conjecture",
+            "declaration_id": "lean:PFR.RhoFunctional.better_PFR_conjecture",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+            "source_end_line": 2134,
+            "source_id": "teorth-pfr",
+            "source_path": "PFR/RhoFunctional.lean",
+            "source_row_id": "src:PFR/RhoFunctional.lean:2044:2134",
+            "source_start_line": 2044
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:PFR.RhoFunctional.better_PFR_conjecture",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "teorth-pfr",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    }
+  ]
+}
