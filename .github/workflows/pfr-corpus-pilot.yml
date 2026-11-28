@@ -283,6 +283,18 @@ jobs:
             --roots "$EXTRACTOR_ROOT_MODULES" \
             --json-out "$GITHUB_WORKSPACE/_out/raw-depgraph.json"
 
+      - name: Retain exact extraction checkpoint
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: teorth-pfr-raw-checkpoint
+          path: |
+            _out/raw-depgraph.json
+            _out/raw-depgraph-receipt.json
+            _out/source-materialization.json
+            _out/source-materialization.members.json
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Install repository lens package
         run: python3 -m pip install -e .
 
@@ -304,6 +316,14 @@ jobs:
             --producer-tool-hash "$EXTRACTOR_MAIN_SHA256" \
             --out "_out/${SOURCE_ID}-artifact"
           test -s "_out/${SOURCE_ID}-artifact/authority-receipt.json"
+
+      - name: Retain normalized diagnostic checkpoint
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: teorth-pfr-normalized-checkpoint
+          path: _out/teorth-pfr-artifact/
+          if-no-files-found: error
+          retention-days: 3
 
       - name: Verify project and replay selected source
         shell: bash
