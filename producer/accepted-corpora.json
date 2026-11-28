@@ -23,6 +23,16 @@
       "split_projection_sha256": "dca229528c96c1650d13e439b0e5fd62972bfd6e09d6d4dee971dd8bb2aefa92"
     },
     {
+      "source_id": "anthropic-3sum-apsp",
+      "release_tag": "accepted-artifact/anthropic-3sum-apsp/f87d2fa4dc2e05f6",
+      "package_asset": "anthropic-3sum-apsp-accepted.tar.gz",
+      "receipt_asset": "anthropic-3sum-apsp-release-receipt.json",
+      "source_descriptor": "producer/sources/anthropic-3sum-apsp.json",
+      "artifact_identity": "f87d2fa4dc2e05f6b8b4d84df86022b3ccff6757942954823423120a63df0555",
+      "fingerprint_sha256": "5df58b57a815785834a88d901569e714b0dcafecc238b6b679ead9782f6373c9",
+      "split_projection_sha256": "6047de5bf85445d8ae72b83d0c65d7876d9d6b35b83f76d7bee505ffdd0805a5"
+    },
+    {
       "source_id": "anthropic-fermats-last-theorem",
       "release_tag": "accepted-artifact/anthropic-fermats-last-theorem/21b6b292cb3160fa3",
       "package_asset": "anthropic-fermats-last-theorem-accepted.tar.gz",
