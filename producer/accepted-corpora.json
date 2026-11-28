@@ -33,6 +33,16 @@
       "split_projection_sha256": "6047de5bf85445d8ae72b83d0c65d7876d9d6b35b83f76d7bee505ffdd0805a5"
     },
     {
+      "source_id": "anthropic-eth",
+      "release_tag": "accepted-artifact/anthropic-eth/fe01f1123d2bb489",
+      "package_asset": "anthropic-eth-accepted.tar.gz",
+      "receipt_asset": "anthropic-eth-release-receipt.json",
+      "source_descriptor": "producer/sources/anthropic-eth.json",
+      "artifact_identity": "fe01f1123d2bb48909bf0169c5e99369d57c6356d6bad75f3e6df92caf407f64",
+      "fingerprint_sha256": "c4ec1ecff7cef46558f19fe45a23c633ed5235fc1cf69cc99b15d33abab6f66c",
+      "split_projection_sha256": "2b07430d3d1cce0c5a175fd35d52687663e0fdf80bb2f6a5b636c16acab915e4"
+    },
+    {
       "source_id": "anthropic-fermats-last-theorem",
       "release_tag": "accepted-artifact/anthropic-fermats-last-theorem/21b6b292cb3160fa3",
       "package_asset": "anthropic-fermats-last-theorem-accepted.tar.gz",
