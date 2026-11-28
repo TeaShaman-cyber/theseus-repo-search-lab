@@ -71,7 +71,7 @@ jobs:
                       count += 1
               if fresh.read(1):
                   raise SystemExit("unexpected new lexical rows")
-          if count != 84759 or removed != {"Comparator/Solution.lean": 2, "PoincareConjecture/Proofs/Main.lean": 2, "PoincareConjecture/Statement.lean": 3}:
+          if count != 84754 or removed != {"Comparator/Challenge.lean": 5, "Comparator/Solution.lean": 2, "PoincareConjecture/Proofs/Main.lean": 2, "PoincareConjecture/Statement.lean": 3}:
               raise SystemExit(f"unexpected exclusion inventory: {count}, {removed}")
           print(f"Exact graph parity; retained {count}; excluded {dict(removed)}")
           PY_PARITY
