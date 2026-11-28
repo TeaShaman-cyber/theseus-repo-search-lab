@@ -33,6 +33,16 @@
       "split_projection_sha256": "8eeaa30050643ef2f7acd1f97e65262798b9f984b1b6e2dec30246581ccc81ea"
     },
     {
+      "source_id": "anthropic-vp-vnp",
+      "release_tag": "accepted-artifact/anthropic-vp-vnp/1d275f2832b27bd0",
+      "package_asset": "anthropic-vp-vnp-accepted.tar.gz",
+      "receipt_asset": "anthropic-vp-vnp-release-receipt.json",
+      "source_descriptor": "producer/sources/anthropic-vp-vnp.json",
+      "artifact_identity": "1d275f2832b27bd04d7651a70b599769a1ae73dc133d1ca19e21746505b492bd",
+      "fingerprint_sha256": "20a59b6ed9a5a68258ed88116196939a3977b4ac0ff367c630b9147860ca5960",
+      "split_projection_sha256": "951d7d24d20db5ff9be38553cc1ce52daf7d3b9523c42afcad31912f416176b8"
+    },
+    {
       "source_id": "decreasing-diagrams-complete",
       "release_tag": "accepted-artifact/decreasing-diagrams-complete/abd7c1b4e2586c8c",
       "package_asset": "decreasing-diagrams-complete-accepted.tar.gz",
