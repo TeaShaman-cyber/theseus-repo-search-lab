@@ -1,0 +1,14 @@
+{
+  "schema": "theseus.lean-git-source.v2",
+  "source_id": "teorth-pfr",
+  "source_repo": "teorth/pfr",
+  "source_commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+  "source_subdir": "",
+  "root_modules": [
+    "PFR"
+  ],
+  "build_target": "PFR",
+  "exclude_source_prefixes": [
+    "PFRPalomar/"
+  ]
+}
