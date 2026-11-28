@@ -2,6 +2,11 @@ name: Lean source repository lens producer smoke
 
 on:
   workflow_dispatch:
+    inputs:
+      recover_eth:
+        description: Recover the exact verified ETH checkpoint (issue 256)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -12,6 +17,7 @@ concurrency:
 
 jobs:
   produce-and-replay:
+    if: ${{ !inputs.recover_eth }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -554,3 +560,79 @@ jobs:
           name: ${{ matrix.artifact_name }}-research-smoke-receipt
           path: _smoke/*-research-smoke-receipt.json
           if-no-files-found: error
+
+  recover-eth:
+    if: ${{ inputs.recover_eth && github.ref == 'refs/heads/corpus/eth-recovery-256' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify and recover exact prior checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15276325756" | jq -e '
+            .id == 15276325756 and .name == "anthropic-eth-repo-index-v1"
+            and .expired == false and .workflow_run.id == 46175133287
+            and .workflow_run.head_sha == "39d5704758c269e5be323819962aac5c36eef6f4"
+            and .digest == "sha256:2e535bde839a3a97b5f7feaa43bf2853a48e99503daed3a64cd3e52cc204fdf7"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15276325756/zip" > "$RUNNER_TEMP/eth.zip"
+          echo "2e535bde839a3a97b5f7feaa43bf2853a48e99503daed3a64cd3e52cc204fdf7  $RUNNER_TEMP/eth.zip" | sha256sum --check
+          mkdir -p _out
+          unzip -q "$RUNNER_TEMP/eth.zip" -d _out
+          cp _out/anthropic-eth-replay.json "$RUNNER_TEMP/original-replay.json"
+          python3 -m theseus_repo_search verify-artifact --artifact _out/anthropic-eth-artifact
+          python3 -m theseus_repo_search build-index --artifact _out/anthropic-eth-artifact --db "$RUNNER_TEMP/eth.sqlite"
+          python3 scripts/replay_queued_intake.py --db "$RUNNER_TEMP/eth.sqlite" --artifact _out/anthropic-eth-artifact --descriptor producer/sources/anthropic-eth.json --runner producer/runner.json --out _out/anthropic-eth-replay.json
+          cmp "$RUNNER_TEMP/original-replay.json" _out/anthropic-eth-replay.json
+          jq -e '.status=="PASS" and .artifact_identity=="fe01f1123d2bb48909bf0169c5e99369d57c6356d6bad75f3e6df92caf407f64"' _out/anthropic-eth-replay.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: anthropic-eth-repo-index-v1
+          path: _out/
+          if-no-files-found: error
+          retention-days: 7
+
+  consume-eth-recovery:
+    needs: recover-eth
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: anthropic-eth-repo-index-v1
+          path: _consumer/download
+      - name: Verify and independently replay recovered artifact
+        env:
+          RECEIPT_WORKFLOW_REF: ${{ github.workflow_ref }}
+          RECEIPT_WORKFLOW_SHA: ${{ github.workflow_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          artifact=_consumer/download/anthropic-eth-artifact
+          db=_consumer/anthropic-eth.sqlite
+          python3 -m theseus_repo_search verify-artifact --artifact "$artifact"
+          python3 -m theseus_repo_search build-index --artifact "$artifact" --db "$db"
+          python3 scripts/replay_queued_intake.py --db "$db" --artifact "$artifact" --descriptor producer/sources/anthropic-eth.json --runner producer/runner.json --out _consumer/anthropic-eth-replay.json
+          cmp _consumer/anthropic-eth-replay.json _consumer/download/anthropic-eth-replay.json
+          python3 scripts/write_consumer_receipt.py --artifact "$artifact" --db "$db" --replay _consumer/anthropic-eth-replay.json --source-descriptor producer/sources/anthropic-eth.json --source-descriptor-path producer/sources/anthropic-eth.json --runner-config producer/runner.json --runner-config-path producer/runner.json --artifact-name anthropic-eth-repo-index-v1 --repository-head "$GITHUB_SHA" --workflow-run-id "$GITHUB_RUN_ID" --workflow-run-attempt "$GITHUB_RUN_ATTEMPT" --workflow-ref "$RECEIPT_WORKFLOW_REF" --workflow-sha "$RECEIPT_WORKFLOW_SHA" --out _consumer/anthropic-eth-consumer-receipt.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: anthropic-eth-repo-index-v1-consumer-receipt
+          path: _consumer/anthropic-eth-consumer-receipt.json
+          if-no-files-found: error
+          retention-days: 7
