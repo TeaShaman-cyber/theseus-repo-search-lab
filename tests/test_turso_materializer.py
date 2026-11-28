@@ -378,7 +378,7 @@ class TursoHttpClientTests(unittest.TestCase):
             cell = {"type": kind, "value": str(value) if kind == "integer" else value}
             return {
                 "type": "ok",
-                "response": {"result": {"rows": [[cell]]}},
+                "response": {"type": "execute", "result": {"rows": [[cell]], "cols": [{"name": "scalar"}]}},
             }
 
         payload = {
@@ -393,7 +393,7 @@ class TursoHttpClientTests(unittest.TestCase):
                 ok_scalar(4096),
                 ok_scalar(10),
                 ok_scalar("wal"),
-                {"type": "ok", "response": {"result": {"rows": []}}},
+                {"type": "ok", "response": {"type": "close"}},
             ]
         }
         client = TursoHttpClient(organization="example")
