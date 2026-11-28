@@ -1,0 +1,16 @@
+name = "multiRootBinding"
+version = "0.1.0"
+defaultTargets = ["Solution"]
+
+[[lean_lib]]
+name = "maintheorem"
+srcDir = "proof/maintheorem"
+globs = ["CountedRoute.+"]
+
+[[lean_lib]]
+name = "machines"
+srcDir = "proof/machines"
+globs = ["Wrap.+"]
+
+[[lean_lib]]
+name = "Solution"

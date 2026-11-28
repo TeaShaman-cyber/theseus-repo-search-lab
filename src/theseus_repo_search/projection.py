@@ -12,6 +12,8 @@ from typing import Any, Protocol
 
 from .artifact import artifact_identity, load_artifact
 from .errors import RepoSearchError
+from .json_contract import strict_json_loads
+from .lake_module_paths import MODULE_PATH_RECEIPT_SCHEMA
 from .model import ArtifactManifest, ArtifactManifestV2
 
 SQLITE_PROJECTION_SCHEMA_VERSION = "repo-search-sqlite-v1"
@@ -125,6 +127,14 @@ class ProjectionProvenance:
     created_from_authoritative_source: bool
     revision_column: str
     producer_kind: str | None = None
+    source_binding_policy: str | None = None
+
+    @property
+    def requires_exact_source_binding(self) -> bool:
+        return (
+            self.source_binding_policy == MODULE_PATH_RECEIPT_SCHEMA
+            or self.producer_kind == "olean-export-deps-preview"
+        )
 
     @property
     def is_legacy_git(self) -> bool:
@@ -167,6 +177,9 @@ def read_projection_provenance(conn: QueryConnection) -> ProjectionProvenance:
     meta = {str(key): str(value) for key, value in conn.execute("SELECT key, value FROM meta")}
     node_columns = _table_columns(conn, "nodes")
     source_columns = _table_columns(conn, "sources")
+    source_binding_policy = meta.get("source_binding_policy")
+    if source_binding_policy not in (None, MODULE_PATH_RECEIPT_SCHEMA):
+        raise RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "unknown source binding policy")
     artifact_schema = meta.get("artifact_schema")
     if artifact_schema is None:
         source_revision = meta.get("source_commit")
@@ -195,6 +208,7 @@ def read_projection_provenance(conn: QueryConnection) -> ProjectionProvenance:
             ),
             revision_column="source_commit",
             producer_kind=meta.get("producer.kind"),
+            source_binding_policy=source_binding_policy,
         )
 
     if artifact_schema != "theseus.repo-index.v2":
@@ -529,6 +543,11 @@ def _populate_projection(artifact_dir: Path, db_path: Path) -> None:
         raise RepoSearchError(
             "BLOCKED_ARTIFACT_INTEGRITY", "unsupported artifact manifest type"
         )
+
+    if manifest.authority_receipt_sha256 is not None:
+        receipt = strict_json_loads((artifact_dir / "authority-receipt.json").read_text(encoding="utf-8"))
+        if isinstance(receipt, dict) and receipt.get("schema") == MODULE_PATH_RECEIPT_SCHEMA:
+            meta_rows += (("source_binding_policy", MODULE_PATH_RECEIPT_SCHEMA),)
 
     conn = sqlite3.connect(db_path)
     try:
