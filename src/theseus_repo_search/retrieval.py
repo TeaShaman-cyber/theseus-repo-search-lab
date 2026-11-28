@@ -219,7 +219,7 @@ def _declaration_id_for_hit(
     rows = conn.execute(
         "SELECT id, source_path, source_start_line, source_end_line "
         "FROM nodes WHERE name = ? OR (? AND id = ?) ORDER BY id",
-        (hint, allow_qualified_hint, f"lean:{hint}"),
+        (hint, int(allow_qualified_hint), f"lean:{hint}"),
     ).fetchall()
     if not rows:
         return None
