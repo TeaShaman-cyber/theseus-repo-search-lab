@@ -2,6 +2,11 @@ name: Lean source repository lens producer smoke
 
 on:
   workflow_dispatch:
+    inputs:
+      recover_poincare:
+        description: Recover the exact verified Poincare endpoint checkpoint (issue 102)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -12,6 +17,7 @@ concurrency:
 
 jobs:
   produce-and-replay:
+    if: ${{ !inputs.recover_poincare }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -554,3 +560,79 @@ jobs:
           name: ${{ matrix.artifact_name }}-research-smoke-receipt
           path: _smoke/*-research-smoke-receipt.json
           if-no-files-found: error
+
+  recover-poincare:
+    if: ${{ inputs.recover_poincare && github.ref == 'refs/heads/corpus/poincare-recovery-102' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify and recover exact prior checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15277628661" | jq -e '
+            .id == 15277628661 and .name == "poincare-proof-endpoints-repo-index-v1"
+            and .expired == false and .workflow_run.id == 46177440705
+            and .workflow_run.head_sha == "8bf5ca675c45a8eaf2307681b8e3fcc7f0c970b7"
+            and .digest == "sha256:77f4d3647b526ed98fbf7244bd4a41a0ca2a367b7f824eb47adcd66691c38387"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15277628661/zip" > "$RUNNER_TEMP/poincare.zip"
+          echo "77f4d3647b526ed98fbf7244bd4a41a0ca2a367b7f824eb47adcd66691c38387  $RUNNER_TEMP/poincare.zip" | sha256sum --check
+          mkdir -p _out
+          unzip -q "$RUNNER_TEMP/poincare.zip" -d _out
+          cp _out/poincare-proof-endpoints-replay.json "$RUNNER_TEMP/original-replay.json"
+          python3 -m theseus_repo_search verify-artifact --artifact _out/poincare-proof-endpoints-artifact
+          python3 -m theseus_repo_search build-index --artifact _out/poincare-proof-endpoints-artifact --db "$RUNNER_TEMP/poincare.sqlite"
+          python3 scripts/replay_queued_intake.py --db "$RUNNER_TEMP/poincare.sqlite" --artifact _out/poincare-proof-endpoints-artifact --descriptor producer/sources/poincare-proof-endpoints.json --runner producer/runner.json --out _out/poincare-proof-endpoints-replay.json
+          cmp "$RUNNER_TEMP/original-replay.json" _out/poincare-proof-endpoints-replay.json
+          jq -e '.status=="PASS" and .artifact_identity=="311026eae15b4424ad9bab9356691a16d4b29fb0a091aa0be08d40ac0f3bc1d9"' _out/poincare-proof-endpoints-replay.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: poincare-proof-endpoints-repo-index-v1
+          path: _out/
+          if-no-files-found: error
+          retention-days: 7
+
+  consume-poincare-recovery:
+    needs: recover-poincare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: poincare-proof-endpoints-repo-index-v1
+          path: _consumer/download
+      - name: Verify and independently replay recovered artifact
+        env:
+          RECEIPT_WORKFLOW_REF: ${{ github.workflow_ref }}
+          RECEIPT_WORKFLOW_SHA: ${{ github.workflow_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          artifact=_consumer/download/poincare-proof-endpoints-artifact
+          db=_consumer/poincare-proof-endpoints.sqlite
+          python3 -m theseus_repo_search verify-artifact --artifact "$artifact"
+          python3 -m theseus_repo_search build-index --artifact "$artifact" --db "$db"
+          python3 scripts/replay_queued_intake.py --db "$db" --artifact "$artifact" --descriptor producer/sources/poincare-proof-endpoints.json --runner producer/runner.json --out _consumer/poincare-proof-endpoints-replay.json
+          cmp _consumer/poincare-proof-endpoints-replay.json _consumer/download/poincare-proof-endpoints-replay.json
+          python3 scripts/write_consumer_receipt.py --artifact "$artifact" --db "$db" --replay _consumer/poincare-proof-endpoints-replay.json --source-descriptor producer/sources/poincare-proof-endpoints.json --source-descriptor-path producer/sources/poincare-proof-endpoints.json --runner-config producer/runner.json --runner-config-path producer/runner.json --artifact-name poincare-proof-endpoints-repo-index-v1 --repository-head "$GITHUB_SHA" --workflow-run-id "$GITHUB_RUN_ID" --workflow-run-attempt "$GITHUB_RUN_ATTEMPT" --workflow-ref "$RECEIPT_WORKFLOW_REF" --workflow-sha "$RECEIPT_WORKFLOW_SHA" --out _consumer/poincare-proof-endpoints-consumer-receipt.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: poincare-proof-endpoints-repo-index-v1-consumer-receipt
+          path: _consumer/poincare-proof-endpoints-consumer-receipt.json
+          if-no-files-found: error
+          retention-days: 7
