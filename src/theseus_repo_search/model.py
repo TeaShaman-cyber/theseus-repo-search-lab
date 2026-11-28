@@ -2,14 +2,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+from typing import TypedDict
 
-from .json_contract import require_integer, require_string
-
-
-def _require_dict(value: object, field: str) -> dict[str, object]:
-    if not isinstance(value, dict):
-        raise TypeError(f"{field} must be an object")
-    return value
+from .json_contract import require_fields, require_integer, require_string
 
 
 def _require_bool(value: object, field: str) -> bool:
@@ -197,6 +192,71 @@ class ProducerPin:
     tool_hash: str
 
 
+_MANIFEST_FIELDS = {"schema", "source", "producer", "scope", "members", "counts"}
+
+
+class _CommonManifest(TypedDict):
+    producer: ProducerPin
+    scope: ArtifactScope
+    nodes_sha256: str
+    edges_sha256: str
+    sources_sha256: str | None
+    authority_receipt_sha256: str | None
+    nodes_count: int
+    edges_count: int
+
+
+def _string_array(value: object, field: str) -> tuple[str, ...]:
+    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+        raise TypeError(f"{field} must be an array of strings")
+    return tuple(value)
+
+
+def _member_hash(members: dict[str, object], key: str, *, optional: bool = False) -> str | None:
+    field = f"members.{key}"
+    member = require_fields(members[key], field, {"sha256"})
+    if optional:
+        return _require_optional_str(member["sha256"], f"{field}.sha256")
+    return require_string(member["sha256"], f"{field}.sha256")
+
+
+def _common_manifest(data: dict[str, object]) -> _CommonManifest:
+    producer = require_fields(data["producer"], "producer", {"kind", "tool_repo", "tool_commit", "tool_hash"})
+    scope = require_fields(data["scope"], "scope", {"root_modules", "dependency_boundary"},
+                           frozenset({"exclude_source_prefixes"}))
+    members = require_fields(data["members"], "members", {"nodes", "edges", "sources"},
+                             frozenset({"authority_receipt"}))
+    counts = require_fields(data["counts"], "counts", {"nodes", "edges"})
+    nodes_count = require_integer(counts["nodes"], "counts.nodes")
+    edges_count = require_integer(counts["edges"], "counts.edges")
+    if nodes_count < 0 or edges_count < 0:
+        raise ValueError("artifact counts must be non-negative")
+    nodes_hash = _member_hash(members, "nodes")
+    edges_hash = _member_hash(members, "edges")
+    assert nodes_hash is not None
+    assert edges_hash is not None
+    return {
+        "producer": ProducerPin(
+            kind=require_string(producer["kind"], "producer.kind"),
+            tool_repo=require_string(producer["tool_repo"], "producer.tool_repo"),
+            tool_commit=require_string(producer["tool_commit"], "producer.tool_commit"),
+            tool_hash=require_string(producer["tool_hash"], "producer.tool_hash"),
+        ),
+        "scope": ArtifactScope(
+            root_modules=_string_array(scope["root_modules"], "scope.root_modules"),
+            dependency_boundary=require_string(scope["dependency_boundary"], "scope.dependency_boundary"),
+            exclude_source_prefixes=_string_array(scope.get("exclude_source_prefixes", []), "scope.exclude_source_prefixes"),
+        ),
+        "nodes_sha256": nodes_hash,
+        "edges_sha256": edges_hash,
+        "sources_sha256": _member_hash(members, "sources", optional=True),
+        "authority_receipt_sha256": _member_hash(members, "authority_receipt", optional=True)
+        if "authority_receipt" in members else None,
+        "nodes_count": nodes_count,
+        "edges_count": edges_count,
+    }
+
+
 @dataclass(frozen=True)
 class ArtifactManifest:
     schema: str
@@ -263,61 +323,17 @@ class ArtifactManifest:
 
     @classmethod
     def from_dict(cls, data: dict[str, object]) -> ArtifactManifest:
-        source = _require_dict(data["source"], "source")
-        producer = _require_dict(data["producer"], "producer")
-        scope = _require_dict(data["scope"], "scope")
-        members = _require_dict(data["members"], "members")
-        counts = _require_dict(data["counts"], "counts")
-        nodes_member = _require_dict(members["nodes"], "members.nodes")
-        edges_member = _require_dict(members["edges"], "members.edges")
-        sources_member = _require_dict(members["sources"], "members.sources")
-        authority_receipt_member = _require_dict(
-            members.get("authority_receipt", {"sha256": None}),
-            "members.authority_receipt",
-        )
-        roots = scope["root_modules"]
-        if not isinstance(roots, list) or not all(isinstance(item, str) for item in roots):
-            raise TypeError("scope.root_modules must be an array of strings")
-        exclude_prefixes = scope.get("exclude_source_prefixes", [])
-        if not isinstance(exclude_prefixes, list) or not all(isinstance(item, str) for item in exclude_prefixes):
-            raise TypeError("scope.exclude_source_prefixes must be an array of strings")
-        nodes_count = require_integer(counts["nodes"], "counts.nodes")
-        edges_count = require_integer(counts["edges"], "counts.edges")
-        if nodes_count < 0 or edges_count < 0:
-            raise ValueError("artifact counts must be non-negative")
+        require_fields(data, "manifest", _MANIFEST_FIELDS | {"created_from_authoritative_commit"})
+        source = require_fields(data["source"], "source", {"repo", "commit", "subdir"})
         return cls(
             schema=require_string(data["schema"], "schema"),
             source_repo=require_string(source["repo"], "source.repo"),
             source_commit=require_string(source["commit"], "source.commit"),
             source_subdir=require_string(source["subdir"], "source.subdir"),
-            producer=ProducerPin(
-                kind=require_string(producer["kind"], "producer.kind"),
-                tool_repo=require_string(producer["tool_repo"], "producer.tool_repo"),
-                tool_commit=require_string(producer["tool_commit"], "producer.tool_commit"),
-                tool_hash=require_string(producer["tool_hash"], "producer.tool_hash"),
-            ),
-            scope=ArtifactScope(
-                root_modules=tuple(roots),
-                dependency_boundary=require_string(
-                    scope["dependency_boundary"], "scope.dependency_boundary"
-                ),
-                exclude_source_prefixes=tuple(exclude_prefixes),
-            ),
-            nodes_sha256=require_string(nodes_member["sha256"], "members.nodes.sha256"),
-            edges_sha256=require_string(edges_member["sha256"], "members.edges.sha256"),
-            sources_sha256=_require_optional_str(
-                sources_member["sha256"], "members.sources.sha256"
-            ),
-            nodes_count=nodes_count,
-            edges_count=edges_count,
             created_from_authoritative_commit=_require_bool(
-                data["created_from_authoritative_commit"],
-                "created_from_authoritative_commit",
+                data["created_from_authoritative_commit"], "created_from_authoritative_commit",
             ),
-            authority_receipt_sha256=_require_optional_str(
-                authority_receipt_member["sha256"],
-                "members.authority_receipt.sha256",
-            ),
+            **_common_manifest(data),
         )
 
 @dataclass(frozen=True)
@@ -375,67 +391,18 @@ class ArtifactManifestV2:
 
     @classmethod
     def from_dict(cls, data: dict[str, object]) -> ArtifactManifestV2:
-        if "created_from_authoritative_commit" in data:
-            raise TypeError("repo-index.v2 must not use created_from_authoritative_commit")
-        source_data = _require_dict(data["source"], "source")
-        expected_source_keys = {"kind", "url", "sha256", "format", "subdir"}
-        if set(source_data) != expected_source_keys:
-            raise TypeError("repo-index.v2 archive source fields must be explicit and exact")
+        require_fields(data, "manifest", _MANIFEST_FIELDS | {"created_from_authoritative_source"})
+        source_data = require_fields(data["source"], "source", {"kind", "url", "sha256", "format", "subdir"})
         source = source_authority_from_dict(source_data)
         if not isinstance(source, ArchiveAuthority):
             raise TypeError("repo-index.v2 currently requires archive source authority")
-        producer = _require_dict(data["producer"], "producer")
-        scope = _require_dict(data["scope"], "scope")
-        members = _require_dict(data["members"], "members")
-        counts = _require_dict(data["counts"], "counts")
-        nodes_member = _require_dict(members["nodes"], "members.nodes")
-        edges_member = _require_dict(members["edges"], "members.edges")
-        sources_member = _require_dict(members["sources"], "members.sources")
-        authority_receipt_member = _require_dict(
-            members.get("authority_receipt", {"sha256": None}),
-            "members.authority_receipt",
-        )
-        roots = scope["root_modules"]
-        if not isinstance(roots, list) or not all(isinstance(item, str) for item in roots):
-            raise TypeError("scope.root_modules must be an array of strings")
-        exclude_prefixes = scope.get("exclude_source_prefixes", [])
-        if not isinstance(exclude_prefixes, list) or not all(isinstance(item, str) for item in exclude_prefixes):
-            raise TypeError("scope.exclude_source_prefixes must be an array of strings")
-        nodes_count = require_integer(counts["nodes"], "counts.nodes")
-        edges_count = require_integer(counts["edges"], "counts.edges")
-        if nodes_count < 0 or edges_count < 0:
-            raise ValueError("artifact counts must be non-negative")
         return cls(
             schema=require_string(data["schema"], "schema"),
             source_authority=source,
-            producer=ProducerPin(
-                kind=require_string(producer["kind"], "producer.kind"),
-                tool_repo=require_string(producer["tool_repo"], "producer.tool_repo"),
-                tool_commit=require_string(producer["tool_commit"], "producer.tool_commit"),
-                tool_hash=require_string(producer["tool_hash"], "producer.tool_hash"),
-            ),
-            scope=ArtifactScope(
-                root_modules=tuple(roots),
-                dependency_boundary=require_string(
-                    scope["dependency_boundary"], "scope.dependency_boundary"
-                ),
-                exclude_source_prefixes=tuple(exclude_prefixes),
-            ),
-            nodes_sha256=require_string(nodes_member["sha256"], "members.nodes.sha256"),
-            edges_sha256=require_string(edges_member["sha256"], "members.edges.sha256"),
-            sources_sha256=_require_optional_str(
-                sources_member["sha256"], "members.sources.sha256"
-            ),
-            nodes_count=nodes_count,
-            edges_count=edges_count,
             created_from_authoritative_source=_require_bool(
-                data["created_from_authoritative_source"],
-                "created_from_authoritative_source",
+                data["created_from_authoritative_source"], "created_from_authoritative_source",
             ),
-            authority_receipt_sha256=_require_optional_str(
-                authority_receipt_member["sha256"],
-                "members.authority_receipt.sha256",
-            ),
+            **_common_manifest(data),
         )
 
 

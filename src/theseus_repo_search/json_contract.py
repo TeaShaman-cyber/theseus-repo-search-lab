@@ -38,3 +38,15 @@ def require_integer(value: object, field: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         raise TypeError(f"{field} must be an integer")
     return value
+
+
+def require_fields(
+    value: object, field: str, required: set[str], optional: frozenset[str] = frozenset(),
+) -> dict[str, object]:
+    """Closed object shape; semantics and value types remain separate."""
+    if not isinstance(value, dict):
+        raise TypeError(f"{field} must be an object")
+    keys = set(value)
+    if not required <= keys or not keys <= required | optional:
+        raise ValueError(f"{field} has missing or unexpected fields")
+    return value
