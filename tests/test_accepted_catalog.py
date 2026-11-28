@@ -34,6 +34,7 @@ EXPECTED_SOURCE_IDS = {
     "openai-ten-proofs-metric-codes",
     "openai-ten-proofs-non-sofic",
     "anthropic-3sum-apsp",
+    "anthropic-eth",
     "anthropic-fermats-last-theorem",
     "anthropic-vp-vnp",
     "decreasing-diagrams-complete",
@@ -172,7 +173,7 @@ class AcceptedCatalogTests(unittest.TestCase):
         source_ids = [entry.source_id for entry in catalog.corpora]
         self.assertEqual(set(source_ids), EXPECTED_SOURCE_IDS)
         self.assertEqual(source_ids, sorted(source_ids))
-        self.assertEqual(len(source_ids), 37)
+        self.assertEqual(len(source_ids), 38)
 
 
 if __name__ == "__main__":
