@@ -148,7 +148,7 @@
     "source_hint": "riemannZeta.simple_prop_two_thirds"
   },
   "teorth-pfr": {
-    "declaration": "PFR_conjecture",
+    "declaration": "PFR.Main.PFR_conjecture",
     "path": "PFR/Main.lean",
     "corpus_class": "PROOF_CORPUS",
     "issue": 241

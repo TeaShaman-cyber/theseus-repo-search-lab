@@ -1,8 +1,7 @@
 name: PFR bounded corpus producer and consumer
 
 on:
-  push:
-    branches: [corpus/pfr-241]
+  workflow_dispatch:
 
 permissions:
   contents: read
