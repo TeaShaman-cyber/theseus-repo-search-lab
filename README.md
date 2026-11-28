@@ -59,6 +59,10 @@ and historical decisions, not the enduring product definition.
 
 The canonical local gate is `./tools/dev/check`; run it for every implementation commit.
 
+The [advisory CRAP report](qa/crap/README.md) measures per-function change risk
+from native tests on PRs. Use it with mutation and integration evidence to
+prioritize debt; scores do not gate acceptance.
+
 Hosted acceptance is phase-specific rather than one mandatory producer+consumer run for every change.
 
 - **Producer-affecting changes** — source revision/descriptor, extractor/toolchain pins, normalization contract, or another producer-fingerprint input require the heavy `lean-source-producer-smoke.yml` path. The exact producer artifact is accepted on a hosted runner and may then be promoted to an immutable accepted-artifact release.
