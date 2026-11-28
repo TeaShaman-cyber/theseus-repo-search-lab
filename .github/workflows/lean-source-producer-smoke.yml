@@ -16,6 +16,77 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  recover-poincare:
+    if: ${{ inputs.recover_poincare && github.ref == 'refs/heads/corpus/poincare-recovery-102' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify exact prior checkpoint and rebuild licensed lexical projection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15278490448" | jq -e '
+            .id == 15278490448 and .name == "poincare-proof-endpoints-repo-index-v1"
+            and .expired == false and .workflow_run.id == 46181993483
+            and .workflow_run.head_sha == "2a8f060ff269e7c7eed061d9c721b50098cf1e57"
+            and .digest == "sha256:d0e944e405ffdfc058dcf21763c587bb29b3986ae40cbe1c69d89531c903ef6b"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15278490448/zip" > "$RUNNER_TEMP/poincare.zip"
+          echo "d0e944e405ffdfc058dcf21763c587bb29b3986ae40cbe1c69d89531c903ef6b  $RUNNER_TEMP/poincare.zip" | sha256sum --check
+          mkdir -p _out "$RUNNER_TEMP/prior"
+          unzip -q "$RUNNER_TEMP/poincare.zip" -d "$RUNNER_TEMP/prior"
+          prior="$RUNNER_TEMP/prior/poincare-proof-endpoints-artifact"
+          new=_out/poincare-proof-endpoints-artifact
+          python3 -m theseus_repo_search verify-artifact --artifact "$prior"
+          python3 scripts/producer_guard.py checkout --repo-url https://github.com/frenzymath/PoincareConjecture.git --commit 62db01af9388dc1d9b56b66d6674f4c09b2318a2 --dest _target/source
+          python3 -m theseus_repo_search build-source-artifact \
+            --source producer/sources/poincare-proof-endpoints.json --source-root _target/source --source-container _target/source \
+            --raw-depgraph "$prior/raw-depgraph.json" --raw-depgraph-receipt "$prior/authority-receipt.json" \
+            --producer-kind lean-dep-viz --producer-tool-repo cameronfreer/LeanDepViz \
+            --producer-tool-commit 7859d91f89b37c9193d9a09709a58be6d98f94d6 \
+            --producer-tool-hash 7051af16c579dc425859442bbe7b647eaea78a581ddf685c5951c2b7bf28ceed --out "$new"
+          for f in nodes.jsonl edges.jsonl raw-depgraph.json authority-receipt.json; do cmp "$prior/$f" "$new/$f"; done
+          python3 - "$prior" "$new" <<'PY_PARITY'
+          import collections, json, pathlib, sys
+          prior, new = map(pathlib.Path, sys.argv[1:])
+          removed = collections.Counter()
+          count = 0
+          with (prior / "sources.jsonl").open("rb") as old, (new / "sources.jsonl").open("rb") as fresh:
+              for line in old:
+                  path = json.loads(line)["source_path"]
+                  if path.startswith(("Comparator/", "PoincareConjecture/")):
+                      removed[path] += 1
+                  else:
+                      if not line == fresh.readline():
+                          raise SystemExit("retained lexical bytes differ")
+                      count += 1
+              if fresh.read(1):
+                  raise SystemExit("unexpected new lexical rows")
+          if count != 84759 or removed != {"Comparator/Solution.lean": 2, "PoincareConjecture/Proofs/Main.lean": 2, "PoincareConjecture/Statement.lean": 3}:
+              raise SystemExit(f"unexpected exclusion inventory: {count}, {removed}")
+          print(f"Exact graph parity; retained {count}; excluded {dict(removed)}")
+          PY_PARITY
+          python3 -m theseus_repo_search verify-artifact --artifact "$new"
+          python3 -m theseus_repo_search build-index --artifact "$new" --db "$RUNNER_TEMP/poincare.sqlite"
+          python3 scripts/replay_queued_intake.py --db "$RUNNER_TEMP/poincare.sqlite" --artifact "$new" --descriptor producer/sources/poincare-proof-endpoints.json --runner producer/runner.json --out _out/poincare-proof-endpoints-replay.json
+          jq -e '.status=="PASS" and .artifact_identity!="311026eae15b4424ad9bab9356691a16d4b29fb0a091aa0be08d40ac0f3bc1d9"' _out/poincare-proof-endpoints-replay.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: poincare-proof-endpoints-repo-index-v1
+          path: _out/
+          if-no-files-found: error
+          retention-days: 7
+
+
   produce-and-replay:
     if: ${{ !inputs.recover_poincare }}
     runs-on: ubuntu-latest
@@ -560,47 +631,6 @@ jobs:
           name: ${{ matrix.artifact_name }}-research-smoke-receipt
           path: _smoke/*-research-smoke-receipt.json
           if-no-files-found: error
-
-  recover-poincare:
-    if: ${{ inputs.recover_poincare && github.ref == 'refs/heads/corpus/poincare-recovery-102' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      actions: read
-    env:
-      PYTHONPATH: ${{ github.workspace }}/src
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Verify and recover exact prior checkpoint
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15277628661" | jq -e '
-            .id == 15277628661 and .name == "poincare-proof-endpoints-repo-index-v1"
-            and .expired == false and .workflow_run.id == 46177440705
-            and .workflow_run.head_sha == "8bf5ca675c45a8eaf2307681b8e3fcc7f0c970b7"
-            and .digest == "sha256:77f4d3647b526ed98fbf7244bd4a41a0ca2a367b7f824eb47adcd66691c38387"'
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15277628661/zip" > "$RUNNER_TEMP/poincare.zip"
-          echo "77f4d3647b526ed98fbf7244bd4a41a0ca2a367b7f824eb47adcd66691c38387  $RUNNER_TEMP/poincare.zip" | sha256sum --check
-          mkdir -p _out
-          unzip -q "$RUNNER_TEMP/poincare.zip" -d _out
-          cp _out/poincare-proof-endpoints-replay.json "$RUNNER_TEMP/original-replay.json"
-          python3 -m theseus_repo_search verify-artifact --artifact _out/poincare-proof-endpoints-artifact
-          python3 -m theseus_repo_search build-index --artifact _out/poincare-proof-endpoints-artifact --db "$RUNNER_TEMP/poincare.sqlite"
-          python3 scripts/replay_queued_intake.py --db "$RUNNER_TEMP/poincare.sqlite" --artifact _out/poincare-proof-endpoints-artifact --descriptor producer/sources/poincare-proof-endpoints.json --runner producer/runner.json --out _out/poincare-proof-endpoints-replay.json
-          cmp "$RUNNER_TEMP/original-replay.json" _out/poincare-proof-endpoints-replay.json
-          jq -e '.status=="PASS" and .artifact_identity=="311026eae15b4424ad9bab9356691a16d4b29fb0a091aa0be08d40ac0f3bc1d9"' _out/poincare-proof-endpoints-replay.json
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: poincare-proof-endpoints-repo-index-v1
-          path: _out/
-          if-no-files-found: error
-          retention-days: 7
 
   consume-poincare-recovery:
     needs: recover-poincare
