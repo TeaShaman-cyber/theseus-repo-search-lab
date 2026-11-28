@@ -737,8 +737,6 @@ def load_artifact(
     if module_source_paths is not None:
         if set(module_source_paths) != {node.module for node in nodes}:
             raise _integrity("module path receipt does not cover exact graph modules")
-        if not set(module_source_paths.values()) <= {chunk.source_path for chunk in sources}:
-            raise _integrity("module path receipt lacks source chunks")
         # Rebind from unbound nodes; existing locations are never accepted as input.
         unbound = [replace(node, source_path=None, source_start_line=None, source_end_line=None)
                    for node in nodes]

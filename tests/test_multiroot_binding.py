@@ -175,3 +175,16 @@ class MultiRootBindingTests(unittest.TestCase):
             build_projection(p / "artifact", full)
             self.assertEqual(search(full, self.node.full_name)[0].source_path, self.path)
             self.assertEqual(search(full, "theorem trivial")[0].declaration_id, self.node.id)
+
+    def test_mapped_module_without_lexical_chunks_retains_unbound_graph(self):
+        from theseus_repo_search.projection import build_projection
+        from theseus_repo_search.retrieval import search
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            self.write(p / "artifact", node=self.node, chunks=[])
+            self.assertEqual(load_artifact(p / "artifact")[1], [self.node])
+            build_projection(p / "artifact", p / "full.sqlite")
+            hit = search(p / "full.sqlite", self.node.full_name)[0]
+            self.assertEqual(hit.declaration_id, self.node.id)
+            self.assertIsNone(hit.source_path)
+            self.assertIsNone(hit.text)
