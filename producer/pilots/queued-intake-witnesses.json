@@ -146,5 +146,11 @@
     "corpus_class": "STATEMENT_CORPUS",
     "issue": 35,
     "source_hint": "riemannZeta.simple_prop_two_thirds"
+  },
+  "anthropic-3sum-apsp": {
+    "declaration": "ThreeSumApsp.endStatement_theorem_22_MinPlus",
+    "path": "ThreeSumApsp/Statements/EndStatement.lean",
+    "corpus_class": "PROOF_CORPUS",
+    "issue": 244
   }
 }

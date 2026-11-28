@@ -1,0 +1,16 @@
+{
+  "schema": "theseus.lean-git-source.v2",
+  "source_id": "anthropic-3sum-apsp",
+  "source_repo": "anthropics/formal-math",
+  "source_commit": "e1a4e6508154ea59f030480661590a9fe3018011",
+  "source_subdir": "3sum-apsp",
+  "root_modules": [
+    "ThreeSumApsp",
+    "EndStatement",
+    "PaperStatements"
+  ],
+  "build_target": "ThreeSumApsp",
+  "exclude_source_prefixes": [
+    "scripts/"
+  ]
+}
