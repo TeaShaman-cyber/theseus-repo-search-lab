@@ -126,9 +126,14 @@ jobs:
           tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP/elan"
           "$RUNNER_TEMP/elan/elan-init" -y --no-modify-path --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          url="https://raw.githubusercontent.com/${EXTRACTOR_REPO}/${EXTRACTOR_COMMIT}/LeanDepViz/Main.lean"
+          # This runner pins a generated extractor, not a raw Main.lean at the adapter commit.
           curl --fail --location --proto "=https" --tlsv1.2 \
-            --output "$RUNNER_TEMP/LeanDepVizMain.lean" "$url"
+            --output "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" \
+            "https://raw.githubusercontent.com/cameronfreer/LeanDepViz/7859d91f89b37c9193d9a09709a58be6d98f94d6/LeanDepViz/Main.lean"
+          echo "e58b75e1e039b9002f73f98e88890a2c031c30ec6e1ac381f6fef9f56df01dce  scripts/adapt_leandepviz_lean436.py" | sha256sum --check
+          python3 scripts/adapt_leandepviz_lean436.py \
+            --input "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" \
+            --output "$RUNNER_TEMP/LeanDepVizMain.lean"
           echo "${EXTRACTOR_MAIN_SHA256}  $RUNNER_TEMP/LeanDepVizMain.lean" | sha256sum --check
 
       # Cache compressed Mathlib downloads, not the multi-GiB source/build trees.
