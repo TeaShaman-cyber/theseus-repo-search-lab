@@ -5,11 +5,13 @@ import os
 import shutil
 import tempfile
 from collections.abc import Iterable, Sequence
+from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
 
 from .errors import RepoSearchError
 from .json_contract import require_integer, require_string, strict_json_loads
+from .lake_module_paths import MODULE_PATH_RECEIPT_SCHEMA, validate_module_source_paths
 from .model import (
     ArchiveAuthority,
     ArtifactManifest,
@@ -26,6 +28,7 @@ from .normalize import normalize_leandepviz
 from .sharding import validate_shard_receipt_entries
 from .sources import (
     bind_manifest_backed_node_sources,
+    bind_node_sources,
     filter_manifest_backed_edges,
     lean_module_source_path,
 )
@@ -473,6 +476,10 @@ def _validate_authority_receipt_bytes(data: bytes, manifest: ArtifactManifestAny
             if set(receipt) != {"schema", "source", "scope", "producer", "observed", "raw_depgraph", "shards"}:
                 raise ValueError("sharded receipt has unexpected fields")
             validate_shard_receipt_entries(receipt["shards"])
+        elif schema == MODULE_PATH_RECEIPT_SCHEMA:
+            if set(receipt) != {"schema", "source", "scope", "producer", "observed", "raw_depgraph", "module_source_paths"}:
+                raise ValueError("module path receipt has unexpected fields")
+            validate_module_source_paths(receipt["module_source_paths"])
         elif schema != "theseus.raw-depgraph-receipt.v2":
             raise ValueError("unsupported schema")
         if not all(isinstance(x, dict) for x in (source, scope, producer, observed, raw)):
@@ -643,6 +650,7 @@ def load_artifact(
 
     authority_receipt_path = path / "authority-receipt.json"
     receipt_raw_sha: str | None = None
+    module_source_paths: dict[str, str] | None = None
     if manifest.authority_receipt_sha256 is None:
         if authority_receipt_path.exists():
             raise _integrity("authority-receipt.json present but manifest marks it absent")
@@ -655,6 +663,11 @@ def load_artifact(
         if actual_receipt_hash != manifest.authority_receipt_sha256:
             raise _integrity("hash mismatch for authority-receipt.json")
         receipt_raw_sha = _validate_authority_receipt_bytes(authority_receipt_bytes, manifest)
+        receipt = strict_json_loads(authority_receipt_bytes.decode("utf-8"))
+        if isinstance(receipt, dict) and receipt.get("schema") == MODULE_PATH_RECEIPT_SCHEMA:
+            if not manifest.created_from_authoritative_source or manifest.producer.kind == "lexical_only":
+                raise _integrity("module path receipt requires authoritative exact artifact")
+            module_source_paths = validate_module_source_paths(receipt["module_source_paths"])
         try:
             raw_depgraph_bytes = raw_depgraph_path.read_bytes()
         except OSError as exc:
@@ -721,6 +734,17 @@ def load_artifact(
         if _sha256(chunk.text.encode("utf-8")) != chunk.content_sha256:
             raise _integrity(f"source chunk content hash mismatch: {chunk.id}")
 
+    if module_source_paths is not None:
+        if set(module_source_paths) != {node.module for node in nodes}:
+            raise _integrity("module path receipt does not cover exact graph modules")
+        if not set(module_source_paths.values()) <= {chunk.source_path for chunk in sources}:
+            raise _integrity("module path receipt lacks source chunks")
+        # Rebind from unbound nodes; existing locations are never accepted as input.
+        unbound = [replace(node, source_path=None, source_start_line=None, source_end_line=None)
+                   for node in nodes]
+        if bind_node_sources(unbound, sources, module_source_paths=module_source_paths) != nodes:
+            raise _integrity("module path receipt source binding mismatch")
+
     source_binding_counts: dict[tuple[str, int, int, str], int] = {}
     for chunk in sources:
         if chunk.declaration_hint is None:
@@ -752,7 +776,10 @@ def load_artifact(
                 raise _integrity(f"partial node source location: {node.id}")
             if source_start_line < 1 or source_end_line < source_start_line:
                 raise _integrity(f"invalid node source range: {node.id}")
-            expected_source_path = lean_module_source_path(node.module)
+            expected_source_path = (
+                lean_module_source_path(node.module) if module_source_paths is None
+                else module_source_paths[node.module]
+            )
             if source_path != expected_source_path:
                 raise _integrity(f"node source location mismatch: {node.id}")
             if sources and not (

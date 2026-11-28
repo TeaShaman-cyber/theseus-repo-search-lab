@@ -25,6 +25,7 @@ from .artifact import (
     write_artifact,
 )
 from .errors import RepoSearchError
+from .lake_module_paths import MODULE_PATH_RECEIPT_SCHEMA, validate_module_source_paths
 from .graph import GraphResult, dependencies, reverse_dependencies
 from .graph import path as graph_path
 from .kusto_query import KustoClient, expand_search_hits, federated_reach, reach
@@ -239,7 +240,7 @@ def _verify_raw_depgraph_receipt(
     producer_tool_repo: str,
     producer_tool_commit: str,
     producer_tool_hash: str,
-) -> None:
+) -> dict[str, str] | None:
     try:
         receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
         raw_hash = sha256(raw_depgraph_path.read_bytes()).hexdigest()
@@ -290,7 +291,12 @@ def _verify_raw_depgraph_receipt(
                 "BLOCKED_SOURCE_MISMATCH",
                 "raw dependency graph receipt does not match source, producer, scope, or graph hash",
             )
-        return
+        return None
+
+    if schema == MODULE_PATH_RECEIPT_SCHEMA:
+        if set(authority_receipt) != {"schema", *common, "module_source_paths"} or any(authority_receipt.get(k) != v for k, v in common.items()):
+            raise RepoSearchError("BLOCKED_SOURCE_MISMATCH", "module path receipt does not match source, producer, scope, or graph hash")
+        return validate_module_source_paths(authority_receipt["module_source_paths"])
 
     if schema != "theseus.raw-depgraph-receipt.v4":
         raise RepoSearchError(
@@ -313,6 +319,7 @@ def _verify_raw_depgraph_receipt(
         validate_shard_receipt_entries(authority_receipt.get("shards"))
     except ValueError as exc:
         raise RepoSearchError("BLOCKED_SOURCE_BINDING", str(exc)) from exc
+    return None
 
 
 def _verify_archive_raw_depgraph_receipt_bytes(
@@ -550,6 +557,7 @@ def _load_raw_depgraph(path: Path) -> dict[str, object]:
 
 
 def _cmd_build_artifact(args: argparse.Namespace) -> int:
+    module_source_paths: dict[str, str] | None = None
     if args.authoritative_readback:
         _verify_authoritative_source(
             args.source_root,
@@ -564,7 +572,7 @@ def _cmd_build_artifact(args: argparse.Namespace) -> int:
             )
     root_modules = tuple(args.root_module)
     if args.authoritative_readback and not args.lexical_only:
-        _verify_raw_depgraph_receipt(
+        module_source_paths = _verify_raw_depgraph_receipt(
             args.raw_depgraph_receipt,
             args.raw_depgraph,
             source_repo=args.source_repo,
@@ -598,8 +606,10 @@ def _cmd_build_artifact(args: argparse.Namespace) -> int:
         tracked_only=args.authoritative_readback,
         exclude_prefixes=tuple(args.exclude_source_prefix),
     )
+    if module_source_paths is not None and set(module_source_paths) != {n.module for n in nodes}:
+        raise RepoSearchError("BLOCKED_SOURCE_BINDING", "module path receipt does not cover exact graph modules")
     if nodes:
-        nodes = bind_node_sources(nodes, sources)
+        nodes = bind_node_sources(nodes, sources, module_source_paths=module_source_paths)
     authority_receipt = None
     raw_depgraph_bytes = None
     if args.authoritative_readback and not args.lexical_only:

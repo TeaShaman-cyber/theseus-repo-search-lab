@@ -41,6 +41,20 @@ jobs:
           print("NATIVE_QUERY_PATHS_PASS", paths)
           PYMAP
           test ! -e .lake/build/lib/lean/Solution.olean
+          PYTHONPATH="$GITHUB_WORKSPACE/src" python3 - <<'PY_RESOLVER'
+          from pathlib import Path
+          import json
+          import os
+          from theseus_repo_search.lake_module_paths import resolve_lake_module_paths
+          paths = resolve_lake_module_paths(Path.cwd(), ("CountedRoute.Main", "Wrap.Main", "Solution"))
+          assert paths == {
+              "CountedRoute.Main": "proof/maintheorem/CountedRoute/Main.lean",
+              "Wrap.Main": "proof/machines/Wrap/Main.lean",
+              "Solution": "Solution.lean",
+          }
+          (Path(os.environ["RUNNER_TEMP"]) / "evidence" / "validated-map.json").write_text(json.dumps(paths, sort_keys=True) + "\n")
+          PY_RESOLVER
+          test ! -e .lake/build/lib/lean/Solution.olean
           lake -v build 2>&1 | tee "$RUNNER_TEMP/evidence/build.log"
           lake env lean --deps Solution.lean | tee "$RUNNER_TEMP/evidence/deps.log"
           grep -F 'proof/maintheorem/CountedRoute/Main.lean' "$RUNNER_TEMP/evidence/build.log"

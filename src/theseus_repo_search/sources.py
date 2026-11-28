@@ -688,7 +688,10 @@ def lean_module_source_path(module: str) -> str:
     return "".join(parts) + ".lean"
 
 
-def bind_node_sources(nodes: list[Node], sources: list[SourceChunk]) -> list[Node]:
+def bind_node_sources(
+    nodes: list[Node], sources: list[SourceChunk], *,
+    module_source_paths: dict[str, str] | None = None,
+) -> list[Node]:
     by_path_and_name: dict[tuple[str, str], list[SourceChunk]] = {}
     for chunk in sources:
         if chunk.declaration_hint is None:
@@ -703,7 +706,10 @@ def bind_node_sources(nodes: list[Node], sources: list[SourceChunk]) -> list[Nod
         if node.source_path is not None:
             bound.append(node)
             continue
-        expected_path = lean_module_source_path(node.module)
+        expected_path = (
+            lean_module_source_path(node.module) if module_source_paths is None
+            else module_source_paths[node.module]
+        )
         hints = {node.name, node.full_name}
         matches = [chunk for hint in sorted(hints)
                    for chunk in by_path_and_name.get((expected_path, hint), [])]
