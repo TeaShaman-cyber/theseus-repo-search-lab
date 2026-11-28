@@ -52,6 +52,11 @@ not a replacement for that scope.
   discovery, `reach/reach-all` for known roots, `context` for source evidence,
   `search` for text only. Do not rely on remembering database names; inspect
   returned coverage and evidence boundaries.
+- **Readable control flow:** prefer a linear flow, early returns and guard
+  clauses when they reduce nesting and cognitive load. Use `else` when it
+  expresses mutually exclusive alternatives more clearly. Preserve behavior;
+  do not remove syntax or split functions merely to improve CRAP or complexity
+  scores. Treat metrics as diagnostic evidence, not design targets.
 - **Verify:** use the repository's `./tools/dev/check` first. For search-runtime
   changes, also exercise real cold/warm corpus queries and report absent or
   unavailable corpora explicitly; green unit tests alone do not prove usability.
