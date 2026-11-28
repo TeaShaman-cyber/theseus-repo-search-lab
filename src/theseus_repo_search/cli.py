@@ -28,7 +28,6 @@ from .errors import RepoSearchError
 from .graph import GraphResult, dependencies, reverse_dependencies
 from .graph import path as graph_path
 from .kusto_query import KustoClient, expand_search_hits, federated_reach, reach
-from .lake_module_paths import MODULE_PATH_RECEIPT_SCHEMA, validate_module_source_paths
 from .local_graph_cache import prepare_catalog_graph
 from .model import (
     ArchiveAuthority,
@@ -54,10 +53,10 @@ from .query_capabilities import (
     query_capabilities,
     query_startup,
 )
+from .raw_receipt import ReceiptMismatch, verify_graph_receipt
 from .retrieval import SearchHit
 from .retrieval import context as build_context
 from .retrieval import search as search_repo
-from .sharding import validate_shard_receipt_entries
 from .sources import (
     bind_manifest_backed_node_sources,
     bind_node_sources,
@@ -242,84 +241,17 @@ def _verify_raw_depgraph_receipt(
     producer_tool_hash: str,
 ) -> dict[str, str] | None:
     try:
-        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
-        raw_hash = sha256(raw_depgraph_path.read_bytes()).hexdigest()
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        raise RepoSearchError(
-            "BLOCKED_SOURCE_BINDING",
-            f"invalid raw dependency graph receipt: {exc}",
-        ) from exc
-    if not isinstance(receipt, dict):
-        raise RepoSearchError(
-            "BLOCKED_SOURCE_BINDING",
-            "invalid raw dependency graph receipt: root must be an object",
-        )
-    observed = receipt.get("observed")
-    if (
-        not isinstance(observed, dict)
-        or set(observed) != {"lean_toolchain"}
-        or not isinstance(observed.get("lean_toolchain"), str)
-        or not observed["lean_toolchain"].strip()
-    ):
-        raise RepoSearchError(
-            "BLOCKED_SOURCE_BINDING",
-            "raw dependency graph receipt must contain exactly one non-empty observed.lean_toolchain field",
-        )
-
-    authority_receipt = dict(receipt)
-    authority_receipt.pop("observed")
-    common = {
-        "source": {
-            "repo": source_repo,
-            "commit": source_commit,
-            "subdir": source_subdir,
-        },
-        "scope": {"root_modules": list(root_modules)},
-        "producer": {
-            "kind": producer_kind,
-            "tool_repo": producer_tool_repo,
-            "tool_commit": producer_tool_commit,
-            "tool_hash": producer_tool_hash,
-        },
-        "raw_depgraph": {"sha256": raw_hash},
-    }
-    schema = authority_receipt.get("schema")
-    if schema == "theseus.raw-depgraph-receipt.v2":
-        expected = {"schema": schema, **common}
-        if authority_receipt != expected:
-            raise RepoSearchError(
-                "BLOCKED_SOURCE_MISMATCH",
-                "raw dependency graph receipt does not match source, producer, scope, or graph hash",
-            )
-        return None
-
-    if schema == MODULE_PATH_RECEIPT_SCHEMA:
-        if set(authority_receipt) != {"schema", *common, "module_source_paths"} or any(authority_receipt.get(k) != v for k, v in common.items()):
-            raise RepoSearchError("BLOCKED_SOURCE_MISMATCH", "module path receipt does not match source, producer, scope, or graph hash")
-        return validate_module_source_paths(authority_receipt["module_source_paths"])
-
-    if schema != "theseus.raw-depgraph-receipt.v4":
-        raise RepoSearchError(
-            "BLOCKED_SOURCE_MISMATCH",
-            "raw dependency graph receipt does not match source, producer, scope, or graph hash",
-        )
-    if set(authority_receipt) != {"schema", *common, "shards"}:
-        raise RepoSearchError(
-            "BLOCKED_SOURCE_BINDING",
-            "sharded raw dependency graph receipt has unexpected fields",
-        )
-    for key, value in common.items():
-        if authority_receipt.get(key) != value:
-            raise RepoSearchError(
-                "BLOCKED_SOURCE_MISMATCH",
-                "raw dependency graph receipt does not match source, producer, scope, or graph hash",
-            )
-
-    try:
-        validate_shard_receipt_entries(authority_receipt.get("shards"))
-    except ValueError as exc:
-        raise RepoSearchError("BLOCKED_SOURCE_BINDING", str(exc)) from exc
-    return None
+        return verify_graph_receipt(
+            receipt_path.read_bytes(),
+            source={"repo": source_repo, "commit": source_commit, "subdir": source_subdir},
+            root_modules=root_modules,
+            producer=ProducerPin(producer_kind, producer_tool_repo, producer_tool_commit, producer_tool_hash),
+            raw_sha256=sha256(raw_depgraph_path.read_bytes()).hexdigest(),
+        ).module_source_paths
+    except ReceiptMismatch as exc:
+        raise RepoSearchError("BLOCKED_SOURCE_MISMATCH", f"raw dependency graph receipt: {exc}") from exc
+    except (OSError, UnicodeError, ValueError, TypeError, RecursionError) as exc:
+        raise RepoSearchError("BLOCKED_SOURCE_BINDING", f"raw dependency graph receipt: {exc}") from exc
 
 
 def _verify_archive_raw_depgraph_receipt_bytes(
@@ -335,61 +267,21 @@ def _verify_archive_raw_depgraph_receipt_bytes(
     producer_tool_hash: str,
 ) -> None:
     try:
-        receipt = json.loads(receipt_bytes.decode("utf-8"))
-    except (UnicodeError, json.JSONDecodeError) as exc:
-        raise RepoSearchError(
-            "BLOCKED_SOURCE_BINDING",
-            f"invalid archive raw dependency graph receipt: {exc}",
-        ) from exc
-    raw_hash = sha256(raw_depgraph_bytes).hexdigest()
-    if not isinstance(receipt, dict):
-        raise RepoSearchError(
-            "BLOCKED_SOURCE_BINDING",
-            "invalid archive raw dependency graph receipt: root must be an object",
+        verify_graph_receipt(
+            receipt_bytes,
+            source={"kind": "archive", "url": source.archive_url,
+                    "sha256": source.archive_sha256, "format": source.archive_format,
+                    "subdir": source.source_subdir},
+            root_modules=source.root_modules,
+            producer=ProducerPin(producer_kind, producer_tool_repo, producer_tool_commit, producer_tool_hash),
+            archive=True,
+            materialization={"tree_sha256": tree_sha256, "member_manifest_sha256": member_manifest_sha256},
+            raw_sha256=sha256(raw_depgraph_bytes).hexdigest(),
         )
-    observed = receipt.get("observed")
-    if (
-        not isinstance(observed, dict)
-        or set(observed) != {"lean_toolchain"}
-        or not isinstance(observed.get("lean_toolchain"), str)
-        or not observed["lean_toolchain"].strip()
-    ):
-        raise RepoSearchError(
-            "BLOCKED_SOURCE_BINDING",
-            "archive raw dependency graph receipt must contain exactly one "
-            "non-empty observed.lean_toolchain field",
-        )
-
-    authority_receipt = dict(receipt)
-    authority_receipt.pop("observed")
-    expected = {
-        "schema": "theseus.raw-depgraph-receipt.v3",
-        "source": {
-            "kind": "archive",
-            "url": source.archive_url,
-            "sha256": source.archive_sha256,
-            "format": source.archive_format,
-            "subdir": source.source_subdir,
-        },
-        "materialization": {
-            "tree_sha256": tree_sha256,
-            "member_manifest_sha256": member_manifest_sha256,
-        },
-        "scope": {"root_modules": list(source.root_modules)},
-        "producer": {
-            "kind": producer_kind,
-            "tool_repo": producer_tool_repo,
-            "tool_commit": producer_tool_commit,
-            "tool_hash": producer_tool_hash,
-        },
-        "raw_depgraph": {"sha256": raw_hash},
-    }
-    if authority_receipt != expected:
-        raise RepoSearchError(
-            "BLOCKED_SOURCE_MISMATCH",
-            "archive raw dependency graph receipt does not match source, "
-            "materialization, producer, scope, or graph hash",
-        )
+    except ReceiptMismatch as exc:
+        raise RepoSearchError("BLOCKED_SOURCE_MISMATCH", f"raw dependency graph receipt: {exc}") from exc
+    except (UnicodeError, ValueError, TypeError, RecursionError) as exc:
+        raise RepoSearchError("BLOCKED_SOURCE_BINDING", f"raw dependency graph receipt: {exc}") from exc
 
 
 def _verify_archive_raw_depgraph_receipt(

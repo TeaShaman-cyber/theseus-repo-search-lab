@@ -74,3 +74,47 @@ class TursoReadSearchTests(unittest.TestCase):
             c.query_rows("db.example", "token", "SELECT ?, ?", ("a'b", 4))
         stmt = c._json_request.call_args.kwargs["payload"]["requests"][0]["stmt"]
         self.assertEqual(stmt["args"], [{"type":"text","value":"a'b"},{"type":"integer","value":"4"}])
+
+    def test_search_crosses_real_hrana_parameter_encoder(self):
+        from theseus_repo_search.retrieval import search_connection
+        from theseus_repo_search.turso_materializer import TursoHttpClient
+
+        with tempfile.TemporaryDirectory() as d:
+            db, _ = test_retrieval.RetrievalTests().build_db(Path(d))
+            client = TursoHttpClient(organization="example")
+            with sqlite3.connect(db) as local:
+                def fake_http(_method, _url, *, payload, **_kwargs):
+                    stmt = payload["requests"][0]["stmt"]
+                    args = tuple(int(a["value"]) if a["type"] == "integer" else a["value"]
+                                 for a in stmt["args"])
+                    cursor = local.execute(stmt["sql"], args)
+
+                    def cell(value):
+                        if value is None:
+                            return {"type": "null"}
+                        if isinstance(value, int):
+                            return {"type": "integer", "value": str(value)}
+                        if isinstance(value, float):
+                            return {"type": "float", "value": value}
+                        return {"type": "text", "value": value}
+
+                    return {"results": [
+                        {"type": "ok", "response": {"type": "execute", "result": {
+                            "cols": [{"name": c[0]} for c in cursor.description],
+                            "rows": [[cell(v) for v in row] for row in cursor.fetchall()],
+                        }}},
+                        {"type": "ok", "response": {"type": "close"}},
+                    ]}
+
+                client._json_request = Mock(side_effect=fake_http)
+                for strict in (False, True):
+                    with self.subTest(strict=strict):
+                        if strict:
+                            local.execute("INSERT INTO meta VALUES (?, ?)",
+                                          ("source_binding_policy", "theseus.raw-depgraph-receipt.v5"))
+                            local.commit()
+                        expected = search_connection(local, "moment", limit=3, mode="evidence")
+                        self.assertTrue(expected)
+                        actual = search_connection(ReadConnection(client, "db.example", "token"),
+                                                   "moment", limit=3, mode="evidence")
+                        self.assertEqual(actual, expected)
