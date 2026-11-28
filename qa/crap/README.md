@@ -1,0 +1,55 @@
+# Advisory change-risk measurement (#246)
+
+CRAP (Change Risk Anti-Patterns), originally by Alberto Savoia and Bob Evans:
+[This Code is CRAP](https://testing.googleblog.com/2011/02/this-code-is-crap.html).
+Score = CC²(1 − T)³ + CC. The original uses basis-path coverage; this report
+is a proxy using LCOV branch opportunities within each function span, falling
+back to line opportunities only when no branches are available. Missing
+opportunities stay UNKNOWN. Nested spans and same-line functions can overlap;
+the pinned parser determines complexity and spans. Do not equate branch/line
+scores or score >30 with defects. Do not split functions to game the metric.
+
+Aligned with theseus-session-search-lab#351, theseus-dreaming-worker#128 and
+theseus-public-observatory#55. Native unittest stays unchanged. Scope: tracked
+Python under src and scripts, excluding tests and archived code; not Lean
+corpora, SQL coverage, live cloud calls, or mutation executions. Subprocess
+coverage is enabled; exact relative source inventory must match. A zero means
+the measured suite did not exercise those opportunities, not that production
+code is unused or untested by separate hosted integration runs.
+
+The advisory workflow runs on PRs and manual dispatch, on exact PR head.
+JSON report, text summary, LCOV, raw coverage JSON and test log retained for
+14 days. Test/tool failures are visible; no mandatory score threshold or
+branch protection change. No runtime dependency or production credentials.
+
+Local reproduction: Python 3.11 in an isolated venv, install
+qa/crap/requirements.txt, clone the crapper analyzer at exact commit
+fdd0c01387e4211c74b23c2cdd11c06d90883838, set CRAPPER_SOURCE to that clean
+checkout. Run sh qa/crap/run.sh with a fresh absolute output directory from
+a clean tracked checkout. Do not reuse an existing coverage directory.
+
+## Initial baseline
+
+Exact source 2d40f45c50d831623653bb6ad1447367753d396a, Python 3.11.18,
+707 native tests PASS, 46 combined coverage fragments. 69 tracked files,
+532 units (337 branch, 185 line, 10 UNKNOWN Protocol stubs), 36 scores >30
+(15 runtime src, 21 scripts). Statement coverage 6601/8650 = 76.31%;
+branch coverage 2018/3084 = 65.43%. Original report SHA256
+3fc66ccfc87a48dff351ed9d7b7749691ed74612eee1b542563b4e5af51c214f.
+Evidence and provenance in #246.
+
+| Function | CC | Branch opportunities covered | CRAP proxy |
+|---|---:|---:|---:|
+| KustoClient.query | 13 | 0/6 | 182 |
+| load_artifact | 89 | 98/112 | 104.47 |
+| _validate_authority_receipt_bytes | 37 | 27/42 | 99.36 |
+| Turso query_rows | 17 | 6/16 | 87.56 |
+| coverage_report | 39 | 34/48 | 76.74 |
+
+Highest script scores: materialize_kusto_graph main (2256) and
+riemann_compressed_cache main (1190), both unexercised by the measured
+suite. Inspect hosted integration evidence separately. First debt slice:
+offline transport error/response contracts for Kusto and Turso; then
+artifact validation complexity. Compare with normalizer mutation backlog
+#66; coverage does not establish assertion quality. Keep the current QA
+and accepted-artifact gates unchanged.
