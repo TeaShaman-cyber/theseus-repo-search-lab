@@ -1,8 +1,7 @@
 name: 3SUM APSP bounded corpus producer and consumer
 
 on:
-  push:
-    branches: [corpus/3sum-244]
+  workflow_dispatch:
 
 permissions:
   contents: read

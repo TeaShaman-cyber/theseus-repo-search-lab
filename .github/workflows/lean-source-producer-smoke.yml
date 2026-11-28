@@ -2,6 +2,11 @@ name: Lean source repository lens producer smoke
 
 on:
   workflow_dispatch:
+    inputs:
+      recover_3sum:
+        description: Recover the exact verified 3SUM APSP checkpoint (issue 244)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -12,6 +17,7 @@ concurrency:
 
 jobs:
   produce-and-replay:
+    if: ${{ !inputs.recover_3sum }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -554,3 +560,79 @@ jobs:
           name: ${{ matrix.artifact_name }}-research-smoke-receipt
           path: _smoke/*-research-smoke-receipt.json
           if-no-files-found: error
+
+  recover-3sum:
+    if: ${{ inputs.recover_3sum && github.ref == 'refs/heads/corpus/3sum-244' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify and recover exact prior checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15271457851" | jq -e '
+            .id == 15271457851 and .name == "anthropic-3sum-apsp-repo-index-v1"
+            and .expired == false and .workflow_run.id == 46164446542
+            and .workflow_run.head_sha == "dd88d8decae830983483c1e3b5eb317f027cfcc1"
+            and .digest == "sha256:9323ec95b98da39aed187e1bc515d6121a2e765d9d2f13d480721d576a623368"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15271457851/zip" > "$RUNNER_TEMP/3sum.zip"
+          echo "9323ec95b98da39aed187e1bc515d6121a2e765d9d2f13d480721d576a623368  $RUNNER_TEMP/3sum.zip" | sha256sum --check
+          mkdir -p _out
+          unzip -q "$RUNNER_TEMP/3sum.zip" -d _out
+          cp _out/anthropic-3sum-apsp-replay.json "$RUNNER_TEMP/original-replay.json"
+          python3 -m theseus_repo_search verify-artifact --artifact _out/anthropic-3sum-apsp-artifact
+          python3 -m theseus_repo_search build-index --artifact _out/anthropic-3sum-apsp-artifact --db "$RUNNER_TEMP/3sum.sqlite"
+          python3 scripts/replay_queued_intake.py --db "$RUNNER_TEMP/3sum.sqlite" --artifact _out/anthropic-3sum-apsp-artifact --descriptor producer/sources/anthropic-3sum-apsp.json --runner producer/runner.json --out _out/anthropic-3sum-apsp-replay.json
+          cmp "$RUNNER_TEMP/original-replay.json" _out/anthropic-3sum-apsp-replay.json
+          jq -e '.status=="PASS" and .artifact_identity=="f87d2fa4dc2e05f6b8b4d84df86022b3ccff6757942954823423120a63df0555"' _out/anthropic-3sum-apsp-replay.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: anthropic-3sum-apsp-repo-index-v1
+          path: _out/
+          if-no-files-found: error
+          retention-days: 7
+
+  consume-3sum-recovery:
+    needs: recover-3sum
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: anthropic-3sum-apsp-repo-index-v1
+          path: _consumer/download
+      - name: Verify and independently replay recovered artifact
+        env:
+          RECEIPT_WORKFLOW_REF: ${{ github.workflow_ref }}
+          RECEIPT_WORKFLOW_SHA: ${{ github.workflow_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          artifact=_consumer/download/anthropic-3sum-apsp-artifact
+          db=_consumer/anthropic-3sum-apsp.sqlite
+          python3 -m theseus_repo_search verify-artifact --artifact "$artifact"
+          python3 -m theseus_repo_search build-index --artifact "$artifact" --db "$db"
+          python3 scripts/replay_queued_intake.py --db "$db" --artifact "$artifact" --descriptor producer/sources/anthropic-3sum-apsp.json --runner producer/runner.json --out _consumer/anthropic-3sum-apsp-replay.json
+          cmp _consumer/anthropic-3sum-apsp-replay.json _consumer/download/anthropic-3sum-apsp-replay.json
+          python3 scripts/write_consumer_receipt.py --artifact "$artifact" --db "$db" --replay _consumer/anthropic-3sum-apsp-replay.json --source-descriptor producer/sources/anthropic-3sum-apsp.json --source-descriptor-path producer/sources/anthropic-3sum-apsp.json --runner-config producer/runner.json --runner-config-path producer/runner.json --artifact-name anthropic-3sum-apsp-repo-index-v1 --repository-head "$GITHUB_SHA" --workflow-run-id "$GITHUB_RUN_ID" --workflow-run-attempt "$GITHUB_RUN_ATTEMPT" --workflow-ref "$RECEIPT_WORKFLOW_REF" --workflow-sha "$RECEIPT_WORKFLOW_SHA" --out _consumer/anthropic-3sum-apsp-consumer-receipt.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: anthropic-3sum-apsp-repo-index-v1-consumer-receipt
+          path: _consumer/anthropic-3sum-apsp-consumer-receipt.json
+          if-no-files-found: error
+          retention-days: 7
