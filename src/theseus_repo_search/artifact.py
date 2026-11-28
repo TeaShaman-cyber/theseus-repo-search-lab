@@ -30,7 +30,7 @@ from .model import (
     SourceChunk,
 )
 from .normalize import normalize_leandepviz
-from .sharding import validate_shard_receipt_entries
+from .raw_receipt import verify_graph_receipt
 from .sources import (
     bind_manifest_backed_node_sources,
     bind_node_sources,
@@ -399,122 +399,25 @@ def _integrity(message: str) -> RepoSearchError:
 
 
 def _validate_authority_receipt_bytes(data: bytes, manifest: ArtifactManifestAny) -> str:
-    try:
-        receipt = strict_json_loads(data.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError) as exc:
-        raise _integrity(f"invalid authority receipt: {exc}") from exc
-    if not isinstance(receipt, dict):
-        raise _integrity("invalid authority receipt: root must be an object")
     if isinstance(manifest, ArtifactManifestV2):
-        try:
-            source = receipt["source"]
-            materialization = receipt["materialization"]
-            scope = receipt["scope"]
-            producer = receipt["producer"]
-            observed = receipt["observed"]
-            raw = receipt["raw_depgraph"]
-            if receipt.get("schema") != "theseus.raw-depgraph-receipt.v3":
-                raise ValueError("unsupported schema")
-            if not all(
-                isinstance(x, dict)
-                for x in (source, materialization, scope, producer, observed, raw)
-            ):
-                raise TypeError("receipt sections must be objects")
-            authority = manifest.source_authority
-            expected_source = {
-                "kind": "archive",
-                "url": authority.url,
-                "sha256": authority.sha256,
-                "format": authority.format,
-                "subdir": authority.subdir,
-            }
-            if source != expected_source:
-                raise ValueError("source mismatch")
-            if scope != {"root_modules": list(manifest.scope.root_modules)}:
-                raise ValueError("scope mismatch")
-            expected_producer = {
-                "kind": manifest.producer.kind,
-                "tool_repo": manifest.producer.tool_repo,
-                "tool_commit": manifest.producer.tool_commit,
-                "tool_hash": manifest.producer.tool_hash,
-            }
-            if producer != expected_producer:
-                raise ValueError("producer mismatch")
-            lean_toolchain = observed.get("lean_toolchain")
-            if (
-                set(observed) != {"lean_toolchain"}
-                or not isinstance(lean_toolchain, str)
-                or not lean_toolchain.strip()
-            ):
-                raise ValueError("invalid observed lean_toolchain")
-            if set(materialization) != {"tree_sha256", "member_manifest_sha256"}:
-                raise ValueError("invalid materialization evidence fields")
-            for label in ("tree_sha256", "member_manifest_sha256"):
-                digest = materialization.get(label)
-                if (
-                    not isinstance(digest, str)
-                    or len(digest) != 64
-                    or any(ch not in "0123456789abcdef" for ch in digest)
-                ):
-                    raise ValueError(f"invalid {label}")
-            raw_sha = raw.get("sha256")
-            if (
-                set(raw) != {"sha256"}
-                or not isinstance(raw_sha, str)
-                or len(raw_sha) != 64
-                or any(ch not in "0123456789abcdef" for ch in raw_sha)
-            ):
-                raise ValueError("invalid raw depgraph hash")
-            return raw_sha
-        except (KeyError, TypeError, ValueError) as exc:
-            raise _integrity(
-                f"authority receipt does not match artifact manifest: {exc}"
-            ) from exc
-    try:
-        source = receipt["source"]
-        scope = receipt["scope"]
-        producer = receipt["producer"]
-        observed = receipt["observed"]
-        raw = receipt["raw_depgraph"]
-        schema = receipt.get("schema")
-        if schema == "theseus.raw-depgraph-receipt.v4":
-            if set(receipt) != {"schema", "source", "scope", "producer", "observed", "raw_depgraph", "shards"}:
-                raise ValueError("sharded receipt has unexpected fields")
-            validate_shard_receipt_entries(receipt["shards"])
-        elif schema == MODULE_PATH_RECEIPT_SCHEMA:
-            if set(receipt) != {"schema", "source", "scope", "producer", "observed", "raw_depgraph", "module_source_paths"}:
-                raise ValueError("module path receipt has unexpected fields")
-            validate_module_source_paths(receipt["module_source_paths"])
-        elif schema != "theseus.raw-depgraph-receipt.v2":
-            raise ValueError("unsupported schema")
-        if not all(isinstance(x, dict) for x in (source, scope, producer, observed, raw)):
-            raise TypeError("receipt sections must be objects")
-        expected_source = {
-            "repo": manifest.source_repo,
-            "commit": manifest.source_commit,
+        authority = manifest.source_authority
+        source: dict[str, object] = {
+            "kind": "archive", "url": authority.url, "sha256": authority.sha256,
+            "format": authority.format, "subdir": authority.subdir,
+        }
+    else:
+        source = {
+            "repo": manifest.source_repo, "commit": manifest.source_commit,
             "subdir": manifest.source_subdir,
         }
-        if source != expected_source:
-            raise ValueError("source mismatch")
-        if scope != {"root_modules": list(manifest.scope.root_modules)}:
-            raise ValueError("scope mismatch")
-        expected_producer = {
-            "kind": manifest.producer.kind,
-            "tool_repo": manifest.producer.tool_repo,
-            "tool_commit": manifest.producer.tool_commit,
-            "tool_hash": manifest.producer.tool_hash,
-        }
-        if producer != expected_producer:
-            raise ValueError("producer mismatch")
-        lean_toolchain = observed.get("lean_toolchain")
-        if set(observed) != {"lean_toolchain"} or not isinstance(lean_toolchain, str) or not lean_toolchain.strip():
-            raise ValueError("invalid observed lean_toolchain")
-        raw_sha = raw.get("sha256")
-        if set(raw) != {"sha256"} or not isinstance(raw_sha, str) or len(raw_sha) != 64 or any(ch not in "0123456789abcdef" for ch in raw_sha):
-            raise ValueError("invalid raw depgraph hash")
-        return raw_sha
-    except (KeyError, TypeError, ValueError) as exc:
+    try:
+        return verify_graph_receipt(
+            data, source=source, root_modules=manifest.scope.root_modules,
+            producer=manifest.producer, archive=isinstance(manifest, ArtifactManifestV2),
+        ).raw_sha256
+    except (KeyError, TypeError, ValueError, UnicodeError, RecursionError, RepoSearchError) as exc:
         raise _integrity(f"authority receipt does not match artifact manifest: {exc}") from exc
+
 
 def _read_jsonl(path: Path) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
