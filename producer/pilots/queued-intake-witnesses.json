@@ -151,6 +151,7 @@
     "declaration": "Query.rewriting_valid",
     "path": "Provenance/QueryRewriting.lean",
     "corpus_class": "PROOF_CORPUS",
-    "issue": 268
+    "issue": 268,
+    "source_hint": "Query.rewriting_valid"
   }
 }
