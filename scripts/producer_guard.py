@@ -33,7 +33,7 @@ else:
     from materialize_archive_source import verify_materialized_archive_members
 
 
-def checkout_exact(repo_url: str, commit: str, dest: Path) -> None:
+def checkout_exact(repo_url: str, commit: str, dest: Path, *, quiet: bool = False) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
     commands = [
         ["git", "init", str(dest)],
@@ -43,8 +43,11 @@ def checkout_exact(repo_url: str, commit: str, dest: Path) -> None:
     ]
     try:
         for command in commands:
-            subprocess.run(command, check=True)
-    except (OSError, subprocess.CalledProcessError) as exc:
+            if quiet:
+                subprocess.run(command, check=True, capture_output=True, timeout=120)
+            else:
+                subprocess.run(command, check=True)
+    except (OSError, subprocess.SubprocessError) as exc:
         raise RepoSearchError(
             "BLOCKED_SOURCE_BINDING",
             f"failed to checkout exact source commit {commit}: {exc}",

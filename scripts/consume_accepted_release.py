@@ -15,6 +15,12 @@ from theseus_repo_search.artifact import (
 )
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.evidence_class import release_replay_evidence
+from theseus_repo_search.model import ArtifactManifest
+
+if __package__:
+    from .git_source_reference import SOURCE_REFERENCE_FORMAT, rehydrate_git_sources
+else:
+    from git_source_reference import SOURCE_REFERENCE_FORMAT, rehydrate_git_sources
 
 RELEASE_RECEIPT_SCHEMA = "theseus.repo-search-accepted-artifact-release-receipt.v1"
 FINGERPRINT_SCHEMA = "theseus.repo-search-accepted-artifact-fingerprint.v1"
@@ -151,7 +157,8 @@ def _verify_and_extract_release(
         raise ValueError("unsupported release receipt schema")
 
     package = _require_section(payload, "package")
-    if package.get("format") != "tar.gz":
+    package_format = package.get("format")
+    if package_format not in ("tar.gz", SOURCE_REFERENCE_FORMAT):
         raise ValueError("unsupported release package format")
     archive_bytes = archive.read_bytes()
     if package.get("sha256") != _sha256(archive_bytes):
@@ -217,6 +224,20 @@ def _verify_and_extract_release(
     replay_evidence = release_replay_evidence(replay_payload)
     if "evidence" in payload and payload["evidence"] != replay_evidence:
         raise ValueError("release receipt evidence disagrees with packaged replay")
+
+    if package_format == SOURCE_REFERENCE_FORMAT:
+        if "artifact/sources.jsonl" in observed:
+            raise ValueError("Git source reference package contains unexpected source member")
+        manifest = ArtifactManifest.from_dict(_load_json_object(manifest_bytes, "artifact manifest"))
+        if artifact_identity(manifest) != artifact_section.get("identity"):
+            raise ValueError("Git source reference identity mismatch")
+        expected_members = {f"artifact/{name}" for name in canonical_artifact_member_names(manifest)}
+        if set(observed) != (expected_members - {"artifact/sources.jsonl"}) | _METADATA_MEMBERS:
+            raise ValueError("Git source reference member set mismatch")
+        source_data = rehydrate_git_sources(manifest, source_descriptor)
+        if _sha256(source_data) != manifest.sources_sha256:
+            raise ValueError("reconstructed source member hash mismatch")
+        observed["artifact/sources.jsonl"] = source_data
 
     dest.mkdir(parents=True, exist_ok=True)
     for name, data in observed.items():
