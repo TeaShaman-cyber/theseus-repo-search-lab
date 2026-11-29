@@ -16,7 +16,7 @@ from .json_contract import (
     require_string,
     strict_json_loads,
 )
-from .lake_module_paths import MODULE_PATH_RECEIPT_SCHEMA, validate_module_source_paths
+from .lake_module_paths import MODULE_PATH_RECEIPT_SCHEMAS, validate_module_source_paths
 from .model import (
     ArchiveAuthority,
     ArtifactManifest,
@@ -575,7 +575,7 @@ def load_artifact(
             raise _integrity("hash mismatch for authority-receipt.json")
         receipt_raw_sha = _validate_authority_receipt_bytes(authority_receipt_bytes, manifest)
         receipt = strict_json_loads(authority_receipt_bytes.decode("utf-8"))
-        if isinstance(receipt, dict) and receipt.get("schema") == MODULE_PATH_RECEIPT_SCHEMA:
+        if isinstance(receipt, dict) and receipt.get("schema") in MODULE_PATH_RECEIPT_SCHEMAS:
             if not manifest.created_from_authoritative_source or manifest.producer.kind == "lexical_only":
                 raise _integrity("module path receipt requires authoritative exact artifact")
             module_source_paths = validate_module_source_paths(receipt["module_source_paths"])

@@ -1,0 +1,13 @@
+{
+  "schema": "theseus.native-shard-plan.v1",
+  "source_descriptor": "producer/sources/clrs-lean.json",
+  "runner_config": "producer/runners/leandepviz-lean436-adapted.json",
+  "groups": [
+    [
+      "CLRSLean.FourthEdition.Chapter_20.Section_20_4_Topological_Sort"
+    ],
+    [
+      "CLRSLean.FourthEdition.Chapter_16.Section_16_4_Dynamic_Tables.Section_16_4_Mutable_Array_Tables"
+    ]
+  ]
+}

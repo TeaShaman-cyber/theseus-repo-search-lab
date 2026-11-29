@@ -4,7 +4,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .json_contract import require_fields, require_string, strict_json_loads
-from .lake_module_paths import MODULE_PATH_RECEIPT_SCHEMA, validate_module_source_paths
+from .lake_module_paths import (
+    MODULE_PATH_RECEIPT_SCHEMAS, NATIVE_SHARD_RECEIPT_SCHEMA, validate_module_source_paths,
+)
 from .model import ProducerPin
 from .sharding import validate_shard_receipt_entries
 
@@ -46,8 +48,10 @@ def verify_graph_receipt(
         extra = {"materialization"}
     elif schema == "theseus.raw-depgraph-receipt.v4":
         extra = {"shards"}
-    elif schema == MODULE_PATH_RECEIPT_SCHEMA:
+    elif schema in MODULE_PATH_RECEIPT_SCHEMAS:
         extra = {"module_source_paths"}
+        if schema == NATIVE_SHARD_RECEIPT_SCHEMA:
+            extra.add("shards")
     elif schema != "theseus.raw-depgraph-receipt.v2":
         raise ReceiptMismatch("unsupported Git receipt schema")
     required = {"schema", "source", "scope", "producer", "observed", "raw_depgraph"} | extra
@@ -75,9 +79,9 @@ def verify_graph_receipt(
             _digest(value, key)
         if materialization is not None and evidence != materialization:
             raise ReceiptMismatch("materialization mismatch")
-    if schema == "theseus.raw-depgraph-receipt.v4":
+    if schema in ("theseus.raw-depgraph-receipt.v4", NATIVE_SHARD_RECEIPT_SCHEMA):
         validate_shard_receipt_entries(receipt["shards"])
     paths = None
-    if schema == MODULE_PATH_RECEIPT_SCHEMA:
+    if schema in MODULE_PATH_RECEIPT_SCHEMAS:
         paths = validate_module_source_paths(receipt["module_source_paths"])
     return GraphReceipt(digest, paths)
