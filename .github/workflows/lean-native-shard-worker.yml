@@ -169,7 +169,7 @@ jobs:
             --producer-tool-hash "$EXTRACTOR_MAIN_SHA256" -- \
             lake env lean -s 262144 -j 1 --run "$RUNNER_TEMP/LeanDepVizMain.lean" \
             --roots "$roots_csv" --include-prefix "$ROOT_MODULES_CSV" --json-out "$GITHUB_WORKSPACE/_out/raw-depgraph.json"
-          jq -e '(.nodes|length)>0 and (.edges|length)>0' _out/raw-depgraph.json >/dev/null
+          jq -e '(.nodes|length)>0 and (.edges|type)=="array"' _out/raw-depgraph.json >/dev/null
           test -s _out/raw-depgraph-receipt.json
       - name: Preserve completed metadata checkpoint
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

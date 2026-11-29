@@ -29,6 +29,10 @@ class Plan:
     runner: RunnerPins
     groups: tuple[tuple[str, ...], ...]
 
+    @property
+    def complete_scope(self) -> bool:
+        return set(self.source.root_modules) <= {root for group in self.groups for root in group}
+
 
 def _config_path(value: object, root: Path, parent: str) -> Path:
     if not isinstance(value, str) or not re.fullmatch(r"producer/" + parent + r"/[a-zA-Z0-9_-]+\.json", value):
@@ -98,7 +102,17 @@ def main() -> int:
             planned_roots=plan.groups,
         )
         (a.out / "raw-depgraph.json").write_bytes(raw)
-        (a.out / "raw-depgraph-receipt.json").write_bytes(receipt)
+        if plan.complete_scope:
+            (a.out / "raw-depgraph-receipt.json").write_bytes(receipt)
+        else:
+            # A partial plan is valuable evidence, but must not be consumable
+            # as an authoritative artifact with the descriptor's broader scope.
+            value = strict_json_loads(receipt.decode())
+            if not isinstance(value, dict):
+                raise TypeError("merged receipt must be an object")
+            value["schema"] = "theseus.native-shard-pilot.v1"
+            value["complete_scope"] = False
+            (a.out / "pilot-receipt.json").write_text(json.dumps(value, sort_keys=True) + "\n")
     return 0
 
 

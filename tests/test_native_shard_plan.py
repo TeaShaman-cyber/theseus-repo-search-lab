@@ -37,6 +37,11 @@ class NativeShardPlanTests(unittest.TestCase):
         self.assertEqual(plan.groups, (("A.One",), ("A.Two", "A.Three")))
         self.assertEqual(plan.source.root_modules, ("A",))
 
+    def test_leaf_plan_is_not_a_complete_descriptor_scope(self):
+        self.assertFalse(self.read().complete_scope)
+        self.plan["groups"] = [["A.One"], ["A"]]
+        self.assertTrue(self.read().complete_scope)
+
     def test_duplicate_empty_or_outside_scope_roots_rejected(self):
         for groups in ([], [[]], [["A.One"], ["A.One"]], [["B.X"]], [["A.X,foo"]], [["A.X\nbar"]]):
             with self.subTest(groups=groups), self.assertRaises(ValueError):

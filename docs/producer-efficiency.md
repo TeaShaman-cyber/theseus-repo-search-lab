@@ -71,6 +71,11 @@ The fresh merge job requires every planned checkpoint, exact producer and
 source pins, equal observed toolchain, and consistent module ownership and
 native paths. Missing or conflicting checkpoints fail closed.
 
+A canonical v6 receipt is emitted only when every descriptor root is
+explicitly covered by a planned import root. Otherwise the output is a
+non-consumable pilot receipt, even if every planned job succeeds. A
+future dependency-closure proof can allow equivalent decompositions;
+without that proof, coverage is deliberately conservative.
 The v6 receipt records the sharded provenance and uses the same native
 source-binding policy as v5; existing v2/v4/v5 artifacts are unchanged.
 This is an extraction/recovery route, not automatic corpus acceptance:
