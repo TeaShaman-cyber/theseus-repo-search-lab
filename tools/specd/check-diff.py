@@ -14,6 +14,10 @@ CLI = ROOT / "tools/specd/node_modules/.bin/specd"
 ARCHIVE = ".specd/archive/"
 PREFIXES = ("src/theseus_repo_search/helper_",)
 EXACT = set()
+HELPER_SPEC = {
+    "src/theseus_repo_search/helper_corpus.py": "default:helper/corpus-awareness",
+    "src/theseus_repo_search/helper_routing.py": "default:helper/evidence-routing",
+}
 
 
 def git(*args):
@@ -224,10 +228,8 @@ def main(base):
             # Unlinked files still need a declared canonical spec and review.
             for path in required & paths:
                 linked = linked_by_path.get(path, set())
-                if path == "src/theseus_repo_search/helper_corpus.py":
-                    linked = linked | {"default:helper/corpus-awareness"}
-                    if "default:helper/corpus-awareness" not in scope:
-                        continue
+                if path in HELPER_SPEC and HELPER_SPEC[path] not in scope:
+                    continue
                 if not linked or linked & scope:
                     covered.add(path)
         missing = required - covered
