@@ -6,3 +6,10 @@ __pycache__/
 # Local verification/consumer projections are reproducible execution state.
 .consumer-*/
 .verify-run-*/
+
+# SpecD development-only generated state
+/tools/specd/node_modules/
+/.specd/config/
+/.specd/cache/
+/.specd/graph/
+/specd.local.yaml

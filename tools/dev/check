@@ -14,6 +14,10 @@ CACHE=${THESEUS_REPO_SEARCH_DEV_CACHE:-/tmp/theseus-repo-search-dev}
 export PYTHONPYCACHEPREFIX="$CACHE/pycache"
 mkdir -p "$PYTHONPYCACHEPREFIX"
 
+printf '%s\n' '== helper SpecD QA =='
+./tools/dev/specd-check
+python3 tools/specd/check-graph.py
+
 printf '%s\n' '== plan guards =='
 python3 - <<'PY_CHECK'
 from pathlib import Path
