@@ -1,0 +1,1680 @@
+{
+  "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+  "catalog_sha256": "46520e15ed5e97636f3730c2ac2e95402b100676b6a026fdba4452bf4e29ff9d",
+  "fingerprint_sha256": "c32a0d6ec6feb995eeced53258ff80925f38515b91a72186433dbe60d23974f0",
+  "plan": {
+    "excluded_raw_declarations": {},
+    "excluded_raw_modules": {},
+    "lexical_boundary": "Tracked Lean files within descriptor scope (scripts/ and tests/ excluded), including lexical-only files beyond elaborated CLRSLean graph. Unbound/generated declarations retain graph evidence but do not imply a source chunk.",
+    "producer_kind": "lean-dep-viz",
+    "purpose": "Algorithm and data-structure invariants, correctness, amortized complexity, reusable formal dependencies for research. Full CLRSLean imported graph; all extracted modules and declarations retained.",
+    "required_modules": [
+      "CLRSLean.FourthEdition.Chapter_16.Section_16_4_Dynamic_Tables.Section_16_4_Mutable_Array_Tables",
+      "CLRSLean.FourthEdition.Chapter_19.Section_19_4_Analysis.InverseAckermann",
+      "CLRSLean.FourthEdition.Chapter_20.Section_20_4_Topological_Sort",
+      "CLRSLean.FourthEdition.Chapter_22.Section_22_3_Dijkstra"
+    ],
+    "witnesses": [
+      {
+        "declaration": "CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+        "direction": "forward",
+        "neighbor": "CLRS.Chapter22.Graph.kahnAux_sound",
+        "source_path": "src/CLRSLean/FourthEdition/Chapter_20/Section_20_4_Topological_Sort.lean"
+      },
+      {
+        "declaration": "CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+        "direction": "forward",
+        "neighbor": "CLRS.Chapter24.WeightedGraph.walkWeight_nonneg",
+        "source_path": "src/CLRSLean/FourthEdition/Chapter_22/Section_22_3_Dijkstra.lean"
+      },
+      {
+        "declaration": "CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+        "direction": "forward",
+        "neighbor": "CLRS.Chapter21.Analysis.Ackermann.root_height_le_inverseAckermann",
+        "source_path": "src/CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis/InverseAckermann.lean"
+      },
+      {
+        "declaration": "CLRS.Chapter17.tableOp_amortized_le_three",
+        "direction": "forward",
+        "neighbor": "CLRS.Chapter17.sharpInsert_amortized_le_three",
+        "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables.lean"
+      }
+    ]
+  },
+  "plan_sha256": "123dc76c04f5925dc63086978fb70f7efd2fa8f98d5ed03866e2c4b8339051ca",
+  "schema": "theseus.corpus-selection-coverage.v1",
+  "source_id": "clrs-lean",
+  "split_evidence": {
+    "graph": {
+      "edges": 393430,
+      "nodes": 43208,
+      "status": "CREATED",
+      "tables": [
+        "my_db.main.rs_split_77173937c9f7a2e3441739a38707c7ec_nodes",
+        "my_db.main.rs_split_77173937c9f7a2e3441739a38707c7ec_edges",
+        "my_db.main.rs_split_77173937c9f7a2e3441739a38707c7ec_meta"
+      ]
+    },
+    "search": {
+      "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+      "database": "repo-search-s-clrs-lean-77173937c9f7a2e3",
+      "database_id": "01a2295a-7501-7c21-b810-4586824d5b92",
+      "split_projection_sha256": "80c4c88ecb5eca8fe41e5fbea9768fb96811e9a1a21e1feb268ac2a54c6bf2b2",
+      "sqlite_bytes": 58724352,
+      "status": "CREATED"
+    },
+    "split": {
+      "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+      "edges": 393430,
+      "files": {
+        "edges.csv": {
+          "bytes": 53835521,
+          "sha256": "764cdc2ab29bcd1bf6d67cb22b7e40d7abff7863aa2d10dd4e996817e9cdfcc2"
+        },
+        "nodes.csv": {
+          "bytes": 3089821,
+          "sha256": "51ec5bdc47d10f622eb6342a8db4e1173b7529ce461750ab67d16da1bd0d5e62"
+        },
+        "search.sqlite": {
+          "bytes": 58724352,
+          "sha256": "a13c263fe7ec12952171ef068ca2efff8ee3582a89ac0fcd60b307704a54f4ef"
+        }
+      },
+      "full_projection_fingerprint": "198f5561784a78be33bce9f3657252e35036c217731a38a6f87a6c98c32e21bb",
+      "nodes": 43208,
+      "profile": "repo-search-split-v1",
+      "search_projection_fingerprint": "153d014107c44e512555546cf690aba043577af96b3f19dd44a1e89c9f3688e5",
+      "sources": 23755
+    }
+  },
+  "witnesses": [
+    {
+      "context": {
+        "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+        "catalog_sha256": "46520e15ed5e97636f3730c2ac2e95402b100676b6a026fdba4452bf4e29ff9d",
+        "chunks": [
+          {
+            "declaration_hint": "topologicalSort_isTopologicalOrder",
+            "declaration_id": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 452,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_20/Section_20_4_Topological_Sort.lean",
+            "source_start_line": 442
+          },
+          {
+            "declaration_hint": "Graph",
+            "declaration_id": "lean:CLRS.Chapter22.Graph",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 43,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_20/Section_20_1_Representing_Graphs.lean",
+            "source_start_line": 30
+          },
+          {
+            "declaration_hint": "IsDAG",
+            "declaration_id": "lean:CLRS.Chapter22.Graph.IsDAG",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 60,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_20/Section_20_4_Topological_Sort.lean",
+            "source_start_line": 58
+          },
+          {
+            "declaration_hint": "indegree",
+            "declaration_id": "lean:CLRS.Chapter22.Graph.indegree",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 68,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_20/Section_20_4_Topological_Sort.lean",
+            "source_start_line": 65
+          },
+          {
+            "declaration_hint": "IsTopologicalOrder",
+            "declaration_id": "lean:CLRS.Chapter22.Graph.IsTopologicalOrder",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 79,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_20/Section_20_4_Topological_Sort.lean",
+            "source_start_line": 69
+          },
+          {
+            "declaration_hint": "topologicalSort",
+            "declaration_id": "lean:CLRS.Chapter22.Graph.topologicalSort",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 105,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_20/Section_20_4_Topological_Sort.lean",
+            "source_start_line": 101
+          },
+          {
+            "declaration_hint": "KahnInvariant",
+            "declaration_id": "lean:CLRS.Chapter22.Graph.KahnInvariant",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 128,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_20/Section_20_4_Topological_Sort.lean",
+            "source_start_line": 106
+          },
+          {
+            "declaration_hint": "kahnInvariant_init",
+            "declaration_id": "lean:CLRS.Chapter22.Graph.kahnInvariant_init",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 210,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_20/Section_20_4_Topological_Sort.lean",
+            "source_start_line": 196
+          },
+          {
+            "declaration_hint": "kahnAux_sound",
+            "declaration_id": "lean:CLRS.Chapter22.Graph.kahnAux_sound",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 441,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_20/Section_20_4_Topological_Sort.lean",
+            "source_start_line": 360
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 1667,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+            "target_id": "lean:CLRS.Chapter22.Graph"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+            "target_id": "lean:CLRS.Chapter22.Graph.IsDAG"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+            "target_id": "lean:CLRS.Chapter22.Graph.IsTopologicalOrder"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+            "target_id": "lean:CLRS.Chapter22.Graph.topologicalSort"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+            "target_id": "lean:CLRS.Chapter22.Graph"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+            "target_id": "lean:CLRS.Chapter22.Graph.IsDAG"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+            "target_id": "lean:CLRS.Chapter22.Graph.KahnInvariant"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+            "target_id": "lean:CLRS.Chapter22.Graph.indegree"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+            "target_id": "lean:CLRS.Chapter22.Graph.kahnAux_sound"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+            "target_id": "lean:CLRS.Chapter22.Graph.kahnInvariant_init"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+            "target_id": "lean:CLRS.Chapter22.Graph.vertices"
+          }
+        ],
+        "missing_source": [
+          {
+            "declaration_id": "lean:CLRS.Chapter22.Graph.vertices",
+            "distance": 1
+          }
+        ],
+        "omitted_chunks": [],
+        "query": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+        "scope_root_modules": [
+          "CLRSLean"
+        ],
+        "source_id": "clrs-lean",
+        "source_kind": "git",
+        "source_revision": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+        "split_projection_sha256": "80c4c88ecb5eca8fe41e5fbea9768fb96811e9a1a21e1feb268ac2a54c6bf2b2",
+        "status": "DEGRADED",
+        "target_id": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "46520e15ed5e97636f3730c2ac2e95402b100676b6a026fdba4452bf4e29ff9d",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+            "backend": "kusto",
+            "candidate_id": "clrs-lean::lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter22.Graph"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter22.Graph.IsDAG"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter22.Graph.IsTopologicalOrder"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter22.Graph.KahnInvariant"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter22.Graph.indegree"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter22.Graph.kahnAux_sound"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter22.Graph.kahnInvariant_init"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter22.Graph.topologicalSort"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter22.Graph.vertices"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 393430,
+            "projection_nodes": 43208,
+            "root": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+            "scope_root_modules": [
+              "CLRSLean"
+            ],
+            "source_authority": null,
+            "source_id": "clrs-lean",
+            "source_kind": "git",
+            "source_revision": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+            "candidate_id": "clrs-lean::lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "topologicalSort_isTopologicalOrder",
+            "declaration_id": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 452,
+            "source_id": "clrs-lean",
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_20/Section_20_4_Topological_Sort.lean",
+            "source_row_id": "src:src/CLRSLean/FourthEdition/Chapter_20/Section_20_4_Topological_Sort.lean:442:452",
+            "source_start_line": 442
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "clrs-lean",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+        "catalog_sha256": "46520e15ed5e97636f3730c2ac2e95402b100676b6a026fdba4452bf4e29ff9d",
+        "chunks": [
+          {
+            "declaration_hint": "dijkstra_extractMin_correct",
+            "declaration_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 164,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_22/Section_22_3_Dijkstra.lean",
+            "source_start_line": 118
+          },
+          {
+            "declaration_hint": "WeightedGraph",
+            "declaration_id": "lean:CLRS.Chapter24.WeightedGraph",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 66,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_22/Section_22_1_Bellman_Ford.lean",
+            "source_start_line": 54
+          },
+          {
+            "declaration_hint": "Adj",
+            "declaration_id": "lean:CLRS.Chapter24.WeightedGraph.Adj",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 72,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_22/Section_22_1_Bellman_Ford.lean",
+            "source_start_line": 67
+          },
+          {
+            "declaration_hint": "walkWeight",
+            "declaration_id": "lean:CLRS.Chapter24.WeightedGraph.walkWeight",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 96,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_22/Section_22_1_Bellman_Ford.lean",
+            "source_start_line": 84
+          },
+          {
+            "declaration_hint": "walkWeight_concat",
+            "declaration_id": "lean:CLRS.Chapter24.WeightedGraph.walkWeight_concat",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 111,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_22/Section_22_1_Bellman_Ford.lean",
+            "source_start_line": 97
+          },
+          {
+            "declaration_hint": "IsWalkFrom",
+            "declaration_id": "lean:CLRS.Chapter24.WeightedGraph.IsWalkFrom",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 121,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_22/Section_22_1_Bellman_Ford.lean",
+            "source_start_line": 112
+          },
+          {
+            "declaration_hint": "walkWeight_split",
+            "declaration_id": "lean:CLRS.Chapter24.WeightedGraph.walkWeight_split",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 346,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_22/Section_22_1_Bellman_Ford.lean",
+            "source_start_line": 333
+          },
+          {
+            "declaration_hint": "IsShortestDist",
+            "declaration_id": "lean:CLRS.Chapter24.WeightedGraph.IsShortestDist",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 441,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_22/Section_22_1_Bellman_Ford.lean",
+            "source_start_line": 433
+          },
+          {
+            "declaration_hint": "Nonneg",
+            "declaration_id": "lean:CLRS.Chapter24.WeightedGraph.Nonneg",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 56,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_22/Section_22_3_Dijkstra.lean",
+            "source_start_line": 52
+          },
+          {
+            "declaration_hint": "walkWeight_nonneg",
+            "declaration_id": "lean:CLRS.Chapter24.WeightedGraph.walkWeight_nonneg",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 73,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_22/Section_22_3_Dijkstra.lean",
+            "source_start_line": 57
+          },
+          {
+            "declaration_hint": "exists_crossing",
+            "declaration_id": "lean:CLRS.Chapter24.WeightedGraph.exists_crossing",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 117,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_22/Section_22_3_Dijkstra.lean",
+            "source_start_line": 80
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 1982,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph.IsShortestDist"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph.Nonneg"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph.edges"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph.w"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph.Adj"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph.IsShortestDist"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph.IsWalkFrom"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph.IsWalkFrom.chain"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph.Nonneg"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph.edges"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph.exists_crossing"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph.w"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph.walkWeight"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph.walkWeight_concat"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph.walkWeight_nonneg"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "target_id": "lean:CLRS.Chapter24.WeightedGraph.walkWeight_split"
+          }
+        ],
+        "missing_source": [
+          {
+            "declaration_id": "lean:CLRS.Chapter24.WeightedGraph.IsWalkFrom.chain",
+            "distance": 1
+          },
+          {
+            "declaration_id": "lean:CLRS.Chapter24.WeightedGraph.edges",
+            "distance": 1
+          },
+          {
+            "declaration_id": "lean:CLRS.Chapter24.WeightedGraph.w",
+            "distance": 1
+          }
+        ],
+        "omitted_chunks": [],
+        "query": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+        "scope_root_modules": [
+          "CLRSLean"
+        ],
+        "source_id": "clrs-lean",
+        "source_kind": "git",
+        "source_revision": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+        "split_projection_sha256": "80c4c88ecb5eca8fe41e5fbea9768fb96811e9a1a21e1feb268ac2a54c6bf2b2",
+        "status": "DEGRADED",
+        "target_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "46520e15ed5e97636f3730c2ac2e95402b100676b6a026fdba4452bf4e29ff9d",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+            "backend": "kusto",
+            "candidate_id": "clrs-lean::lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter24.WeightedGraph"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter24.WeightedGraph.Adj"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter24.WeightedGraph.IsShortestDist"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter24.WeightedGraph.IsWalkFrom"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter24.WeightedGraph.IsWalkFrom.chain"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter24.WeightedGraph.Nonneg"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter24.WeightedGraph.edges"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter24.WeightedGraph.exists_crossing"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter24.WeightedGraph.w"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter24.WeightedGraph.walkWeight"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter24.WeightedGraph.walkWeight_concat"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter24.WeightedGraph.walkWeight_nonneg"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter24.WeightedGraph.walkWeight_split"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 393430,
+            "projection_nodes": 43208,
+            "root": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "scope_root_modules": [
+              "CLRSLean"
+            ],
+            "source_authority": null,
+            "source_id": "clrs-lean",
+            "source_kind": "git",
+            "source_revision": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+            "candidate_id": "clrs-lean::lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "dijkstra_extractMin_correct",
+            "declaration_id": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 164,
+            "source_id": "clrs-lean",
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_22/Section_22_3_Dijkstra.lean",
+            "source_row_id": "src:src/CLRSLean/FourthEdition/Chapter_22/Section_22_3_Dijkstra.lean:118:164",
+            "source_start_line": 118
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "clrs-lean",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+        "catalog_sha256": "46520e15ed5e97636f3730c2ac2e95402b100676b6a026fdba4452bf4e29ff9d",
+        "chunks": [
+          {
+            "declaration_hint": "costedFind_amortized_le",
+            "declaration_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 1628,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis/InverseAckermann.lean",
+            "source_start_line": 1619
+          },
+          {
+            "declaration_hint": "inverseAckermann",
+            "declaration_id": "lean:CLRS.Chapter21.Analysis.inverseAckermann",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 127,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis.lean",
+            "source_start_line": 120
+          },
+          {
+            "declaration_hint": "findEdges",
+            "declaration_id": "lean:CLRS.Chapter21.Analysis.Costed.findEdges",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 47,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis/CostedExecution.lean",
+            "source_start_line": 36
+          },
+          {
+            "declaration_hint": "costedFind",
+            "declaration_id": "lean:CLRS.Chapter21.Analysis.Costed.costedFind",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 65,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis/CostedExecution.lean",
+            "source_start_line": 56
+          },
+          {
+            "declaration_hint": "costedFind_cost",
+            "declaration_id": "lean:CLRS.Chapter21.Analysis.Costed.costedFind_cost",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 78,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis/CostedExecution.lean",
+            "source_start_line": 76
+          },
+          {
+            "declaration_hint": "RankBudget",
+            "declaration_id": "lean:CLRS.Chapter21.Analysis.Costed.RankBudget",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 112,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis/CostedExecution.lean",
+            "source_start_line": 101
+          },
+          {
+            "declaration_hint": "potential",
+            "declaration_id": "lean:CLRS.Chapter21.Analysis.Ackermann.potential",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 240,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis/InverseAckermann.lean",
+            "source_start_line": 235
+          },
+          {
+            "declaration_hint": "height",
+            "declaration_id": "lean:CLRS.Chapter21.Analysis.Ackermann.height",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 1329,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis/InverseAckermann.lean",
+            "source_start_line": 1324
+          },
+          {
+            "declaration_hint": "find_amortized_le_root_height",
+            "declaration_id": "lean:CLRS.Chapter21.Analysis.Ackermann.find_amortized_le_root_height",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 1601,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis/InverseAckermann.lean",
+            "source_start_line": 1593
+          },
+          {
+            "declaration_hint": "root_height_le_inverseAckermann",
+            "declaration_id": "lean:CLRS.Chapter21.Analysis.Ackermann.root_height_le_inverseAckermann",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 1618,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis/InverseAckermann.lean",
+            "source_start_line": 1613
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 776,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "target_id": "lean:CLRS.Chapter21.Analysis.Ackermann.potential"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "target_id": "lean:CLRS.Chapter21.Analysis.Costed.FindResultAt.cost"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "target_id": "lean:CLRS.Chapter21.Analysis.Costed.RankBudget"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "target_id": "lean:CLRS.Chapter21.Analysis.Costed.costedFind"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "target_id": "lean:CLRS.Chapter21.Analysis.inverseAckermann"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "target_id": "lean:CLRS.Chapter21.Analysis.Ackermann.find_amortized_le_root_height"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "target_id": "lean:CLRS.Chapter21.Analysis.Ackermann.height"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "target_id": "lean:CLRS.Chapter21.Analysis.Ackermann.potential"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "target_id": "lean:CLRS.Chapter21.Analysis.Ackermann.root_height_le_inverseAckermann"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "target_id": "lean:CLRS.Chapter21.Analysis.Costed.FindResultAt.cost"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "target_id": "lean:CLRS.Chapter21.Analysis.Costed.RankBudget"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "target_id": "lean:CLRS.Chapter21.Analysis.Costed.costedFind"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "target_id": "lean:CLRS.Chapter21.Analysis.Costed.costedFind_cost"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "target_id": "lean:CLRS.Chapter21.Analysis.Costed.findEdges"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "target_id": "lean:CLRS.Chapter21.Analysis.inverseAckermann"
+          }
+        ],
+        "missing_source": [
+          {
+            "declaration_id": "lean:CLRS.Chapter21.Analysis.Costed.FindResultAt.cost",
+            "distance": 1
+          }
+        ],
+        "omitted_chunks": [],
+        "query": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+        "scope_root_modules": [
+          "CLRSLean"
+        ],
+        "source_id": "clrs-lean",
+        "source_kind": "git",
+        "source_revision": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+        "split_projection_sha256": "80c4c88ecb5eca8fe41e5fbea9768fb96811e9a1a21e1feb268ac2a54c6bf2b2",
+        "status": "DEGRADED",
+        "target_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "46520e15ed5e97636f3730c2ac2e95402b100676b6a026fdba4452bf4e29ff9d",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+            "backend": "kusto",
+            "candidate_id": "clrs-lean::lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter21.Analysis.Ackermann.find_amortized_le_root_height"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter21.Analysis.Ackermann.height"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter21.Analysis.Ackermann.potential"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter21.Analysis.Ackermann.root_height_le_inverseAckermann"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter21.Analysis.Costed.FindResultAt.cost"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter21.Analysis.Costed.RankBudget"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter21.Analysis.Costed.costedFind"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter21.Analysis.Costed.costedFind_cost"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter21.Analysis.Costed.findEdges"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter21.Analysis.inverseAckermann"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 393430,
+            "projection_nodes": 43208,
+            "root": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "scope_root_modules": [
+              "CLRSLean"
+            ],
+            "source_authority": null,
+            "source_id": "clrs-lean",
+            "source_kind": "git",
+            "source_revision": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+            "candidate_id": "clrs-lean::lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "costedFind_amortized_le",
+            "declaration_id": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 1628,
+            "source_id": "clrs-lean",
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis/InverseAckermann.lean",
+            "source_row_id": "src:src/CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis/InverseAckermann.lean:1619:1628",
+            "source_start_line": 1619
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "clrs-lean",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+        "catalog_sha256": "46520e15ed5e97636f3730c2ac2e95402b100676b6a026fdba4452bf4e29ff9d",
+        "chunks": [
+          {
+            "declaration_hint": "tableOp_amortized_le_three",
+            "declaration_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 498,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables.lean",
+            "source_start_line": 484
+          },
+          {
+            "declaration_hint": "DynamicTableState",
+            "declaration_id": "lean:CLRS.Chapter17.DynamicTableState",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 106,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables.lean",
+            "source_start_line": 100
+          },
+          {
+            "declaration_hint": "Valid",
+            "declaration_id": "lean:CLRS.Chapter17.DynamicTableState.Valid",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 112,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables.lean",
+            "source_start_line": 107
+          },
+          {
+            "declaration_hint": "dynamicTableInsert",
+            "declaration_id": "lean:CLRS.Chapter17.dynamicTableInsert",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 145,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables.lean",
+            "source_start_line": 142
+          },
+          {
+            "declaration_hint": "dynamicTableInsertCost",
+            "declaration_id": "lean:CLRS.Chapter17.dynamicTableInsertCost",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 152,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables.lean",
+            "source_start_line": 146
+          },
+          {
+            "declaration_hint": "sharpPotential",
+            "declaration_id": "lean:CLRS.Chapter17.sharpPotential",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 232,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables.lean",
+            "source_start_line": 227
+          },
+          {
+            "declaration_hint": "sharpDelete",
+            "declaration_id": "lean:CLRS.Chapter17.sharpDelete",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 255,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables.lean",
+            "source_start_line": 252
+          },
+          {
+            "declaration_hint": "sharpDeleteCost",
+            "declaration_id": "lean:CLRS.Chapter17.sharpDeleteCost",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 261,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables.lean",
+            "source_start_line": 256
+          },
+          {
+            "declaration_hint": "sharpInsert_amortized_le_three",
+            "declaration_id": "lean:CLRS.Chapter17.sharpInsert_amortized_le_three",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 348,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables.lean",
+            "source_start_line": 329
+          },
+          {
+            "declaration_hint": "sharpDelete_amortized_le_three",
+            "declaration_id": "lean:CLRS.Chapter17.sharpDelete_amortized_le_three",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 398,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables.lean",
+            "source_start_line": 379
+          },
+          {
+            "declaration_hint": "TableOp",
+            "declaration_id": "lean:CLRS.Chapter17.TableOp",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 435,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables.lean",
+            "source_start_line": 428
+          },
+          {
+            "declaration_hint": "tableStep",
+            "declaration_id": "lean:CLRS.Chapter17.tableStep",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 441,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables.lean",
+            "source_start_line": 436
+          },
+          {
+            "declaration_hint": "tableOpCost",
+            "declaration_id": "lean:CLRS.Chapter17.tableOpCost",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 447,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables.lean",
+            "source_start_line": 442
+          },
+          {
+            "declaration_hint": "sharpDelete_amortized_le_three_of_empty",
+            "declaration_id": "lean:CLRS.Chapter17.sharpDelete_amortized_le_three_of_empty",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 483,
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables.lean",
+            "source_start_line": 465
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 1301,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.DynamicTableState"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.DynamicTableState.Valid"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.TableOp"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.sharpPotential"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.tableOpCost"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.tableStep"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.DynamicTableState"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.DynamicTableState.Valid"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.DynamicTableState.num"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.TableOp"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.TableOp.casesOn"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.TableOp.delete"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.TableOp.insert"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.dynamicTableInsert"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.dynamicTableInsertCost"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.sharpDelete"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.sharpDeleteCost"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.sharpDelete_amortized_le_three"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.sharpDelete_amortized_le_three_of_empty"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.sharpInsert_amortized_le_three"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.sharpPotential"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.tableOpCost"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "target_id": "lean:CLRS.Chapter17.tableStep"
+          }
+        ],
+        "missing_source": [
+          {
+            "declaration_id": "lean:CLRS.Chapter17.DynamicTableState.num",
+            "distance": 1
+          },
+          {
+            "declaration_id": "lean:CLRS.Chapter17.TableOp.casesOn",
+            "distance": 1
+          },
+          {
+            "declaration_id": "lean:CLRS.Chapter17.TableOp.delete",
+            "distance": 1
+          },
+          {
+            "declaration_id": "lean:CLRS.Chapter17.TableOp.insert",
+            "distance": 1
+          }
+        ],
+        "omitted_chunks": [],
+        "query": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+        "scope_root_modules": [
+          "CLRSLean"
+        ],
+        "source_id": "clrs-lean",
+        "source_kind": "git",
+        "source_revision": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+        "split_projection_sha256": "80c4c88ecb5eca8fe41e5fbea9768fb96811e9a1a21e1feb268ac2a54c6bf2b2",
+        "status": "DEGRADED",
+        "target_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "46520e15ed5e97636f3730c2ac2e95402b100676b6a026fdba4452bf4e29ff9d",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+            "backend": "kusto",
+            "candidate_id": "clrs-lean::lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.DynamicTableState"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.DynamicTableState.Valid"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.DynamicTableState.num"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.TableOp"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.TableOp.casesOn"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.TableOp.delete"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.TableOp.insert"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.dynamicTableInsert"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.dynamicTableInsertCost"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.sharpDelete"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.sharpDeleteCost"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.sharpDelete_amortized_le_three"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.sharpDelete_amortized_le_three_of_empty"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.sharpInsert_amortized_le_three"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.sharpPotential"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.tableOpCost"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CLRS.Chapter17.tableStep"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 393430,
+            "projection_nodes": 43208,
+            "root": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "scope_root_modules": [
+              "CLRSLean"
+            ],
+            "source_authority": null,
+            "source_id": "clrs-lean",
+            "source_kind": "git",
+            "source_revision": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+            "candidate_id": "clrs-lean::lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "tableOp_amortized_le_three",
+            "declaration_id": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+            "source_end_line": 498,
+            "source_id": "clrs-lean",
+            "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables.lean",
+            "source_row_id": "src:src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables.lean:484:498",
+            "source_start_line": 484
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:CLRS.Chapter17.tableOp_amortized_le_three",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "clrs-lean",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    }
+  ]
+}
