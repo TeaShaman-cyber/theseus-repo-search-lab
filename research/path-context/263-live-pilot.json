@@ -1,0 +1,67 @@
+{
+  "schema": "theseus.repo-search.path-context-pilot.v1",
+  "base_sha": "baf6f07969f2acb3caf6fe57978b139b182f9c8b",
+  "catalog_sha256": "e69eb661c4e8f603b049be24edcf7bea6cd0c35909bf6337c6e2f07f885ae69b",
+  "bounds": {
+    "path_depth": 5,
+    "path_max_edges": 200,
+    "context_depth": 0,
+    "context_token_budget": 1000
+  },
+  "results": [
+    {
+      "source_id": "poincare-proof-endpoints",
+      "source": "lean:PoincareMT.topologicalPoincareSkeleton",
+      "target": "lean:PoincareMT.m75SmoothPoincare",
+      "status": "FOUND",
+      "path_status": "FOUND",
+      "context_status": "FOUND",
+      "path_edges": 3,
+      "target_chunks": 1,
+      "baseline_bytes": 3735,
+      "helper_bytes": 3645,
+      "baseline_seconds": 4.160570033127442,
+      "helper_seconds": 2.744416435016319,
+      "exact_reconstruction": true,
+      "artifact_identity": "18cfe03363dbed559f00b79c97e3a82cb387c770c208c3b5751f129fa2ef3797"
+    },
+    {
+      "source_id": "anthropic-eth",
+      "source": "lean:MainResults.ethIsFalse",
+      "target": "lean:Wrap.countingBoundImpliesFailureOfETH",
+      "status": "FOUND",
+      "path_status": "FOUND",
+      "context_status": "FOUND",
+      "path_edges": 1,
+      "target_chunks": 1,
+      "baseline_bytes": 4085,
+      "helper_bytes": 3282,
+      "baseline_seconds": 2.024513242067769,
+      "helper_seconds": 1.180632114992477,
+      "exact_reconstruction": true,
+      "artifact_identity": "fe01f1123d2bb48909bf0169c5e99369d57c6356d6bad75f3e6df92caf407f64"
+    },
+    {
+      "source_id": "leanprover-community-riemann-readable",
+      "source": "lean:New.exists_Ioi_subset_integrableExpSet",
+      "target": "lean:New.mem_integrableExpSet_of_summable_taylor",
+      "status": "FOUND",
+      "path_status": "FOUND",
+      "context_status": "FOUND",
+      "path_edges": 2,
+      "target_chunks": 1,
+      "baseline_bytes": 5429,
+      "helper_bytes": 5350,
+      "baseline_seconds": 2.202777878032066,
+      "helper_seconds": 0.9749293510103598,
+      "exact_reconstruction": true,
+      "artifact_identity": "6ee2f773cf70114e9ae09b67b56bca07143f2d36b7a137705eb60d96e1e9b5c2"
+    }
+  ],
+  "limitations": [
+    "Single timed sequential sample per corpus, not a latency distribution or cold-start guarantee.",
+    "Exact path and depth-zero source responses reconstruct; no claim of preserving depth-one neighbors. ETH depth-zero FOUND does not mean previous depth-one context is complete.",
+    "Bytes not tokenizer counts; no downstream reasoning evaluation.",
+    "No new backend or model."
+  ]
+}

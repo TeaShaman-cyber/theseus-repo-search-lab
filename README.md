@@ -472,3 +472,19 @@ occurrence only, not other members. Same text does not establish same theorem,
 proof, dependency graph or source authority. Use occurrence-specific `context`
 or `reach` to inspect other origins. Flat results remain the default/rollback
 route. No changes to stored artifacts, FTS scoring, or accepted graph evidence.
+
+
+### Explicit path and target evidence (#263)
+
+`repo-search query path-context poincare-proof-endpoints PoincareMT.topologicalPoincareSkeleton PoincareMT.m75SmoothPoincare --token-budget 1000`
+
+For a known pair of exact declaration names (optionally prefixed by `lean:`),
+this combines the existing bounded path operation with source context at depth
+zero in one connection and one agent-facing invocation. It does not retrieve
+the target's neighboring declarations or infer new mathematical relationships.
+The two responses share the `identity` envelope; `path` and `context` preserve
+their own statuses and evidence. Bounds are explicit. A missing target source
+chunk or partial traversal is DEGRADED; a complete bounded path miss with
+target evidence is UNKNOWN, never global mathematical independence.
+Use `context` separately if a neighborhood is needed. Existing operations and
+default discovery behavior remain unchanged. No model or additional backend.

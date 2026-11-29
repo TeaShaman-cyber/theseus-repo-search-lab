@@ -16,6 +16,7 @@ _OPERATIONS = (
     ("rdeps", "Typed dependency edges in reverse: locate uses", ("turso", "local-duckdb"), "query rdeps zeta23 Zeta23.XiPrime.GzMoments"),
     ("path", "Find a bounded typed path between two declarations in one corpus", ("turso", "local-duckdb"), "query path zeta23 Zeta23.XiPrime.coeffMoments_atV Zeta23.XiPrime.CoeffMoments"),
     ("context", "Bounded source context with typed edges and provenance", ("turso", "local-duckdb"), "query context zeta23 Zeta23.XiPrime.coeffMoments_atV --token-budget 2000"),
+    ("path-context", "Combine a bounded typed path and exact target source (no neighbor context)", ("turso", "local-duckdb"), "query path-context poincare-proof-endpoints PoincareMT.topologicalPoincareSkeleton PoincareMT.m75SmoothPoincare"),
     ("overlap", "Find short-name overlap candidates, not mathematical equivalence", ("turso",), "query overlap --limit 10"),
 )
 
@@ -45,6 +46,7 @@ def query_capabilities() -> dict[str, object]:
             "discover_structure": ["graph-search", "context"],
             "compare_known_declarations": ["reach-all", "context"],
             "inspect_typed_dependencies": ["deps", "rdeps", "path", "context"],
+            "find_path_and_target_source": ["path-context"],
             "find_text": ["search"],
             "find_overlap_candidates": ["overlap", "context"],
         },
