@@ -33,6 +33,5 @@ export PYTHONPATH="$CRAPPER_SOURCE/src"
 python qa/crap/report.py --root "$PWD" --python-lcov "$out/python.lcov" --output "$out/report.json" >"$out/summary.txt"
 cat "$out/summary.txt"
 # Cobertura for Sonar: retain the same measured data and repository-relative filenames.
-# Reporting without source roots avoids stripping src/ or scripts/ from filenames.
-sed '/^source = /d' "$COVERAGE_RCFILE" > "$out/coverage-xml.ini"
-python -m coverage xml --rcfile "$out/coverage-xml.ini" -o "$out/python.xml"
+# Preserve source discovery, including zero-coverage modules.
+python qa/crap/sonar_scope.py --evidence "$out" --expected-sha "$(git rev-parse HEAD)" --export
