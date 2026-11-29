@@ -203,6 +203,14 @@ jobs:
           path: ~/.cache/mathlib
           key: ${{ steps.mathlib-cache-key.outputs.key }}
 
+      - name: Preflight extractor on pinned toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -s 131072
+          python3 scripts/producer_guard.py run --cwd "$SOURCE_ROOT" -- lake env lean -s 131072 -j 1 "$RUNNER_TEMP/LeanDepVizMain.lean"
+          python3 scripts/producer_guard.py run --cwd "$SOURCE_ROOT" -- lake query --json +CLRSLean.FourthEdition.Chapter_20.Section_20_4_Topological_Sort:lean
+
       - name: Build source target
         shell: bash
         run: |
@@ -260,6 +268,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          ulimit -s 262144
           mkdir -p _out
           # Lean name quotes delimit syntax, not a filesystem .olean basename.
           EXTRACTOR_ROOT_MODULES="${ROOT_MODULES_CSV//«/}"
@@ -276,7 +285,7 @@ jobs:
             --producer-tool-repo "$EXTRACTOR_REPO" \
             --producer-tool-commit "$EXTRACTOR_COMMIT" \
             --producer-tool-hash "$EXTRACTOR_MAIN_SHA256" -- \
-            lake env lean --run "$RUNNER_TEMP/LeanDepVizMain.lean" \
+            lake env lean -s 262144 -j 1 --run "$RUNNER_TEMP/LeanDepVizMain.lean" \
             --roots "$EXTRACTOR_ROOT_MODULES" \
             --json-out "$GITHUB_WORKSPACE/_out/raw-depgraph.json"
 
@@ -298,6 +307,7 @@ jobs:
           print("raw counts", len(graph["nodes"]), len(graph["edges"]))
           PYMETA
       - name: Upload declaration and dependency metadata only
+        if: always() && hashFiles('_out/raw-depgraph.json') != ''
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: clrs-lean-exact-metadata
