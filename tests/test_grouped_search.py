@@ -1,5 +1,5 @@
-from dataclasses import replace
 import unittest
+from dataclasses import replace
 
 from tests.test_multicorpus import _search_hit
 from theseus_repo_search.multicorpus import federate_search
