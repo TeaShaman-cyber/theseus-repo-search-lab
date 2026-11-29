@@ -146,5 +146,11 @@
     "corpus_class": "STATEMENT_CORPUS",
     "issue": 35,
     "source_hint": "riemannZeta.simple_prop_two_thirds"
+  },
+  "fixing-the-fixpoint": {
+    "declaration": "FirstZeroCounterexample.FirstZero_unsound",
+    "path": "DBSP/ZsetCkt/FirstZeroCounterexample.lean",
+    "corpus_class": "PROOF_CORPUS",
+    "issue": 268
   }
 }
