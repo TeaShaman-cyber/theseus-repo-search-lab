@@ -1,13 +1,13 @@
 """Require fresh, intact native SpecD archive coverage for runtime Git changes."""
 import json
 import os
-from pathlib import Path, PurePosixPath
 import re
 import shutil
-from contextlib import contextmanager
 import subprocess
 import sys
 import tempfile
+from contextlib import contextmanager
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[2]
 CLI = ROOT / "tools/specd/node_modules/.bin/specd"
@@ -242,4 +242,4 @@ if __name__ == "__main__":
             raise ValueError("usage: check-diff.py BASE_SHA")
         main(sys.argv[1])
     except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as exc:
-        raise SystemExit(f"SPECD_DIFF_GATE_FAIL: {exc}")
+        raise SystemExit(f"SPECD_DIFF_GATE_FAIL: {exc}") from exc

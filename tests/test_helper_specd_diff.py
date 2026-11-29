@@ -1,13 +1,14 @@
 """Regression controls for the helper's pre-archive spec replay."""
 import importlib.util
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 loader = importlib.util.spec_from_file_location("helper_diff_gate", ROOT / "tools/specd/check-diff.py")
-assert loader is not None and loader.loader is not None
+assert loader is not None
+assert loader.loader is not None
 gate = importlib.util.module_from_spec(loader)
 loader.loader.exec_module(gate)
 
@@ -26,10 +27,10 @@ class ReplayContextTests(unittest.TestCase):
                 "specs/helper/corpus-awareness/spec.md": ("100644", "blob", "old spec"),
                 "specs/helper/corpus-awareness/verify.md": ("100644", "blob", "old verify"),
             }
-            with patch.object(gate, "git", side_effect=lambda *args: args[-1].encode()):
-                with gate.spec_replay_context(root, archive, {"default:helper/corpus-awareness"}, entries):
-                    self.assertEqual((spec / "spec.md").read_text(), "old spec")
-                    self.assertEqual((spec / "verify.md").read_text(), "old verify")
+            with (patch.object(gate, "git", side_effect=lambda *args: args[-1].encode()),
+                  gate.spec_replay_context(root, archive, {"default:helper/corpus-awareness"}, entries)):
+                self.assertEqual((spec / "spec.md").read_text(), "old spec")
+                self.assertEqual((spec / "verify.md").read_text(), "old verify")
             self.assertEqual((spec / "spec.md").read_text(), "head spec")
             self.assertEqual((spec / "verify.md").read_text(), "head verify")
 

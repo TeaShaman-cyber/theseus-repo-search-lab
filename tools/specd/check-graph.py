@@ -1,9 +1,9 @@
 """Native graph and compiled spec smoke, isolated from the checkout."""
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CLI = ROOT / "tools/specd/node_modules/.bin/specd"

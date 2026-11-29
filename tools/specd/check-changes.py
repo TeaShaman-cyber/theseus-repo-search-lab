@@ -1,10 +1,10 @@
 """Check native SpecD lifecycle evidence without rewriting the working tree."""
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CLI = ROOT / "tools/specd/node_modules/.bin/specd"
@@ -35,7 +35,7 @@ def main():
 
         changes = run("changes", "list")
         if not isinstance(changes, list):
-            raise ValueError("unexpected native change list")
+            raise TypeError("unexpected native change list")
         names = [row["name"] for row in changes]
         if len(names) != len(set(names)):
             raise ValueError("ambiguous native change identity")
@@ -63,4 +63,4 @@ if __name__ == "__main__":
     try:
         main()
     except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as exc:
-        raise SystemExit(f"SPECD_CHANGE_GATE_FAIL: {exc}")
+        raise SystemExit(f"SPECD_CHANGE_GATE_FAIL: {exc}") from exc
