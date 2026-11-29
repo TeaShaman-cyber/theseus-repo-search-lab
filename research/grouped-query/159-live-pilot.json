@@ -259,5 +259,30 @@
     "Only exact displayed lexical text grouped, not mathematical or declaration equivalence.",
     "Selected group representative graph traversal only.",
     "Payload increased; flat default retained."
+  ],
+  "occurrence_encoding": "representative_delta_v1",
+  "live_encoding_comparison": [
+    {
+      "query": "entropy",
+      "old_bytes": 27683,
+      "delta_bytes": 16328,
+      "seconds": 16.32,
+      "occurrences": 24,
+      "graph_roots": 2,
+      "searched_corpora": 39,
+      "unavailable_corpora": 0,
+      "exact_decoded_metadata_hits_graphs_parity": true
+    },
+    {
+      "query": "finite-difference",
+      "old_bytes": 19811,
+      "delta_bytes": 15774,
+      "seconds": 25.51,
+      "occurrences": 6,
+      "graph_roots": 3,
+      "searched_corpora": 39,
+      "unavailable_corpora": 0,
+      "exact_decoded_metadata_hits_graphs_parity": true
+    }
   ]
 }

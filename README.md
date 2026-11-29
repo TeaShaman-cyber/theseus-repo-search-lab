@@ -460,7 +460,13 @@ for graph discovery a graph-bound occurrence is preferred as representative
 within each group. Exact declaration hits and textless hits stay separate.
 The `hits` array contains representatives and each corresponding `groups` entry
 contains every observed occurrence for that returned group, without repeated
-text. `grouping` reports candidate and group counts including omitted groups.
+text. `grouping.occurrence_encoding = representative_delta_v1`: pair `groups[i]`
+with `hits[i]` (by position, not candidate ID). For each occurrence, copy the
+representative's fields except `text`, remove any keys listed in `omit`, then
+apply `overrides`. An empty `overrides` denotes the representative metadata.
+This is lossless, including explicit nulls versus absent keys. The group text
+is `hits[i].text`. `grouping` reports candidate and group counts including
+omitted groups.
 The representative is only presentation context: graph expansion covers that
 occurrence only, not other members. Same text does not establish same theorem,
 proof, dependency graph or source authority. Use occurrence-specific `context`

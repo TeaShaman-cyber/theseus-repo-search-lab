@@ -2,6 +2,7 @@ import unittest
 from dataclasses import replace
 
 from tests.test_multicorpus import _search_hit
+from theseus_repo_search.cli import _grouped_payload, _search_hit_dict
 from theseus_repo_search.multicorpus import federate_search
 
 
@@ -39,3 +40,25 @@ class GroupedSearchTests(unittest.TestCase):
         b = replace(a, text='different proof text', source_revision='other')
         result = federate_search((('a',lambda:[a]),('b',lambda:[b])), (), catalog_sha256='d'*64, limit=2, grouped=True)
         self.assertEqual(len(result.groups),2)
+
+    def test_occurrence_deltas_round_trip_mixed_provenance_and_duplicate_ids(self):
+        a = _search_hit(declaration_id='lean:A', source_row_id='src:a')
+        b = replace(a, source_row_id='src:b', score=1.5)
+        c = replace(a, source_kind='archive', source_revision='archive-revision',
+                    source_authority={'archive': 'example'}, source_row_id='src:c')
+        result = federate_search((('a', lambda: [a, b]), ('b', lambda: [c])), (),
+                                 catalog_sha256='d'*64, limit=2, grouped=True)
+        identities = {'a': 'a'*64, 'b': 'b'*64}
+        payload = _grouped_payload(result, identities, 2)
+        self.assertEqual(payload['grouping']['occurrence_encoding'], 'representative_delta_v1')
+        def full(member):
+            return {'candidate_id': member.candidate_id, 'source_id': member.source_id,
+                    'artifact_identity': identities[member.source_id], 'local_rank': member.local_rank,
+                    **{k: v for k, v in _search_hit_dict(member.hit).items() if k != 'text'}}
+        for representative, group, encoded in zip(result.hits, result.groups, payload['groups'], strict=True):
+            base = full(representative)
+            decoded = [{**{k: v for k, v in base.items() if k not in row.get('omit', [])},
+                        **row['overrides']} for row in encoded['occurrences']]
+            self.assertEqual(decoded, [full(member) for member in group])
+            self.assertEqual(encoded['occurrences'][0], {'overrides': {}})
+        self.assertEqual(len(payload['groups'][0]['occurrences']), 3)

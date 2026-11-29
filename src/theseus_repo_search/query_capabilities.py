@@ -49,7 +49,7 @@ def query_capabilities() -> dict[str, object]:
             "find_overlap_candidates": ["overlap", "context"],
         },
         "routing": {
-            "graph-search": "Turso lexical Top-K followed by native Kusto reachability, at most 10 seeds, depth 1..3, graph-limit 1..50 per seed. Optional --grouped factors exact lexical text before global Top-K; graph expansion is representative-only.",
+            "graph-search": "Turso lexical Top-K followed by native Kusto reachability, at most 10 seeds, depth 1..3, graph-limit 1..50 per seed. Optional --grouped factors exact lexical text before global Top-K; graph expansion is representative-only. Group occurrences inherit hits[i] except text, remove omit keys, then apply overrides.",
             "reach": "Native Kusto reachability, depth 1..3, limit 1..500.",
             "reach-all": "Independent native Kusto reachability per corpus, depth 1..3, limit 1..500 per corpus.",
             "typed_graph": "Turso for full entries; Turso source metadata/text plus local DuckDB graph for selected split entries.",

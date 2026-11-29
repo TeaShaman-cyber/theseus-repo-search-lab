@@ -37,7 +37,7 @@ from .model import (
     Node,
     ProducerPin,
 )
-from .multicorpus import ensure_local_catalog, ensure_local_corpus, search_local_catalog
+from .multicorpus import MultiCorpusHit, ensure_local_catalog, ensure_local_corpus, search_local_catalog
 from .normalize import normalize_leandepviz
 from .overlap import catalog_overlap
 from .producer_config import (
@@ -919,12 +919,41 @@ def _cmd_turso_graph(args: argparse.Namespace, *, catalog: AcceptedCatalog | Non
     return 0
 
 
+def _federated_hit_payload(item: MultiCorpusHit, identities: dict[str, str]) -> dict[str, object]:
+    return {"candidate_id": item.candidate_id, "source_id": item.source_id,
+            "local_rank": item.local_rank,
+            **({"artifact_identity": identities[item.source_id]} if identities else {}),
+            **_search_hit_dict(item.hit)}
+
+
+def _occurrence_delta(base: dict[str, object], member: dict[str, object]) -> dict[str, object]:
+    # Missing fields are distinct from explicit nulls (e.g. archive vs Git provenance).
+    result: dict[str, object] = {"overrides": {k: v for k, v in member.items()
+                                               if k not in base or base[k] != v}}
+    omitted = sorted(base.keys() - member.keys())
+    if omitted:
+        result["omit"] = omitted
+    return result
+
+
 def _grouped_payload(result, identities: dict[str, str], limit: int) -> dict[str, object]:
     if result.groups is None:
         return {}
+    groups = []
+    for representative, group in zip(result.hits, result.groups, strict=True):
+        base = _federated_hit_payload(representative, identities)
+        del base["text"]
+        occurrences = []
+        for member in group:
+            row = _federated_hit_payload(member, identities)
+            del row["text"]
+            occurrences.append(_occurrence_delta(base, row))
+        groups.append({"representative_candidate_id": representative.candidate_id,
+                       "occurrence_count": len(group), "occurrences": occurrences})
     return {
         "grouping": {
             "contract": "exact-lexical-text-v1",
+            "occurrence_encoding": "representative_delta_v1",
             "candidate_limit_per_corpus": min(50, 3 * limit),
             "candidate_count": result.candidate_count,
             "group_count": result.group_count,
@@ -932,17 +961,7 @@ def _grouped_payload(result, identities: dict[str, str], limit: int) -> dict[str
             "returned_occurrence_count": sum(map(len, result.groups)),
             "coverage": "bounded_candidates_only",
         },
-        "groups": [
-            {"representative_candidate_id": representative.candidate_id,
-             "occurrence_count": len(group),
-             "occurrences": [
-                 {"candidate_id": member.candidate_id, "source_id": member.source_id,
-                  "artifact_identity": identities[member.source_id], "local_rank": member.local_rank,
-                  **{key: value for key, value in _search_hit_dict(member.hit).items() if key != "text"}}
-                 for member in group
-             ]}
-            for representative, group in zip(result.hits, result.groups, strict=True)
-        ],
+        "groups": groups,
     }
 
 
@@ -958,16 +977,7 @@ def _multicorpus_payload(args: argparse.Namespace, result, *, catalog: AcceptedC
         "unavailable_corpora": len(result.unavailable_corpora),
         "unavailable": [asdict(item) for item in result.unavailable_corpora],
         **(_grouped_payload(result, identities, args.limit) if catalog is not None else {}),
-        "hits": [
-            {
-                "candidate_id": item.candidate_id,
-                "source_id": item.source_id,
-                "local_rank": item.local_rank,
-                **({"artifact_identity": identities[item.source_id]} if catalog is not None else {}),
-                **_search_hit_dict(item.hit),
-            }
-            for item in result.hits
-        ],
+        "hits": [_federated_hit_payload(item, identities) for item in result.hits],
     }
 
 
