@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -34,17 +35,20 @@ else:
 
 
 def checkout_exact(repo_url: str, commit: str, dest: Path, *, quiet: bool = False) -> None:
+    if not re.fullmatch(r"[0-9a-f]{40}", commit) or not repo_url or repo_url.startswith("-"):
+        raise RepoSearchError("BLOCKED_SOURCE_BINDING", "invalid exact Git revision or remote")
+    dest = dest.resolve()
     dest.parent.mkdir(parents=True, exist_ok=True)
     commands = [
-        ["git", "init", str(dest)],
-        ["git", "-C", str(dest), "remote", "add", "origin", repo_url],
-        ["git", "-C", str(dest), "fetch", "--depth", "1", "origin", commit],
+        ["git", "init", "--", str(dest)],
+        ["git", "-C", str(dest), "remote", "add", "--", "origin", repo_url],
+        ["git", "-C", str(dest), "fetch", "--depth", "1", "--", "origin", commit],
         ["git", "-C", str(dest), "checkout", "--detach", "FETCH_HEAD"],
     ]
     try:
         for command in commands:
             if quiet:
-                subprocess.run(command, check=True, capture_output=True, timeout=120)
+                subprocess.run(command, check=True, capture_output=True)
             else:
                 subprocess.run(command, check=True)
     except (OSError, subprocess.SubprocessError) as exc:
