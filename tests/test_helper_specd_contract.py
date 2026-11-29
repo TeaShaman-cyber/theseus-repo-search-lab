@@ -1,7 +1,7 @@
 """Check declared requirement/test links; behavioral verification is separate."""
-from pathlib import Path
 import re
 import unittest
+from pathlib import Path
 
 import test_helper_corpus
 
@@ -18,7 +18,7 @@ WITNESSES = {
 class HelperSpecDContractTests(unittest.TestCase):
     def test_requirements_have_named_discoverable_test_witnesses(self):
         for name in ("spec.md", "verify.md"):
-            ids = re.findall(r"^### Requirement: (CA-\d+) ", (SPEC / name).read_text(), re.M)
+            ids = re.findall(r"^### Requirement: (CA-\d+) ", (SPEC / name).read_text(), re.MULTILINE)
             self.assertEqual(len(ids), len(set(ids)))
             self.assertEqual(set(ids), set(WITNESSES))
         discovered = set(unittest.defaultTestLoader.getTestCaseNames(test_helper_corpus.CorpusAwarenessTests))

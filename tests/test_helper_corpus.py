@@ -1,9 +1,12 @@
 """Executable scenarios for default:helper/corpus-awareness."""
+import unittest
 from dataclasses import replace
 from pathlib import Path
-import unittest
 
-from theseus_repo_search.accepted_catalog import accepted_catalog_sha256, load_accepted_catalog
+from theseus_repo_search.accepted_catalog import (
+    accepted_catalog_sha256,
+    load_accepted_catalog,
+)
 from theseus_repo_search.helper_corpus import reconcile_corpus, selectable_sources
 
 
