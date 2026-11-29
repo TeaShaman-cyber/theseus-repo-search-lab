@@ -1,0 +1,15 @@
+{
+  "schema": "theseus.lean-git-source.v2",
+  "source_id": "provenance-lean",
+  "source_repo": "PierreSenellart/provenance-lean",
+  "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+  "source_subdir": "",
+  "root_modules": [
+    "Provenance"
+  ],
+  "build_target": "Provenance",
+  "exclude_source_prefixes": [
+    "docbuild/",
+    "lax/"
+  ]
+}

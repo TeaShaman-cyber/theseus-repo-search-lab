@@ -1,0 +1,14 @@
+{
+  "schema": "theseus.lean-git-source.v2",
+  "source_id": "fixing-the-fixpoint",
+  "source_repo": "Arcadia-Y/fixing-the-fixpoint",
+  "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+  "source_subdir": "",
+  "root_modules": [
+    "DBSP"
+  ],
+  "build_target": "DBSP",
+  "exclude_source_prefixes": [
+    "paper/"
+  ]
+}

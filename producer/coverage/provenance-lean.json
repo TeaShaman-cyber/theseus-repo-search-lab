@@ -1,0 +1,2912 @@
+{
+  "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+  "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+  "fingerprint_sha256": "e2793678112cdb9b853a2eab44b4cc4b5e62962e5f69a9f98b9446198af4ade5",
+  "plan": {
+    "excluded_raw_declarations": {},
+    "excluded_raw_modules": {},
+    "lexical_boundary": "All tracked Lean source within descriptor scope; uncompiled or unbound files are lexical only. No coverage claim beyond the pinned elaborated environment. Query.rewriting_valid is exact-search and graph bound but its 30119-character source chunk exceeds the 4000-token context budget; live bounded context witness uses its direct dependency Query.evaluate_agg_rewriting_eq in the same module. Original witness retained as separate evidence.",
+    "producer_kind": "lean-dep-viz",
+    "purpose": "Incremental view maintenance and provenance-preserving retrieval for Session Search, Dreaming Worker and symbolic helper #265; full observed graph under pinned library root",
+    "required_modules": [
+      "Provenance.AggExpr",
+      "Provenance.AggQuery",
+      "Provenance.AggQueryAdequacy",
+      "Provenance.AggQueryBridges",
+      "Provenance.AggQueryClosure",
+      "Provenance.AggQueryEmbedding",
+      "Provenance.AggQueryGroupRewriting",
+      "Provenance.AggQueryHavingRewriting",
+      "Provenance.AggQueryHom",
+      "Provenance.AggQueryProbability",
+      "Provenance.AggQueryRewriting",
+      "Provenance.AggQueryRewritingValid",
+      "Provenance.AggQueryStrip",
+      "Provenance.AggQuerySubst",
+      "Provenance.AggValue",
+      "Provenance.AggValueCongr",
+      "Provenance.Algorithms.CompOp",
+      "Provenance.Algorithms.CountEnum",
+      "Provenance.Algorithms.SumDP",
+      "Provenance.AllRegular",
+      "Provenance.AnnotatedApplyRow",
+      "Provenance.AnnotatedApproxRows",
+      "Provenance.AnnotatedBasis",
+      "Provenance.AnnotatedBasisClass",
+      "Provenance.AnnotatedBasisHom",
+      "Provenance.AnnotatedChains",
+      "Provenance.AnnotatedDatabase",
+      "Provenance.AnnotatedDedup",
+      "Provenance.AnnotatedDiffRow",
+      "Provenance.AnnotatedEpsRow",
+      "Provenance.AnnotatedMuUnion",
+      "Provenance.AnnotatedProd",
+      "Provenance.AnnotatedSum",
+      "Provenance.AnnotatedWhyRow",
+      "Provenance.BasisAssembly",
+      "Provenance.BooleanSemiring",
+      "Provenance.CategoricalBlock",
+      "Provenance.Circuit",
+      "Provenance.Coherence",
+      "Provenance.Database",
+      "Provenance.Decorrelate",
+      "Provenance.Derived",
+      "Provenance.DerivedAnn",
+      "Provenance.Determinacy",
+      "Provenance.DiffBasis",
+      "Provenance.DistributionExample",
+      "Provenance.Example",
+      "Provenance.Extensionality",
+      "Provenance.FragQuery",
+      "Provenance.FragQueryMeta",
+      "Provenance.Frame",
+      "Provenance.Genericity",
+      "Provenance.Having",
+      "Provenance.HavingComplexity",
+      "Provenance.HavingExample",
+      "Provenance.HavingJoinCompositional",
+      "Provenance.HavingMinMax",
+      "Provenance.HavingMonotone",
+      "Provenance.HavingProbability",
+      "Provenance.HavingQueryCorrectness",
+      "Provenance.HavingQueryCounterexamples",
+      "Provenance.HavingSemantics",
+      "Provenance.JointFamily",
+      "Provenance.JointHom",
+      "Provenance.MuUnion",
+      "Provenance.Nested",
+      "Provenance.NestedExample",
+      "Provenance.NestedPres",
+      "Provenance.Normalize",
+      "Provenance.Notation",
+      "Provenance.Occurrence",
+      "Provenance.OrderSpec",
+      "Provenance.Papers.Icde2026",
+      "Provenance.PathSum",
+      "Provenance.PlainBasis",
+      "Provenance.Probability",
+      "Provenance.ProvsqlExample",
+      "Provenance.Query",
+      "Provenance.QueryAdequacy",
+      "Provenance.QueryAnnotatedDatabase",
+      "Provenance.QueryAnnotatedDatabaseHom",
+      "Provenance.QueryRewriting",
+      "Provenance.QueryToAgg",
+      "Provenance.ReadsCongr",
+      "Provenance.RecFreeBasis",
+      "Provenance.RecursionBases",
+      "Provenance.RecursionBasis",
+      "Provenance.RecursionBasisPass",
+      "Provenance.RecursionBasisTheorem",
+      "Provenance.RoundBound",
+      "Provenance.SelRow",
+      "Provenance.SemanticExtensionality",
+      "Provenance.SemiringWithMonus",
+      "Provenance.Semirings.BestPath",
+      "Provenance.Semirings.Bool",
+      "Provenance.Semirings.BoolFunc",
+      "Provenance.Semirings.ChainFive",
+      "Provenance.Semirings.How",
+      "Provenance.Semirings.Interval",
+      "Provenance.Semirings.IntervalUnion",
+      "Provenance.Semirings.Lukasiewicz",
+      "Provenance.Semirings.MinMax",
+      "Provenance.Semirings.Nat",
+      "Provenance.Semirings.Regex",
+      "Provenance.Semirings.Security",
+      "Provenance.Semirings.Tropical",
+      "Provenance.Semirings.TropicalPaths",
+      "Provenance.Semirings.Viterbi",
+      "Provenance.Semirings.Which",
+      "Provenance.Semirings.Why",
+      "Provenance.SubWorlds",
+      "Provenance.SumByMu",
+      "Provenance.SumByProd",
+      "Provenance.SupportAdequacy",
+      "Provenance.SymApply",
+      "Provenance.SymCells",
+      "Provenance.SymCode",
+      "Provenance.SymCorrect",
+      "Provenance.SymCut",
+      "Provenance.SymEnvBuild",
+      "Provenance.SymGamma",
+      "Provenance.SymMatch",
+      "Provenance.SymMu",
+      "Provenance.SymOps",
+      "Provenance.SymOrder",
+      "Provenance.SymOver",
+      "Provenance.SymPass",
+      "Provenance.SymRel",
+      "Provenance.SymSettle",
+      "Provenance.SymStruct",
+      "Provenance.SymTab",
+      "Provenance.SymTerms",
+      "Provenance.SymWin",
+      "Provenance.Tseitin",
+      "Provenance.Util.KeyAccValueList",
+      "Provenance.Util.Kleene",
+      "Provenance.Util.ListSort",
+      "Provenance.Util.ValueType",
+      "Provenance.Util.ValueTypeNull",
+      "Provenance.Util.ValueTypeString",
+      "Provenance.WinKept",
+      "Provenance.WinRow",
+      "Provenance.Window",
+      "Provenance.WindowPartition"
+    ],
+    "witnesses": [
+      {
+        "declaration": "Query.evaluate_agg_rewriting_eq",
+        "direction": "forward",
+        "neighbor": "AnnotatedDatabase.toComposite",
+        "source_path": "Provenance/QueryRewriting.lean"
+      },
+      {
+        "declaration": "Query.evaluateAnnotated_support",
+        "direction": "forward",
+        "neighbor": "AnnotatedDatabase.randomWorld",
+        "source_path": "Provenance/SupportAdequacy.lean"
+      },
+      {
+        "declaration": "Query.evaluateAnnotated_support_hom",
+        "direction": "forward",
+        "neighbor": "AnnotatedDatabase.support",
+        "source_path": "Provenance/SupportAdequacy.lean"
+      },
+      {
+        "declaration": "Query.evaluateAnnotated_hom",
+        "direction": "forward",
+        "neighbor": "AnnotatedDatabase.find",
+        "source_path": "Provenance/QueryAnnotatedDatabaseHom.lean"
+      }
+    ]
+  },
+  "plan_sha256": "fb7792cd49244451cba646a554a51f72481738221463b52e20600fb91bcf8225",
+  "schema": "theseus.corpus-selection-coverage.v1",
+  "source_id": "provenance-lean",
+  "split_evidence": {
+    "graph": {
+      "edges": 60490,
+      "nodes": 5511,
+      "status": "CREATED",
+      "tables": [
+        "my_db.main.rs_split_790f5ca5a461994d95bdd16b4205cfd6_nodes",
+        "my_db.main.rs_split_790f5ca5a461994d95bdd16b4205cfd6_edges",
+        "my_db.main.rs_split_790f5ca5a461994d95bdd16b4205cfd6_meta"
+      ]
+    },
+    "search": {
+      "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+      "database": "repo-search-s-provenance-lean-790f5ca5a461994d",
+      "database_id": "01a22896-4301-7591-987d-55cff25a9764",
+      "split_projection_sha256": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827",
+      "sqlite_bytes": 13762560,
+      "status": "CREATED"
+    },
+    "split": {
+      "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+      "edges": 60490,
+      "files": {
+        "edges.csv": {
+          "bytes": 8151917,
+          "sha256": "e2a472f323d7da48b9a61e9575ce23b000606bf491b4f1572c648c0bb32d016b"
+        },
+        "nodes.csv": {
+          "bytes": 192173,
+          "sha256": "8214d5da08c2a935a6302d0960a187829ed726c934ec09f2d78089c3e60a841d"
+        },
+        "search.sqlite": {
+          "bytes": 13762560,
+          "sha256": "c732d03f7c15dfd710cc184b21dc1a70c441f5bbf9f3883d9d47dd301910d710"
+        }
+      },
+      "full_projection_fingerprint": "5fddeed7815caae057e62228397769fdc6d25c6eb33fa8d0e98f7892bc953ea5",
+      "nodes": 5511,
+      "profile": "repo-search-split-v1",
+      "search_projection_fingerprint": "dc2d439135373b485ddd0efc774805190a897477e8f637e705262c0dc14b7567",
+      "sources": 7102
+    }
+  },
+  "witnesses": [
+    {
+      "context": {
+        "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "chunks": [
+          {
+            "declaration_hint": "Query.evaluate_agg_rewriting_eq",
+            "declaration_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 1088,
+            "source_path": "Provenance/QueryRewriting.lean",
+            "source_start_line": 1031
+          },
+          {
+            "declaration_hint": "AnnotatedTuple",
+            "declaration_id": "lean:Provenance.AnnotatedDatabase.AnnotatedTuple",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 50,
+            "source_path": "Provenance/AnnotatedDatabase.lean",
+            "source_start_line": 39
+          },
+          {
+            "declaration_hint": "AnnotatedDatabase",
+            "declaration_id": "lean:Provenance.AnnotatedDatabase.AnnotatedDatabase",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 72,
+            "source_path": "Provenance/AnnotatedDatabase.lean",
+            "source_start_line": 71
+          },
+          {
+            "declaration_hint": "AnnotatedTuple.toComposite",
+            "declaration_id": "lean:AnnotatedTuple.toComposite",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 103,
+            "source_path": "Provenance/AnnotatedDatabase.lean",
+            "source_start_line": 101
+          },
+          {
+            "declaration_hint": "AnnotatedRelation.toComposite",
+            "declaration_id": "lean:AnnotatedRelation.toComposite",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 115,
+            "source_path": "Provenance/AnnotatedDatabase.lean",
+            "source_start_line": 110
+          },
+          {
+            "declaration_hint": "AnnotatedDatabase.toComposite",
+            "declaration_id": "lean:AnnotatedDatabase.toComposite",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 121,
+            "source_path": "Provenance/AnnotatedDatabase.lean",
+            "source_start_line": 119
+          },
+          {
+            "declaration_hint": "Tuple",
+            "declaration_id": "lean:Provenance.Database.Tuple",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 30,
+            "source_path": "Provenance/Database.lean",
+            "source_start_line": 29
+          },
+          {
+            "declaration_hint": "Relation",
+            "declaration_id": "lean:Provenance.Database.Relation",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 249,
+            "source_path": "Provenance/Database.lean",
+            "source_start_line": 248
+          },
+          {
+            "declaration_hint": "TermIn.eval",
+            "declaration_id": "lean:TermIn.eval",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 117,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 98
+          },
+          {
+            "declaration_hint": "addFn",
+            "declaration_id": "lean:Provenance.Query.addFn",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 418,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 410
+          },
+          {
+            "declaration_hint": "Query",
+            "declaration_id": "lean:Provenance.Query.Query",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 888,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 861
+          },
+          {
+            "declaration_hint": "Query.source",
+            "declaration_id": "lean:Query.source",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 958,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 909
+          },
+          {
+            "declaration_hint": "Query.evaluate",
+            "declaration_id": "lean:Query.evaluate",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 1125,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 1076
+          },
+          {
+            "declaration_hint": "Query.evaluateAnnotated",
+            "declaration_id": "lean:Query.evaluateAnnotated",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 98,
+            "source_path": "Provenance/QueryAnnotatedDatabase.lean",
+            "source_start_line": 46
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 3415,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:AnnotatedDatabase.toComposite"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:AnnotatedRelation.toComposite"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:AnnotatedTuple.toComposite"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.AnnotatedDatabase.AnnotatedDatabase"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.AnnotatedDatabase.AnnotatedTuple"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.Database.Relation"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.Database.Tuple"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.Database.instDecidableEqTuple"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.Query.Query"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.SemiringWithMonus.HasAltLinearOrder"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.SemiringWithMonus.SemiringWithMonus"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.Util.ValueType.ValueType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.Util.ValueType.instValueTypeSumOfHasAltLinearOrderOfSemiringWithMonus"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Query.ProvSum"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Query.evaluate"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Query.evaluateAnnotated"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Query.rewriting"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Query.source"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:SemiringWithMonus.toSemiring"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:TermIn.index"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:ValueType.toLinearOrder"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:AnnotatedDatabase.toComposite"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:AnnotatedRelation.toComposite"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:AnnotatedTuple.toComposite"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.AnnotatedDatabase.AnnotatedDatabase"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.AnnotatedDatabase.AnnotatedTuple"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.Database.Relation"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.Database.Tuple"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.Database.instDecidableEqTuple"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.Query.Query"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.Query.addFn"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.Query.instAssociativeAddFn"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.Query.instCommutativeAddFn"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.SemiringWithMonus.HasAltLinearOrder"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.SemiringWithMonus.SemiringWithMonus"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.Util.ValueType.ValueType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Provenance.Util.ValueType.instValueTypeSumOfHasAltLinearOrderOfSemiringWithMonus"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Query.Dedup"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Query.Proj"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Query.ProvSum"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Query.evaluate"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Query.evaluate.eq_def"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Query.evaluateAnnotated"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Query.rewriting"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:Query.source"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:SemiringWithMonus.toSemiring"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:TermIn.eval"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:TermIn.index"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:ValueType.toLinearOrder"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "target_id": "lean:ValueType.toZero"
+          }
+        ],
+        "query": "lean:Query.evaluate_agg_rewriting_eq",
+        "scope_root_modules": [
+          "Provenance"
+        ],
+        "source_id": "provenance-lean",
+        "source_kind": "git",
+        "source_revision": "e129074e768f217dda611fda43fb47741d868af1",
+        "split_projection_sha256": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827",
+        "status": "FOUND",
+        "target_id": "lean:Query.evaluate_agg_rewriting_eq",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+            "backend": "kusto",
+            "candidate_id": "provenance-lean::lean:Query.evaluate_agg_rewriting_eq",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:AnnotatedDatabase.toComposite"
+              },
+              {
+                "depth": 1,
+                "id": "lean:AnnotatedRelation.toComposite"
+              },
+              {
+                "depth": 1,
+                "id": "lean:AnnotatedTuple.toComposite"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.AnnotatedDatabase.AnnotatedDatabase"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.AnnotatedDatabase.AnnotatedTuple"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Database.Relation"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Database.Tuple"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Database.instDecidableEqTuple"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Query.Query"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Query.addFn"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Query.instAssociativeAddFn"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Query.instCommutativeAddFn"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.SemiringWithMonus.HasAltLinearOrder"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.SemiringWithMonus.SemiringWithMonus"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Util.ValueType.ValueType"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Util.ValueType.instValueTypeSumOfHasAltLinearOrderOfSemiringWithMonus"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.Dedup"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.Proj"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.ProvSum"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.evaluate"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.evaluate.eq_def"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.evaluateAnnotated"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.rewriting"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.source"
+              },
+              {
+                "depth": 1,
+                "id": "lean:SemiringWithMonus.toSemiring"
+              },
+              {
+                "depth": 1,
+                "id": "lean:TermIn.eval"
+              },
+              {
+                "depth": 1,
+                "id": "lean:TermIn.index"
+              },
+              {
+                "depth": 1,
+                "id": "lean:ValueType.toLinearOrder"
+              },
+              {
+                "depth": 1,
+                "id": "lean:ValueType.toZero"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 60490,
+            "projection_nodes": 5511,
+            "root": "lean:Query.evaluate_agg_rewriting_eq",
+            "scope_root_modules": [
+              "Provenance"
+            ],
+            "source_authority": null,
+            "source_id": "provenance-lean",
+            "source_kind": "git",
+            "source_revision": "e129074e768f217dda611fda43fb47741d868af1",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+            "candidate_id": "provenance-lean::lean:Query.evaluate_agg_rewriting_eq",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "Query.evaluate_agg_rewriting_eq",
+            "declaration_id": "lean:Query.evaluate_agg_rewriting_eq",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 1088,
+            "source_id": "provenance-lean",
+            "source_path": "Provenance/QueryRewriting.lean",
+            "source_row_id": "src:Provenance/QueryRewriting.lean:1031:1088",
+            "source_start_line": 1031
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Query.evaluate_agg_rewriting_eq",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "provenance-lean",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "chunks": [
+          {
+            "declaration_hint": "Query.evaluateAnnotated_support",
+            "declaration_id": "lean:Query.evaluateAnnotated_support",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 146,
+            "source_path": "Provenance/SupportAdequacy.lean",
+            "source_start_line": 130
+          },
+          {
+            "declaration_hint": "AnnotatedRelation",
+            "declaration_id": "lean:Provenance.AnnotatedDatabase.AnnotatedRelation",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 52,
+            "source_path": "Provenance/AnnotatedDatabase.lean",
+            "source_start_line": 51
+          },
+          {
+            "declaration_hint": "AnnotatedDatabase",
+            "declaration_id": "lean:Provenance.AnnotatedDatabase.AnnotatedDatabase",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 72,
+            "source_path": "Provenance/AnnotatedDatabase.lean",
+            "source_start_line": 71
+          },
+          {
+            "declaration_hint": "Tuple",
+            "declaration_id": "lean:Provenance.Database.Tuple",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 30,
+            "source_path": "Provenance/Database.lean",
+            "source_start_line": 29
+          },
+          {
+            "declaration_hint": "Database",
+            "declaration_id": "lean:Provenance.Database.Database",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 273,
+            "source_path": "Provenance/Database.lean",
+            "source_start_line": 272
+          },
+          {
+            "declaration_hint": "instDecidableEqBoolFunc",
+            "declaration_id": "lean:Provenance.Probability.instDecidableEqBoolFunc",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 224,
+            "source_path": "Provenance/Probability.lean",
+            "source_start_line": 218
+          },
+          {
+            "declaration_hint": "randomWorld",
+            "declaration_id": "lean:AnnotatedDatabase.randomWorld",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 275,
+            "source_path": "Provenance/Probability.lean",
+            "source_start_line": 266
+          },
+          {
+            "declaration_hint": "randomWorld",
+            "declaration_id": "lean:Provenance.Probability.randomWorld",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 275,
+            "source_path": "Provenance/Probability.lean",
+            "source_start_line": 266
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 672,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:AnnotatedDatabase.support"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:AnnotatedRelation.support"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.AnnotatedDatabase.AnnotatedDatabase"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.Database.Tuple"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.Query.Query"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.Semirings.Bool.instSemiringWithMonusBool"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.Util.ValueType.ValueType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Query.evaluate"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Query.evaluateAnnotated"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Query.source"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:AnnotatedDatabase.randomWorld"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:AnnotatedDatabase.support"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:AnnotatedRelation.support"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Bool.constHom"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.AnnotatedDatabase.AnnotatedDatabase"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.AnnotatedDatabase.AnnotatedRelation"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.Database.Database"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.Database.Tuple"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.Probability.instDecidableEqBoolFunc"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.Probability.randomWorld"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.Probability.randomWorld_evaluateAnnotated"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.Query.Query"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.Semirings.Bool.instSemiringWithMonusBool"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.Semirings.BoolFunc.BoolFunc"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.Semirings.BoolFunc.instSemiringWithMonusBoolFunc"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Provenance.Util.ValueType.ValueType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Query.evaluate"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Query.evaluateAnnotated"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Query.evaluateAnnotated_hom"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:Query.source"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:SemiringWithMonusHom.mapAnnotatedDatabase"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support",
+            "target_id": "lean:SemiringWithMonusHom.mapAnnotatedRelation"
+          }
+        ],
+        "query": "lean:Query.evaluateAnnotated_support",
+        "scope_root_modules": [
+          "Provenance"
+        ],
+        "source_id": "provenance-lean",
+        "source_kind": "git",
+        "source_revision": "e129074e768f217dda611fda43fb47741d868af1",
+        "split_projection_sha256": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827",
+        "status": "FOUND",
+        "target_id": "lean:Query.evaluateAnnotated_support",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+            "backend": "kusto",
+            "candidate_id": "provenance-lean::lean:Query.evaluateAnnotated_support",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:AnnotatedDatabase.randomWorld"
+              },
+              {
+                "depth": 1,
+                "id": "lean:AnnotatedDatabase.support"
+              },
+              {
+                "depth": 1,
+                "id": "lean:AnnotatedRelation.support"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Bool.constHom"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.AnnotatedDatabase.AnnotatedDatabase"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.AnnotatedDatabase.AnnotatedRelation"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Database.Database"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Database.Tuple"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Probability.instDecidableEqBoolFunc"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Probability.randomWorld"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Probability.randomWorld_evaluateAnnotated"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Query.Query"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Semirings.Bool.instSemiringWithMonusBool"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Semirings.BoolFunc.BoolFunc"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Semirings.BoolFunc.instSemiringWithMonusBoolFunc"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Util.ValueType.ValueType"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.evaluate"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.evaluateAnnotated"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.evaluateAnnotated_hom"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.source"
+              },
+              {
+                "depth": 1,
+                "id": "lean:SemiringWithMonusHom.mapAnnotatedDatabase"
+              },
+              {
+                "depth": 1,
+                "id": "lean:SemiringWithMonusHom.mapAnnotatedRelation"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 60490,
+            "projection_nodes": 5511,
+            "root": "lean:Query.evaluateAnnotated_support",
+            "scope_root_modules": [
+              "Provenance"
+            ],
+            "source_authority": null,
+            "source_id": "provenance-lean",
+            "source_kind": "git",
+            "source_revision": "e129074e768f217dda611fda43fb47741d868af1",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+            "candidate_id": "provenance-lean::lean:Query.evaluateAnnotated_support",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "Query.evaluateAnnotated_support",
+            "declaration_id": "lean:Query.evaluateAnnotated_support",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 146,
+            "source_id": "provenance-lean",
+            "source_path": "Provenance/SupportAdequacy.lean",
+            "source_row_id": "src:Provenance/SupportAdequacy.lean:130:146",
+            "source_start_line": 130
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Query.evaluateAnnotated_support",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "provenance-lean",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "chunks": [
+          {
+            "declaration_hint": "Query.evaluateAnnotated_support_hom",
+            "declaration_id": "lean:Query.evaluateAnnotated_support_hom",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 161,
+            "source_path": "Provenance/SupportAdequacy.lean",
+            "source_start_line": 147
+          },
+          {
+            "declaration_hint": "AnnotatedRelation",
+            "declaration_id": "lean:Provenance.AnnotatedDatabase.AnnotatedRelation",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 52,
+            "source_path": "Provenance/AnnotatedDatabase.lean",
+            "source_start_line": 51
+          },
+          {
+            "declaration_hint": "AnnotatedDatabase",
+            "declaration_id": "lean:Provenance.AnnotatedDatabase.AnnotatedDatabase",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 72,
+            "source_path": "Provenance/AnnotatedDatabase.lean",
+            "source_start_line": 71
+          },
+          {
+            "declaration_hint": "Tuple",
+            "declaration_id": "lean:Provenance.Database.Tuple",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 30,
+            "source_path": "Provenance/Database.lean",
+            "source_start_line": 29
+          },
+          {
+            "declaration_hint": "Query",
+            "declaration_id": "lean:Provenance.Query.Query",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 888,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 861
+          },
+          {
+            "declaration_hint": "Query.source",
+            "declaration_id": "lean:Query.source",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 958,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 909
+          },
+          {
+            "declaration_hint": "Query.evaluate",
+            "declaration_id": "lean:Query.evaluate",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 1125,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 1076
+          },
+          {
+            "declaration_hint": "Query.evaluateAnnotated",
+            "declaration_id": "lean:Query.evaluateAnnotated",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 98,
+            "source_path": "Provenance/QueryAnnotatedDatabase.lean",
+            "source_start_line": 46
+          },
+          {
+            "declaration_hint": "mapAnnotatedRelation",
+            "declaration_id": "lean:SemiringWithMonusHom.mapAnnotatedRelation",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 109,
+            "source_path": "Provenance/QueryAnnotatedDatabaseHom.lean",
+            "source_start_line": 106
+          },
+          {
+            "declaration_hint": "mapAnnotatedDatabase",
+            "declaration_id": "lean:SemiringWithMonusHom.mapAnnotatedDatabase",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 115,
+            "source_path": "Provenance/QueryAnnotatedDatabaseHom.lean",
+            "source_start_line": 110
+          },
+          {
+            "declaration_hint": "Query.evaluateAnnotated_hom",
+            "declaration_id": "lean:Query.evaluateAnnotated_hom",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 401,
+            "source_path": "Provenance/QueryAnnotatedDatabaseHom.lean",
+            "source_start_line": 283
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 3804,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:AnnotatedDatabase.support"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:AnnotatedRelation.support"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Provenance.AnnotatedDatabase.AnnotatedDatabase"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Provenance.Database.Tuple"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Provenance.Query.Query"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Provenance.SemiringWithMonus.SemiringWithMonus"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Provenance.SemiringWithMonus.SemiringWithMonusHom"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Provenance.Semirings.Bool.instSemiringWithMonusBool"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Provenance.Util.ValueType.ValueType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Query.evaluate"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Query.evaluateAnnotated"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Query.source"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:SemiringWithMonusHom.mapAnnotatedDatabase"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:SemiringWithMonusHom.mapAnnotatedRelation"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:AnnotatedDatabase.support"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:AnnotatedRelation.support"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Provenance.AnnotatedDatabase.AnnotatedDatabase"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Provenance.AnnotatedDatabase.AnnotatedRelation"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Provenance.Database.Tuple"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Provenance.Query.Query"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Provenance.SemiringWithMonus.SemiringWithMonus"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Provenance.SemiringWithMonus.SemiringWithMonusHom"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Provenance.Semirings.Bool.instSemiringWithMonusBool"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Provenance.Util.ValueType.ValueType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Query.evaluate"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Query.evaluateAnnotated"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Query.evaluateAnnotated_hom"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Query.evaluateAnnotated_support"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:Query.source"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:SemiringWithMonusHom.mapAnnotatedDatabase"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_support_hom",
+            "target_id": "lean:SemiringWithMonusHom.mapAnnotatedRelation"
+          }
+        ],
+        "query": "lean:Query.evaluateAnnotated_support_hom",
+        "scope_root_modules": [
+          "Provenance"
+        ],
+        "source_id": "provenance-lean",
+        "source_kind": "git",
+        "source_revision": "e129074e768f217dda611fda43fb47741d868af1",
+        "split_projection_sha256": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827",
+        "status": "FOUND",
+        "target_id": "lean:Query.evaluateAnnotated_support_hom",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+            "backend": "kusto",
+            "candidate_id": "provenance-lean::lean:Query.evaluateAnnotated_support_hom",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:AnnotatedDatabase.support"
+              },
+              {
+                "depth": 1,
+                "id": "lean:AnnotatedRelation.support"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.AnnotatedDatabase.AnnotatedDatabase"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.AnnotatedDatabase.AnnotatedRelation"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Database.Tuple"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Query.Query"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.SemiringWithMonus.SemiringWithMonus"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.SemiringWithMonus.SemiringWithMonusHom"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Semirings.Bool.instSemiringWithMonusBool"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Util.ValueType.ValueType"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.evaluate"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.evaluateAnnotated"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.evaluateAnnotated_hom"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.evaluateAnnotated_support"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.source"
+              },
+              {
+                "depth": 1,
+                "id": "lean:SemiringWithMonusHom.mapAnnotatedDatabase"
+              },
+              {
+                "depth": 1,
+                "id": "lean:SemiringWithMonusHom.mapAnnotatedRelation"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 60490,
+            "projection_nodes": 5511,
+            "root": "lean:Query.evaluateAnnotated_support_hom",
+            "scope_root_modules": [
+              "Provenance"
+            ],
+            "source_authority": null,
+            "source_id": "provenance-lean",
+            "source_kind": "git",
+            "source_revision": "e129074e768f217dda611fda43fb47741d868af1",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+            "candidate_id": "provenance-lean::lean:Query.evaluateAnnotated_support_hom",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "Query.evaluateAnnotated_support_hom",
+            "declaration_id": "lean:Query.evaluateAnnotated_support_hom",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 161,
+            "source_id": "provenance-lean",
+            "source_path": "Provenance/SupportAdequacy.lean",
+            "source_row_id": "src:Provenance/SupportAdequacy.lean:147:161",
+            "source_start_line": 147
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Query.evaluateAnnotated_support_hom",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "provenance-lean",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "chunks": [
+          {
+            "declaration_hint": "Query.evaluateAnnotated_hom",
+            "declaration_id": "lean:Query.evaluateAnnotated_hom",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 401,
+            "source_path": "Provenance/QueryAnnotatedDatabaseHom.lean",
+            "source_start_line": 283
+          },
+          {
+            "declaration_hint": "CompOp",
+            "declaration_id": "lean:Provenance.Algorithms.CompOp.CompOp",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 35,
+            "source_path": "Provenance/Algorithms/CompOp.lean",
+            "source_start_line": 20
+          },
+          {
+            "declaration_hint": "AnnotatedTuple",
+            "declaration_id": "lean:Provenance.AnnotatedDatabase.AnnotatedTuple",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 50,
+            "source_path": "Provenance/AnnotatedDatabase.lean",
+            "source_start_line": 39
+          },
+          {
+            "declaration_hint": "AnnotatedRelation",
+            "declaration_id": "lean:Provenance.AnnotatedDatabase.AnnotatedRelation",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 52,
+            "source_path": "Provenance/AnnotatedDatabase.lean",
+            "source_start_line": 51
+          },
+          {
+            "declaration_hint": "AnnotatedDatabase",
+            "declaration_id": "lean:Provenance.AnnotatedDatabase.AnnotatedDatabase",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 72,
+            "source_path": "Provenance/AnnotatedDatabase.lean",
+            "source_start_line": 71
+          },
+          {
+            "declaration_hint": "AnnotatedDatabase.find",
+            "declaration_id": "lean:AnnotatedDatabase.find",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 78,
+            "source_path": "Provenance/AnnotatedDatabase.lean",
+            "source_start_line": 73
+          },
+          {
+            "declaration_hint": "Tuple",
+            "declaration_id": "lean:Provenance.Database.Tuple",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 30,
+            "source_path": "Provenance/Database.lean",
+            "source_start_line": 29
+          },
+          {
+            "declaration_hint": "Term",
+            "declaration_id": "lean:Provenance.Query.Term",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 72,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 70
+          },
+          {
+            "declaration_hint": "Selection",
+            "declaration_id": "lean:Provenance.Query.Selection",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 282,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 276
+          },
+          {
+            "declaration_hint": "Selection.eval",
+            "declaration_id": "lean:Selection.eval",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 311,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 308
+          },
+          {
+            "declaration_hint": "SeqAggFunc",
+            "declaration_id": "lean:Provenance.Query.SeqAggFunc",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 438,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 428
+          },
+          {
+            "declaration_hint": "Query",
+            "declaration_id": "lean:Provenance.Query.Query",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 888,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 861
+          },
+          {
+            "declaration_hint": "Query.source",
+            "declaration_id": "lean:Query.source",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 958,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 909
+          },
+          {
+            "declaration_hint": "Query.sourceProd",
+            "declaration_id": "lean:Query.sourceProd",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 967,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 959
+          },
+          {
+            "declaration_hint": "Query.sourceSum",
+            "declaration_id": "lean:Query.sourceSum",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 975,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 968
+          },
+          {
+            "declaration_hint": "Query.sourceDiff",
+            "declaration_id": "lean:Query.sourceDiff",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 983,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 976
+          },
+          {
+            "declaration_hint": "Query.sourceProj",
+            "declaration_id": "lean:Query.sourceProj",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 990,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 984
+          },
+          {
+            "declaration_hint": "Query.sourceSel",
+            "declaration_id": "lean:Query.sourceSel",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 997,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 991
+          },
+          {
+            "declaration_hint": "Query.sourceDedup",
+            "declaration_id": "lean:Query.sourceDedup",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 1011,
+            "source_path": "Provenance/Query.lean",
+            "source_start_line": 998
+          },
+          {
+            "declaration_hint": "groupByKey",
+            "declaration_id": "lean:Provenance.QueryAnnotatedDatabase.groupByKey",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 45,
+            "source_path": "Provenance/QueryAnnotatedDatabase.lean",
+            "source_start_line": 43
+          },
+          {
+            "declaration_hint": "Query.evaluateAnnotated",
+            "declaration_id": "lean:Query.evaluateAnnotated",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 98,
+            "source_path": "Provenance/QueryAnnotatedDatabase.lean",
+            "source_start_line": 46
+          }
+        ],
+        "complete_within_scope": false,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 3973,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.AnnotatedDatabase.AnnotatedDatabase"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.AnnotatedDatabase.AnnotatedRelation"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.Query.Query"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.SemiringWithMonus.SemiringWithMonus"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.SemiringWithMonus.SemiringWithMonusHom"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.Util.ValueType.ValueType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.evaluateAnnotated"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.source"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:SemiringWithMonusHom.mapAnnotatedDatabase"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:SemiringWithMonusHom.mapAnnotatedRelation"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:AnnotatedDatabase.find"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.Algorithms.CompOp.CompOp"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.AnnotatedDatabase.AnnotatedDatabase"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.AnnotatedDatabase.AnnotatedRelation"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.AnnotatedDatabase.AnnotatedTuple"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.AnnotatedDatabase.instAddAnnotatedRelation"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.Database.Tuple"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.Database.instDecidableEqTuple"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.Database.instLinearOrderTuple"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.Query.Query"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.Query.Selection"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.Query.SeqAggFunc"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.Query.Term"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.QueryAnnotatedDatabase.groupByKey"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.SemiringWithMonus.SemiringWithMonus"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.SemiringWithMonus.SemiringWithMonusHom"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.Util.KeyAccValueList.KeyValueList"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Provenance.Util.ValueType.ValueType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.Dedup"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.Diff"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.Having"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.Prod"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.Proj"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.ProvSum"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.Rel"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.Sel"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.Sum"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.evaluateAnnotated"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.evaluateAnnotated.eq_def"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.rec"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.source"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.sourceDedup"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.sourceDiff"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.sourceProd"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.sourceProj"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.sourceSel"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Query.sourceSum"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Selection.eval"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:Selection.evalDecidableAnnotated"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:Query.evaluateAnnotated_hom",
+            "target_id": "lean:SemiringWithMonus.toSemiring"
+          }
+        ],
+        "query": "lean:Query.evaluateAnnotated_hom",
+        "scope_root_modules": [
+          "Provenance"
+        ],
+        "source_id": "provenance-lean",
+        "source_kind": "git",
+        "source_revision": "e129074e768f217dda611fda43fb47741d868af1",
+        "split_projection_sha256": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827",
+        "status": "DEGRADED",
+        "target_id": "lean:Query.evaluateAnnotated_hom",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+            "backend": "kusto",
+            "candidate_id": "provenance-lean::lean:Query.evaluateAnnotated_hom",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:AnnotatedDatabase.find"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Algorithms.CompOp.CompOp"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.AnnotatedDatabase.AnnotatedDatabase"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.AnnotatedDatabase.AnnotatedRelation"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.AnnotatedDatabase.AnnotatedTuple"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.AnnotatedDatabase.instAddAnnotatedRelation"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Database.Tuple"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Database.instDecidableEqTuple"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Database.instLinearOrderTuple"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Query.Query"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Query.Selection"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Query.SeqAggFunc"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Query.Term"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.QueryAnnotatedDatabase.groupByKey"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.SemiringWithMonus.SemiringWithMonus"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.SemiringWithMonus.SemiringWithMonusHom"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Util.KeyAccValueList.KeyValueList"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Provenance.Util.ValueType.ValueType"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.Dedup"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.Diff"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.Having"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.Prod"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.Proj"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.ProvSum"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.Rel"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.Sel"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.Sum"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.evaluateAnnotated"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.evaluateAnnotated.eq_def"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.rec"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.source"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.sourceDedup"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.sourceDiff"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.sourceProd"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.sourceProj"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.sourceSel"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Query.sourceSum"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Selection.eval"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Selection.evalDecidableAnnotated"
+              },
+              {
+                "depth": 1,
+                "id": "lean:SemiringWithMonus.toSemiring"
+              },
+              {
+                "depth": 1,
+                "id": "lean:SemiringWithMonus.toSub"
+              },
+              {
+                "depth": 1,
+                "id": "lean:SemiringWithMonusHom.mapAnnotatedDatabase"
+              },
+              {
+                "depth": 1,
+                "id": "lean:SemiringWithMonusHom.mapAnnotatedRelation"
+              },
+              {
+                "depth": 1,
+                "id": "lean:SemiringWithMonusHom.mapAnnotatedTuple"
+              },
+              {
+                "depth": 1,
+                "id": "lean:SemiringWithMonusHom.map_sub"
+              },
+              {
+                "depth": 1,
+                "id": "lean:SemiringWithMonusHom.toRingHom"
+              },
+              {
+                "depth": 1,
+                "id": "lean:TermIn.eval"
+              },
+              {
+                "depth": 1,
+                "id": "lean:ValueType.toLinearOrder"
+              },
+              {
+                "depth": 1,
+                "id": "lean:ValueType.toZero"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 60490,
+            "projection_nodes": 5511,
+            "root": "lean:Query.evaluateAnnotated_hom",
+            "scope_root_modules": [
+              "Provenance"
+            ],
+            "source_authority": null,
+            "source_id": "provenance-lean",
+            "source_kind": "git",
+            "source_revision": "e129074e768f217dda611fda43fb47741d868af1",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+            "candidate_id": "provenance-lean::lean:Query.evaluateAnnotated_hom",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "Query.evaluateAnnotated_hom",
+            "declaration_id": "lean:Query.evaluateAnnotated_hom",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "e129074e768f217dda611fda43fb47741d868af1",
+            "source_end_line": 401,
+            "source_id": "provenance-lean",
+            "source_path": "Provenance/QueryAnnotatedDatabaseHom.lean",
+            "source_row_id": "src:Provenance/QueryAnnotatedDatabaseHom.lean:283:401",
+            "source_start_line": 283
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Query.evaluateAnnotated_hom",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "provenance-lean",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    }
+  ]
+}
