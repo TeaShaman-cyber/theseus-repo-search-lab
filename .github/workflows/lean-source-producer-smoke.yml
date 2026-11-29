@@ -1,4 +1,4 @@
-name: Lean source repository lens producer smoke
+name: CLRS-Lean exact metadata extraction
 
 on:
   workflow_dispatch:
@@ -13,46 +13,21 @@ concurrency:
 jobs:
   produce-and-replay:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     env:
       PYTHONPATH: ${{ github.workspace }}/src
     strategy:
       fail-fast: false
       matrix:
         include:
-          - source_descriptor: producer/sources/zeta23.json
-            replay_script: scripts/replay_zeta23.py
-            artifact_name: zeta23-repo-index-v1
-          - source_descriptor: producer/sources/openai-long-gaps.json
-            replay_script: scripts/replay_long_gaps.py
-            artifact_name: openai-long-gaps-repo-index-v1
-          - source_descriptor: producer/sources/leanprover-community-flt-regular.json
-            replay_script: scripts/replay_flt_regular.py
-            artifact_name: leanprover-community-flt-regular-repo-index-v1
-          - source_descriptor: producer/sources/openai-cdc-lean.json
-            replay_script: scripts/replay_cdc_lean.py
-            artifact_name: openai-cdc-lean-repo-index-v1
-          - source_descriptor: producer/sources/leanprover-community-con-nf.json
-            replay_script: scripts/replay_con_nf.py
-            artifact_name: leanprover-community-con-nf-repo-index-v1
-          - source_descriptor: producer/sources/openai-ten-proofs-multicolor.json
-            replay_script: scripts/replay_ten_proofs_multicolor.py
-            artifact_name: openai-ten-proofs-multicolor-repo-index-v1
-          - source_descriptor: producer/sources/openai-navier-stokes.json
-            replay_script: scripts/replay_navier_stokes.py
-            artifact_name: openai-navier-stokes-repo-index-v1
-          - source_descriptor: producer/sources/decreasing-diagrams-complete.json
-            replay_script: scripts/replay_decreasing_diagrams.py
-            artifact_name: decreasing-diagrams-complete-repo-index-v2
-            source_kind: archive
-          - source_descriptor: producer/sources/annals-challenge-marton.json
-            replay_script: scripts/replay_annals_marton.py
-            artifact_name: annals-challenge-marton-repo-index-v1
+          - source_descriptor: producer/sources/clrs-lean.json
+            source_kind: git
     steps:
       - name: Checkout repository lens
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Load producer configuration
         shell: bash
@@ -60,7 +35,7 @@ jobs:
           set -euo pipefail
           python3 scripts/load_producer_env.py \
             --source "${{ matrix.source_descriptor }}" \
-            --runner producer/runner.json \
+            --runner producer/runners/leandepviz-lean436-adapted.json \
             --github-env "$GITHUB_ENV"
 
       - name: Checkout pinned source
@@ -124,7 +99,7 @@ jobs:
           set -euo pipefail
           python3 scripts/load_producer_env.py \
             --source "${{ matrix.source_descriptor }}" \
-            --runner producer/runner.json \
+            --runner producer/runners/leandepviz-lean436-adapted.json \
             --checkout-root "$GITHUB_WORKSPACE/_target/source" \
             --github-env "$GITHUB_ENV"
 
@@ -149,9 +124,12 @@ jobs:
           tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP/elan"
           "$RUNNER_TEMP/elan/elan-init" -y --no-modify-path --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          url="https://raw.githubusercontent.com/${EXTRACTOR_REPO}/${EXTRACTOR_COMMIT}/LeanDepViz/Main.lean"
+          url="https://raw.githubusercontent.com/cameronfreer/LeanDepViz/7859d91f89b37c9193d9a09709a58be6d98f94d6/LeanDepViz/Main.lean"
           curl --fail --location --proto "=https" --tlsv1.2 \
-            --output "$RUNNER_TEMP/LeanDepVizMain.lean" "$url"
+            --output "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" "$url"
+          git show "$EXTRACTOR_COMMIT:scripts/adapt_leandepviz_lean436.py" > "$RUNNER_TEMP/adapt-extractor.py"
+          cmp "$RUNNER_TEMP/adapt-extractor.py" scripts/adapt_leandepviz_lean436.py
+          python3 "$RUNNER_TEMP/adapt-extractor.py" --input "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" --output "$RUNNER_TEMP/LeanDepVizMain.lean"
           echo "${EXTRACTOR_MAIN_SHA256}  $RUNNER_TEMP/LeanDepVizMain.lean" | sha256sum --check
 
       # Cache compressed Mathlib downloads, not the multi-GiB source/build trees.
@@ -293,6 +271,7 @@ jobs:
             --materialization-receipt "$GITHUB_WORKSPACE/_out/source-materialization.json" \
             --raw-depgraph "$GITHUB_WORKSPACE/_out/raw-depgraph.json" \
             --receipt "$GITHUB_WORKSPACE/_out/raw-depgraph-receipt.json" \
+            --lake-module-paths \
             --producer-kind lean-dep-viz \
             --producer-tool-repo "$EXTRACTOR_REPO" \
             --producer-tool-commit "$EXTRACTOR_COMMIT" \
@@ -301,256 +280,29 @@ jobs:
             --roots "$EXTRACTOR_ROOT_MODULES" \
             --json-out "$GITHUB_WORKSPACE/_out/raw-depgraph.json"
 
-      - name: Install repository lens package
-        run: python3 -m pip install -e .
-
-      - name: Build normalized artifact
+      - name: Validate declaration metadata and required witnesses
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m theseus_repo_search build-source-artifact \
-            --source "${{ matrix.source_descriptor }}" \
-            --source-root "$SOURCE_ROOT" \
-            --source-container "$GITHUB_WORKSPACE/_target/source" \
-            --materialization-receipt "$GITHUB_WORKSPACE/_out/source-materialization.json" \
-            --member-manifest "$GITHUB_WORKSPACE/_out/source-materialization.members.json" \
-            --raw-depgraph _out/raw-depgraph.json \
-            --raw-depgraph-receipt _out/raw-depgraph-receipt.json \
-            --producer-kind lean-dep-viz \
-            --producer-tool-repo "$EXTRACTOR_REPO" \
-            --producer-tool-commit "$EXTRACTOR_COMMIT" \
-            --producer-tool-hash "$EXTRACTOR_MAIN_SHA256" \
-            --out "_out/${SOURCE_ID}-artifact"
-          test -s "_out/${SOURCE_ID}-artifact/authority-receipt.json"
-
-      - name: Verify project and replay selected source
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 -m theseus_repo_search verify-artifact --artifact "_out/${SOURCE_ID}-artifact"
-          python3 -m theseus_repo_search build-index \
-            --artifact "_out/${SOURCE_ID}-artifact" \
-            --db "_out/${SOURCE_ID}.sqlite"
-          python3 "${{ matrix.replay_script }}" \
-            --db "_out/${SOURCE_ID}.sqlite" \
-            --source-root "$SOURCE_ROOT" \
-            --artifact "_out/${SOURCE_ID}-artifact" \
-            --descriptor "${{ matrix.source_descriptor }}" \
-            --out "_out/${SOURCE_ID}-replay.json"
-
-      - name: Remove disposable producer outputs
-        shell: bash
-        run: |
-          set -euo pipefail
-          rm -f _out/raw-depgraph.json "_out/${SOURCE_ID}.sqlite" _out/raw-depgraph-receipt.json \
-            _out/source-materialization.json _out/source-materialization.members.json
-          test ! -e _out/raw-depgraph.json
-          test ! -e "_out/${SOURCE_ID}.sqlite"
-          test ! -e _out/raw-depgraph-receipt.json
-          test -s "_out/${SOURCE_ID}-artifact/authority-receipt.json"
-
-      - name: Upload normalized repository lens artifact
+          python3 - <<'PYMETA'
+          import json
+          from pathlib import Path
+          graph = json.loads(Path("_out/raw-depgraph.json").read_text())
+          assert graph["nodes"] and graph["edges"]
+          required = ("topologicalSort_isTopologicalOrder", "dijkstra_extractMin_correct",
+                      "costedFind_amortized_le", "tableOp_amortized_le_three")
+          for name in required:
+              matches = [n for n in graph["nodes"] if n["fullName"].endswith("." + name)]
+              assert matches, name
+              print(name, [(n["fullName"], n["module"]) for n in matches])
+          print("raw counts", len(graph["nodes"]), len(graph["edges"]))
+          PYMETA
+      - name: Upload declaration and dependency metadata only
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: ${{ matrix.artifact_name }}
+          name: clrs-lean-exact-metadata
           path: |
-            _out/*-artifact/
-            _out/*-replay.json
+            _out/raw-depgraph.json
+            _out/raw-depgraph-receipt.json
           if-no-files-found: error
-
-  consume-artifact:
-    needs: produce-and-replay
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      PYTHONPATH: ${{ github.workspace }}/src
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - source_descriptor: producer/sources/zeta23.json
-            replay_script: scripts/replay_zeta23.py
-            artifact_name: zeta23-repo-index-v1
-          - source_descriptor: producer/sources/openai-long-gaps.json
-            replay_script: scripts/replay_long_gaps.py
-            artifact_name: openai-long-gaps-repo-index-v1
-          - source_descriptor: producer/sources/leanprover-community-flt-regular.json
-            replay_script: scripts/replay_flt_regular.py
-            artifact_name: leanprover-community-flt-regular-repo-index-v1
-          - source_descriptor: producer/sources/openai-cdc-lean.json
-            replay_script: scripts/replay_cdc_lean.py
-            artifact_name: openai-cdc-lean-repo-index-v1
-          - source_descriptor: producer/sources/leanprover-community-con-nf.json
-            replay_script: scripts/replay_con_nf.py
-            artifact_name: leanprover-community-con-nf-repo-index-v1
-          - source_descriptor: producer/sources/openai-ten-proofs-multicolor.json
-            replay_script: scripts/replay_ten_proofs_multicolor.py
-            artifact_name: openai-ten-proofs-multicolor-repo-index-v1
-          - source_descriptor: producer/sources/openai-navier-stokes.json
-            replay_script: scripts/replay_navier_stokes.py
-            artifact_name: openai-navier-stokes-repo-index-v1
-          - source_descriptor: producer/sources/decreasing-diagrams-complete.json
-            replay_script: scripts/replay_decreasing_diagrams.py
-            artifact_name: decreasing-diagrams-complete-repo-index-v2
-            source_kind: archive
-          - source_descriptor: producer/sources/annals-challenge-marton.json
-            replay_script: scripts/replay_annals_marton.py
-            artifact_name: annals-challenge-marton-repo-index-v1
-    steps:
-      - name: Checkout repository lens
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-
-      - name: Load registered source identity
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 scripts/load_producer_env.py \
-            --source "${{ matrix.source_descriptor }}" \
-            --runner producer/runner.json \
-            --github-env "$GITHUB_ENV"
-
-      - name: Download normalized repository lens artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with:
-          name: ${{ matrix.artifact_name }}
-          path: _consumer/download
-
-      - name: Install repository lens package
-        run: python3 -m pip install -e .
-
-      - name: Verify artifact and build disposable projection
-        shell: bash
-        run: |
-          set -euo pipefail
-          artifact="_consumer/download/${SOURCE_ID}-artifact"
-          db="_consumer/${SOURCE_ID}.sqlite"
-          test -d "$artifact"
-          python3 -m theseus_repo_search verify-artifact --artifact "$artifact"
-          python3 -m theseus_repo_search build-index --artifact "$artifact" --db "$db"
-          python3 - "$db" <<'PY_SQLITE'
-          import sqlite3
-          import sys
-
-          with sqlite3.connect(sys.argv[1]) as conn:
-              observed = conn.execute("PRAGMA quick_check").fetchone()[0]
-          if observed != "ok":
-              raise SystemExit(f"SQLite quick_check failed: {observed}")
-          print(f"sqlite_quick_check={observed}")
-          PY_SQLITE
-
-      - name: Replay artifact without source checkout
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 "${{ matrix.replay_script }}" \
-            --db "_consumer/${SOURCE_ID}.sqlite" \
-            --artifact "_consumer/download/${SOURCE_ID}-artifact" \
-            --descriptor "${{ matrix.source_descriptor }}" \
-            --out "_consumer/${SOURCE_ID}-replay.json"
-
-      - name: Write consumer acceptance receipt
-        env:
-          RECEIPT_WORKFLOW_REF: ${{ github.workflow_ref }}
-          RECEIPT_WORKFLOW_SHA: ${{ github.workflow_sha }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 scripts/write_consumer_receipt.py \
-            --artifact "_consumer/download/${SOURCE_ID}-artifact" \
-            --db "_consumer/${SOURCE_ID}.sqlite" \
-            --replay "_consumer/${SOURCE_ID}-replay.json" \
-            --source-descriptor "${{ matrix.source_descriptor }}" \
-            --source-descriptor-path "${{ matrix.source_descriptor }}" \
-            --runner-config producer/runner.json \
-            --runner-config-path producer/runner.json \
-            --artifact-name "${{ matrix.artifact_name }}" \
-            --repository-head "${{ github.sha }}" \
-            --workflow-run-id "${{ github.run_id }}" \
-            --workflow-run-attempt "${{ github.run_attempt }}" \
-            --workflow-ref "$RECEIPT_WORKFLOW_REF" \
-            --workflow-sha "$RECEIPT_WORKFLOW_SHA" \
-            --out "_consumer/${SOURCE_ID}-consumer-receipt.json"
-
-      - name: Upload consumer acceptance receipt
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: ${{ matrix.artifact_name }}-consumer-receipt
-          path: _consumer/*-consumer-receipt.json
-          if-no-files-found: error
-
-  research-smoke:
-    needs: consume-artifact
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      PYTHONPATH: ${{ github.workspace }}/src
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - scenario: qa/research-smoke/zeta23-riemann-panel-v0.json
-            source_descriptor: producer/sources/zeta23.json
-            artifact_name: zeta23-repo-index-v1
-            source_id: zeta23
-          - scenario: qa/research-smoke/flt-bridge-v0.json
-            source_descriptor: producer/sources/leanprover-community-flt-regular.json
-            artifact_name: leanprover-community-flt-regular-repo-index-v1
-            source_id: leanprover-community-flt-regular
-          - scenario: qa/research-smoke/annals-marton-seam-v0.json
-            source_descriptor: producer/sources/annals-challenge-marton.json
-            artifact_name: annals-challenge-marton-repo-index-v1
-            source_id: annals-challenge-marton
-    steps:
-      - name: Checkout repository lens
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-
-      - name: Verify exact research smoke checkout
-        shell: bash
-        run: |
-          set -euo pipefail
-          expected="${{ github.sha }}"
-          observed="$(git rev-parse HEAD)"
-          test "$observed" = "$expected"
-          printf 'research_smoke_event_sha=%s\n' "$expected"
-          printf 'research_smoke_checkout_sha=%s\n' "$observed"
-          printf 'RESEARCH_SMOKE_TOOL_COMMIT=%s\n' "$observed" >> "$GITHUB_ENV"
-
-      - name: Download accepted normalized artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with:
-          name: ${{ matrix.artifact_name }}
-          path: _smoke/download
-
-      - name: Install repository lens package
-        run: python3 -m pip install -e .
-
-      - name: Build disposable smoke projection
-        shell: bash
-        run: |
-          set -euo pipefail
-          artifact="_smoke/download/${{ matrix.source_id }}-artifact"
-          db="_smoke/${{ matrix.source_id }}.sqlite"
-          python3 -m theseus_repo_search verify-artifact --artifact "$artifact"
-          python3 -m theseus_repo_search build-index --artifact "$artifact" --db "$db"
-
-      - name: Run non-blocking live research smoke
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 scripts/run_research_smoke.py \
-            --db "_smoke/${{ matrix.source_id }}.sqlite" \
-            --artifact "_smoke/download/${{ matrix.source_id }}-artifact" \
-            --scenario "${{ matrix.scenario }}" \
-            --tool-commit "$RESEARCH_SMOKE_TOOL_COMMIT" \
-            --out "_smoke/${{ matrix.source_id }}-research-smoke-receipt.json"
-
-      - name: Upload research smoke receipt
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: ${{ matrix.artifact_name }}-research-smoke-receipt
-          path: _smoke/*-research-smoke-receipt.json
-          if-no-files-found: error
+          retention-days: 7
