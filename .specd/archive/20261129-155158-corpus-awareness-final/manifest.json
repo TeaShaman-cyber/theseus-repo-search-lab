@@ -1,7 +1,7 @@
 {
-  "name": "corpus-awareness-reviewed",
-  "createdAt": "2026-11-29T15:34:50.896Z",
-  "description": "Corrected initial #265 archive, supersedes unmerged candidate after Codex exact-path finding",
+  "name": "corpus-awareness-final",
+  "createdAt": "2026-11-29T15:51:58.679Z",
+  "description": "Review-corrected initial #265 archive; enumerate canonical and generated paths as well as code/QA",
   "schema": {
     "name": "schema-std",
     "version": 1
@@ -70,7 +70,7 @@
           "key": "design",
           "filename": "design.md",
           "state": "complete",
-          "validatedHash": "sha256:5457f72005f664b5628b0aa1481e75fb3c79f6a4070b9b860668f72c7296e700"
+          "validatedHash": "sha256:a0d67700938ef09a3d60f68b9355f127a33c4fb6aba7d230db10aa11df78707d"
         }
       ]
     },
@@ -95,7 +95,7 @@
   "history": [
     {
       "type": "created",
-      "at": "2026-11-29T15:34:50.896Z",
+      "at": "2026-11-29T15:51:58.679Z",
       "by": {
         "name": "Theseus Jester (AI)",
         "email": "jester@theseus.invalid"
@@ -108,7 +108,7 @@
     },
     {
       "type": "artifacts-synced",
-      "at": "2026-11-29T15:34:50.916Z",
+      "at": "2026-11-29T15:51:58.707Z",
       "by": {
         "name": "specd",
         "email": "system@getspecd.dev"
@@ -147,7 +147,7 @@
     },
     {
       "type": "transitioned",
-      "at": "2026-11-29T15:34:52.716Z",
+      "at": "2026-11-29T15:52:00.394Z",
       "by": {
         "name": "Theseus Jester (AI)",
         "email": "jester@theseus.invalid"
@@ -157,7 +157,7 @@
     },
     {
       "type": "transitioned",
-      "at": "2026-11-29T15:34:54.231Z",
+      "at": "2026-11-29T15:52:01.654Z",
       "by": {
         "name": "Theseus Jester (AI)",
         "email": "jester@theseus.invalid"
@@ -167,7 +167,7 @@
     },
     {
       "type": "transitioned",
-      "at": "2026-11-29T15:34:54.686Z",
+      "at": "2026-11-29T15:52:02.126Z",
       "by": {
         "name": "Theseus Jester (AI)",
         "email": "jester@theseus.invalid"
@@ -177,7 +177,7 @@
     },
     {
       "type": "transitioned",
-      "at": "2026-11-29T15:34:55.188Z",
+      "at": "2026-11-29T15:52:02.525Z",
       "by": {
         "name": "Theseus Jester (AI)",
         "email": "jester@theseus.invalid"
@@ -187,7 +187,7 @@
     },
     {
       "type": "transitioned",
-      "at": "2026-11-29T15:34:55.617Z",
+      "at": "2026-11-29T15:52:02.900Z",
       "by": {
         "name": "Theseus Jester (AI)",
         "email": "jester@theseus.invalid"
@@ -197,7 +197,7 @@
     },
     {
       "type": "transitioned",
-      "at": "2026-11-29T15:34:56.136Z",
+      "at": "2026-11-29T15:52:03.350Z",
       "by": {
         "name": "Theseus Jester (AI)",
         "email": "jester@theseus.invalid"
@@ -207,7 +207,7 @@
     },
     {
       "type": "transitioned",
-      "at": "2026-11-29T15:34:56.714Z",
+      "at": "2026-11-29T15:52:03.858Z",
       "by": {
         "name": "Theseus Jester (AI)",
         "email": "jester@theseus.invalid"
@@ -216,7 +216,7 @@
       "to": "archiving"
     }
   ],
-  "archivedAt": "2026-11-29T15:34:56.728Z",
+  "archivedAt": "2026-11-29T15:52:03.867Z",
   "archivedBy": {
     "name": "Theseus Jester (AI)",
     "email": "jester@theseus.invalid"
