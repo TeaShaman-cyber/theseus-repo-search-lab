@@ -1,0 +1,90 @@
+{
+  "title": "Graph ranking",
+  "description": "Help researchers choose existing dependency branches toward a known target without another model inference.",
+  "dependsOn": [
+    "default:helper/corpus-awareness"
+  ],
+  "context": [
+    "Help researchers choose existing dependency branches toward a known target without another model inference."
+  ],
+  "rules": [
+    {
+      "requirement": "GR-01 Exact bounded input and provenance",
+      "rules": [
+        "The helper MUST require 1–32 distinct exact Lean candidate IDs and one exact target ID in an explicitly selected accepted corpus. It MUST use one existing bounded reverse-dependency traversal (depth 0–5, edge budget 1–500). Ranking MUST be bound to the returned current catalog, artifact, selected split and target identity. Mismatched or malformed evidence MUST be rejected; no implicit cross-corpus alignment or retry."
+      ]
+    },
+    {
+      "requirement": "GR-02 Deterministic witnessed ranking",
+      "rules": [
+        "Only elaborated value-dependency edges MUST participate. For each candidate with a witnessed path, report distance and ordered edge witness toward the target, sorted by distance then exact ID. Cycles MUST terminate; equal distances do not establish different scientific merit. Candidates without evidence MUST be separately retained as unwitnessed."
+      ]
+    },
+    {
+      "requirement": "GR-03 Honest uncertainty and existing interface",
+      "rules": [
+        "Incomplete exact traversal MUST be DEGRADED, with observed distances only upper bounds. Preview or static evidence MUST NOT yield elaborated paths or optimality claims. Even complete bounded traversal MUST NOT imply global absence, proof certification or semantic equivalence. The read-only CLI MUST expose the explicit bounds and provenance; no extra model or service."
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "requirement": "GR-01 Exact bounded input and provenance",
+      "name": "Invalid or stale input",
+      "given": [
+        "duplicate or malformed exact IDs, invalid bounds, or mismatched catalog, artifact, split or target evidence"
+      ],
+      "when": [
+        "ranking is requested"
+      ],
+      "then": [
+        "reject the request without producing a ranking"
+      ]
+    },
+    {
+      "requirement": "GR-02 Deterministic witnessed ranking",
+      "name": "Mixed edge types and cycles",
+      "given": [
+        "two candidates with value paths, a type-only shortcut, a cycle and an unwitnessed candidate"
+      ],
+      "when": [
+        "ranking runs"
+      ],
+      "then": [
+        "retain shortest witnessed value paths, deterministic ties and the unwitnessed candidate separately"
+      ]
+    },
+    {
+      "requirement": "GR-03 Honest uncertainty and existing interface",
+      "name": "Partial and preview evidence",
+      "given": [
+        "a bounded incomplete traversal or a preview graph"
+      ],
+      "when": [
+        "ranking runs"
+      ],
+      "then": [
+        "mark incomplete evidence DEGRADED and do not claim exact optimum",
+        "AND do not promote preview edges"
+      ]
+    },
+    {
+      "requirement": "GR-03 Honest uncertainty and existing interface",
+      "name": "Actual read-only operation",
+      "given": [
+        "the existing graph query fixture"
+      ],
+      "when": [
+        "the rank-branches CLI is invoked"
+      ],
+      "then": [
+        "one reverse traversal supplies identity-bound ordered path evidence and explicit bounds"
+      ]
+    }
+  ],
+  "contentHashes": {
+    "spec.md": "sha256:85f3e7a2e2761bbbdafec633012cead15415a922877c2d1cb7c637e1727c0c64",
+    "verify.md": "sha256:293e7aad99d7abe349bf0419cdea3f232858e270abb44d6ccdc0749208499127"
+  },
+  "generatedBy": "core"
+}

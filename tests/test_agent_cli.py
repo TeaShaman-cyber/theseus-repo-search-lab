@@ -54,6 +54,20 @@ class AgentCliTests(unittest.TestCase):
             self.assertEqual(result["artifact_identity"], self.identity)
             self.assertEqual(result["source_id"], "zeta")
 
+    def test_rank_branches_uses_existing_exact_graph(self):
+        source = "lean:Zeta23.Tiny.lemmaR_tight_two"
+        target = "lean:Zeta23.Tiny.N0star_lower_moment"
+        rc, result = self.invoke("rank-branches", "zeta", target, "--candidate", source,
+                                 "--candidate", "lean:Unwitnessed", "--depth", "1")
+        self.assertEqual(rc, 0)
+        self.assertEqual(result["status"], "FOUND")
+        self.assertEqual(result["artifact_identity"], self.identity)
+        self.assertEqual(result["ranked"][0]["candidate_id"], source)
+        self.assertEqual(result["ranked"][0]["distance"], 1)
+        self.assertEqual(result["ranked"][0]["path"][0]["target_id"], target)
+        self.assertEqual(result["unwitnessed"], ["lean:Unwitnessed"])
+        self.assertEqual(result["bounds"], {"depth": 1, "max_edges": 200})
+
     def test_path(self):
         rc, result = self.invoke("path", "zeta", "Zeta23.Tiny.lemmaR_tight_two", "Zeta23.Tiny.N0star_lower_moment")
         self.assertEqual(rc, 0)

@@ -3,7 +3,9 @@ import re
 import unittest
 from pathlib import Path
 
+import test_agent_cli
 import test_helper_corpus
+import test_helper_graph_ranking
 import test_helper_routing
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,15 +28,24 @@ ROUTING_WITNESSES = {
 }
 
 
+RANKING_WITNESSES = {
+    "GR-01": ("test_gr01_rejects_stale_and_wrong_target", "test_gr01_rejects_invalid_requests",
+              "test_gr01_rejects_malformed_or_inconsistent_graph"),
+    "GR-02": ("test_gr02_value_only_cycle_and_deterministic_ties", "test_gr02_zero_distance_and_depth_bound"),
+    "GR-03": ("test_gr03_partial_and_preview", "test_gr03_no_witness_is_not_absence"),
+}
+
+
 class HelperSpecDContractTests(unittest.TestCase):
     def test_requirements_have_named_discoverable_test_witnesses(self):
         cases = (
             (SPEC, WITNESSES, test_helper_corpus.CorpusAwarenessTests),
             (SPEC.parent / "evidence-routing", ROUTING_WITNESSES, test_helper_routing.RoutingTests),
+            (SPEC.parent / "graph-ranking", RANKING_WITNESSES, test_helper_graph_ranking.GraphRankingTests),
         )
         for spec, witnesses, test_class in cases:
             for name in ("spec.md", "verify.md"):
-                ids = re.findall(r"^### Requirement: ((?:CA|ER)-\d+) ", (spec / name).read_text(), re.MULTILINE)
+                ids = re.findall(r"^### Requirement: ((?:CA|ER|GR)-\d+) ", (spec / name).read_text(), re.MULTILINE)
                 self.assertEqual(len(ids), len(set(ids)))
                 self.assertEqual(set(ids), set(witnesses))
             discovered = set(unittest.defaultTestLoader.getTestCaseNames(test_class))
@@ -42,3 +53,7 @@ class HelperSpecDContractTests(unittest.TestCase):
                 with self.subTest(requirement=requirement):
                     self.assertTrue(tests)
                     self.assertLessEqual(set(tests), discovered)
+
+    def test_ranking_cli_witness_is_discoverable(self):
+        self.assertIn("test_rank_branches_uses_existing_exact_graph",
+                      unittest.defaultTestLoader.getTestCaseNames(test_agent_cli.AgentCliTests))
