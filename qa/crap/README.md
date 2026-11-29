@@ -53,3 +53,22 @@ offline transport error/response contracts for Kusto and Turso; then
 artifact validation complexity. Compare with normalizer mutation backlog
 #66; coverage does not establish assertion quality. Keep the current QA
 and accepted-artifact gates unchanged.
+
+## SonarCloud advisory integration (#272)
+
+The same measured native test run exports Cobertura XML (repository-relative
+paths), LCOV, and the CRAP report. The Sonar job consumes those artifacts on
+the exact commit; it verifies source SHA and XML file inventory before scan.
+Coverage exclusions apply only to files outside the measured Python scope,
+not static analysis. Sonar scores and quality gate results remain advisory;
+no required status or merge policy changes. PR/main/manual triggers match
+the previous automatic analysis coverage. The scanner runs in its own job
+using short-lived project OIDC, never on external fork PRs.
+
+Activation: verify the organization already permits GitHub secretless
+analysis; disable automatic analysis for this project only, set the GitHub
+repository variable SONAR_CI_ENABLED=true, run the workflow and verify Sonar
+analysis revision and imported coverage. If scan or coverage import fails,
+unset the variable and restore automatic analysis. No persistent token or paid
+plan is required. Do not interpret missing/failed Sonar data as a green
+quality result. Follow #272 for measured rollout evidence.

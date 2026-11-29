@@ -1,6 +1,8 @@
 name: Advisory CRAP report
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,6 +40,55 @@ jobs:
             ${{ runner.temp }}/crap/summary.txt
             ${{ runner.temp }}/crap/python.lcov
             ${{ runner.temp }}/crap/python.json
+            ${{ runner.temp }}/crap/python.xml
             ${{ runner.temp }}/crap/tests.log
           if-no-files-found: error
           retention-days: 14
+  sonar-advisory:
+    # Reuse measured CRAP coverage; no second native test run and no required gate.
+    if: >-
+      vars.SONAR_CI_ENABLED == 'true' &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+    needs: advisory-crap
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: advisory-crap
+          path: ${{ runner.temp }}/sonar-evidence
+      - name: Verify exact source and measured coverage inventory
+        id: scope
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          EVIDENCE: ${{ runner.temp }}/sonar-evidence
+        run: |
+          set -euo pipefail
+          exclusions="$(python3 qa/crap/sonar_scope.py --evidence "$EVIDENCE" --expected-sha "$EXPECTED_SHA")"
+          printf 'exclusions=%s\n' "$exclusions" >> "$GITHUB_OUTPUT"
+      - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad
+        id: auth
+        with:
+          project-key: TeaShaman-cyber_theseus-repo-search-lab
+          export-env: false
+      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
+        env:
+          SONAR_TOKEN: ${{ steps.auth.outputs.sonar-token }}
+        with:
+          args: >-
+            -Dsonar.organization=teashaman-cyber
+            -Dsonar.projectKey=TeaShaman-cyber_theseus-repo-search-lab
+            -Dsonar.scm.revision=${{ github.event.pull_request.head.sha || github.sha }}
+            -Dsonar.python.coverage.reportPaths=${{ runner.temp }}/sonar-evidence/python.xml
+            -Dsonar.coverage.exclusions=${{ steps.scope.outputs.exclusions }}
+            -Dsonar.qualitygate.wait=false
