@@ -85,6 +85,13 @@ class AgentCliTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(result["status"], "DEGRADED")
         self.assertFalse(result["context"]["chunks"])
+        _, direct = self.invoke("context", "zeta", "Zeta23.Tiny.N0star_lower_moment",
+                                "--depth", "0", "--token-budget", "1")
+        self.assertEqual(direct["status"], "DEGRADED")
+        self.assertEqual(result["context"]["omitted_chunks"], direct["omitted_chunks"])
+        self.assertEqual(result["context"]["missing_source"], [])
+        self.assertTrue(result["path"]["found"])
+
 
     def test_path_context_preserves_partial_path_status(self):
         source = "Zeta23.Tiny.lemmaR_tight_two"

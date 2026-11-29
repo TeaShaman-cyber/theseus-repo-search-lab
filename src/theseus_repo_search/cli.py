@@ -891,7 +891,6 @@ def _turso_graph_payload(result: GraphResult | dict[str, object], conn: QueryCon
         payload["source_revision"] = result.source_revision
     else:
         payload = result
-        payload["status"] = "FOUND"
         provenance = read_projection_provenance(conn)
         payload["source_revision"] = provenance.source_revision
         payload["source_kind"] = provenance.source_kind
@@ -1235,7 +1234,7 @@ def _cmd_context(args: argparse.Namespace) -> int:
         depth=args.depth,
         token_budget=args.token_budget,
     )
-    _emit(_compact_graph_scope({"status": "FOUND" if payload["complete_within_scope"] else "DEGRADED", **payload}))
+    _emit(_compact_graph_scope(payload))
     return 0
 
 

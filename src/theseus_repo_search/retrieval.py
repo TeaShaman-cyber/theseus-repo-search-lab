@@ -388,10 +388,13 @@ def context_connection(conn: QueryConnection, name: str, *, graph_result: GraphR
         distances[target] = min(distances.get(target, edge_depth), edge_depth)
 
     candidates = []
+    missing_source = []
     for node_id, distance in distances.items():
         chunk = _context_chunk(conn, node_id, distance, provenance=provenance)
         if chunk is not None:
             candidates.append(chunk)
+        else:
+            missing_source.append({"declaration_id": node_id, "distance": distance})
 
     candidates.sort(
         key=lambda item: (
@@ -403,24 +406,34 @@ def context_connection(conn: QueryConnection, name: str, *, graph_result: GraphR
     )
 
     selected: list[dict[str, object]] = []
+    omitted: list[dict[str, object]] = []
     total_chars = 0
     for chunk in candidates:
         text = str(chunk["text"])
         candidate_chars = total_chars + len(text)
-        if ceil(candidate_chars / 4) > token_budget:
-            break
+        if omitted or ceil(candidate_chars / 4) > token_budget:
+            omitted.append({
+                **{k: v for k, v in chunk.items() if k != "text"},
+                "estimated_tokens": ceil(len(text) / 4),
+                "reason": "TOKEN_BUDGET",
+            })
+            continue
         selected.append(chunk)
         total_chars = candidate_chars
 
     if graph_result.source_kind == "git":
-        for chunk in selected:
+        for chunk in selected + omitted:
             chunk["source_commit"] = chunk.pop("source_revision")
             chunk.pop("source_kind", None)
             chunk.pop("source_authority", None)
+    missing_source.sort(key=lambda item: (int(item["distance"]), str(item["declaration_id"])))
     result: dict[str, object] = {
         "query": name,
         "target_id": target_id,
         "chunks": selected,
+        "status": "DEGRADED" if omitted or missing_source or not graph_result.complete_within_scope else "FOUND",
+        "omitted_chunks": omitted,
+        "missing_source": missing_source,
         "graph_edges": list(graph_result.edges),
         "estimated_tokens": ceil(total_chars / 4) if total_chars else 0,
         "token_estimate_method": "ceil(chars/4)",
