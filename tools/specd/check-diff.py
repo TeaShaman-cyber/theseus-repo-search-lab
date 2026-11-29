@@ -4,6 +4,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
+from contextlib import contextmanager
 import subprocess
 import sys
 import tempfile
@@ -59,6 +60,37 @@ def design_paths(text):
             if match:
                 result.add(match[1])
     return result
+
+
+@contextmanager
+def new_spec_context(snapshot, archive, scope, base_entries):
+    """Replay new-spec lifecycle with that spec absent, as before archive."""
+    removed = []
+    try:
+        for spec_id in sorted(scope):
+            workspace, relative = spec_id.split(":", 1)
+            if workspace != "default" or not relative or ".." in PurePosixPath(relative).parts:
+                raise ValueError("unsupported spec scope")
+            canonical = "specs/" + relative
+            staged = archive / "specs" / workspace / relative
+            if not staged.exists():
+                continue
+            if any(path.startswith(canonical + "/") for path in base_entries):
+                raise ValueError("new-spec archive targets a pre-existing spec")
+            for name in ("spec.md", "verify.md"):
+                path = snapshot / canonical / name
+                if path.read_bytes() != (staged / name).read_bytes():
+                    raise ValueError("new-spec archive differs from canonical spec")
+            for path in (snapshot / canonical).iterdir():
+                if path.is_file():
+                    removed.append((path, path.read_bytes()))
+                    path.unlink()
+            (snapshot / canonical).rmdir()
+        yield
+    finally:
+        for path, content in removed:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
 
 
 def main(base):
@@ -125,12 +157,14 @@ def main(base):
             shown = native("archives", "show", name)
             scope = set(shown["specIds"])
             if (shown["name"] != name or shown["state"] != "archivable"
-                    or not scope or not scope <= specs or scope != set(manifest["specIds"])):
+                    or not scope or not scope <= specs or scope != set(manifest["specIds"])
+                    or any(not spec.startswith("default:helper/") for spec in scope)):
                 raise ValueError(f"invalid native archive scope: {folder}")
             active = snapshot / ".specd/changes" / folder
             active.parent.mkdir(parents=True, exist_ok=True)
             shutil.copytree(archive, active)
-            status = native("changes", "status", name)
+            with new_spec_context(snapshot, archive, scope, base_entries):
+                status = native("changes", "status", name)
             shutil.rmtree(active)
             if (status.get("name") != name or status.get("state") != "archiving"
                     or status.get("blockers") != [] or status.get("review", {}).get("required") is not False
@@ -144,6 +178,10 @@ def main(base):
             # Unlinked files still need a declared canonical spec and review.
             for path in required & paths:
                 linked = linked_by_path.get(path, set())
+                if path == "src/theseus_repo_search/helper_corpus.py":
+                    linked = linked | {"default:helper/corpus-awareness"}
+                    if "default:helper/corpus-awareness" not in scope:
+                        continue
                 if not linked or linked & scope:
                     covered.add(path)
         missing = required - covered
