@@ -9,7 +9,7 @@
   ],
   "build_target": "CLRSLean",
   "exclude_source_prefixes": [
-    "tests/",
-    "scripts/"
+    "scripts/",
+    "tests/"
   ]
 }
