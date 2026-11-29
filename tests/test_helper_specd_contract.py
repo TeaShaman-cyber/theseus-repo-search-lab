@@ -18,9 +18,10 @@ WITNESSES = {
 
 ROUTING_WITNESSES = {
     "ER-01": ("test_er01_wrong_digest_and_missing_or_duplicate_selection",
-              "test_er01_grouped_member_not_representative", "test_er01_catalog_addition_and_replacement"),
+              "test_er01_grouped_member_not_representative", "test_er01_catalog_addition_and_replacement",
+              "test_er01_inconsistent_source_or_candidate_binding"),
     "ER-02": ("test_er02_snippet_and_dependencies", "test_er02_exact_path_target",
-              "test_er02_missing_and_invalid_inputs"),
+              "test_er02_missing_and_invalid_inputs", "test_er02_malformed_graph_binding"),
     "ER-03": ("test_er03_decision_is_not_execution",),
 }
 

@@ -45,6 +45,27 @@ class RoutingTests(unittest.TestCase):
                 self.assertEqual(decision.status, "ERROR")
                 self.assertIsNone(decision.argv)
 
+    def test_er01_inconsistent_source_or_candidate_binding(self):
+        for member in (
+            replace(self.selected, source_id=self.other.source_id),
+            replace(self.selected, candidate_id="wrong"),
+        ):
+            with self.subTest(member=member):
+                result = replace(self.result, hits=(member,))
+                decision = self.route("deps", result=result, candidate=member.candidate_id)
+                self.assertEqual(decision.status, "ERROR")
+                self.assertIsNone(decision.argv)
+
+    def test_er02_malformed_graph_binding(self):
+        for root in ("Example.root", "lean:", "lean:with whitespace"):
+            with self.subTest(root=root):
+                hit = replace(self.selected.hit, declaration_id=root)
+                member = replace(self.selected, hit=hit, candidate_id=self.entry.source_id + "::" + root)
+                decision = self.route("deps", result=replace(self.result, hits=(member,)),
+                                      candidate=member.candidate_id)
+                self.assertEqual(decision.status, "ERROR")
+                self.assertIsNone(decision.argv)
+
     def test_er01_grouped_member_not_representative(self):
         lexical = replace(self.selected.hit, declaration_id=None, source_row_id="chunk")
         member = replace(self.selected, candidate_id=self.entry.source_id + "::chunk", hit=lexical)
