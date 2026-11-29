@@ -389,7 +389,7 @@ def context_connection(conn: QueryConnection, name: str, *, graph_result: GraphR
 
     candidates = []
     missing_source = []
-    for node_id, distance in distances.items():
+    for node_id, distance in sorted(distances.items(), key=lambda item: (item[1], item[0])):
         chunk = _context_chunk(conn, node_id, distance, provenance=provenance)
         if chunk is not None:
             candidates.append(chunk)
@@ -426,7 +426,6 @@ def context_connection(conn: QueryConnection, name: str, *, graph_result: GraphR
             chunk["source_commit"] = chunk.pop("source_revision")
             chunk.pop("source_kind", None)
             chunk.pop("source_authority", None)
-    missing_source.sort(key=lambda item: (int(item["distance"]), str(item["declaration_id"])))
     result: dict[str, object] = {
         "query": name,
         "target_id": target_id,
