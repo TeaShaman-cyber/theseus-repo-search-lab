@@ -37,7 +37,12 @@ from .model import (
     Node,
     ProducerPin,
 )
-from .multicorpus import MultiCorpusHit, ensure_local_catalog, ensure_local_corpus, search_local_catalog
+from .multicorpus import (
+    MultiCorpusHit,
+    ensure_local_catalog,
+    ensure_local_corpus,
+    search_local_catalog,
+)
 from .normalize import normalize_leandepviz
 from .overlap import catalog_overlap
 from .producer_config import (
