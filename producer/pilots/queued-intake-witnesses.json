@@ -146,5 +146,11 @@
     "corpus_class": "STATEMENT_CORPUS",
     "issue": 35,
     "source_hint": "riemannZeta.simple_prop_two_thirds"
+  },
+  "clrs-lean": {
+    "declaration": "CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+    "path": "src/CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis/InverseAckermann.lean",
+    "corpus_class": "PROOF_CORPUS",
+    "issue": 268
   }
 }

@@ -9,6 +9,7 @@ import json
 import subprocess
 import tarfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from theseus_repo_search.artifact import (
     artifact_identity,
@@ -23,6 +24,16 @@ from theseus_repo_search.replay_contract import (
     validate_registered_replay_manifest,
     validate_registered_replay_provenance,
 )
+
+if TYPE_CHECKING:
+    from scripts.git_source_reference import (
+        SOURCE_REFERENCE_FORMAT,
+        validate_git_reference,
+    )
+elif __package__:
+    from .git_source_reference import SOURCE_REFERENCE_FORMAT, validate_git_reference
+else:
+    from git_source_reference import SOURCE_REFERENCE_FORMAT, validate_git_reference
 
 RECEIPT_SCHEMA = "theseus.repo-search-accepted-artifact-release-receipt.v1"
 FINGERPRINT_SCHEMA = "theseus.repo-search-accepted-artifact-fingerprint.v1"
@@ -295,6 +306,7 @@ def build_release_package(
     repository_root: Path,
     archive: Path,
     receipt: Path,
+    source_reference: bool = False,
 ) -> dict[str, object]:
     _validate_output_paths(
         artifact=artifact,
@@ -385,6 +397,11 @@ def build_release_package(
         source_descriptor=descriptor_bytes,
         runner_config=runner_bytes,
     )
+    if source_reference:
+        if not isinstance(source, LeanGitSource) or not isinstance(manifest, ArtifactManifest):
+            raise ValueError("Git source reference requires Git artifact")
+        validate_git_reference(manifest, source)
+        members = [(name, data) for name, data in members if name != "artifact/sources.jsonl"]
     package_bytes = _deterministic_tar_gz(members)
     archive.parent.mkdir(parents=True, exist_ok=True)
     archive.write_bytes(package_bytes)
@@ -442,7 +459,7 @@ def build_release_package(
             "sha256": fingerprint_sha256,
         },
         "package": {
-            "format": "tar.gz",
+            "format": SOURCE_REFERENCE_FORMAT if source_reference else "tar.gz",
             "sha256": _sha256(package_bytes),
             "size_bytes": len(package_bytes),
             "members": [
@@ -466,6 +483,7 @@ def main() -> int:
     parser.add_argument("--repository-root", type=Path, required=True)
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--receipt", type=Path, required=True)
+    parser.add_argument("--source-reference", action="store_true")
     args = parser.parse_args()
     payload = build_release_package(
         artifact=args.artifact,
@@ -476,6 +494,7 @@ def main() -> int:
         repository_root=args.repository_root,
         archive=args.archive,
         receipt=args.receipt,
+        source_reference=args.source_reference,
     )
     print(json.dumps(payload, sort_keys=True, separators=(",", ":")))
     return 0

@@ -27,6 +27,21 @@ class ProducerGuardTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "BLOCKED_SOURCE_BINDING")
 
     @patch("scripts.producer_guard.subprocess.run")
+    def test_quiet_checkout_has_no_arbitrary_fetch_deadline(self, run):
+        with tempfile.TemporaryDirectory() as d:
+            checkout_exact("https://github.com/example/repo.git", "a" * 40, Path(d)/"target", quiet=True)
+        for call in run.call_args_list:
+            self.assertIsNone(call.kwargs.get("timeout"))
+
+    @patch("scripts.producer_guard.subprocess.run")
+    def test_checkout_rejects_option_like_revision_and_remote(self, run):
+        for url, revision in (("--upload-pack=evil", "a"*40),
+                              ("https://github.com/example/repo.git", "--all")):
+            with self.subTest(url=url, revision=revision), self.assertRaises(RepoSearchError):
+                checkout_exact(url, revision, Path("target"))
+        run.assert_not_called()
+
+    @patch("scripts.producer_guard.subprocess.run")
     def test_readback_mismatch_is_blocked_source_mismatch(self, run):
         run.return_value = subprocess.CompletedProcess(
             ["git"], 0, stdout=("b" * 40) + "\n", stderr=""

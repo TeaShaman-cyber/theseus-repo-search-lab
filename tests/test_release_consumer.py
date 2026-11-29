@@ -1,7 +1,9 @@
 import json
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts.consume_accepted_release import (
     RebuildRequired,
@@ -18,7 +20,7 @@ from tests.test_release_package import (
 
 
 class ReleaseConsumerTests(unittest.TestCase):
-    def _build(self, root: Path):
+    def _build(self, root: Path, *, source_reference=False):
         artifact = write_fixture(root)
         replay = root / "replay.json"
         _write_replay(replay, artifact)
@@ -36,6 +38,7 @@ class ReleaseConsumerTests(unittest.TestCase):
             repository_root=repo,
             archive=archive,
             receipt=receipt,
+            **({"source_reference": True} if source_reference else {}),
         )
         return archive, receipt, descriptor, runner
 
@@ -179,6 +182,30 @@ class ReleaseConsumerTests(unittest.TestCase):
                     runner_config=runner,
                     dest=dest,
                 )
+
+    def test_git_reference_omits_text_and_recovers_identical_artifact(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            archive, receipt, descriptor, runner = self._build(root, source_reference=True)
+            original = (root / "artifact" / "sources.jsonl").read_bytes()
+            with tarfile.open(archive) as f:
+                self.assertNotIn("artifact/sources.jsonl", f.getnames())
+            with patch("scripts.consume_accepted_release.rehydrate_git_sources", return_value=original):
+                result = verify_and_extract_release(archive=archive, receipt=receipt,
+                    source_descriptor=descriptor, runner_config=runner, dest=root/"out")
+            self.assertEqual(result["status"], "PASS")
+            self.assertEqual((root/"out/artifact/sources.jsonl").read_bytes(), original)
+            self.assertEqual(result["artifact_identity"],
+                             json.loads(receipt.read_text())["artifact"]["identity"])
+
+    def test_git_reference_rejects_changed_source_bytes(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            archive, receipt, descriptor, runner = self._build(root, source_reference=True)
+            with patch("scripts.consume_accepted_release.rehydrate_git_sources", return_value=b"changed"), self.assertRaises(ReleaseEvidenceInvalid):
+                verify_and_extract_release(archive=archive, receipt=receipt,
+                    source_descriptor=descriptor, runner_config=runner, dest=root/"out")
+            self.assertFalse((root/"out").exists())
 
 
 if __name__ == "__main__":
