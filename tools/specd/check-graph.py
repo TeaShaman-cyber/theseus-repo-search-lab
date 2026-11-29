@@ -22,6 +22,10 @@ def main():
                 [str(CLI), "--config", "specd.yaml", *args, "--format", "json"],
                 cwd=workspace, text=True, timeout=30))
 
+        specs = [row for ws in native("specs", "list", "--metadata-status")["workspaces"]
+                 for row in ws["specs"]]
+        if not specs or any(row.get("metadataStatus") != "fresh" for row in specs):
+            raise ValueError("native metadata missing or stale")
         indexed = native("graph", "index")
         stats = native("graph", "stats")
         if indexed["errors"] or not stats["symbolCount"] or not stats["specCount"]:
