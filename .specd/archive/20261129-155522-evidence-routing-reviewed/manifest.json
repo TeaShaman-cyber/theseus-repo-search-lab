@@ -1,7 +1,7 @@
 {
-  "name": "evidence-routing",
-  "createdAt": "2026-11-29T15:48:00.028Z",
-  "description": "Issue #265 bounded symbolic typed follow-up recommendations",
+  "name": "evidence-routing-reviewed",
+  "createdAt": "2026-11-29T15:55:22.269Z",
+  "description": "Complete exact-path record for initial unmerged routing candidate",
   "schema": {
     "name": "schema-std",
     "version": 1
@@ -75,7 +75,7 @@
           "key": "design",
           "filename": "design.md",
           "state": "complete",
-          "validatedHash": "sha256:87d3cbd34ec92e5c2d6114a78007cca10bc9f329438d7691647c6862750470c3"
+          "validatedHash": "sha256:859f86585d3b1e5e38ff37c5f808b5d9fb8279bc36207803c72c3da1e68c5047"
         }
       ]
     },
@@ -100,7 +100,7 @@
   "history": [
     {
       "type": "created",
-      "at": "2026-11-29T15:48:00.028Z",
+      "at": "2026-11-29T15:55:22.269Z",
       "by": {
         "name": "Theseus Jester (AI)",
         "email": "jester@theseus.invalid"
@@ -113,7 +113,7 @@
     },
     {
       "type": "artifacts-synced",
-      "at": "2026-11-29T15:48:00.051Z",
+      "at": "2026-11-29T15:55:22.300Z",
       "by": {
         "name": "specd",
         "email": "system@getspecd.dev"
@@ -152,7 +152,7 @@
     },
     {
       "type": "transitioned",
-      "at": "2026-11-29T15:48:41.557Z",
+      "at": "2026-11-29T15:55:24.712Z",
       "by": {
         "name": "Theseus Jester (AI)",
         "email": "jester@theseus.invalid"
@@ -162,7 +162,7 @@
     },
     {
       "type": "transitioned",
-      "at": "2026-11-29T15:48:42.732Z",
+      "at": "2026-11-29T15:55:26.222Z",
       "by": {
         "name": "Theseus Jester (AI)",
         "email": "jester@theseus.invalid"
@@ -172,7 +172,7 @@
     },
     {
       "type": "transitioned",
-      "at": "2026-11-29T15:48:43.071Z",
+      "at": "2026-11-29T15:55:26.630Z",
       "by": {
         "name": "Theseus Jester (AI)",
         "email": "jester@theseus.invalid"
@@ -182,7 +182,7 @@
     },
     {
       "type": "transitioned",
-      "at": "2026-11-29T15:50:14.600Z",
+      "at": "2026-11-29T15:55:27.018Z",
       "by": {
         "name": "Theseus Jester (AI)",
         "email": "jester@theseus.invalid"
@@ -192,7 +192,7 @@
     },
     {
       "type": "transitioned",
-      "at": "2026-11-29T15:50:15.170Z",
+      "at": "2026-11-29T15:55:27.397Z",
       "by": {
         "name": "Theseus Jester (AI)",
         "email": "jester@theseus.invalid"
@@ -202,7 +202,7 @@
     },
     {
       "type": "transitioned",
-      "at": "2026-11-29T15:50:15.609Z",
+      "at": "2026-11-29T15:55:27.791Z",
       "by": {
         "name": "Theseus Jester (AI)",
         "email": "jester@theseus.invalid"
@@ -212,7 +212,7 @@
     },
     {
       "type": "transitioned",
-      "at": "2026-11-29T15:50:16.106Z",
+      "at": "2026-11-29T15:55:28.158Z",
       "by": {
         "name": "Theseus Jester (AI)",
         "email": "jester@theseus.invalid"
@@ -221,7 +221,7 @@
       "to": "archiving"
     }
   ],
-  "archivedAt": "2026-11-29T15:50:16.114Z",
+  "archivedAt": "2026-11-29T15:55:28.165Z",
   "archivedBy": {
     "name": "Theseus Jester (AI)",
     "email": "jester@theseus.invalid"
