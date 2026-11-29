@@ -13,7 +13,7 @@ from typing import Any, Protocol
 from .artifact import artifact_identity, load_artifact
 from .errors import RepoSearchError
 from .json_contract import strict_json_loads
-from .lake_module_paths import MODULE_PATH_RECEIPT_SCHEMA
+from .lake_module_paths import MODULE_PATH_RECEIPT_SCHEMA, MODULE_PATH_RECEIPT_SCHEMAS
 from .model import ArtifactManifest, ArtifactManifestV2
 
 SQLITE_PROJECTION_SCHEMA_VERSION = "repo-search-sqlite-v1"
@@ -546,7 +546,7 @@ def _populate_projection(artifact_dir: Path, db_path: Path) -> None:
 
     if manifest.authority_receipt_sha256 is not None:
         receipt = strict_json_loads((artifact_dir / "authority-receipt.json").read_text(encoding="utf-8"))
-        if isinstance(receipt, dict) and receipt.get("schema") == MODULE_PATH_RECEIPT_SCHEMA:
+        if isinstance(receipt, dict) and receipt.get("schema") in MODULE_PATH_RECEIPT_SCHEMAS:
             meta_rows += (("source_binding_policy", MODULE_PATH_RECEIPT_SCHEMA),)
 
     conn = sqlite3.connect(db_path)

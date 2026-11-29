@@ -1,0 +1,79 @@
+name: Resumable native Lean graph producer
+on:
+  workflow_call:
+    inputs:
+      plan:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: Versioned producer/pilots plan path
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: native-shard-producer-${{ github.ref }}-${{ inputs.plan }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.validate.outputs.matrix }}
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      PLAN_PATH: ${{ inputs.plan }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate complete planned checkpoint inventory
+        id: validate
+        run: |
+          set -euo pipefail
+          python3 scripts/native_shard_plan.py matrix --plan "$PLAN_PATH" --out _plan
+          printf 'matrix=%s\n' "$(cat _plan/matrix.json)" >> "$GITHUB_OUTPUT"
+  pilot:
+    needs: plan
+    uses: ./.github/workflows/lean-native-shard-worker.yml # zizmor: ignore[self-repository] same-commit local workflow call
+    with:
+      plan: ${{ inputs.plan }}
+      index: 0
+  shards:
+    needs: [plan, pilot]
+    if: needs.plan.outputs.matrix != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        index: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    uses: ./.github/workflows/lean-native-shard-worker.yml # zizmor: ignore[self-repository] same-commit local workflow call
+    with:
+      plan: ${{ inputs.plan }}
+      index: ${{ matrix.index }}
+  merge:
+    needs: [plan, pilot, shards]
+    if: always() && needs.plan.result == 'success' && needs.pilot.result == 'success' && (needs.shards.result == 'success' || needs.shards.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      PLAN_PATH: ${{ inputs.plan }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          pattern: shard-*
+          path: _checkpoints
+      - name: Verify and merge exact planned checkpoints without Lean
+        run: python3 scripts/native_shard_plan.py merge --plan "$PLAN_PATH" --checkpoints _checkpoints --out _merged
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: merged-native-graph
+          path: _merged/
+          if-no-files-found: error
+          retention-days: 7

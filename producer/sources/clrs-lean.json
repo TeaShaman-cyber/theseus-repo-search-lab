@@ -1,0 +1,15 @@
+{
+  "schema": "theseus.lean-git-source.v2",
+  "source_id": "clrs-lean",
+  "source_repo": "TankTechnology/CLRS-Lean",
+  "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+  "source_subdir": "",
+  "root_modules": [
+    "CLRSLean"
+  ],
+  "build_target": "CLRSLean",
+  "exclude_source_prefixes": [
+    "scripts/",
+    "tests/"
+  ]
+}
