@@ -36,6 +36,12 @@ class DevCheckContractTest(unittest.TestCase):
             subprocess.run(["git", "init", "-q"], cwd=root, check=True)
             for rel in ("src", "scripts", "tests", "docs/superpowers/plans", "tools/dev"):
                 (root / rel).mkdir(parents=True, exist_ok=True)
+            # This fixture isolates plan/JSON checks; native SpecD has its own QA.
+            (root / "tools/specd").mkdir()
+            specd = root / "tools/dev/specd-check"
+            specd.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            specd.chmod(0o755)
+            (root / "tools/specd/check-graph.py").write_text("pass\n", encoding="utf-8")
             copied = root / "tools/dev/check"
             shutil.copy2(CHECK, copied)
             shutil.copy2(ROOT / "scripts/check_json_contract.py", root / "scripts/check_json_contract.py")
@@ -65,6 +71,18 @@ class DevCheckContractTest(unittest.TestCase):
                 env=env,
                 check=False,
             )
+
+    def test_dev_check_propagates_failed_specd_gate(self):
+        result = self._run_copied_check_with_plan(
+            "# SpecD gate", repo_files={"tools/dev/specd-check": "#!/bin/sh\nexit 19\n"},
+        )
+        self.assertEqual(result.returncode, 19, result.stdout + result.stderr)
+
+    def test_dev_check_propagates_failed_native_graph(self):
+        result = self._run_copied_check_with_plan(
+            "# Graph gate", repo_files={"tools/specd/check-graph.py": "raise SystemExit(23)\n"},
+        )
+        self.assertEqual(result.returncode, 23, result.stdout + result.stderr)
 
     def test_dev_check_sets_repo_src_for_clean_checkout(self):
         result = self._run_copied_check_with_plan(

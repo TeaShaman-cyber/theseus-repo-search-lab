@@ -77,3 +77,23 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PYTHONPATH: .:src
         run: python3 scripts/check_corpus_selection.py check-pr --base "$BASE_SHA"
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+
+      - name: Select exact helper PR head
+        if: github.event_name == 'pull_request'
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: git switch --detach "$PR_HEAD_SHA"
+
+      - name: Install locked helper SpecD QA
+        run: ./tools/specd/install
+
+      - name: Verify helper specifications, change coverage and native graph
+        env:
+          SPECD_DIFF_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          ./tools/dev/specd-check
+          python3 tools/specd/check-graph.py

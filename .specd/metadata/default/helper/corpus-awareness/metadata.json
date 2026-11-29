@@ -1,0 +1,100 @@
+{
+  "title": "Corpus awareness",
+  "description": "A helper must distinguish an unchanged selected corpus from a changed federation so that historical evidence is not silently rebound or unnecessarily discarded.",
+  "context": [
+    "A helper must distinguish an unchanged selected corpus from a changed federation so that historical evidence is not silently rebound or unnecessarily discarded."
+  ],
+  "rules": [
+    {
+      "requirement": "CA-01 Current catalog controls selection",
+      "rules": [
+        "The current validated accepted catalog MUST determine selectable source IDs. Added accepted entries MUST be discoverable without helper source changes. Removed and unknown entries MUST NOT be selectable."
+      ]
+    },
+    {
+      "requirement": "CA-02 Selected evidence identity is reconciled",
+      "rules": [
+        "Reuse MUST require a selected entry in both validated catalog snapshots, the same release repository and exact equal accepted entry (including artifact, fingerprint and projection pins). A changed or removed entry MUST block reuse. An unrelated catalog change MUST NOT block unchanged selected-entry evidence. This comparison concerns immutable evidence identity, not live availability or validation of arbitrary supplied evidence."
+      ]
+    },
+    {
+      "requirement": "CA-03 Federation freshness is separate",
+      "rules": [
+        "The helper MUST report both canonical catalog digests and whether they match. Different digests MUST mark old federation coverage stale even when selected-entry reuse is allowed. Matching digests MUST NOT imply live service health."
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "requirement": "CA-01 Current catalog controls selection",
+      "name": "New and removed entries",
+      "given": [
+        "two validated synthetic catalogs with one added and one removed entry"
+      ],
+      "when": [
+        "the helper lists current selectable sources"
+      ],
+      "then": [
+        "the added source is listed and the removed source is not"
+      ]
+    },
+    {
+      "requirement": "CA-02 Selected evidence identity is reconciled",
+      "name": "Unrelated addition",
+      "given": [
+        "an unchanged selected entry and an added unrelated entry"
+      ],
+      "when": [
+        "the helper compares the snapshots"
+      ],
+      "then": [
+        "selected-entry reuse is allowed and federation coverage is stale"
+      ]
+    },
+    {
+      "requirement": "CA-02 Selected evidence identity is reconciled",
+      "name": "Selected entry replaced or removed",
+      "given": [
+        "a selected entry with changed identity or missing in either snapshot"
+      ],
+      "when": [
+        "reconciliation runs"
+      ],
+      "then": [
+        "reuse is blocked"
+      ]
+    },
+    {
+      "requirement": "CA-02 Selected evidence identity is reconciled",
+      "name": "Repository authority changed",
+      "given": [
+        "otherwise equal entries under different release repositories"
+      ],
+      "when": [
+        "reconciliation runs"
+      ],
+      "then": [
+        "reuse is blocked"
+      ]
+    },
+    {
+      "requirement": "CA-03 Federation freshness is separate",
+      "name": "Canonical catalog comparison",
+      "given": [
+        "identical accepted entries in different order"
+      ],
+      "when": [
+        "reconciliation runs"
+      ],
+      "then": [
+        "canonical catalog hashes match and coverage is not stale",
+        "AND availability remains NOT_CHECKED"
+      ]
+    }
+  ],
+  "contentHashes": {
+    "spec.md": "sha256:8e87db3990b86c374b9dc1c88b8e5831a5cff15359aeff1346386719c1d0359d",
+    "verify.md": "sha256:db421f567457a0098e3a415acefef8e70ab31ec651dfba841e81dfdc5f0610be"
+  },
+  "generatedBy": "core"
+}

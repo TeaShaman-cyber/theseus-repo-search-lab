@@ -64,3 +64,17 @@ not a replacement for that scope.
 Prefer existing narrow Issues for coordination, small reversible changes, and
 exact-head readback. These instructions supplement rather than replace the
 project contract and MarcoPolo workspace rules.
+
+## Helper SpecD workflow (#265)
+
+Only the new symbolic helper is covered initially. For changes to
+`src/theseus_repo_search/helper_*.py`, use the pinned native SpecD CLI
+(`./tools/specd/install`, Node 22), compile the applicable spec context,
+create a native change, validate proposal/spec/verify/design/tasks before
+implementation, and archive after verification. List exact affected paths
+in the design's Affected areas section. Run
+`SPECD_DIFF_BASE=$(git merge-base HEAD origin/main) ./tools/dev/specd-check`
+on the committed candidate. The hosted workflow checks the exact PR head
+against the event base. Structural coverage does not prove semantics;
+require requirement-linked tests and independent review. Existing search
+operations and catalog acceptance are unchanged. SpecD is development-only.

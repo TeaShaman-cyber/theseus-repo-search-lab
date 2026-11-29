@@ -1,0 +1,224 @@
+{
+  "name": "corpus-awareness-final",
+  "createdAt": "2026-11-29T15:51:58.679Z",
+  "description": "Review-corrected initial #265 archive; enumerate canonical and generated paths as well as code/QA",
+  "schema": {
+    "name": "schema-std",
+    "version": 1
+  },
+  "specIds": [
+    "default:helper/corpus-awareness"
+  ],
+  "artifacts": [
+    {
+      "type": "proposal",
+      "optional": false,
+      "requires": [],
+      "state": "complete",
+      "files": [
+        {
+          "key": "proposal",
+          "filename": "proposal.md",
+          "state": "complete",
+          "validatedHash": "sha256:debea039b36c144938fc9441bddf3b366ba6780c686823ee4ca7b61b9d8aab16"
+        }
+      ]
+    },
+    {
+      "type": "specs",
+      "optional": false,
+      "requires": [
+        "proposal"
+      ],
+      "state": "complete",
+      "files": [
+        {
+          "key": "default:helper/corpus-awareness",
+          "filename": "specs/default/helper/corpus-awareness/spec.md",
+          "state": "complete",
+          "validatedHash": "sha256:8e87db3990b86c374b9dc1c88b8e5831a5cff15359aeff1346386719c1d0359d"
+        }
+      ]
+    },
+    {
+      "type": "verify",
+      "optional": false,
+      "requires": [
+        "specs"
+      ],
+      "state": "complete",
+      "files": [
+        {
+          "key": "default:helper/corpus-awareness",
+          "filename": "specs/default/helper/corpus-awareness/verify.md",
+          "state": "complete",
+          "validatedHash": "sha256:db421f567457a0098e3a415acefef8e70ab31ec651dfba841e81dfdc5f0610be"
+        }
+      ]
+    },
+    {
+      "type": "design",
+      "optional": false,
+      "requires": [
+        "proposal",
+        "specs",
+        "verify"
+      ],
+      "state": "complete",
+      "files": [
+        {
+          "key": "design",
+          "filename": "design.md",
+          "state": "complete",
+          "validatedHash": "sha256:a0d67700938ef09a3d60f68b9355f127a33c4fb6aba7d230db10aa11df78707d"
+        }
+      ]
+    },
+    {
+      "type": "tasks",
+      "optional": false,
+      "requires": [
+        "specs",
+        "design"
+      ],
+      "state": "complete",
+      "files": [
+        {
+          "key": "tasks",
+          "filename": "tasks.md",
+          "state": "complete",
+          "validatedHash": "sha256:0ce97777fd1c2745f7d07d851ab2f98becf1656b4293c00c7106974c76707e4a"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "type": "created",
+      "at": "2026-11-29T15:51:58.679Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "specIds": [
+        "default:helper/corpus-awareness"
+      ],
+      "schemaName": "schema-std",
+      "schemaVersion": 1
+    },
+    {
+      "type": "artifacts-synced",
+      "at": "2026-11-29T15:51:58.707Z",
+      "by": {
+        "name": "specd",
+        "email": "system@getspecd.dev"
+      },
+      "typesAdded": [
+        "proposal",
+        "specs",
+        "verify",
+        "design",
+        "tasks"
+      ],
+      "typesRemoved": [],
+      "filesAdded": [
+        {
+          "type": "proposal",
+          "key": "proposal"
+        },
+        {
+          "type": "specs",
+          "key": "default:helper/corpus-awareness"
+        },
+        {
+          "type": "verify",
+          "key": "default:helper/corpus-awareness"
+        },
+        {
+          "type": "design",
+          "key": "design"
+        },
+        {
+          "type": "tasks",
+          "key": "tasks"
+        }
+      ],
+      "filesRemoved": []
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T15:52:00.394Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "drafting",
+      "to": "designing"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T15:52:01.654Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "designing",
+      "to": "ready"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T15:52:02.126Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "ready",
+      "to": "implementing"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T15:52:02.525Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "implementing",
+      "to": "verifying"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T15:52:02.900Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "verifying",
+      "to": "done"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T15:52:03.350Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "done",
+      "to": "archivable"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T15:52:03.858Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "archivable",
+      "to": "archiving"
+    }
+  ],
+  "archivedAt": "2026-11-29T15:52:03.867Z",
+  "archivedBy": {
+    "name": "Theseus Jester (AI)",
+    "email": "jester@theseus.invalid"
+  }
+}

@@ -58,6 +58,9 @@ and historical decisions, not the enduring product definition.
 ## QA cadence
 
 The canonical local gate is `./tools/dev/check`; run it for every implementation commit.
+For the helper SpecD QA, first use Node 22 and `./tools/specd/install`
+(the locked development toolchain; not required for queries). See [AGENTS.md](AGENTS.md)
+for the scoped native change lifecycle.
 
 The [advisory CRAP report](qa/crap/README.md) measures per-function change risk
 from native tests on PRs. Use it with mutation and integration evidence to
