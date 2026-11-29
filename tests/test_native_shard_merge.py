@@ -5,9 +5,8 @@ from hashlib import sha256
 from pathlib import Path
 
 from theseus_repo_search.model import ProducerPin
-from theseus_repo_search.raw_receipt import verify_graph_receipt
 from theseus_repo_search.native_shards import merge_native_shard_checkpoints
-
+from theseus_repo_search.raw_receipt import verify_graph_receipt
 
 SOURCE = {"repo": "example/repo", "commit": "a" * 40, "subdir": ""}
 PRODUCER = ProducerPin("lean-dep-viz", "example/tool", "b" * 40, "c" * 64)

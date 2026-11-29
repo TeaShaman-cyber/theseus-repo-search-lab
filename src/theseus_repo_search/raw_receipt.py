@@ -5,7 +5,9 @@ from dataclasses import dataclass
 
 from .json_contract import require_fields, require_string, strict_json_loads
 from .lake_module_paths import (
-    MODULE_PATH_RECEIPT_SCHEMAS, NATIVE_SHARD_RECEIPT_SCHEMA, validate_module_source_paths,
+    MODULE_PATH_RECEIPT_SCHEMAS,
+    NATIVE_SHARD_RECEIPT_SCHEMA,
+    validate_module_source_paths,
 )
 from .model import ProducerPin
 from .sharding import validate_shard_receipt_entries

@@ -41,7 +41,7 @@ def merge_native_shard_checkpoints(
     expected = [f"shard-{i:03d}" for i in range(len(planned_roots))]
     if sorted(p.name for p in root.glob("shard-*")) != expected:
         raise ValueError("checkpoint inventory mismatch")
-    graphs = []
+    graphs: list[dict[str, object]] = []
     evidence = []
     paths: dict[str, str] = {}
     owners: dict[str, str] = {}
@@ -53,15 +53,20 @@ def merge_native_shard_checkpoints(
         raw = (directory / "raw-depgraph.json").read_bytes()
         receipt = (directory / "raw-depgraph-receipt.json").read_bytes()
         value = strict_json_loads(receipt.decode())
-        if value.get("schema") != MODULE_PATH_RECEIPT_SCHEMA:
+        if not isinstance(value, dict) or value.get("schema") != MODULE_PATH_RECEIPT_SCHEMA:
             raise ValueError("checkpoint requires native v5 receipt")
         checked = verify_graph_receipt(receipt, source=source, root_modules=scope,
                                        producer=producer, raw_sha256=sha256(raw).hexdigest())
-        observed = value["observed"]["lean_toolchain"]
+        observation = value["observed"]
+        if not isinstance(observation, dict):
+            raise TypeError("checkpoint observation must be an object")
+        observed = observation["lean_toolchain"]
         if toolchain is not None and toolchain != observed:
             raise ValueError("checkpoint toolchain mismatch")
         toolchain = observed
         graph = strict_json_loads(raw.decode())
+        if not isinstance(graph, dict):
+            raise TypeError("checkpoint graph must be an object")
         nodes, _ = normalize_leandepviz(graph, source_commit=str(source["commit"]),
                                        root_modules=scope, producer_ref=producer.tool_repo)
         incoming = checked.module_source_paths

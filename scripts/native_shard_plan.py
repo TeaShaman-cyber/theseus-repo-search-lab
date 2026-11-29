@@ -12,7 +12,10 @@ from theseus_repo_search.json_contract import strict_json_loads
 from theseus_repo_search.model import ProducerPin
 from theseus_repo_search.native_shards import merge_native_shard_checkpoints
 from theseus_repo_search.producer_config import (
-    LeanGitSource, RunnerPins, load_lean_source, load_runner_pins,
+    LeanGitSource,
+    RunnerPins,
+    load_lean_source,
+    load_runner_pins,
 )
 
 _MODULE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*")
