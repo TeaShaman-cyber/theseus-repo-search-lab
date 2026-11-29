@@ -101,6 +101,24 @@ class AgentCliTests(unittest.TestCase):
         self.assertTrue(expand.call_args.args[2])
         self.assertEqual(expand.call_args.kwargs, {"depth": 1, "limit": 3, "reverse": True})
 
+    def test_grouped_graph_search_exposes_bounded_occurrence_provenance(self):
+        with patch.object(cli, "_agent_kusto_client"), patch.object(cli, "expand_search_hits", return_value={
+                "graph_status": "FOUND", "graphs": [], "graph_seeds": 1}):
+            rc, result = self.invoke("graph-search", "moment", "--limit", "2", "--grouped")
+        self.assertEqual(rc, 0)
+        self.assertEqual(result["grouping"]["candidate_limit_per_corpus"], 6)
+        self.assertEqual(result["grouping"]["coverage"], "bounded_candidates_only")
+        self.assertEqual(result["graph_coverage"], "selected_group_representatives_only")
+        for hit, group in zip(result["hits"], result["groups"], strict=True):
+            self.assertEqual(hit["candidate_id"], group["representative_candidate_id"])
+            self.assertEqual(len(group["occurrences"]), group["occurrence_count"])
+            self.assertEqual(result["grouping"]["occurrence_encoding"], "representative_delta_v1")
+            for row in group["occurrences"]:
+                occurrence = {**{k: v for k, v in hit.items() if k != "text" and k not in row.get("omit", [])},
+                              **row["overrides"]}
+                self.assertEqual(occurrence["artifact_identity"], self.identity)
+                self.assertNotIn("text", occurrence)
+
     def test_graph_search_empty_does_not_need_kusto(self):
         with patch.object(cli, "_agent_kusto_client") as client:
             rc, result = self.invoke("graph-search", "zz_missing_probe_zz")

@@ -86,6 +86,9 @@ class MultiCorpusResult:
     searched_corpora: int
     unavailable_corpora: tuple[UnavailableCorpus, ...]
     hits: tuple[MultiCorpusHit, ...]
+    groups: tuple[tuple[MultiCorpusHit, ...], ...] | None = None
+    candidate_count: int = 0
+    group_count: int = 0
 
 
 def _candidate_id(source_id: str, hit: SearchHit) -> str:
@@ -132,7 +135,7 @@ def ordered_fanout(items: tuple[_T, ...], work: Callable[[_T], _R], workers: int
 def federate_search(
     queries: tuple[tuple[str, Callable[[], list[SearchHit]]], ...],
     unavailable_corpora: tuple[UnavailableCorpus, ...], *, catalog_sha256: str, limit: int,
-    workers: int = 1,
+    workers: int = 1, grouped: bool = False, prefer_graph: bool = False,
 ) -> MultiCorpusResult:
     searched = 0
     unavailable = list(unavailable_corpora)
@@ -172,6 +175,16 @@ def federate_search(
             item.candidate_id,
         )
     )
+    if grouped:
+        # Exact displayed lexical text, not declaration/proof identity.
+        groups = _group_lexical_hits(federated)
+        chosen = tuple(tuple(group) for group in groups[:max(0, limit)])
+        representatives = tuple(
+            next((h for h in group if h.hit.declaration_id is not None), group[0])
+            if prefer_graph else group[0] for group in chosen
+        )
+        return MultiCorpusResult(catalog_sha256, searched, tuple(unavailable), representatives,
+                                 chosen, len(federated), len(groups))
     if limit <= 0:
         selected: tuple[MultiCorpusHit, ...] = ()
     else:
@@ -182,6 +195,24 @@ def federate_search(
         unavailable_corpora=tuple(unavailable),
         hits=selected,
     )
+
+
+def _group_lexical_hits(hits: list[MultiCorpusHit]) -> list[list[MultiCorpusHit]]:
+    groups: list[list[MultiCorpusHit]] = []
+    by_text: dict[str, list[MultiCorpusHit]] = {}
+    for hit in hits:
+        text = hit.hit.text
+        if hit.hit.match_mode == "exact" or not text:
+            groups.append([hit])
+            continue
+        group = by_text.get(text)
+        if group is None:
+            group = [hit]
+            by_text[text] = group
+            groups.append(group)
+        else:
+            group.append(hit)
+    return groups
 
 
 def _sha256_path(path: Path) -> str:
