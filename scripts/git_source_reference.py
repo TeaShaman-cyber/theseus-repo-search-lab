@@ -5,13 +5,20 @@ import re
 import tempfile
 from hashlib import sha256
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from theseus_repo_search.artifact import SCHEMA, _json_line
 from theseus_repo_search.model import ArtifactManifest
 from theseus_repo_search.producer_config import LeanGitSource, load_lean_source
 from theseus_repo_search.sources import scan_lean_sources
 
-if __package__:
+if TYPE_CHECKING:
+    from scripts.producer_guard import (
+        checkout_exact,
+        verify_checked_out_commit,
+        verify_tracked_source_clean,
+    )
+elif __package__:
     from .producer_guard import (
         checkout_exact,
         verify_checked_out_commit,

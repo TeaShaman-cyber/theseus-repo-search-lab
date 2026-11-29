@@ -9,6 +9,7 @@ import json
 import subprocess
 import tarfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from theseus_repo_search.artifact import (
     artifact_identity,
@@ -24,7 +25,12 @@ from theseus_repo_search.replay_contract import (
     validate_registered_replay_provenance,
 )
 
-if __package__:
+if TYPE_CHECKING:
+    from scripts.git_source_reference import (
+        SOURCE_REFERENCE_FORMAT,
+        validate_git_reference,
+    )
+elif __package__:
     from .git_source_reference import SOURCE_REFERENCE_FORMAT, validate_git_reference
 else:
     from git_source_reference import SOURCE_REFERENCE_FORMAT, validate_git_reference
