@@ -62,6 +62,16 @@ class MultiRootBindingTests(unittest.TestCase):
             self.write(p)
             self.assertEqual(load_artifact(p)[1], [self.bound()])
 
+    def test_native_sharded_receipt_source_free_roundtrip(self):
+        receipt = {**self.receipt, "schema": "theseus.raw-depgraph-receipt.v6",
+                   "shards": [{"index": 0, "root_modules": ["CountedRoute.Main"],
+                               "raw_depgraph_sha256": sha256(self.raw).hexdigest(),
+                               "receipt_sha256": "d" * 64}]}
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "artifact"
+            self.write(p, receipt=receipt)
+            self.assertEqual(load_artifact(p)[1], [self.bound()])
+
     def test_mapping_must_cover_exact_graph_modules(self):
         for paths in ({}, {"Other": self.path}, {**self.paths, "Extra": "Extra.lean"}):
             with self.subTest(paths=paths), tempfile.TemporaryDirectory() as d, self.assertRaises(RepoSearchError):

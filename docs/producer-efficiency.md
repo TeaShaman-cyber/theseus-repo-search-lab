@@ -55,3 +55,37 @@ fingerprints include the new binding policy only for v5 artifacts. Existing
 v2/v3/v4 receipts and accepted projections keep their original behavior.
 Archive-authority sources and sharded extraction are not enabled for this
 opt-in. See #248 for native fixture and compatibility evidence.
+
+## Resumable native graph shards (#8)
+
+For a Git project using native Lake source paths, the reusable
+`lean-native-shard-producer.yml` workflow accepts a versioned
+`producer/pilots/*.json` plan. The first group is a real extraction pilot,
+not just an extractor compilation test. Only after its success does the
+workflow fan out the remaining independently built root groups (at most four
+concurrent workers). Each completed worker uploads only graph metadata,
+its exact native source-path receipt and planned import roots. GitHub's
+failed-job rerun reuses successful job artifacts in the same run while they
+remain available. A failed worker can still require rebuilding its own group.
+The fresh merge job requires every planned checkpoint, exact producer and
+source pins, equal observed toolchain, and consistent module ownership and
+native paths. Missing or conflicting checkpoints fail closed.
+
+A canonical v6 receipt is emitted only when every descriptor root is
+explicitly covered by a planned import root. Otherwise the output is a
+non-consumable pilot receipt, even if every planned job succeeds. A
+future dependency-closure proof can allow equivalent decompositions;
+without that proof, coverage is deliberately conservative.
+The v6 receipt records the sharded provenance and uses the same native
+source-binding policy as v5; existing v2/v4/v5 artifacts are unchanged.
+This is an extraction/recovery route, not automatic corpus acceptance:
+the planned roots must independently cover the intended full library and
+all required witnesses before selection. The CLRS two-group plan is an
+explicitly partial pilot, never a full-corpus claim. Normalize locally from
+the pinned source and verified metadata before independent consumer QA.
+No compiled project or source text is uploaded by this workflow.
+
+For licensed corpora requiring very expensive builds of individual roots,
+the completed-build checkpoint route above remains applicable. Do not
+substitute public build caches for permission to redistribute. A metadata
+shard is a different checkpoint boundary from a compiled build checkpoint.

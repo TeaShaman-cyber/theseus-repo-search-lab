@@ -38,6 +38,9 @@ not a replacement for that scope.
   acceptance; keep exe.dev/MarcoPolo orchestration bounded. Preserve exact
   source, extraction scope, and producer identity. Enable candidate
   optimizations only after the applicable parity and recovery checks.
+  For native-path graph shard intake, use the versioned plan and reusable
+  producer workflow described in the runbook; do not hand-copy a monolithic
+  producer for a known expensive multi-root corpus.
 - **Corpus selection:** follow [coverage acceptance](docs/corpus-coverage.md).
   Record intended graph scope, explicit exclusions, and meaningful live
   Turso+Kusto witnesses before changing the accepted catalog. Do not equate

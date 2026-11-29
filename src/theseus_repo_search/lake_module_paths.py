@@ -55,6 +55,8 @@ def read_lake_module_paths(
 
 
 MODULE_PATH_RECEIPT_SCHEMA = "theseus.raw-depgraph-receipt.v5"
+NATIVE_SHARD_RECEIPT_SCHEMA = "theseus.raw-depgraph-receipt.v6"
+MODULE_PATH_RECEIPT_SCHEMAS = (MODULE_PATH_RECEIPT_SCHEMA, NATIVE_SHARD_RECEIPT_SCHEMA)
 
 
 def validate_module_source_paths(value: object) -> dict[str, str]:
