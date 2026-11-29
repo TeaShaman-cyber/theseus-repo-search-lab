@@ -355,6 +355,16 @@
       "split_projection_sha256": "6cf96b82a576932b5f12803718911f2ea2309f47205dec119e8975f588248a08"
     },
     {
+      "source_id": "poincare-proof-endpoints",
+      "release_tag": "accepted-artifact/poincare-proof-endpoints/18cfe03363dbed559",
+      "package_asset": "poincare-proof-endpoints-accepted.tar.gz",
+      "receipt_asset": "poincare-proof-endpoints-release-receipt.json",
+      "source_descriptor": "producer/sources/poincare-proof-endpoints.json",
+      "artifact_identity": "18cfe03363dbed559f00b79c97e3a82cb387c770c208c3b5751f129fa2ef3797",
+      "fingerprint_sha256": "0acc52455c05b3735655a009eb5734d642ffca21b3304bfe72084a88070ef944",
+      "split_projection_sha256": "47b781dccea0da361083501168a700afeb102753db10279d9d0c0760ee16fe7b"
+    },
+    {
       "source_id": "sphere-eversion-main",
       "release_tag": "accepted-artifact/sphere-eversion-main/37e76b8ebaecb87a",
       "package_asset": "sphere-eversion-main-accepted.tar.gz",
