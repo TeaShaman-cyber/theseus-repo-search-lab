@@ -59,6 +59,58 @@ class AgentCliTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertTrue(result["found"])
 
+    def test_path_context_preserves_path_and_target_source(self):
+        source = "Zeta23.Tiny.lemmaR_tight_two"
+        target = "Zeta23.Tiny.N0star_lower_moment"
+        _, path = self.invoke("path", "zeta", "lean:" + source, "lean:" + target)
+        _, context = self.invoke("context", "zeta", "lean:" + target, "--depth", "0")
+        rc, result = self.invoke("path-context", "zeta", source, target)
+        self.assertEqual(rc, 0)
+        self.assertEqual(result["status"], "FOUND")
+        self.assertEqual(result["path"]["edges"], path["edges"])
+        self.assertEqual(result["context"]["chunks"], context["chunks"])
+        self.assertEqual(result["identity"]["artifact_identity"], self.identity)
+        self.assertEqual(result["bounds"]["context_depth"], 0)
+
+    def test_path_context_missing_path_is_unknown(self):
+        rc, result = self.invoke("path-context", "zeta", "Zeta23.Tiny.N0star_lower_moment",
+                                 "Zeta23.Tiny.lemmaR_tight_two", "--depth", "0")
+        self.assertEqual(rc, 0)
+        self.assertEqual(result["status"], "UNKNOWN")
+        self.assertFalse(result["path"]["found"])
+
+    def test_path_context_missing_source_chunk_is_degraded(self):
+        rc, result = self.invoke("path-context", "zeta", "Zeta23.Tiny.lemmaR_tight_two",
+                                 "Zeta23.Tiny.N0star_lower_moment", "--token-budget", "1")
+        self.assertEqual(rc, 0)
+        self.assertEqual(result["status"], "DEGRADED")
+        self.assertFalse(result["context"]["chunks"])
+
+    def test_path_context_preserves_partial_path_status(self):
+        source = "Zeta23.Tiny.lemmaR_tight_two"
+        target = "Zeta23.Tiny.N0star_lower_moment"
+        _, path = self.invoke("path", "zeta", "lean:" + source, "lean:" + target)
+        _, context = self.invoke("context", "zeta", "lean:" + target, "--depth", "0")
+        path["status"] = "DEGRADED"
+        path["complete_within_scope"] = False
+        result = cli._path_context_payload(path, context, "lean:" + source, "lean:" + target,
+                                           depth=5, max_edges=200, token_budget=4000)
+        self.assertEqual(result["status"], "DEGRADED")
+        self.assertFalse(result["path"]["complete_within_scope"])
+
+    def test_path_context_rejects_identity_drift(self):
+        from theseus_repo_search.errors import RepoSearchError
+
+        source = "Zeta23.Tiny.lemmaR_tight_two"
+        target = "Zeta23.Tiny.N0star_lower_moment"
+        _, path = self.invoke("path", "zeta", "lean:" + source, "lean:" + target)
+        _, context = self.invoke("context", "zeta", "lean:" + target, "--depth", "0")
+        for key, value in (("artifact_identity", "different"), ("source_revision", "different"),
+                           ("scope_root_modules_truncated", True), ("target_id", "lean:wrong")):
+            with self.subTest(key=key), self.assertRaises(RepoSearchError):
+                cli._path_context_payload(path, {**context, key: value}, "lean:" + source,
+                                          "lean:" + target, depth=5, max_edges=200, token_budget=4000)
+
     def test_scoped_search_rejects_unknown_corpus(self):
         rc, result = self.invoke("search", "moment", "--source", "missing")
         self.assertEqual(rc, 2)

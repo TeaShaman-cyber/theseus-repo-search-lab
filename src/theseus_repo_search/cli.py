@@ -883,6 +883,68 @@ def _cmd_turso_search(args: argparse.Namespace) -> int:
     return _emit_multicorpus_result(args, result)
 
 
+def _turso_graph_payload(result: GraphResult | dict[str, object], conn: QueryConnection,
+                         item: AcceptedCorpus, catalog: AcceptedCatalog) -> dict[str, object]:
+    if isinstance(result, GraphResult):
+        payload = _graph_payload(result)
+        payload["found"] = result.found
+        payload["source_revision"] = result.source_revision
+    else:
+        payload = result
+        payload["status"] = "FOUND"
+        provenance = read_projection_provenance(conn)
+        payload["source_revision"] = provenance.source_revision
+        payload["source_kind"] = provenance.source_kind
+    if not payload["complete_within_scope"]:
+        payload["status"] = "DEGRADED"
+    if item.split_projection_sha256 is not None:
+        payload["graph_backend"] = "local-duckdb"
+        payload["split_projection_sha256"] = item.split_projection_sha256
+    return _compact_graph_scope({**payload, "source_id": item.source_id, "artifact_identity": item.artifact_identity,
+                                 "catalog_sha256": accepted_catalog_sha256(catalog)})
+
+
+def _path_context_payload(path: dict[str, object], context: dict[str, object],
+                          source: str, target: str, *, depth: int,
+                          max_edges: int, token_budget: int) -> dict[str, object]:
+    keys = ("source_id", "artifact_identity", "catalog_sha256", "source_revision",
+            "split_projection_sha256", "scope_root_modules", "scope_root_module_count",
+            "scope_root_modules_sha256", "scope_root_modules_truncated", "dependency_boundary")
+    identity = {k: path[k] for k in keys if k in path}
+    if any((k in path) != (k in context) or path.get(k) != context.get(k) for k in keys):
+        raise RepoSearchError("BLOCKED_QUERY_IDENTITY", "path and target context identity differ")
+    if context.get("target_id") != target:
+        raise RepoSearchError("BLOCKED_QUERY_IDENTITY", "target context identity differs")
+    edges, chunks = path["edges"], context["chunks"]
+    if not isinstance(edges, list) or not isinstance(chunks, list):
+        raise RepoSearchError("BLOCKED_QUERY_IDENTITY", "malformed path or target chunks")
+    if path["found"]:
+        cursor = source
+        for edge in edges:
+            if edge["source_id"] != cursor:
+                raise RepoSearchError("BLOCKED_QUERY_IDENTITY", "disconnected path")
+            cursor = edge["target_id"]
+        if cursor != target:
+            raise RepoSearchError("BLOCKED_QUERY_IDENTITY", "path endpoint differs")
+    if any(chunk["declaration_id"] != target for chunk in chunks):
+        raise RepoSearchError("BLOCKED_QUERY_IDENTITY", "unexpected non-target source chunk")
+    if path["status"] == "DEGRADED" or context["status"] != "FOUND" or not chunks:
+        status = "DEGRADED"
+    elif not path["found"]:
+        status = "UNKNOWN"
+    else:
+        status = "FOUND"
+    return {
+        "schema": "theseus.repo-search.path-context.v1", "status": status,
+        "identity": identity, "source": source, "target": target,
+        "bounds": {"path_depth": depth, "path_max_edges": max_edges,
+                   "context_depth": 0, "context_token_budget": token_budget},
+        "path": {k: v for k, v in path.items() if k not in identity},
+        "context": {k: v for k, v in context.items() if k not in identity},
+        "boundary": "Bounded indexed path and target source only; not proof or global absence.",
+    }
+
+
 def _cmd_turso_graph(args: argparse.Namespace, *, catalog: AcceptedCatalog | None = None) -> int:
     if catalog is None:
         try:
@@ -902,25 +964,25 @@ def _cmd_turso_graph(args: argparse.Namespace, *, catalog: AcceptedCatalog | Non
     if db is not None:
         conn = SplitGraphConnection(conn, db, executable=executable)
     with (conn if isinstance(conn, SplitGraphConnection) else nullcontext(conn)):
-        result = query_graph(conn, args.operation, args.name, target=args.target, depth=args.depth,
-                             max_edges=args.max_edges, token_budget=args.token_budget)
-    if isinstance(result, GraphResult):
-        payload = _graph_payload(result)
-        payload["found"] = result.found
-        payload["source_revision"] = result.source_revision
-    else:
-        payload = result
-        payload["status"] = "FOUND"
-        provenance = read_projection_provenance(conn)
-        payload["source_revision"] = provenance.source_revision
-        payload["source_kind"] = provenance.source_kind
-    if not payload["complete_within_scope"]:
-        payload["status"] = "DEGRADED"
-    if item.split_projection_sha256 is not None:
-        payload["graph_backend"] = "local-duckdb"
-        payload["split_projection_sha256"] = item.split_projection_sha256
-    _emit(_compact_graph_scope({**payload, "source_id": item.source_id, "artifact_identity": item.artifact_identity,
-           "catalog_sha256": accepted_catalog_sha256(catalog)}))
+        if args.operation == "path-context":
+            source = args.name if args.name.startswith("lean:") else "lean:" + args.name
+            target = args.target if args.target.startswith("lean:") else "lean:" + args.target
+            if not 1 <= args.token_budget <= 4000:
+                raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "context token budget must be 1..4000")
+            path = query_graph(conn, "path", source, target=target,
+                               depth=args.depth, max_edges=args.max_edges)
+            context = query_graph(conn, "context", target, depth=0,
+                                  token_budget=args.token_budget)
+            payload = _path_context_payload(
+                _turso_graph_payload(path, conn, item, catalog),
+                _turso_graph_payload(context, conn, item, catalog),
+                source, target, depth=args.depth, max_edges=args.max_edges,
+                token_budget=args.token_budget)
+        else:
+            result = query_graph(conn, args.operation, args.name, target=args.target, depth=args.depth,
+                                 max_edges=args.max_edges, token_budget=args.token_budget)
+            payload = _turso_graph_payload(result, conn, item, catalog)
+    _emit(payload)
     return 0
 
 
@@ -1112,17 +1174,17 @@ def _add_agent_query(subparsers) -> None:
         graph_reach.add_argument("--depth", type=int, default=3)
         graph_reach.add_argument("--limit", type=int, default=100)
         graph_reach.add_argument("--reverse", action="store_true")
-    for op in ("deps", "rdeps", "path", "context"):
+    for op in ("deps", "rdeps", "path", "context", "path-context"):
         graph = ops.add_parser(op, help=operation_help(op), description=operation_help(op))
         graph.add_argument("source_id")
         graph.add_argument("name")
-        if op == "path":
+        if op in ("path", "path-context"):
             graph.add_argument("target")
         else:
             graph.set_defaults(target=None)
-        graph.add_argument("--depth", type=int, default=5 if op == "path" else 1)
+        graph.add_argument("--depth", type=int, default=5 if op in ("path", "path-context") else 1)
         graph.add_argument("--max-edges", type=int, default=200)
-        if op == "context":
+        if op in ("context", "path-context"):
             graph.add_argument("--token-budget", type=int, default=4000)
         else:
             graph.set_defaults(token_budget=4000)
