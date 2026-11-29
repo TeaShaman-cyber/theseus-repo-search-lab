@@ -57,7 +57,7 @@ class RoutingTests(unittest.TestCase):
                 self.assertIsNone(decision.argv)
 
     def test_er02_malformed_graph_binding(self):
-        for root in ("Example.root", "lean:", "lean:with whitespace"):
+        for root in ("Example.root", "lean:", "lean:" + "x"*508):
             with self.subTest(root=root):
                 hit = replace(self.selected.hit, declaration_id=root)
                 member = replace(self.selected, hit=hit, candidate_id=self.entry.source_id + "::" + root)
@@ -116,5 +116,32 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(decision.availability, "NOT_CHECKED")
         self.assertEqual(decision.candidate_id, self.selected.candidate_id)
         self.assertEqual(decision.artifact_identity, self.entry.artifact_identity)
+        self.assertEqual(decision.source_id, self.entry.source_id)
         self.assertTrue(decision.reason)
         self.assertIsNone(decision.text)
+
+    def test_er02_quoted_lean_id(self):
+        root = "lean:«odd name».root"
+        member = replace(self.selected, hit=replace(self.selected.hit, declaration_id=root),
+                         candidate_id=self.entry.source_id + "::" + root)
+        decision = self.route("path", result=replace(self.result, hits=(member,)),
+                              candidate=member.candidate_id, target="lean:«other name».target")
+        self.assertEqual(decision.status, "PROBE")
+        self.assertIn(root, decision.argv)
+        self.assertIn("lean:«other name».target", decision.argv)
+
+    def test_er03_option_shaped_source_and_explicit_identity(self):
+        for source in ("--help", "part::name"):
+            with self.subTest(source=source):
+                entry = replace(self.entry, source_id=source)
+                catalog = replace(self.old, corpora=(entry,))
+                member = replace(self.selected, source_id=source,
+                                 candidate_id=source + "::lean:Example.root")
+                result = MultiCorpusResult(accepted_catalog_sha256(catalog), 1, (), (member,))
+                decision = recommend_followup(result, catalog, catalog, member.candidate_id, "deps")
+                self.assertEqual(decision.source_id, source)
+                if source.startswith("-"):
+                    self.assertEqual(decision.status, "ERROR")
+                    self.assertIsNone(decision.argv)
+                else:
+                    self.assertEqual(decision.status, "PROBE")

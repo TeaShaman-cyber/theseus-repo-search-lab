@@ -21,12 +21,11 @@ class FollowupDecision:
     argv: tuple[str, ...] | None = None
     text: str | None = None
     availability: str = "NOT_CHECKED"
+    source_id: str | None = None
 
 
 def _exact_id(value: str) -> bool:
-    return value.startswith("lean:") and 5 < len(value) <= 512 and not any(
-        char.isspace() or ord(char) < 32 for char in value
-    )
+    return value.startswith("lean:") and 5 < len(value) <= 512 and "\x00" not in value
 
 
 def recommend_followup(result: MultiCorpusResult, previous: AcceptedCatalog,
@@ -46,16 +45,16 @@ def recommend_followup(result: MultiCorpusResult, previous: AcceptedCatalog,
     member = matches[0]
     entry = next((item for item in previous.corpora if item.source_id == member.source_id), None)
     if entry is None:
-        return FollowupDecision("ERROR", "SOURCE_NOT_IN_PREVIOUS_CATALOG", candidate_id)
+        return FollowupDecision("ERROR", "SOURCE_NOT_IN_PREVIOUS_CATALOG", candidate_id, source_id=member.source_id)
     identity = member.hit.declaration_id or member.hit.source_row_id
     if not identity or candidate_id != f"{member.source_id}::{identity}":
-        return FollowupDecision("ERROR", "CANDIDATE_BINDING_MISMATCH", candidate_id)
+        return FollowupDecision("ERROR", "CANDIDATE_BINDING_MISMATCH", candidate_id, source_id=member.source_id)
     reconciliation = reconcile_corpus(previous, current, member.source_id)
 
     def decide(status: DecisionStatus, reason: str, *, argv: tuple[str, ...] | None = None,
                text: str | None = None) -> FollowupDecision:
         return FollowupDecision(status, reason, candidate_id, reconciliation,
-                                entry.artifact_identity, argv, text)
+                                entry.artifact_identity, argv, text, source_id=member.source_id)
 
     if not reconciliation.reuse_allowed:
         return decide("UNKNOWN", reconciliation.reason)
@@ -63,6 +62,8 @@ def recommend_followup(result: MultiCorpusResult, previous: AcceptedCatalog,
         if not member.hit.text:
             return decide("UNKNOWN", "NO_SOURCE_TEXT")
         return decide("READY", "REUSE_EXISTING_TEXT", text=member.hit.text)
+    if member.source_id.startswith("-") or "\x00" in member.source_id:
+        return decide("ERROR", "INVALID_CLI_SOURCE_ID")
     root = member.hit.declaration_id
     if root is None:
         return decide("UNKNOWN", "NO_EXACT_GRAPH_BINDING")
