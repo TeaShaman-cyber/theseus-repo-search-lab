@@ -63,6 +63,17 @@
       "split_projection_sha256": "951d7d24d20db5ff9be38553cc1ce52daf7d3b9523c42afcad31912f416176b8"
     },
     {
+      "source_id": "clrs-lean",
+      "release_tag": "accepted-artifact/clrs-lean/d951c431fe5caf9b",
+      "package_asset": "clrs-lean-accepted.tar.gz",
+      "receipt_asset": "clrs-lean-release-receipt.json",
+      "source_descriptor": "producer/sources/clrs-lean.json",
+      "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+      "fingerprint_sha256": "c32a0d6ec6feb995eeced53258ff80925f38515b91a72186433dbe60d23974f0",
+      "runner_config": "producer/runners/leandepviz-lean436-adapted.json",
+      "split_projection_sha256": "80c4c88ecb5eca8fe41e5fbea9768fb96811e9a1a21e1feb268ac2a54c6bf2b2"
+    },
+    {
       "source_id": "decreasing-diagrams-complete",
       "release_tag": "accepted-artifact/decreasing-diagrams-complete/abd7c1b4e2586c8c",
       "package_asset": "decreasing-diagrams-complete-accepted.tar.gz",

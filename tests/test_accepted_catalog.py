@@ -38,6 +38,7 @@ EXPECTED_SOURCE_IDS = {
     "poincare-proof-endpoints",
     "fixing-the-fixpoint",
     "provenance-lean",
+    "clrs-lean",
     "anthropic-fermats-last-theorem",
     "anthropic-vp-vnp",
     "decreasing-diagrams-complete",
@@ -176,7 +177,7 @@ class AcceptedCatalogTests(unittest.TestCase):
         source_ids = [entry.source_id for entry in catalog.corpora]
         self.assertEqual(set(source_ids), EXPECTED_SOURCE_IDS)
         self.assertEqual(source_ids, sorted(source_ids))
-        self.assertEqual(len(source_ids), 41)
+        self.assertEqual(len(source_ids), 42)
 
 
 if __name__ == "__main__":
