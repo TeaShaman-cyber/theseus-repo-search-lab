@@ -62,43 +62,70 @@ def design_paths(text):
     return result
 
 
+def resolve_base(tip, head):
+    if not re.fullmatch(r"[0-9a-f]{40}", tip):
+        raise ValueError("expected exact Git base SHA")
+    return git("merge-base", tip, head).decode().strip()
+
+
+def verify_existing_preview(preview, head_files, base_files):
+    if preview["warnings"]:
+        raise ValueError(f"native spec preview warnings: {preview['warnings']}")
+    merged = dict(base_files)
+    seen = set()
+    for row in preview["files"]:
+        name = row["filename"]
+        if name not in merged or name in seen:
+            raise ValueError("unexpected native preview file")
+        seen.add(name)
+        merged[name] = row["merged"]
+    if merged != head_files:
+        raise ValueError("native preview differs from committed canonical spec")
+
+
 @contextmanager
-def new_spec_context(snapshot, archive, scope, base_entries):
-    """Replay new-spec lifecycle with that spec absent, as before archive."""
+def spec_replay_context(snapshot, archive, scope, base_entries):
+    """Reconstruct scoped pre-change specs from exact merge-base bytes."""
     removed = []
+    restored = []
     try:
         for spec_id in sorted(scope):
             workspace, relative = spec_id.split(":", 1)
-            if workspace != "default" or not relative or ".." in PurePosixPath(relative).parts:
+            path = PurePosixPath(relative)
+            if workspace != "default" or not relative or path.is_absolute() or ".." in path.parts:
                 raise ValueError("unsupported spec scope")
             canonical = "specs/" + relative
             staged = archive / "specs" / workspace / relative
-            if not staged.exists():
-                continue
-            if any(path.startswith(canonical + "/") for path in base_entries):
-                raise ValueError("new-spec archive targets a pre-existing spec")
-            for name in ("spec.md", "verify.md"):
-                path = snapshot / canonical / name
-                if path.read_bytes() != (staged / name).read_bytes():
-                    raise ValueError("new-spec archive differs from canonical spec")
-            for path in (snapshot / canonical).iterdir():
-                if path.is_file():
-                    removed.append((path, path.read_bytes()))
-                    path.unlink()
+            previous = {name: entry for name, entry in base_entries.items()
+                        if name.startswith(canonical + "/")}
+            if staged.exists():
+                if previous:
+                    raise ValueError("new-spec archive targets a pre-existing spec")
+                for name in ("spec.md", "verify.md"):
+                    if (snapshot / canonical / name).read_bytes() != (staged / name).read_bytes():
+                        raise ValueError("new-spec archive differs from canonical spec")
+            elif not previous:
+                raise ValueError("delta archive has no base spec")
+            for file in (snapshot / canonical).iterdir():
+                if not file.is_file():
+                    raise ValueError("unexpected nested spec artifact")
+                removed.append((file, file.read_bytes()))
+                file.unlink()
             (snapshot / canonical).rmdir()
+            materialize(snapshot, previous)
+            restored.extend(snapshot / name for name in previous)
         yield
     finally:
-        for path, content in removed:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(content)
+        for file in restored:
+            file.unlink()
+        for file, content in removed:
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(content)
 
 
 def main(base):
-    if not re.fullmatch(r"[0-9a-f]{40}", base):
-        raise ValueError("expected exact Git base SHA")
     head = git("rev-parse", "HEAD").decode().strip()
-    subprocess.run(["git", "merge-base", "--is-ancestor", base, head],
-                   cwd=ROOT, check=True, timeout=15)
+    base = resolve_base(base, head)
     changed = {os.fsdecode(p) for p in git("diff", "--name-only", "--no-renames", "-z", base, head, "--").split(b"\0") if p}
     required = {path for path in changed if protected(path)}
     if not required:
@@ -133,6 +160,7 @@ def main(base):
         specs = {s["path"] for w in native("specs", "list")["workspaces"] for s in w["specs"]}
         covered = set()
         seen_names = set()
+        seen_specs = set()
         linked_by_path = {}
         # Preserve links from either exact tree, including removed links.
         for source in (base_entries, entries):
@@ -163,8 +191,26 @@ def main(base):
             active = snapshot / ".specd/changes" / folder
             active.parent.mkdir(parents=True, exist_ok=True)
             shutil.copytree(archive, active)
-            with new_spec_context(snapshot, archive, scope, base_entries):
+            if seen_specs & scope:
+                raise ValueError("multiple fresh archives for one spec require separate PRs")
+            seen_specs.update(scope)
+            existing = {}
+            for spec_id in scope:
+                _, relative = spec_id.split(":", 1)
+                canonical = "specs/" + relative
+                if any(path.startswith(canonical + "/") for path in base_entries):
+                    existing[spec_id] = {
+                        filename: (snapshot / canonical / filename).read_text()
+                        for filename in ("spec.md", "verify.md")
+                    }
+            with spec_replay_context(snapshot, archive, scope, base_entries):
                 status = native("changes", "status", name)
+                for spec_id, head_files in existing.items():
+                    _, relative = spec_id.split(":", 1)
+                    base_files = {filename: (snapshot / "specs" / relative / filename).read_text()
+                                  for filename in head_files}
+                    preview = native("changes", "spec-preview", name, spec_id)
+                    verify_existing_preview(preview, head_files, base_files)
             shutil.rmtree(active)
             if (status.get("name") != name or status.get("state") != "archiving"
                     or status.get("blockers") != [] or status.get("review", {}).get("required") is not False
