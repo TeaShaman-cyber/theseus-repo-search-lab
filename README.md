@@ -449,3 +449,20 @@ One worker is available for serial comparison. No automatic retries or
 provider fallback are introduced. This is a per-operation bound, not an
 account-wide rate limiter; a future shared serving frontend must govern
 aggregate concurrency independently. Local SQLite federation remains serial.
+
+### Experimental grouped research results (#159)
+
+`repo-search query graph-search 'entropy' --limit 5 --grouped` (also available
+for `query search`) groups identical nonempty lexical text before global Top-K.
+It considers up to `min(50, 3 * limit)` ranked candidates per corpus; this is
+not exhaustive occurrence recall. Group order is the first ranked occurrence;
+for graph discovery a graph-bound occurrence is preferred as representative
+within each group. Exact declaration hits and textless hits stay separate.
+The `hits` array contains representatives and each corresponding `groups` entry
+contains every observed occurrence for that returned group, without repeated
+text. `grouping` reports candidate and group counts including omitted groups.
+The representative is only presentation context: graph expansion covers that
+occurrence only, not other members. Same text does not establish same theorem,
+proof, dependency graph or source authority. Use occurrence-specific `context`
+or `reach` to inspect other origins. Flat results remain the default/rollback
+route. No changes to stored artifacts, FTS scoring, or accepted graph evidence.

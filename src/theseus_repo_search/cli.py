@@ -919,6 +919,33 @@ def _cmd_turso_graph(args: argparse.Namespace, *, catalog: AcceptedCatalog | Non
     return 0
 
 
+def _grouped_payload(result, identities: dict[str, str], limit: int) -> dict[str, object]:
+    if result.groups is None:
+        return {}
+    return {
+        "grouping": {
+            "contract": "exact-lexical-text-v1",
+            "candidate_limit_per_corpus": min(50, 3 * limit),
+            "candidate_count": result.candidate_count,
+            "group_count": result.group_count,
+            "returned_group_count": len(result.groups),
+            "returned_occurrence_count": sum(map(len, result.groups)),
+            "coverage": "bounded_candidates_only",
+        },
+        "groups": [
+            {"representative_candidate_id": representative.candidate_id,
+             "occurrence_count": len(group),
+             "occurrences": [
+                 {"candidate_id": member.candidate_id, "source_id": member.source_id,
+                  "artifact_identity": identities[member.source_id], "local_rank": member.local_rank,
+                  **{key: value for key, value in _search_hit_dict(member.hit).items() if key != "text"}}
+                 for member in group
+             ]}
+            for representative, group in zip(result.hits, result.groups, strict=True)
+        ],
+    }
+
+
 def _multicorpus_payload(args: argparse.Namespace, result, *, catalog: AcceptedCatalog | None = None) -> dict[str, object]:
     identities = {item.source_id: item.artifact_identity for item in catalog.corpora} if catalog is not None else {}
     return {
@@ -930,6 +957,7 @@ def _multicorpus_payload(args: argparse.Namespace, result, *, catalog: AcceptedC
         **({"source_filter": args.source_id, "backend": "turso"} if catalog is not None else {}),
         "unavailable_corpora": len(result.unavailable_corpora),
         "unavailable": [asdict(item) for item in result.unavailable_corpora],
+        **(_grouped_payload(result, identities, args.limit) if catalog is not None else {}),
         "hits": [
             {
                 "candidate_id": item.candidate_id,
@@ -1006,7 +1034,8 @@ def _cmd_agent_query(args: argparse.Namespace) -> int:
         if args.operation == "graph-search" and (not 1 <= args.limit <= 10 or not 1 <= args.depth <= 3 or not 1 <= args.graph_limit <= 50):
             raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "graph-search: limit 1..10, depth 1..3, graph-limit 1..50")
         result = search_turso_catalog(catalog, _turso_client(args), query=args.query,
-                                      limit=args.limit, mode=args.mode, source_id=args.source_id)
+                                      limit=args.limit, mode=args.mode, source_id=args.source_id,
+                                      grouped=args.grouped, prefer_graph=args.operation == "graph-search")
         if args.operation == "graph-search":
             payload = _multicorpus_payload(args, result, catalog=catalog)
             # Preserve lexical evidence even when the graph route is unavailable.
@@ -1020,6 +1049,8 @@ def _cmd_agent_query(args: argparse.Namespace) -> int:
                 except RepoSearchError as exc:
                     graph = {"graph_status": "UNAVAILABLE", "graphs": [],
                              "graph_unavailable": [{"code": exc.code, "message": str(exc)}]}
+            if args.grouped:
+                graph["graph_coverage"] = "selected_group_representatives_only"
             lexical_status = payload["status"]
             graph_status = graph["graph_status"]
             if result.hits and graph_status != "FOUND":
@@ -1053,6 +1084,7 @@ def _add_agent_query(subparsers) -> None:
         search.add_argument("--source", dest="source_id")
         search.add_argument("--limit", type=int, default=10 if operation == "search" else 5)
         search.add_argument("--mode", choices=("discovery", "evidence"), default="discovery")
+        search.add_argument("--grouped", action="store_true", help="group exact lexical text before final limit; retain occurrence provenance")
         if operation == "graph-search":
             search.add_argument("--depth", type=int, default=2)
             search.add_argument("--graph-limit", type=int, default=30)

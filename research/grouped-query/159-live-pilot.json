@@ -1,0 +1,263 @@
+{
+  "schema": "theseus.repo-search.grouped-query-pilot.v1",
+  "base_commit": "e7f547958c021602368c36be640f0749af5e7a41",
+  "limit": 5,
+  "depth": 2,
+  "graph_limit": 20,
+  "live_queries": [
+    {
+      "query": "entropy",
+      "mode": "flat",
+      "catalog": "e69eb661c4e8f603b049be24edcf7bea6cd0c35909bf6337c6e2f07f885ae69b",
+      "hits": 5,
+      "distinct_nonempty_texts": 2,
+      "graph_roots": 1,
+      "graph_status": "DEGRADED",
+      "unavailable_corpora": 0,
+      "searched_corpora": 39,
+      "bytes": 7107,
+      "seconds": 16.7,
+      "grouping": null,
+      "representatives": [
+        {
+          "source_id": "anthropic-3sum-apsp",
+          "declaration_id": "lean:ThreeSumApsp.entropy",
+          "source_row_id": "src:PaperStatements.lean:2003:2006"
+        },
+        {
+          "source_id": "formal-conjectures-bsd",
+          "declaration_id": null,
+          "source_row_id": "src:FormalConjecturesForMathlib/NumberTheory/ExpansionEntropy.lean:70:72"
+        },
+        {
+          "source_id": "formal-conjectures-navier-stokes",
+          "declaration_id": null,
+          "source_row_id": "src:FormalConjecturesForMathlib/NumberTheory/ExpansionEntropy.lean:70:72"
+        },
+        {
+          "source_id": "formal-conjectures-p-vs-np",
+          "declaration_id": null,
+          "source_row_id": "src:FormalConjecturesForMathlib/NumberTheory/ExpansionEntropy.lean:70:72"
+        },
+        {
+          "source_id": "formal-conjectures-poincare-statement",
+          "declaration_id": null,
+          "source_row_id": "src:FormalConjecturesForMathlib/NumberTheory/ExpansionEntropy.lean:70:72"
+        }
+      ]
+    },
+    {
+      "query": "entropy",
+      "mode": "grouped",
+      "catalog": "e69eb661c4e8f603b049be24edcf7bea6cd0c35909bf6337c6e2f07f885ae69b",
+      "hits": 5,
+      "distinct_nonempty_texts": 5,
+      "graph_roots": 2,
+      "graph_status": "DEGRADED",
+      "unavailable_corpora": 0,
+      "searched_corpora": 39,
+      "bytes": 27683,
+      "seconds": 18.14,
+      "grouping": {
+        "candidate_count": 292,
+        "candidate_limit_per_corpus": 15,
+        "contract": "exact-lexical-text-v1",
+        "coverage": "bounded_candidates_only",
+        "group_count": 71,
+        "returned_group_count": 5,
+        "returned_occurrence_count": 24
+      },
+      "representatives": [
+        {
+          "source_id": "anthropic-3sum-apsp",
+          "declaration_id": "lean:ThreeSumApsp.entropy",
+          "source_row_id": "src:PaperStatements.lean:2003:2006"
+        },
+        {
+          "source_id": "formal-conjectures-bsd",
+          "declaration_id": null,
+          "source_row_id": "src:FormalConjecturesForMathlib/NumberTheory/ExpansionEntropy.lean:70:72"
+        },
+        {
+          "source_id": "formal-conjectures-rh-equivalents",
+          "declaration_id": null,
+          "source_row_id": "src:FormalConjectures/Paper/CourtadeKumar.lean:104:107"
+        },
+        {
+          "source_id": "openai-matrix-exponent",
+          "declaration_id": null,
+          "source_row_id": "src:OAI/LinearAlgebra/MatrixMultiplication/Entropy/CurveLaws.lean:150:154"
+        },
+        {
+          "source_id": "openai-ten-proofs-metric-codes",
+          "declaration_id": "lean:MetricCodes.Spherical.HigherHierarchy.stieltjesPhase_comparison_integrable",
+          "source_row_id": "src:MetricCodes.lean:26151:26169"
+        }
+      ]
+    },
+    {
+      "query": "finite-difference",
+      "mode": "flat",
+      "catalog": "e69eb661c4e8f603b049be24edcf7bea6cd0c35909bf6337c6e2f07f885ae69b",
+      "hits": 5,
+      "distinct_nonempty_texts": 4,
+      "graph_roots": 2,
+      "graph_status": "DEGRADED",
+      "unavailable_corpora": 0,
+      "searched_corpora": 39,
+      "bytes": 9326,
+      "seconds": 28.28,
+      "grouping": null,
+      "representatives": [
+        {
+          "source_id": "annals-challenge-full",
+          "declaration_id": "lean:PeriodicTilingConjecture.theorem_1_4",
+          "source_row_id": "src:AnnalsChallenge/AnnalsOfMathematics/2024-200-1-PeriodicTilingConjecture.lean:43:52"
+        },
+        {
+          "source_id": "annals-challenge-marton",
+          "declaration_id": null,
+          "source_row_id": "src:AnnalsChallenge/AnnalsOfMathematics/2024-200-1-PeriodicTilingConjecture.lean:43:52"
+        },
+        {
+          "source_id": "anthropic-3sum-apsp",
+          "declaration_id": "lean:Light.Compiler.cD",
+          "source_row_id": "src:ThreeSumApsp/Lang/Compiler/StatementCode.lean:86:87"
+        },
+        {
+          "source_id": "anthropic-eth",
+          "declaration_id": null,
+          "source_row_id": "src:proof/sparsification/SparsifyWidthK/Refine.lean:66:70"
+        },
+        {
+          "source_id": "anthropic-fermats-last-theorem",
+          "declaration_id": null,
+          "source_row_id": "src:Theorems/Thm_GoodReductionJacobian_RelativeGroupLaw_exists_extension_of_diagonal_difference_extension_of_dense.lean:12:28"
+        }
+      ]
+    },
+    {
+      "query": "finite-difference",
+      "mode": "grouped",
+      "catalog": "e69eb661c4e8f603b049be24edcf7bea6cd0c35909bf6337c6e2f07f885ae69b",
+      "hits": 5,
+      "distinct_nonempty_texts": 5,
+      "graph_roots": 3,
+      "graph_status": "DEGRADED",
+      "unavailable_corpora": 0,
+      "searched_corpora": 39,
+      "bytes": 19811,
+      "seconds": 30.15,
+      "grouping": {
+        "candidate_count": 573,
+        "candidate_limit_per_corpus": 15,
+        "contract": "exact-lexical-text-v1",
+        "coverage": "bounded_candidates_only",
+        "group_count": 315,
+        "returned_group_count": 5,
+        "returned_occurrence_count": 6
+      },
+      "representatives": [
+        {
+          "source_id": "annals-challenge-full",
+          "declaration_id": "lean:PeriodicTilingConjecture.theorem_1_4",
+          "source_row_id": "src:AnnalsChallenge/AnnalsOfMathematics/2024-200-1-PeriodicTilingConjecture.lean:43:52"
+        },
+        {
+          "source_id": "anthropic-3sum-apsp",
+          "declaration_id": "lean:Light.Compiler.cD",
+          "source_row_id": "src:ThreeSumApsp/Lang/Compiler/StatementCode.lean:86:87"
+        },
+        {
+          "source_id": "anthropic-eth",
+          "declaration_id": null,
+          "source_row_id": "src:proof/sparsification/SparsifyWidthK/Refine.lean:66:70"
+        },
+        {
+          "source_id": "anthropic-fermats-last-theorem",
+          "declaration_id": null,
+          "source_row_id": "src:Theorems/Thm_GoodReductionJacobian_RelativeGroupLaw_exists_extension_of_diagonal_difference_extension_of_dense.lean:12:28"
+        },
+        {
+          "source_id": "anthropic-vp-vnp",
+          "declaration_id": "lean:NS1.KT.consts_finite",
+          "source_row_id": "src:NS1/Main.lean:84:89"
+        }
+      ]
+    }
+  ],
+  "same_candidate_pool": [
+    {
+      "query": "entropy",
+      "catalog_sha256": "e69eb661c4e8f603b049be24edcf7bea6cd0c35909bf6337c6e2f07f885ae69b",
+      "searched_corpora": 39,
+      "unavailable_corpora": 0,
+      "candidate_limit_per_corpus": 15,
+      "candidate_count": 292,
+      "group_count": 71,
+      "flat": {
+        "distinct_texts": 2,
+        "bound_roots": 1,
+        "ids": [
+          "anthropic-3sum-apsp::lean:ThreeSumApsp.entropy",
+          "formal-conjectures-bsd::src:FormalConjecturesForMathlib/NumberTheory/ExpansionEntropy.lean:70:72",
+          "formal-conjectures-navier-stokes::src:FormalConjecturesForMathlib/NumberTheory/ExpansionEntropy.lean:70:72",
+          "formal-conjectures-p-vs-np::src:FormalConjecturesForMathlib/NumberTheory/ExpansionEntropy.lean:70:72",
+          "formal-conjectures-poincare-statement::src:FormalConjecturesForMathlib/NumberTheory/ExpansionEntropy.lean:70:72"
+        ]
+      },
+      "grouped": {
+        "distinct_texts": 5,
+        "bound_roots": 2,
+        "ids": [
+          "anthropic-3sum-apsp::lean:ThreeSumApsp.entropy",
+          "formal-conjectures-bsd::src:FormalConjecturesForMathlib/NumberTheory/ExpansionEntropy.lean:70:72",
+          "formal-conjectures-rh-equivalents::src:FormalConjectures/Paper/CourtadeKumar.lean:104:107",
+          "openai-matrix-exponent::src:OAI/LinearAlgebra/MatrixMultiplication/Entropy/CurveLaws.lean:150:154",
+          "openai-ten-proofs-metric-codes::lean:MetricCodes.Spherical.HigherHierarchy.stieltjesPhase_comparison_integrable"
+        ]
+      },
+      "returned_occurrences": 24,
+      "fetch_seconds": 11.186
+    },
+    {
+      "query": "finite difference",
+      "catalog_sha256": "e69eb661c4e8f603b049be24edcf7bea6cd0c35909bf6337c6e2f07f885ae69b",
+      "searched_corpora": 39,
+      "unavailable_corpora": 0,
+      "candidate_limit_per_corpus": 15,
+      "candidate_count": 573,
+      "group_count": 315,
+      "flat": {
+        "distinct_texts": 4,
+        "bound_roots": 2,
+        "ids": [
+          "annals-challenge-full::lean:PeriodicTilingConjecture.theorem_1_4",
+          "annals-challenge-marton::src:AnnalsChallenge/AnnalsOfMathematics/2024-200-1-PeriodicTilingConjecture.lean:43:52",
+          "anthropic-3sum-apsp::lean:Light.Compiler.cD",
+          "anthropic-eth::src:proof/sparsification/SparsifyWidthK/Refine.lean:66:70",
+          "anthropic-fermats-last-theorem::src:Theorems/Thm_GoodReductionJacobian_RelativeGroupLaw_exists_extension_of_diagonal_difference_extension_of_dense.lean:12:28"
+        ]
+      },
+      "grouped": {
+        "distinct_texts": 5,
+        "bound_roots": 3,
+        "ids": [
+          "annals-challenge-full::lean:PeriodicTilingConjecture.theorem_1_4",
+          "anthropic-3sum-apsp::lean:Light.Compiler.cD",
+          "anthropic-eth::src:proof/sparsification/SparsifyWidthK/Refine.lean:66:70",
+          "anthropic-fermats-last-theorem::src:Theorems/Thm_GoodReductionJacobian_RelativeGroupLaw_exists_extension_of_diagonal_difference_extension_of_dense.lean:12:28",
+          "anthropic-vp-vnp::lean:NS1.KT.consts_finite"
+        ]
+      },
+      "returned_occurrences": 6,
+      "fetch_seconds": 19.375
+    }
+  ],
+  "limitations": [
+    "Two discovery queries, single runs; no judged relevance or general quality guarantee.",
+    "Only exact displayed lexical text grouped, not mathematical or declaration equivalence.",
+    "Selected group representative graph traversal only.",
+    "Payload increased; flat default retained."
+  ]
+}
