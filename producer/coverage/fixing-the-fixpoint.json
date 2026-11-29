@@ -1,0 +1,3692 @@
+{
+  "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+  "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+  "fingerprint_sha256": "1202161821e40d0add8ab5aa8f0cee4fa8409f784acfe3ed1c074a8119d855d4",
+  "plan": {
+    "excluded_raw_declarations": {},
+    "excluded_raw_modules": {},
+    "lexical_boundary": "All tracked Lean source within descriptor scope; uncompiled or unbound files are lexical only. No coverage claim beyond the pinned elaborated environment.",
+    "producer_kind": "lean-dep-viz",
+    "purpose": "Incremental view maintenance and provenance-preserving retrieval for Session Search, Dreaming Worker and symbolic helper #265; full observed graph under pinned library root",
+    "required_modules": [
+      "DBSP.Circuits.Circuits",
+      "DBSP.Circuits.CktProp",
+      "DBSP.Circuits.LiftedScalar",
+      "DBSP.Circuits.PSType",
+      "DBSP.Convergence.FPD",
+      "DBSP.Convergence.FPDetector",
+      "DBSP.Convergence.FPProp",
+      "DBSP.Convergence.Spec",
+      "DBSP.Logic.Hoare",
+      "DBSP.Logic.HoareT",
+      "DBSP.Logic.SProp",
+      "DBSP.Practical.ConvComplete",
+      "DBSP.Practical.ConvEq",
+      "DBSP.Practical.Expressiveness",
+      "DBSP.Practical.IncOpt",
+      "DBSP.Practical.Preserve",
+      "DBSP.Practical.PushLifting",
+      "DBSP.Practical.RegularCkt",
+      "DBSP.Practical.Sequiv",
+      "DBSP.ResourceAnalysis.CktCost",
+      "DBSP.ResourceAnalysis.Dominate",
+      "DBSP.ResourceAnalysis.HoareR",
+      "DBSP.StreamTheory.Incremental",
+      "DBSP.StreamTheory.Linear",
+      "DBSP.StreamTheory.Operators",
+      "DBSP.StreamTheory.Stream",
+      "DBSP.StreamTheory.StreamElim",
+      "DBSP.ZSets.Relational",
+      "DBSP.ZSets.RelationalIncremental",
+      "DBSP.ZSets.Zset",
+      "DBSP.ZsetCkt.FirstZeroCounterexample",
+      "DBSP.ZsetCkt.GraphExample",
+      "DBSP.ZsetCkt.GraphExampleIncOpt",
+      "DBSP.ZsetCkt.JoinExample",
+      "DBSP.ZsetCkt.ZsetCkt",
+      "DBSP.ZsetCkt.ZsetHoareR"
+    ],
+    "witnesses": [
+      {
+        "declaration": "DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+        "direction": "forward",
+        "neighbor": "DBSP.StreamTheory.Incremental.incremental",
+        "source_path": "DBSP/ZSets/RelationalIncremental.lean"
+      },
+      {
+        "declaration": "DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+        "direction": "forward",
+        "neighbor": "DBSP.StreamTheory.Incremental.bilinear_incremental",
+        "source_path": "DBSP/ZSets/RelationalIncremental.lean"
+      },
+      {
+        "declaration": "FirstZeroCounterexample.FirstZero_unsound",
+        "direction": "forward",
+        "neighbor": "CktBasic.BaseType.mk",
+        "source_path": "DBSP/ZsetCkt/FirstZeroCounterexample.lean"
+      },
+      {
+        "declaration": "DBSP.Convergence.FPDetector.FPDetector1_correct",
+        "direction": "forward",
+        "neighbor": "CktBasic.BaseType",
+        "source_path": "DBSP/Convergence/FPDetector.lean"
+      },
+      {
+        "declaration": "DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+        "direction": "forward",
+        "neighbor": "CktBasic.BaseType",
+        "source_path": "DBSP/Convergence/FPProp.lean"
+      }
+    ]
+  },
+  "plan_sha256": "39270f7476586fba7e0a97d71754d37cac50b19627e0c60b4d77df2e2a322f7f",
+  "schema": "theseus.corpus-selection-coverage.v1",
+  "source_id": "fixing-the-fixpoint",
+  "split_evidence": {
+    "graph": {
+      "edges": 24998,
+      "nodes": 1823,
+      "status": "CREATED",
+      "tables": [
+        "my_db.main.rs_split_d1f649e75b6b90f7744258e83e4efd90_nodes",
+        "my_db.main.rs_split_d1f649e75b6b90f7744258e83e4efd90_edges",
+        "my_db.main.rs_split_d1f649e75b6b90f7744258e83e4efd90_meta"
+      ]
+    },
+    "search": {
+      "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+      "database": "repo-search-s-fixing-the-fixpoint-d1f649e75b6b90f7",
+      "database_id": "01a22894-e601-7da2-b02f-375d950331b9",
+      "split_projection_sha256": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+      "sqlite_bytes": 1720320,
+      "status": "CREATED"
+    },
+    "split": {
+      "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+      "edges": 24998,
+      "files": {
+        "edges.csv": {
+          "bytes": 2946648,
+          "sha256": "bcdc0e56b3fadcd025942462edebf23fb8d9ea363eee30c44767731f43981306"
+        },
+        "nodes.csv": {
+          "bytes": 78213,
+          "sha256": "b3601b080ce130758ac682b0f831c053cc9998be7b52478ac735fa2c0074831d"
+        },
+        "search.sqlite": {
+          "bytes": 1720320,
+          "sha256": "9c02ca239b98e502cc9594aab4d87139e98f65003e1c1b877b0f89202895f099"
+        }
+      },
+      "full_projection_fingerprint": "59870e3b2357a2a2b227aa2dc878f5db190799620d5c8d14300c605ac136a717",
+      "nodes": 1823,
+      "profile": "repo-search-split-v1",
+      "search_projection_fingerprint": "06ff50e02c83088ad8d78ce67b970ccd53508be791c86ad2eb757aa49c2350fd",
+      "sources": 1485
+    }
+  },
+  "witnesses": [
+    {
+      "context": {
+        "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "chunks": [
+          {
+            "declaration_hint": "distinctIncremental_ok",
+            "declaration_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 62,
+            "source_path": "DBSP/ZSets/RelationalIncremental.lean",
+            "source_start_line": 36
+          },
+          {
+            "declaration_hint": "incremental",
+            "declaration_id": "lean:DBSP.StreamTheory.Incremental.incremental",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 29,
+            "source_path": "DBSP/StreamTheory/Incremental.lean",
+            "source_start_line": 21
+          },
+          {
+            "declaration_hint": "I",
+            "declaration_id": "lean:DBSP.StreamTheory.Linear.I",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 256,
+            "source_path": "DBSP/StreamTheory/Linear.lean",
+            "source_start_line": 246
+          },
+          {
+            "declaration_hint": "integral_timeInvariant",
+            "declaration_id": "lean:DBSP.StreamTheory.Linear.integral_timeInvariant",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 287,
+            "source_path": "DBSP/StreamTheory/Linear.lean",
+            "source_start_line": 285
+          },
+          {
+            "declaration_hint": "integral_unfold",
+            "declaration_id": "lean:DBSP.StreamTheory.Linear.integral_unfold",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 299,
+            "source_path": "DBSP/StreamTheory/Linear.lean",
+            "source_start_line": 291
+          },
+          {
+            "declaration_hint": "streamGroup",
+            "declaration_id": "lean:DBSP.StreamTheory.Linear.streamGroup",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 409,
+            "source_path": "DBSP/StreamTheory/Linear.lean",
+            "source_start_line": 406
+          },
+          {
+            "declaration_hint": "D",
+            "declaration_id": "lean:DBSP.StreamTheory.Linear.D",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 462,
+            "source_path": "DBSP/StreamTheory/Linear.lean",
+            "source_start_line": 452
+          },
+          {
+            "declaration_hint": "Operator",
+            "declaration_id": "lean:DBSP.StreamTheory.Operators.Operator",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 36,
+            "source_path": "DBSP/StreamTheory/Operators.lean",
+            "source_start_line": 28
+          },
+          {
+            "declaration_hint": "lifting",
+            "declaration_id": "lean:DBSP.StreamTheory.Operators.lifting",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 52,
+            "source_path": "DBSP/StreamTheory/Operators.lean",
+            "source_start_line": 39
+          },
+          {
+            "declaration_hint": "lifting2",
+            "declaration_id": "lean:DBSP.StreamTheory.Operators.lifting2",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 60,
+            "source_path": "DBSP/StreamTheory/Operators.lean",
+            "source_start_line": 55
+          },
+          {
+            "declaration_hint": "delay",
+            "declaration_id": "lean:DBSP.StreamTheory.Operators.delay",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 160,
+            "source_path": "DBSP/StreamTheory/Operators.lean",
+            "source_start_line": 153
+          },
+          {
+            "declaration_hint": "lifting_timeInvariant",
+            "declaration_id": "lean:DBSP.StreamTheory.Operators.lifting_timeInvariant",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 205,
+            "source_path": "DBSP/StreamTheory/Operators.lean",
+            "source_start_line": 200
+          },
+          {
+            "declaration_hint": "stream",
+            "declaration_id": "lean:DBSP.StreamTheory.Stream.stream",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 27,
+            "source_path": "DBSP/StreamTheory/Stream.lean",
+            "source_start_line": 19
+          },
+          {
+            "declaration_hint": "ite_ite",
+            "declaration_id": "lean:DBSP.ZSets.Relational.ite_ite",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 344,
+            "source_path": "DBSP/ZSets/Relational.lean",
+            "source_start_line": 343
+          },
+          {
+            "declaration_hint": "distinctHAt",
+            "declaration_id": "lean:DBSP.ZSets.RelationalIncremental.distinctHAt",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 13,
+            "source_path": "DBSP/ZSets/RelationalIncremental.lean",
+            "source_start_line": 11
+          },
+          {
+            "declaration_hint": "distinctH",
+            "declaration_id": "lean:DBSP.ZSets.RelationalIncremental.distinctH",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 18,
+            "source_path": "DBSP/ZSets/RelationalIncremental.lean",
+            "source_start_line": 14
+          },
+          {
+            "declaration_hint": "distinctH_apply",
+            "declaration_id": "lean:DBSP.ZSets.RelationalIncremental.distinctH_apply",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 23,
+            "source_path": "DBSP/ZSets/RelationalIncremental.lean",
+            "source_start_line": 19
+          },
+          {
+            "declaration_hint": "distinctIncremental",
+            "declaration_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 35,
+            "source_path": "DBSP/ZSets/RelationalIncremental.lean",
+            "source_start_line": 34
+          },
+          {
+            "declaration_hint": "Zset",
+            "declaration_id": "lean:DBSP.ZSets.Zset.Zset",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 51,
+            "source_path": "DBSP/ZSets/Zset.lean",
+            "source_start_line": 40
+          },
+          {
+            "declaration_hint": "zsetGroup",
+            "declaration_id": "lean:Zset.zsetGroup",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 55,
+            "source_path": "DBSP/ZSets/Zset.lean",
+            "source_start_line": 52
+          },
+          {
+            "declaration_hint": "zsetFunLike",
+            "declaration_id": "lean:Zset.zsetFunLike",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 60,
+            "source_path": "DBSP/ZSets/Zset.lean",
+            "source_start_line": 56
+          },
+          {
+            "declaration_hint": "zset_ext",
+            "declaration_id": "lean:Zset.zset_ext",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 154,
+            "source_path": "DBSP/ZSets/Zset.lean",
+            "source_start_line": 145
+          },
+          {
+            "declaration_hint": "distinct",
+            "declaration_id": "lean:Zset.distinct",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 278,
+            "source_path": "DBSP/ZSets/Zset.lean",
+            "source_start_line": 274
+          },
+          {
+            "declaration_hint": "distinct_apply",
+            "declaration_id": "lean:Zset.distinct_apply",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 283,
+            "source_path": "DBSP/ZSets/Zset.lean",
+            "source_start_line": 279
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 1394,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.StreamTheory.Incremental.incremental"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.StreamTheory.Operators.Operator"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.StreamTheory.Operators.lifting"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.ZSets.Zset.Zset"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:Zset.distinct"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:Zset.zsetGroup"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.StreamTheory.Incremental.incremental"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.StreamTheory.Linear.D"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.StreamTheory.Linear.I"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.StreamTheory.Linear.instAddCommMonoidStream"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.StreamTheory.Linear.integral_timeInvariant"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.StreamTheory.Linear.integral_unfold"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.StreamTheory.Linear.streamGroup"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.StreamTheory.Operators.delay"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.StreamTheory.Operators.lifting"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.StreamTheory.Operators.lifting2"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.StreamTheory.Operators.lifting_timeInvariant"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.StreamTheory.Stream.stream"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.ZSets.Relational.ite_ite"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.ZSets.RelationalIncremental.distinctH"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.ZSets.RelationalIncremental.distinctHAt"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.ZSets.RelationalIncremental.distinctH_apply"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:DBSP.ZSets.Zset.Zset"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:Zset.distinct"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:Zset.distinct_apply"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:Zset.zsetFunLike"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:Zset.zsetGroup"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "target_id": "lean:Zset.zset_ext"
+          }
+        ],
+        "query": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+        "scope_root_modules": [
+          "DBSP"
+        ],
+        "source_id": "fixing-the-fixpoint",
+        "source_kind": "git",
+        "source_revision": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+        "split_projection_sha256": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+        "status": "FOUND",
+        "target_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+            "backend": "kusto",
+            "candidate_id": "fixing-the-fixpoint::lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Incremental.incremental"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Linear.D"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Linear.I"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Linear.instAddCommMonoidStream"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Linear.integral_timeInvariant"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Linear.integral_unfold"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Linear.streamGroup"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Operators.Operator"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Operators.delay"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Operators.lifting"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Operators.lifting2"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Operators.lifting_timeInvariant"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Stream.stream"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.ZSets.Relational.ite_ite"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.ZSets.RelationalIncremental.distinctH"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.ZSets.RelationalIncremental.distinctHAt"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.ZSets.RelationalIncremental.distinctH_apply"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.ZSets.Zset.Zset"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Zset.distinct"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Zset.distinct_apply"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Zset.zsetFunLike"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Zset.zsetGroup"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Zset.zset_ext"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 24998,
+            "projection_nodes": 1823,
+            "root": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "scope_root_modules": [
+              "DBSP"
+            ],
+            "source_authority": null,
+            "source_id": "fixing-the-fixpoint",
+            "source_kind": "git",
+            "source_revision": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+            "candidate_id": "fixing-the-fixpoint::lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "distinctIncremental_ok",
+            "declaration_id": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 62,
+            "source_id": "fixing-the-fixpoint",
+            "source_path": "DBSP/ZSets/RelationalIncremental.lean",
+            "source_row_id": "src:DBSP/ZSets/RelationalIncremental.lean:36:62",
+            "source_start_line": 36
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:DBSP.ZSets.RelationalIncremental.distinctIncremental_ok",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "fixing-the-fixpoint",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "chunks": [
+          {
+            "declaration_hint": "equiJoin_incremental",
+            "declaration_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 97,
+            "source_path": "DBSP/ZSets/RelationalIncremental.lean",
+            "source_start_line": 87
+          },
+          {
+            "declaration_hint": "incremental2",
+            "declaration_id": "lean:DBSP.StreamTheory.Incremental.incremental2",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 37,
+            "source_path": "DBSP/StreamTheory/Incremental.lean",
+            "source_start_line": 34
+          },
+          {
+            "declaration_hint": "timesIncremental",
+            "declaration_id": "lean:DBSP.StreamTheory.Incremental.timesIncremental",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 541,
+            "source_path": "DBSP/StreamTheory/Incremental.lean",
+            "source_start_line": 539
+          },
+          {
+            "declaration_hint": "bilinear_incremental",
+            "declaration_id": "lean:DBSP.StreamTheory.Incremental.bilinear_incremental",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 569,
+            "source_path": "DBSP/StreamTheory/Incremental.lean",
+            "source_start_line": 542
+          },
+          {
+            "declaration_hint": "lifting_bilinear",
+            "declaration_id": "lean:DBSP.StreamTheory.Linear.lifting_bilinear",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 107,
+            "source_path": "DBSP/StreamTheory/Linear.lean",
+            "source_start_line": 97
+          },
+          {
+            "declaration_hint": "Operator2",
+            "declaration_id": "lean:DBSP.StreamTheory.Operators.Operator2",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 38,
+            "source_path": "DBSP/StreamTheory/Operators.lean",
+            "source_start_line": 37
+          },
+          {
+            "declaration_hint": "lifting2",
+            "declaration_id": "lean:DBSP.StreamTheory.Operators.lifting2",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 60,
+            "source_path": "DBSP/StreamTheory/Operators.lean",
+            "source_start_line": 55
+          },
+          {
+            "declaration_hint": "uncurryOp",
+            "declaration_id": "lean:DBSP.StreamTheory.Operators.uncurryOp",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 126,
+            "source_path": "DBSP/StreamTheory/Operators.lean",
+            "source_start_line": 121
+          },
+          {
+            "declaration_hint": "TimeInvariant",
+            "declaration_id": "lean:DBSP.StreamTheory.Operators.TimeInvariant",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 171,
+            "source_path": "DBSP/StreamTheory/Operators.lean",
+            "source_start_line": 161
+          },
+          {
+            "declaration_hint": "lifting2_timeInvariant",
+            "declaration_id": "lean:DBSP.StreamTheory.Operators.lifting2_timeInvariant",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 283,
+            "source_path": "DBSP/StreamTheory/Operators.lean",
+            "source_start_line": 274
+          },
+          {
+            "declaration_hint": "equiJoin",
+            "declaration_id": "lean:DBSP.ZSets.Relational.equiJoin",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 218,
+            "source_path": "DBSP/ZSets/Relational.lean",
+            "source_start_line": 214
+          },
+          {
+            "declaration_hint": "equiJoin_bilinear",
+            "declaration_id": "lean:DBSP.ZSets.Relational.equiJoin_bilinear",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 234,
+            "source_path": "DBSP/ZSets/Relational.lean",
+            "source_start_line": 229
+          },
+          {
+            "declaration_hint": "Zset",
+            "declaration_id": "lean:DBSP.ZSets.Zset.Zset",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 51,
+            "source_path": "DBSP/ZSets/Zset.lean",
+            "source_start_line": 40
+          },
+          {
+            "declaration_hint": "zsetGroup",
+            "declaration_id": "lean:Zset.zsetGroup",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 55,
+            "source_path": "DBSP/ZSets/Zset.lean",
+            "source_start_line": 52
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 970,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.StreamTheory.Incremental.incremental2"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.StreamTheory.Incremental.timesIncremental"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.StreamTheory.Operators.Operator2"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.StreamTheory.Operators.lifting2"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.ZSets.Relational.equiJoin"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.ZSets.Zset.Zset"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:Zset.zsetGroup"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.StreamTheory.Incremental.bilinear_incremental"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.StreamTheory.Incremental.incremental2"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.StreamTheory.Incremental.timesIncremental"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.StreamTheory.Linear.lifting_bilinear"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.StreamTheory.Operators.Operator2"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.StreamTheory.Operators.TimeInvariant"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.StreamTheory.Operators.lifting2"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.StreamTheory.Operators.lifting2_timeInvariant"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.StreamTheory.Operators.uncurryOp"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.ZSets.Relational.equiJoin"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.ZSets.Relational.equiJoin_bilinear"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:DBSP.ZSets.Zset.Zset"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "target_id": "lean:Zset.zsetGroup"
+          }
+        ],
+        "query": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+        "scope_root_modules": [
+          "DBSP"
+        ],
+        "source_id": "fixing-the-fixpoint",
+        "source_kind": "git",
+        "source_revision": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+        "split_projection_sha256": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+        "status": "FOUND",
+        "target_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+            "backend": "kusto",
+            "candidate_id": "fixing-the-fixpoint::lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Incremental.bilinear_incremental"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Incremental.incremental2"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Incremental.timesIncremental"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Linear.lifting_bilinear"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Operators.Operator2"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Operators.TimeInvariant"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Operators.lifting2"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Operators.lifting2_timeInvariant"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Operators.uncurryOp"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.ZSets.Relational.equiJoin"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.ZSets.Relational.equiJoin_bilinear"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.ZSets.Zset.Zset"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Zset.zsetGroup"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 24998,
+            "projection_nodes": 1823,
+            "root": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "scope_root_modules": [
+              "DBSP"
+            ],
+            "source_authority": null,
+            "source_id": "fixing-the-fixpoint",
+            "source_kind": "git",
+            "source_revision": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+            "candidate_id": "fixing-the-fixpoint::lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "equiJoin_incremental",
+            "declaration_id": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 97,
+            "source_id": "fixing-the-fixpoint",
+            "source_path": "DBSP/ZSets/RelationalIncremental.lean",
+            "source_row_id": "src:DBSP/ZSets/RelationalIncremental.lean:87:97",
+            "source_start_line": 87
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:DBSP.ZSets.RelationalIncremental.equiJoin_incremental",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "fixing-the-fixpoint",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "chunks": [
+          {
+            "declaration_hint": "FirstZero_unsound",
+            "declaration_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 208,
+            "source_path": "DBSP/ZsetCkt/FirstZeroCounterexample.lean",
+            "source_start_line": 198
+          },
+          {
+            "declaration_hint": "VType_interp",
+            "declaration_id": "lean:CktBasic.VType_interp",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 35,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 30
+          },
+          {
+            "declaration_hint": "SOVType",
+            "declaration_id": "lean:CktBasic.SOVType",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 220,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 217
+          },
+          {
+            "declaration_hint": "HoareT",
+            "declaration_id": "lean:DBSP.Logic.HoareT.HoareT",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 15,
+            "source_path": "DBSP/Logic/HoareT.lean",
+            "source_start_line": 9
+          },
+          {
+            "declaration_hint": "HoareT_conseq_post",
+            "declaration_id": "lean:DBSP.Logic.HoareT.HoareT_conseq_post",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 46,
+            "source_path": "DBSP/Logic/HoareT.lean",
+            "source_start_line": 37
+          },
+          {
+            "declaration_hint": "incOpt",
+            "declaration_id": "lean:DBSP.Practical.IncOpt.incOpt",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 281,
+            "source_path": "DBSP/Practical/IncOpt.lean",
+            "source_start_line": 206
+          },
+          {
+            "declaration_hint": "D",
+            "declaration_id": "lean:DBSP.StreamTheory.Linear.D",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 462,
+            "source_path": "DBSP/StreamTheory/Linear.lean",
+            "source_start_line": 452
+          },
+          {
+            "declaration_hint": "lifting",
+            "declaration_id": "lean:DBSP.StreamTheory.Operators.lifting",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 52,
+            "source_path": "DBSP/StreamTheory/Operators.lean",
+            "source_start_line": 39
+          },
+          {
+            "declaration_hint": "stream",
+            "declaration_id": "lean:DBSP.StreamTheory.Stream.stream",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 27,
+            "source_path": "DBSP/StreamTheory/Stream.lean",
+            "source_start_line": 19
+          },
+          {
+            "declaration_hint": "δ0",
+            "declaration_id": "lean:DBSP.StreamTheory.StreamElim.δ0",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 14,
+            "source_path": "DBSP/StreamTheory/StreamElim.lean",
+            "source_start_line": 11
+          },
+          {
+            "declaration_hint": "Zset",
+            "declaration_id": "lean:DBSP.ZSets.Zset.Zset",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 51,
+            "source_path": "DBSP/ZSets/Zset.lean",
+            "source_start_line": 40
+          },
+          {
+            "declaration_hint": "zsetGroup",
+            "declaration_id": "lean:Zset.zsetGroup",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 55,
+            "source_path": "DBSP/ZSets/Zset.lean",
+            "source_start_line": 52
+          },
+          {
+            "declaration_hint": "size",
+            "declaration_id": "lean:Zset.size",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 570,
+            "source_path": "DBSP/ZSets/Zset.lean",
+            "source_start_line": 566
+          },
+          {
+            "declaration_hint": "is_ce",
+            "declaration_id": "lean:FirstZeroCounterexample.is_ce",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 114,
+            "source_path": "DBSP/ZsetCkt/FirstZeroCounterexample.lean",
+            "source_start_line": 111
+          },
+          {
+            "declaration_hint": "dd",
+            "declaration_id": "lean:FirstZeroCounterexample.dd",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 118,
+            "source_path": "DBSP/ZsetCkt/FirstZeroCounterexample.lean",
+            "source_start_line": 115
+          },
+          {
+            "declaration_hint": "dd_1_1_eq_zero",
+            "declaration_id": "lean:FirstZeroCounterexample.dd_1_1_eq_zero",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 161,
+            "source_path": "DBSP/ZsetCkt/FirstZeroCounterexample.lean",
+            "source_start_line": 139
+          },
+          {
+            "declaration_hint": "dd_1_2_ne_zero",
+            "declaration_id": "lean:FirstZeroCounterexample.dd_1_2_ne_zero",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 184,
+            "source_path": "DBSP/ZsetCkt/FirstZeroCounterexample.lean",
+            "source_start_line": 162
+          },
+          {
+            "declaration_hint": "loop_c1_HoareT",
+            "declaration_id": "lean:FirstZeroCounterexample.loop_c1_HoareT",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 197,
+            "source_path": "DBSP/ZsetCkt/FirstZeroCounterexample.lean",
+            "source_start_line": 185
+          },
+          {
+            "declaration_hint": "c1",
+            "declaration_id": "lean:GraphExample.c1",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 320,
+            "source_path": "DBSP/ZsetCkt/GraphExampleIncOpt.lean",
+            "source_start_line": 317
+          },
+          {
+            "declaration_hint": "c1_IncCkt",
+            "declaration_id": "lean:GraphExample.c1_IncCkt",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 329,
+            "source_path": "DBSP/ZsetCkt/GraphExampleIncOpt.lean",
+            "source_start_line": 326
+          },
+          {
+            "declaration_hint": "ZsetBaseType",
+            "declaration_id": "lean:DBSP.ZsetCkt.ZsetCkt.ZsetBaseType",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 24,
+            "source_path": "DBSP/ZsetCkt/ZsetCkt.lean",
+            "source_start_line": 18
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 2028,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:CktBasic.Ckt.lifted_loop"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:CktBasic.SOVType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:CktBasic.VType.base"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:CktBasic.VType.prod"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:CktBasic.VType_interp"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:DBSP.Logic.HoareT.HoareT"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:DBSP.Practical.IncOpt.incOpt"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:DBSP.StreamTheory.Linear.D"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:DBSP.StreamTheory.Operators.lifting"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:DBSP.StreamTheory.Stream.stream"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:DBSP.StreamTheory.StreamElim.δ0"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:DBSP.ZSets.Zset.Zset"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:DBSP.ZsetCkt.ZsetCkt.ZsetBaseType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:FirstZeroCounterexample.is_ce"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:GraphExample.c1"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:GraphExample.c1_IncCkt"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:Zset.zsetGroup"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:CktBasic.BaseType.mk"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:CktBasic.Ckt.lifted_loop"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:CktBasic.SOVType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:CktBasic.VType.base"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:CktBasic.VType.prod"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:CktBasic.VType_interp"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:DBSP.Logic.HoareT.HoareT_conseq_post"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:DBSP.Practical.IncOpt.incOpt"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:DBSP.StreamTheory.Linear.D"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:DBSP.StreamTheory.Operators.lifting"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:DBSP.StreamTheory.Stream.stream"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:DBSP.StreamTheory.StreamElim.δ0"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:DBSP.ZSets.Zset.Zset"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:DBSP.ZsetCkt.ZsetCkt.ZsetBaseType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:FirstZeroCounterexample.dd"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:FirstZeroCounterexample.dd_1_1_eq_zero"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:FirstZeroCounterexample.dd_1_2_ne_zero"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:FirstZeroCounterexample.is_ce"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:FirstZeroCounterexample.loop_c1_HoareT"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:GraphExample.c1"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:GraphExample.c1_IncCkt"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:Zset.size"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "target_id": "lean:Zset.zsetGroup"
+          }
+        ],
+        "query": "lean:FirstZeroCounterexample.FirstZero_unsound",
+        "scope_root_modules": [
+          "DBSP"
+        ],
+        "source_id": "fixing-the-fixpoint",
+        "source_kind": "git",
+        "source_revision": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+        "split_projection_sha256": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+        "status": "FOUND",
+        "target_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+            "backend": "kusto",
+            "candidate_id": "fixing-the-fixpoint::lean:FirstZeroCounterexample.FirstZero_unsound",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.BaseType.mk"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.lifted_loop"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.SOVType"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.VType.base"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.VType.prod"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.VType_interp"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Logic.HoareT.HoareT"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Logic.HoareT.HoareT_conseq_post"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Practical.IncOpt.incOpt"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Linear.D"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Operators.lifting"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Stream.stream"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.StreamElim.δ0"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.ZSets.Zset.Zset"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.ZsetCkt.ZsetCkt.ZsetBaseType"
+              },
+              {
+                "depth": 1,
+                "id": "lean:FirstZeroCounterexample.dd"
+              },
+              {
+                "depth": 1,
+                "id": "lean:FirstZeroCounterexample.dd_1_1_eq_zero"
+              },
+              {
+                "depth": 1,
+                "id": "lean:FirstZeroCounterexample.dd_1_2_ne_zero"
+              },
+              {
+                "depth": 1,
+                "id": "lean:FirstZeroCounterexample.is_ce"
+              },
+              {
+                "depth": 1,
+                "id": "lean:FirstZeroCounterexample.loop_c1_HoareT"
+              },
+              {
+                "depth": 1,
+                "id": "lean:GraphExample.c1"
+              },
+              {
+                "depth": 1,
+                "id": "lean:GraphExample.c1_IncCkt"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Zset.size"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Zset.zsetGroup"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 24998,
+            "projection_nodes": 1823,
+            "root": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "scope_root_modules": [
+              "DBSP"
+            ],
+            "source_authority": null,
+            "source_id": "fixing-the-fixpoint",
+            "source_kind": "git",
+            "source_revision": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+            "candidate_id": "fixing-the-fixpoint::lean:FirstZeroCounterexample.FirstZero_unsound",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "FirstZero_unsound",
+            "declaration_id": "lean:FirstZeroCounterexample.FirstZero_unsound",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 208,
+            "source_id": "fixing-the-fixpoint",
+            "source_path": "DBSP/ZsetCkt/FirstZeroCounterexample.lean",
+            "source_row_id": "src:DBSP/ZsetCkt/FirstZeroCounterexample.lean:198:208",
+            "source_start_line": 198
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:FirstZeroCounterexample.FirstZero_unsound",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "fixing-the-fixpoint",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "chunks": [
+          {
+            "declaration_hint": "FPDetector1_correct",
+            "declaration_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 421,
+            "source_path": "DBSP/Convergence/FPDetector.lean",
+            "source_start_line": 359
+          },
+          {
+            "declaration_hint": "BaseType",
+            "declaration_id": "lean:CktBasic.BaseType",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 18,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 9
+          },
+          {
+            "declaration_hint": "VType",
+            "declaration_id": "lean:CktBasic.VType",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 29,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 19
+          },
+          {
+            "declaration_hint": "VType_interp",
+            "declaration_id": "lean:CktBasic.VType_interp",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 35,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 30
+          },
+          {
+            "declaration_hint": "VType_interp_Group",
+            "declaration_id": "lean:CktBasic.VType_interp_Group",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 60,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 56
+          },
+          {
+            "declaration_hint": "UnaryNode",
+            "declaration_id": "lean:CktBasic.UnaryNode",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 66,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 61
+          },
+          {
+            "declaration_hint": "BinaryNode",
+            "declaration_id": "lean:CktBasic.BinaryNode",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 71,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 67
+          },
+          {
+            "declaration_hint": "Ckt",
+            "declaration_id": "lean:CktBasic.Ckt",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 127,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 72
+          },
+          {
+            "declaration_hint": "sprodO",
+            "declaration_id": "lean:CktBasic.sprodO",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 140,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 134
+          },
+          {
+            "declaration_hint": "OVType",
+            "declaration_id": "lean:CktBasic.OVType",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 214,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 211
+          },
+          {
+            "declaration_hint": "SOVType",
+            "declaration_id": "lean:CktBasic.SOVType",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 220,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 217
+          },
+          {
+            "declaration_hint": "DenoteType",
+            "declaration_id": "lean:CktBasic.DenoteType",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 262,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 261
+          },
+          {
+            "declaration_hint": "denote",
+            "declaration_id": "lean:CktBasic.denote",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 283,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 263
+          },
+          {
+            "declaration_hint": "ckt_causal",
+            "declaration_id": "lean:CktBasic.ckt_causal",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 256,
+            "source_path": "DBSP/Circuits/CktProp.lean",
+            "source_start_line": 254
+          },
+          {
+            "declaration_hint": "lifted_Ckt",
+            "declaration_id": "lean:CktBasic.lifted_Ckt",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 301,
+            "source_path": "DBSP/Circuits/CktProp.lean",
+            "source_start_line": 297
+          },
+          {
+            "declaration_hint": "Optstream",
+            "declaration_id": "lean:DBSP.Circuits.PSType.Optstream",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 104,
+            "source_path": "DBSP/Circuits/PSType.lean",
+            "source_start_line": 64
+          },
+          {
+            "declaration_hint": "let_fixed1",
+            "declaration_id": "lean:DBSP.Convergence.FPDetector.let_fixed1",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 15,
+            "source_path": "DBSP/Convergence/FPDetector.lean",
+            "source_start_line": 11
+          },
+          {
+            "declaration_hint": "agree_let_fixed1",
+            "declaration_id": "lean:DBSP.Convergence.FPDetector.agree_let_fixed1",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 21,
+            "source_path": "DBSP/Convergence/FPDetector.lean",
+            "source_start_line": 16
+          },
+          {
+            "declaration_hint": "FixAfter1_let_fixed1",
+            "declaration_id": "lean:DBSP.Convergence.FPDetector.FixAfter1_let_fixed1",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 25,
+            "source_path": "DBSP/Convergence/FPDetector.lean",
+            "source_start_line": 22
+          },
+          {
+            "declaration_hint": "let_fixed1_sprod2",
+            "declaration_id": "lean:DBSP.Convergence.FPDetector.let_fixed1_sprod2",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 62,
+            "source_path": "DBSP/Convergence/FPDetector.lean",
+            "source_start_line": 56
+          },
+          {
+            "declaration_hint": "StFP1",
+            "declaration_id": "lean:DBSP.Convergence.FPDetector.StFP1",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 91,
+            "source_path": "DBSP/Convergence/FPDetector.lean",
+            "source_start_line": 84
+          },
+          {
+            "declaration_hint": "FPDetector1",
+            "declaration_id": "lean:DBSP.Convergence.FPDetector.FPDetector1",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 183,
+            "source_path": "DBSP/Convergence/FPDetector.lean",
+            "source_start_line": 145
+          },
+          {
+            "declaration_hint": "ExtFP1_lifted_Ckt_let_fixed1",
+            "declaration_id": "lean:DBSP.Convergence.FPDetector.ExtFP1_lifted_Ckt_let_fixed1",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 190,
+            "source_path": "DBSP/Convergence/FPDetector.lean",
+            "source_start_line": 184
+          },
+          {
+            "declaration_hint": "stream",
+            "declaration_id": "lean:DBSP.StreamTheory.Stream.stream",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 27,
+            "source_path": "DBSP/StreamTheory/Stream.lean",
+            "source_start_line": 19
+          }
+        ],
+        "complete_within_scope": false,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 2880,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.SOVType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.VType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:DBSP.Convergence.FPDetector.FPDetector1"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:DBSP.Convergence.FPDetector.StFP1"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:DBSP.StreamTheory.Stream.stream"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.BaseType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.BinaryNode"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.BinaryNode.f"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.add"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.bracket"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.const"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.delay"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.fst"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.id"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.lifted_delay"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.lifted_loop"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.lifting"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.loop"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.node1"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.node2"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.par"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.rec"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.seq"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.snd"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.Ckt.sub"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.DenoteType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.OVType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.SOVType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.UnaryNode"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.UnaryNode.f"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.VType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.VType.base"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.VType.prod"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.VType_interp"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.VType_interp_Group"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.ckt_causal"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.denote"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.lifted_Ckt"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:CktBasic.sprodO"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:DBSP.Circuits.PSType.Optstream"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:DBSP.Circuits.PSType.instZeroOptstream"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:DBSP.Convergence.FPDetector.ExtFP1_lifted_Ckt_let_fixed1"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:DBSP.Convergence.FPDetector.FPDetector1"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:DBSP.Convergence.FPDetector.FixAfter1_let_fixed1"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:DBSP.Convergence.FPDetector.StFP1"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:DBSP.Convergence.FPDetector.agree_let_fixed1"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:DBSP.Convergence.FPDetector.let_fixed1"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "target_id": "lean:DBSP.Convergence.FPDetector.let_fixed1_sprod2"
+          }
+        ],
+        "query": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+        "scope_root_modules": [
+          "DBSP"
+        ],
+        "source_id": "fixing-the-fixpoint",
+        "source_kind": "git",
+        "source_revision": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+        "split_projection_sha256": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+        "status": "DEGRADED",
+        "target_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "DEGRADED",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+            "backend": "kusto",
+            "candidate_id": "fixing-the-fixpoint::lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "complete_within_scope": false,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.BaseType"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.BinaryNode"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.BinaryNode.f"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.add"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.bracket"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.const"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.delay"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.fst"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.id"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.lifted_delay"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.lifted_loop"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.lifting"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.loop"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.node1"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.node2"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.par"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.rec"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.seq"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.snd"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.sub"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.DenoteType"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.OVType"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.SOVType"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.UnaryNode"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.UnaryNode.f"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.VType"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.VType.base"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.VType.prod"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.VType_interp"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.VType_interp_Group"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.ckt_causal"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.denote"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.lifted_Ckt"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.sprodO"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Circuits.PSType.Optstream"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Circuits.PSType.instZeroOptstream"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.FPDetector.ExtFP1_lifted_Ckt_let_fixed1"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.FPDetector.FPDetector1"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.FPDetector.FixAfter1_let_fixed1"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.FPDetector.StFP1"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.FPDetector.agree_let_fixed1"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.FPDetector.let_fixed1"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.FPDetector.let_fixed1_sprod2"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.FPDetector.lifted_loop_FPDetector1_correct"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.FPDetector.loop_FPDetector1_correct"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.FPProp.FixAfter1_delay_succ"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.FPProp.FixAfter1_extend"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.FPProp.IntFP1_impl_ExtFP1"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.Spec.ExtFP1"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 24998,
+            "projection_nodes": 1823,
+            "root": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "scope_root_modules": [
+              "DBSP"
+            ],
+            "source_authority": null,
+            "source_id": "fixing-the-fixpoint",
+            "source_kind": "git",
+            "source_revision": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "status": "DEGRADED"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+            "candidate_id": "fixing-the-fixpoint::lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "FPDetector1_correct",
+            "declaration_id": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 421,
+            "source_id": "fixing-the-fixpoint",
+            "source_path": "DBSP/Convergence/FPDetector.lean",
+            "source_row_id": "src:DBSP/Convergence/FPDetector.lean:359:421",
+            "source_start_line": 359
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:DBSP.Convergence.FPDetector.FPDetector1_correct",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "fixing-the-fixpoint",
+        "status": "DEGRADED",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "chunks": [
+          {
+            "declaration_hint": "IntConv_impl_ExtConv",
+            "declaration_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 940,
+            "source_path": "DBSP/Convergence/FPProp.lean",
+            "source_start_line": 917
+          },
+          {
+            "declaration_hint": "BaseType",
+            "declaration_id": "lean:CktBasic.BaseType",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 18,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 9
+          },
+          {
+            "declaration_hint": "VType",
+            "declaration_id": "lean:CktBasic.VType",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 29,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 19
+          },
+          {
+            "declaration_hint": "VType_interp",
+            "declaration_id": "lean:CktBasic.VType_interp",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 35,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 30
+          },
+          {
+            "declaration_hint": "VType_interp_Group",
+            "declaration_id": "lean:CktBasic.VType_interp_Group",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 60,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 56
+          },
+          {
+            "declaration_hint": "UnaryNode",
+            "declaration_id": "lean:CktBasic.UnaryNode",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 66,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 61
+          },
+          {
+            "declaration_hint": "BinaryNode",
+            "declaration_id": "lean:CktBasic.BinaryNode",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 71,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 67
+          },
+          {
+            "declaration_hint": "Ckt",
+            "declaration_id": "lean:CktBasic.Ckt",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 127,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 72
+          },
+          {
+            "declaration_hint": "sprodO",
+            "declaration_id": "lean:CktBasic.sprodO",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 140,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 134
+          },
+          {
+            "declaration_hint": "SOVType",
+            "declaration_id": "lean:CktBasic.SOVType",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 220,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 217
+          },
+          {
+            "declaration_hint": "denote",
+            "declaration_id": "lean:CktBasic.denote",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 283,
+            "source_path": "DBSP/Circuits/Circuits.lean",
+            "source_start_line": 263
+          },
+          {
+            "declaration_hint": "IntFP2Vec",
+            "declaration_id": "lean:DBSP.Convergence.Spec.IntFP2Vec",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 103,
+            "source_path": "DBSP/Convergence/Spec.lean",
+            "source_start_line": 100
+          },
+          {
+            "declaration_hint": "ZeroAfterVec",
+            "declaration_id": "lean:DBSP.Convergence.Spec.ZeroAfterVec",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 106,
+            "source_path": "DBSP/Convergence/Spec.lean",
+            "source_start_line": 104
+          },
+          {
+            "declaration_hint": "ExtConv",
+            "declaration_id": "lean:DBSP.Convergence.Spec.ExtConv",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 123,
+            "source_path": "DBSP/Convergence/Spec.lean",
+            "source_start_line": 107
+          },
+          {
+            "declaration_hint": "IntConv",
+            "declaration_id": "lean:DBSP.Convergence.Spec.IntConv",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 140,
+            "source_path": "DBSP/Convergence/Spec.lean",
+            "source_start_line": 124
+          },
+          {
+            "declaration_hint": "lifting",
+            "declaration_id": "lean:DBSP.StreamTheory.Operators.lifting",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 52,
+            "source_path": "DBSP/StreamTheory/Operators.lean",
+            "source_start_line": 39
+          },
+          {
+            "declaration_hint": "sprod2",
+            "declaration_id": "lean:DBSP.StreamTheory.Operators.sprod2",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 118,
+            "source_path": "DBSP/StreamTheory/Operators.lean",
+            "source_start_line": 113
+          },
+          {
+            "declaration_hint": "delay",
+            "declaration_id": "lean:DBSP.StreamTheory.Operators.delay",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 160,
+            "source_path": "DBSP/StreamTheory/Operators.lean",
+            "source_start_line": 153
+          },
+          {
+            "declaration_hint": "stream",
+            "declaration_id": "lean:DBSP.StreamTheory.Stream.stream",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 27,
+            "source_path": "DBSP/StreamTheory/Stream.lean",
+            "source_start_line": 19
+          },
+          {
+            "declaration_hint": "δ0",
+            "declaration_id": "lean:DBSP.StreamTheory.StreamElim.δ0",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 14,
+            "source_path": "DBSP/StreamTheory/StreamElim.lean",
+            "source_start_line": 11
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 2076,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.SOVType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.VType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:DBSP.Convergence.Spec.ExtConv"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "type_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:DBSP.Convergence.Spec.IntConv"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.BaseType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.BinaryNode"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.add"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.bracket"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.const"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.delay"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.fst"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.id"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.lifted_delay"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.lifted_loop"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.lifting"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.loop"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.node1"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.node2"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.par"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.rec"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.seq"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.snd"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.Ckt.sub"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.SOVType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.UnaryNode"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.VType"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.VType.base"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.VType.prod"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.VType_interp"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.VType_interp_Group"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.denote"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:CktBasic.sprodO"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:DBSP.Circuits.PSType.instZeroOptstream"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:DBSP.Convergence.Spec.ExtConv"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:DBSP.Convergence.Spec.IntConv"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:DBSP.Convergence.Spec.IntFP2Vec"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:DBSP.Convergence.Spec.ZeroAfterVec"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:DBSP.StreamTheory.Operators.delay"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:DBSP.StreamTheory.Operators.lifting"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:DBSP.StreamTheory.Operators.sprod2"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:DBSP.StreamTheory.Stream.stream"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "cameronfreer/LeanDepViz@7859d91f89b37c9193d9a09709a58be6d98f94d6",
+            "relation": "value_dependency",
+            "source_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "target_id": "lean:DBSP.StreamTheory.StreamElim.δ0"
+          }
+        ],
+        "query": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+        "scope_root_modules": [
+          "DBSP"
+        ],
+        "source_id": "fixing-the-fixpoint",
+        "source_kind": "git",
+        "source_revision": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+        "split_projection_sha256": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+        "status": "FOUND",
+        "target_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "9378a2e9557470d80c19c88d4bc01462fc90f0bfbf864cf74474f5f13d3bd78b",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+            "backend": "kusto",
+            "candidate_id": "fixing-the-fixpoint::lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.BaseType"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.BinaryNode"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.add"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.bracket"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.const"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.delay"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.fst"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.id"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.lifted_delay"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.lifted_loop"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.lifting"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.loop"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.node1"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.node2"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.par"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.rec"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.seq"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.snd"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.Ckt.sub"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.SOVType"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.UnaryNode"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.VType"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.VType.base"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.VType.prod"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.VType_interp"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.VType_interp_Group"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.denote"
+              },
+              {
+                "depth": 1,
+                "id": "lean:CktBasic.sprodO"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Circuits.PSType.instZeroOptstream"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.Spec.ExtConv"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.Spec.IntConv"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.Spec.IntFP2Vec"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.Convergence.Spec.ZeroAfterVec"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Operators.delay"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Operators.lifting"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Operators.sprod2"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.Stream.stream"
+              },
+              {
+                "depth": 1,
+                "id": "lean:DBSP.StreamTheory.StreamElim.δ0"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 24998,
+            "projection_nodes": 1823,
+            "root": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "scope_root_modules": [
+              "DBSP"
+            ],
+            "source_authority": null,
+            "source_id": "fixing-the-fixpoint",
+            "source_kind": "git",
+            "source_revision": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+            "candidate_id": "fixing-the-fixpoint::lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "IntConv_impl_ExtConv",
+            "declaration_id": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+            "source_end_line": 940,
+            "source_id": "fixing-the-fixpoint",
+            "source_path": "DBSP/Convergence/FPProp.lean",
+            "source_row_id": "src:DBSP/Convergence/FPProp.lean:917:940",
+            "source_start_line": 917
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:DBSP.Convergence.FPProp.IntConv_impl_ExtConv",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "fixing-the-fixpoint",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    }
+  ]
+}

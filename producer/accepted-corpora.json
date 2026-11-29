@@ -73,6 +73,16 @@
       "split_projection_sha256": "e5db6b6803834a3025a9a62d6f7245f79e97db7ccc2e2752226560ed2a8b22e4"
     },
     {
+      "source_id": "fixing-the-fixpoint",
+      "release_tag": "accepted-artifact/fixing-the-fixpoint/075adaa1144ddedf",
+      "package_asset": "fixing-the-fixpoint-accepted.tar.gz",
+      "receipt_asset": "fixing-the-fixpoint-release-receipt.json",
+      "source_descriptor": "producer/sources/fixing-the-fixpoint.json",
+      "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+      "fingerprint_sha256": "1202161821e40d0add8ab5aa8f0cee4fa8409f784acfe3ed1c074a8119d855d4",
+      "split_projection_sha256": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20"
+    },
+    {
       "source_id": "formal-conjectures-bsd",
       "release_tag": "accepted-artifact/formal-conjectures-bsd/e6f46dcbbaeca2c6",
       "package_asset": "formal-conjectures-bsd-accepted.tar.gz",
@@ -363,6 +373,17 @@
       "artifact_identity": "18cfe03363dbed559f00b79c97e3a82cb387c770c208c3b5751f129fa2ef3797",
       "fingerprint_sha256": "0acc52455c05b3735655a009eb5734d642ffca21b3304bfe72084a88070ef944",
       "split_projection_sha256": "47b781dccea0da361083501168a700afeb102753db10279d9d0c0760ee16fe7b"
+    },
+    {
+      "source_id": "provenance-lean",
+      "release_tag": "accepted-artifact/provenance-lean/ecae319eb6c00353",
+      "package_asset": "provenance-lean-accepted.tar.gz",
+      "receipt_asset": "provenance-lean-release-receipt.json",
+      "source_descriptor": "producer/sources/provenance-lean.json",
+      "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+      "fingerprint_sha256": "e2793678112cdb9b853a2eab44b4cc4b5e62962e5f69a9f98b9446198af4ade5",
+      "split_projection_sha256": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827",
+      "runner_config": "producer/runners/leandepviz-lean436-adapted.json"
     },
     {
       "source_id": "sphere-eversion-main",
