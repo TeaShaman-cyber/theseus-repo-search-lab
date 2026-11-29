@@ -1,0 +1,89 @@
+{
+  "title": "Evidence packet",
+  "description": "Prepare exact existing graph and source evidence once for downstream mathematical research.",
+  "dependsOn": [
+    "default:helper/graph-ranking"
+  ],
+  "context": [
+    "Prepare exact existing graph and source evidence once for downstream mathematical research."
+  ],
+  "rules": [
+    {
+      "requirement": "EP-01 Bound source and graph identity",
+      "rules": [
+        "One existing bounded rank traversal and one depth-zero target context MUST use the same verified accepted-corpus connection and exact target. Conflicting provenance MUST fail closed. Independent graph and source statuses, missing source and budget omissions MUST remain visible."
+      ]
+    },
+    {
+      "requirement": "EP-02 Reversible representation",
+      "rules": [
+        "Shared identical provenance MUST occur once and repeated complete edge objects MUST be interned once with local integer references. Ordered paths, candidate order, unwitnessed candidates and every original field MUST reconstruct exactly. Distinct edges MUST NOT be conflated. Invalid or noncanonical reference tables MUST be rejected. No proof or semantic inference."
+      ]
+    },
+    {
+      "requirement": "EP-03 Explicit budget",
+      "rules": [
+        "The full canonical compact JSON UTF-8 packet MUST fit the requested byte budget (1..262144), or return an explicit blocked result without a partial packet. Existing source budget (1..4000 estimated tokens) MUST remain intact. No tokenizer or model comprehension claim. Expose the operation in CLI capabilities."
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "requirement": "EP-01 Bound source and graph identity",
+      "name": "Mismatched evidence and partial results",
+      "given": [
+        "a rank and source result with conflicting identity or a degraded source"
+      ],
+      "when": [
+        "assembling"
+      ],
+      "then": [
+        "reject the mismatch and preserve degraded source metadata for matching inputs"
+      ]
+    },
+    {
+      "requirement": "EP-02 Reversible representation",
+      "name": "Shared edges and exact expansion",
+      "given": [
+        "paths sharing an edge and distinct edges with different provenance"
+      ],
+      "when": [
+        "packing and expanding"
+      ],
+      "then": [
+        "preserve canonical exact equality and reject invalid indices or unused entries"
+      ]
+    },
+    {
+      "requirement": "EP-03 Explicit budget",
+      "name": "Entire packet boundary",
+      "given": [
+        "a complete packet and an exact UTF-8 byte limit"
+      ],
+      "when": [
+        "the limit is sufficient or one byte too small"
+      ],
+      "then": [
+        "accept the former, block the latter, without truncation"
+      ]
+    },
+    {
+      "requirement": "EP-03 Explicit budget",
+      "name": "Read-only CLI",
+      "given": [
+        "an existing test corpus"
+      ],
+      "when": [
+        "invoking evidence-packet"
+      ],
+      "then": [
+        "reconstructed rank and source equal independent operations and the source budget remains explicit"
+      ]
+    }
+  ],
+  "contentHashes": {
+    "spec.md": "sha256:29f323d5101ad51bbba8cda693f776288c98998ce773309de7d65fbd35e65d26",
+    "verify.md": "sha256:f9e7434da005c48b40497dc4c5a8fa635670b646ebd818475cc372eafa67d966"
+  },
+  "generatedBy": "core"
+}
