@@ -1,0 +1,105 @@
+{
+  "title": "Evidence routing",
+  "description": "Select the smallest justified follow-up action from a previously retrieved corpus occurrence while preserving evidence identity, scope and uncertainty.",
+  "dependsOn": [
+    "default:helper/corpus-awareness"
+  ],
+  "context": [
+    "Select the smallest justified follow-up action from a previously retrieved corpus occurrence while preserving evidence identity, scope and uncertainty."
+  ],
+  "rules": [
+    {
+      "requirement": "ER-01 Selected evidence is bound to its accepted snapshot",
+      "rules": [
+        "The helper MUST accept a trusted MultiCorpusResult and explicitly selected candidate ID. It MUST require the result catalog digest to equal the previous validated catalog digest and exactly one selected occurrence. Duplicate or missing selection MUST NOT produce a route. The previous selected entry MUST reconcile with the current catalog before evidence reuse or graph probing. Federation freshness MUST remain separate from local eligibility."
+      ]
+    },
+    {
+      "requirement": "ER-02 Bounded typed decisions preserve intent",
+      "rules": [
+        "For snippet intent, existing nonempty source text MUST be reused without another retrieval operation. For dependencies or path-and-target-source intent, the helper MUST require an exact graph declaration ID, never a lexical hint. A path target MUST be explicitly supplied as an exact declaration ID in the selected corpus. A probe MUST propose only an existing bounded query operation (deps or path-context) on that source. It MUST NOT claim that a target exists or that a query has succeeded. Missing sufficient binding MUST yield UNKNOWN, malformed inputs ERROR, out-of-scope intent NO_CALL. No automatic alternative intent or cross-corpus graph edges."
+      ]
+    },
+    {
+      "requirement": "ER-03 Decision is not execution",
+      "rules": [
+        "Every decision MUST expose a reason, preserve selected candidate/source identity when known, and report backend availability as NOT_CHECKED. PROBE MUST NOT imply backend health or verification. READY is restricted to the supplied immutable lexical evidence, not current global search completeness. The helper MUST NOT execute a query, call a model, assign synthetic confidence, grant authority or retry."
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "requirement": "ER-01 Selected evidence is bound to its accepted snapshot",
+      "name": "Catalog and candidate binding",
+      "given": [
+        "trusted results with a wrong catalog digest, missing or ambiguous selected candidate"
+      ],
+      "when": [
+        "a follow-up is requested"
+      ],
+      "then": [
+        "the result is ERROR without a probe"
+      ]
+    },
+    {
+      "requirement": "ER-01 Selected evidence is bound to its accepted snapshot",
+      "name": "Catalog addition or replacement",
+      "given": [
+        "an unchanged selected entry with unrelated catalog addition, or a replaced selected entry"
+      ],
+      "when": [
+        "routing runs"
+      ],
+      "then": [
+        "unrelated addition permits local reuse with stale federation and replacement yields UNKNOWN without a probe"
+      ]
+    },
+    {
+      "requirement": "ER-02 Bounded typed decisions preserve intent",
+      "name": "Reuse and exact graph probe",
+      "given": [
+        "selected nonempty text or an exact graph binding"
+      ],
+      "when": [
+        "the corresponding snippet, dependency or path intent is requested"
+      ],
+      "then": [
+        "existing text is READY or a bounded matching operation is proposed as PROBE",
+        "AND no lexical hint is converted into a graph ID"
+      ]
+    },
+    {
+      "requirement": "ER-02 Bounded typed decisions preserve intent",
+      "name": "Insufficient or invalid input",
+      "given": [
+        "missing text, lexical-only binding, missing path target, malformed explicit target, or unsupported intent"
+      ],
+      "when": [
+        "routing runs"
+      ],
+      "then": [
+        "missing evidence is UNKNOWN, malformed target is ERROR, and unsupported intent is NO_CALL",
+        "AND no alternative probe is emitted"
+      ]
+    },
+    {
+      "requirement": "ER-03 Decision is not execution",
+      "name": "Advisory result",
+      "given": [
+        "a valid explicit graph follow-up"
+      ],
+      "when": [
+        "routing runs"
+      ],
+      "then": [
+        "the decision exposes reason and selected provenance with availability NOT_CHECKED",
+        "AND only a bounded proposal is returned"
+      ]
+    }
+  ],
+  "contentHashes": {
+    "spec.md": "sha256:5647f8579f5c3fd6d79a07f2d15b05577d672eb45bbf0e4fa61a7327b13bf8c9",
+    "verify.md": "sha256:7764c032c17b434ca3b88b703d3ebc3931bb974de41e3f86db6a9262f1a10520"
+  },
+  "generatedBy": "core"
+}

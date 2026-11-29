@@ -30,17 +30,27 @@ def main():
         stats = native("graph", "stats")
         if indexed["errors"] or not stats["symbolCount"] or not stats["specCount"]:
             raise ValueError("incomplete native graph")
-        for symbol in ("selectable_sources", "reconcile_corpus"):
+        symbols = {
+            "selectable_sources": "helper_corpus.py",
+            "reconcile_corpus": "helper_corpus.py",
+            "recommend_followup": "helper_routing.py",
+        }
+        for symbol, file in symbols.items():
             result = native("graph", "search", symbol, "--symbols", "--limit", "10")
             if not any(row["symbol"]["name"] == symbol and
-                       row["symbol"]["filePath"] == "default:src/theseus_repo_search/helper_corpus.py"
+                       row["symbol"]["filePath"] == "default:src/theseus_repo_search/" + file
                        for row in result["symbols"]):
                 raise ValueError(f"missing helper symbol: {symbol}")
-        context = native("specs", "context", "default:helper/corpus-awareness", "--follow-deps")
-        if context["warnings"] or not any(
-            row["spec"] == "default:helper/corpus-awareness" for row in context["specs"]
-        ):
-            raise ValueError("missing native corpus-awareness context")
+        expected_contexts = {
+            "default:helper/corpus-awareness": {"default:helper/corpus-awareness"},
+            "default:helper/evidence-routing": {
+                "default:helper/evidence-routing", "default:helper/corpus-awareness",
+            },
+        }
+        for root, expected in expected_contexts.items():
+            context = native("specs", "context", root, "--follow-deps")
+            if context["warnings"] or {row["spec"] for row in context["specs"]} != expected:
+                raise ValueError(f"incomplete native spec context: {root}")
         print("SPECD_GRAPH_PASS", stats["fileCount"], stats["symbolCount"], stats["specCount"])
 
 
