@@ -487,3 +487,46 @@ class RetrievalTests(unittest.TestCase):
             self.assertEqual(len(result["chunks"]), 1)
             self.assertEqual(result["chunks"][0]["declaration_hint"], "lemmaR_tight_two")
             self.assertEqual(result["chunks"][0]["distance"], 0)
+            self.assertEqual(result["status"], "DEGRADED")
+            self.assertEqual(result["omitted_chunks"][0]["declaration_hint"], "N0star_lower_moment")
+            self.assertNotIn("text", result["omitted_chunks"][0])
+
+    def test_oversized_root_has_explicit_omission_without_source_text(self):
+        with tempfile.TemporaryDirectory() as d:
+            db, text = self.build_db(Path(d))
+            result = context(db, "lemmaR_tight_two", depth=0, token_budget=1)
+            self.assertEqual(result["status"], "DEGRADED")
+            self.assertTrue(result["complete_within_scope"])
+            self.assertEqual(result["chunks"], [])
+            self.assertEqual(result["estimated_tokens"], 0)
+            self.assertEqual(result["missing_source"], [])
+            omitted = result["omitted_chunks"]
+            self.assertEqual(len(omitted), 1)
+            self.assertEqual(omitted[0]["declaration_id"], result["target_id"])
+            self.assertEqual(omitted[0]["source_path"], "Zeta23/Tiny.lean")
+            self.assertEqual(omitted[0]["source_commit"], COMMIT)
+            self.assertEqual(omitted[0]["estimated_tokens"], ceil(len(text) / 4))
+            self.assertEqual(omitted[0]["reason"], "TOKEN_BUDGET")
+            self.assertNotIn("text", omitted[0])
+
+    def test_missing_source_is_not_budget_omission(self):
+        import sqlite3
+        with tempfile.TemporaryDirectory() as d:
+            db, _ = self.build_db(Path(d))
+            with sqlite3.connect(db) as conn:
+                conn.execute("DELETE FROM sources")
+            result = context(db, "lemmaR_tight_two", depth=0)
+            self.assertEqual(result["status"], "DEGRADED")
+            self.assertEqual(result["omitted_chunks"], [])
+            self.assertEqual(result["missing_source"], [
+                {"declaration_id": result["target_id"], "distance": 0}
+            ])
+
+    def test_sufficient_budget_preserves_whole_source(self):
+        with tempfile.TemporaryDirectory() as d:
+            db, text = self.build_db(Path(d))
+            result = context(db, "lemmaR_tight_two", depth=0, token_budget=ceil(len(text) / 4))
+            self.assertEqual(result["status"], "FOUND")
+            self.assertEqual(result["chunks"][0]["text"], text)
+            self.assertEqual(result["omitted_chunks"], [])
+            self.assertEqual(result["missing_source"], [])

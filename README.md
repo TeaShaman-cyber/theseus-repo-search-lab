@@ -220,6 +220,13 @@ For a path, also supply `--target`. Traversal has an explicit examined-edge
 budget (`--max-edges`, 1–500); context additionally caps that budget at 50 and
 source text at `--token-budget` (1–4000 estimated tokens). An exhausted graph
 budget returns `DEGRADED`, not a complete graph or a definitive no-path result.
+Context retains its deterministic whole-chunk prefix within the estimated
+text budget. `omitted_chunks` lists budget-excluded chunks with source identity,
+line range and individual token estimate, but no text; `missing_source` lists
+declarations without a bound source chunk. Either makes context `DEGRADED`
+even when its dependency graph is complete. The graph's
+`complete_within_scope` is unchanged. `path-context` preserves the same
+target context metadata and the independent path result.
 Results bind the accepted source and artifact; no cross-corpus edge inference.
 
 ## Compiled-reference preview (not an accepted corpus)
