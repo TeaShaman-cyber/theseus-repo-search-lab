@@ -62,6 +62,14 @@ For the helper SpecD QA, first use Node 22 and `./tools/specd/install`
 (the locked development toolchain; not required for queries). See [AGENTS.md](AGENTS.md)
 for the scoped native change lifecycle.
 
+On local Linux, fresh worktrees share the locked SpecD installation under
+`~/.cache/theseus-specd` (override with `SPECD_CACHE_ROOT`). Cache identity includes
+package and lockfile, installation recipe, Node version/ABI, platform, glibc and
+npm version. The installer serializes cold setup and validates the CLI and
+native SQLite binding before reuse; hosted CI stays isolated. An existing
+physical installation is not migrated automatically. Remove only a verified
+worktree's symlink when retiring it, never the shared cache while referenced.
+
 The [advisory CRAP report](qa/crap/README.md) measures per-function change risk
 from native tests on PRs. Use it with mutation and integration evidence to
 prioritize debt; scores do not gate acceptance.

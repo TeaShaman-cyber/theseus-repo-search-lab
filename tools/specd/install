@@ -1,8 +1,48 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-npm ci --ignore-scripts --no-audit --no-fund
-# SpecD loads Ladybug's graph module even for spec validation. Use the
-# locked package's bundled prebuilt binary rather than an implicit build.
-node --input-type=module -e 'import { existsSync } from "node:fs"; if (!existsSync("node_modules/lbug/prebuilt/lbugjs-" + process.platform + "-" + process.arch + ".node")) throw Error("SpecD QA requires a supported bundled Ladybug prebuild");'
-npm rebuild lbug better-sqlite3 --ignore-scripts=false --no-audit --no-fund
+# Hosted jobs and non-Linux hosts retain the isolated locked recipe.
+if [ -n "${CI:-}" ] || [ "$(uname -s)" != Linux ]; then
+    test ! -L node_modules || { echo 'Remove the shared cache link before isolated installation' >&2; exit 1; }
+    exec ./install-local
+fi
+# Existing physical installs retain the old isolated reinstall behavior.
+if [ -d node_modules ] && [ ! -L node_modules ]; then
+    exec ./install-local
+fi
+root=${SPECD_CACHE_ROOT:-$HOME/.cache/theseus-specd}
+mkdir -p "$root"
+root=$(cd "$root" && pwd -P)
+pins=$(sha256sum package.json package-lock.json install-local)
+runtime=$(node -p 'JSON.stringify([process.version,process.versions.modules,process.platform,process.arch,process.report.getReport().header.glibcVersionRuntime])')
+npm_version=$(npm -v)
+key=$( { printf '%s\n' "$pins" | cut -d' ' -f1; printf '%s\n' "$runtime" "$npm_version"; } | sha256sum | cut -d' ' -f1)
+cache="$root/$key"
+exec 9>"$root/$key.lock"
+flock 9
+if [ -L node_modules ]; then
+    test "$(readlink node_modules)" = "$cache/node_modules" || { echo 'Existing link targets a different SpecD cache; remove it explicitly before reinstalling' >&2; exit 1; }
+elif [ -e node_modules ]; then
+    echo 'Unexpected node_modules path' >&2; exit 1
+fi
+validate() {
+    cmp -s package.json "$1/package.json" || return 1
+    cmp -s package-lock.json "$1/package-lock.json" || return 1
+    test -x "$1/node_modules/.bin/specd" || return 1
+    test "$("$1/node_modules/.bin/specd" --version)" = 0.2.0 || return 1
+    node -e 'const DB = require(process.argv[1] + "/node_modules/better-sqlite3"); new DB(":memory:").close()' "$1"
+}
+if [ ! -e "$cache" ]; then
+    stage=$(mktemp -d "$root/.stage-$key.XXXXXX")
+    trap 'rm -r -- "$stage"' EXIT
+    cp package.json package-lock.json install-local "$stage/"
+    "$stage/install-local"
+    validate "$stage"
+    mv -T "$stage" "$cache"
+    trap - EXIT
+fi
+validate "$cache"
+if [ ! -L node_modules ]; then
+    ln -s "$cache/node_modules" node_modules
+fi
+printf '%s\n' "SpecD shared cache: $key"

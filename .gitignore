@@ -8,7 +8,7 @@ __pycache__/
 .verify-run-*/
 
 # SpecD development-only generated state
-/tools/specd/node_modules/
+/tools/specd/node_modules
 /.specd/config/
 /.specd/cache/
 /.specd/graph/
