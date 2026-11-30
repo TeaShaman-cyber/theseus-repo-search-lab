@@ -132,10 +132,10 @@ The deterministic anchor rule is exploratory, not a held-out evaluation.
 The formal natural-cost single-step invariants are tracked separately in
 math-research-lab #219; no proof certification is a query prerequisite.
 
-Reproduce with the exact accepted graph cache (read-only; no raw graph output):
+Reproduce with the exact accepted graph cache at the fixed path in the script (read-only; no raw graph output or caller-supplied path):
 
 ```sh
-python3 -B research/dependency-bottlenecks/weighted_reduction_pilot.py /path/to/graph.duckdb
+python3 -B research/dependency-bottlenecks/weighted_reduction_pilot.py
 python3 -B -m unittest discover -s tests -p test_anchored_reduction_research.py
 ```
 

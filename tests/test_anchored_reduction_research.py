@@ -3,6 +3,7 @@ import hashlib
 import itertools
 import json
 import sys
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -44,6 +45,13 @@ class AnchoredReductionResearchTests(unittest.TestCase):
                     self.assertEqual({t: expected.get(t) for t in anchors - banned},
                                      {t: actual.get(t) for t in anchors - banned},
                                      (mask, banned, root))
+
+    def test_rejects_caller_supplied_graph_path(self):
+        script = RESEARCH / "weighted_reduction_pilot.py"
+        proc = subprocess.run([sys.executable, str(script), "--help"],
+                              capture_output=True, text=True, timeout=5)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("uses only the pinned graph cache", proc.stderr)
 
     def test_frozen_real_receipt_binds_exact_script(self):
         receipt = json.loads((RESEARCH / "263-weighted-reduction-receipt.json").read_text())

@@ -11,6 +11,10 @@ import sys
 
 EXPECTED = "a3956cc42d542908dc4b22b3ef7d8d7bd87249d146a05161eb5c98505270be90"
 ROOTS = ("lean:MainResults.mainTheorem", "lean:MainResults.ethIsFalse")
+GRAPH = (pathlib.Path.home() / ".cache/theseus-repo-search/graph-serving-v1"
+         / "fe01f1123d2bb48909bf0169c5e99369d57c6356d6bad75f3e6df92caf407f64"
+         / "2b07430d3d1cce0c5a175fd35d52687663e0fdf80bb2f6a5b636c16acab915e4"
+         / "graph.duckdb")
 
 def bfs(adj, root, banned=frozenset()):
     assert root not in banned
@@ -38,13 +42,33 @@ def dijkstra(adj, root, banned=frozenset()):
                 heapq.heappush(queue, (d + w, v))
     return dist
 
+def eliminate_vertex(out, incoming, v):
+    """Replace incident pairs by their local minimum-cost shortcuts."""
+    ins = [(u, out[u][v]) for u in sorted(incoming[v])]
+    outs = sorted(out[v].items())
+    for u, _ in ins:
+        del out[u][v]
+    for w, _ in outs:
+        incoming[w].remove(v)
+    del out[v]
+    del incoming[v]
+    for u, x in ins:
+        for w, y in outs:
+            if u != w and x + y < out[u].get(w, float("inf")):
+                out[u][w] = x + y
+                incoming[w].add(u)
+    return {u for u, _ in ins} | {w for w, _ in outs}
+
 def reduce_graph(original, anchors):
     out = {u: dict.fromkeys((v for v in vs if v != u), 1) for u, vs in original.items()}
     incoming = {u: set() for u in out}
     for u, vs in out.items():
         for v in vs:
             incoming[v].add(u)
-    eligible = lambda v: v in out and v not in anchors and min(len(out[v]), len(incoming[v])) <= 1
+
+    def eligible(v):
+        return v in out and v not in anchors and min(len(out[v]), len(incoming[v])) <= 1
+
     queue = [v for v in out if eligible(v)]
     heapq.heapify(queue)
     queued = set(queue)
@@ -54,21 +78,9 @@ def reduce_graph(original, anchors):
         queued.remove(v)
         if not eligible(v):
             continue
-        ins = [(u, out[u][v]) for u in sorted(incoming[v])]
-        outs = sorted(out[v].items())
-        for u, _ in ins:
-            del out[u][v]
-        for w, _ in outs:
-            incoming[w].remove(v)
-        del out[v]
-        del incoming[v]
-        for u, x in ins:
-            for w, y in outs:
-                if u != w and x + y < out[u].get(w, float("inf")):
-                    out[u][w] = x + y
-                    incoming[w].add(u)
+        affected = eliminate_vertex(out, incoming, v)
         removed += 1
-        for a in sorted({u for u, _ in ins} | {w for w, _ in outs}):
+        for a in sorted(affected):
             if a not in queued and eligible(a):
                 heapq.heappush(queue, a)
                 queued.add(a)
@@ -78,15 +90,16 @@ def reduce_graph(original, anchors):
     assert all(v in out[u] for v, us in incoming.items() for u in us)
     return out, removed
 
-def main(db):
-    with db.open("rb") as f:
+def main():
+    with GRAPH.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
-    assert digest == EXPECTED
+    if digest != EXPECTED:
+        raise ValueError("pinned graph digest mismatch")
     sql = """SELECT DISTINCT source_id,target_id FROM edges
     WHERE relation='value_dependency' AND evidence_grade='ELABORATED_VALUE_DEPENDENCY'
     ORDER BY 1,2"""
     p = subprocess.run(["duckdb", "-readonly", "-no-init", "-csv", "-noheader",
-                        str(db), "-c", "SET threads=2; SET memory_limit='512MB'; "+sql],
+                        str(GRAPH), "-c", "SET threads=2; SET memory_limit='512MB'; "+sql],
                        text=True, capture_output=True, check=True, timeout=60)
     adj = collections.defaultdict(set)
     for u, v in csv.reader(io.StringIO(p.stdout)):
@@ -138,4 +151,6 @@ def main(db):
     print(json.dumps(result, indent=2, sort_keys=True))
 
 if __name__ == "__main__":
-    main(pathlib.Path(sys.argv[1]))
+    if len(sys.argv) != 1:
+        raise SystemExit("uses only the pinned graph cache; no path argument accepted")
+    main()
