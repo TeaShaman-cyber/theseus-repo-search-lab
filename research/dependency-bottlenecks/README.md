@@ -110,3 +110,39 @@ sample. No new semantic or cross-corpus bridge inference. Next product
 increment: expose shared-witness and bounded-bypass methods with explicit
 provenance and omissions, after specification and QA. Do not combine them
 into a universal relevance score.
+
+## Exploratory weighted anchored reduction (#263)
+
+Separate from bounded bottleneck search, a read-only pilot on the accepted
+ETH value-dependency projection (graph SHA256
+`a3956cc42d542908dc4b22b3ef7d8d7bd87249d146a05161eb5c98505270be90`)
+reduces the union of two reflexive cones. Original edges have unit cost.
+Keep both roots, all their direct successors and 24 further vertices selected
+by stable SHA256 order before reduction. Repeatedly eliminate an unprotected
+vertex with at most one incoming or outgoing neighbor, adding local summed-cost
+shortcuts and keeping the cheapest parallel alternative. This heuristic does
+not increase edge count at any step. It is not a minimality theorem.
+
+The original 6,210 vertices and 44,937 edges reduce to 66 vertices and 193 edges.
+Compare independent BFS on the original to Dijkstra on the reduced graph:
+1,156 ordered anchor-pair comparisons (including unreachable/reflexive pairs)
+and 580 root-to-anchor comparisons under nine retained-vertex deletion
+scenarios, zero mismatches. Replayed twice with byte-identical receipt.
+The deterministic anchor rule is exploratory, not a held-out evaluation.
+The formal natural-cost single-step invariants are tracked separately in
+math-research-lab #219; no proof certification is a query prerequisite.
+
+Reproduce with the exact accepted graph cache (read-only; no raw graph output):
+
+```sh
+python3 -B research/dependency-bottlenecks/weighted_reduction_pilot.py /path/to/graph.duckdb
+python3 -B -m unittest discover -s tests -p test_anchored_reduction_research.py
+```
+
+Compare stdout to `263-weighted-reduction-receipt.json`. Python optimization
+must be off; assertions are research checks. Synthetic controls include all
+4,096 loop-free four-vertex digraphs. Preserve only the specified shortest-cost
+and reachability observations. This does not preserve path multiplicities,
+unselected vertices, edge provenance, raw dependency-set similarity, or
+arbitrary deletion of suppressed vertices. No runtime, cache or corpus
+acceptance change; no claim of semantic proof similarity or speedup.
