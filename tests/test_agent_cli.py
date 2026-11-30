@@ -68,6 +68,19 @@ class AgentCliTests(unittest.TestCase):
         self.assertEqual(result["unwitnessed"], ["lean:Unwitnessed"])
         self.assertEqual(result["bounds"], {"depth": 1, "max_edges": 200})
 
+    def test_evidence_packet_matches_independent_rank_and_context(self):
+        from theseus_repo_search.helper_evidence_packet import expand_packet
+        target = "lean:Zeta23.Tiny.N0star_lower_moment"
+        candidate = "lean:Zeta23.Tiny.lemmaR_tight_two"
+        args = ("zeta", target, "--candidate", candidate, "--depth", "1")
+        _, rank = self.invoke("rank-branches", *args)
+        _, context = self.invoke("context", "zeta", target, "--depth", "0")
+        rc, packet = self.invoke("evidence-packet", *args)
+        self.assertEqual(rc, 0)
+        self.assertEqual(expand_packet(packet), (rank, context))
+        self.assertEqual(packet["status"], "FOUND")
+        self.assertEqual(packet["source_token_budget"], 4000)
+
     def test_path(self):
         rc, result = self.invoke("path", "zeta", "Zeta23.Tiny.lemmaR_tight_two", "Zeta23.Tiny.N0star_lower_moment")
         self.assertEqual(rc, 0)

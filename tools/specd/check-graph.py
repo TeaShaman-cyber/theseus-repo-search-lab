@@ -35,6 +35,7 @@ def main():
             "reconcile_corpus": "helper_corpus.py",
             "recommend_followup": "helper_routing.py",
             "rank_branches": "helper_graph_ranking.py",
+            "assemble_packet": "helper_evidence_packet.py",
         }
         for symbol, file in symbols.items():
             result = native("graph", "search", symbol, "--symbols", "--limit", "10")
@@ -44,6 +45,9 @@ def main():
                 raise ValueError(f"missing helper symbol: {symbol}")
         expected_contexts = {
             "default:helper/corpus-awareness": {"default:helper/corpus-awareness"},
+            "default:helper/evidence-packet": {
+                "default:helper/evidence-packet", "default:helper/graph-ranking", "default:helper/corpus-awareness",
+            },
             "default:helper/graph-ranking": {
                 "default:helper/graph-ranking", "default:helper/corpus-awareness",
             },

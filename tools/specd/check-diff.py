@@ -18,6 +18,7 @@ HELPER_SPEC = {
     "src/theseus_repo_search/helper_corpus.py": "default:helper/corpus-awareness",
     "src/theseus_repo_search/helper_routing.py": "default:helper/evidence-routing",
     "src/theseus_repo_search/helper_graph_ranking.py": "default:helper/graph-ranking",
+    "src/theseus_repo_search/helper_evidence_packet.py": "default:helper/evidence-packet",
 }
 
 

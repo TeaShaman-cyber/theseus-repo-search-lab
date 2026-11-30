@@ -1,0 +1,277 @@
+{
+  "name": "evidence-packet",
+  "createdAt": "2026-11-29T23:17:20.381Z",
+  "description": "Lossless bounded graph and target-source packet",
+  "schema": {
+    "name": "schema-std",
+    "version": 1
+  },
+  "specIds": [
+    "default:helper/evidence-packet"
+  ],
+  "specDependsOn": {
+    "default:helper/evidence-packet": [
+      "default:helper/graph-ranking"
+    ]
+  },
+  "artifacts": [
+    {
+      "type": "proposal",
+      "optional": false,
+      "requires": [],
+      "state": "complete",
+      "files": [
+        {
+          "key": "proposal",
+          "filename": "proposal.md",
+          "state": "complete",
+          "validatedHash": "sha256:153b33790e0ecec2fbbe48fa6f76b4c61e6a17be3e70053ae9113895a46de757"
+        }
+      ]
+    },
+    {
+      "type": "specs",
+      "optional": false,
+      "requires": [
+        "proposal"
+      ],
+      "state": "complete",
+      "files": [
+        {
+          "key": "default:helper/evidence-packet",
+          "filename": "specs/default/helper/evidence-packet/spec.md",
+          "state": "complete",
+          "validatedHash": "sha256:29f323d5101ad51bbba8cda693f776288c98998ce773309de7d65fbd35e65d26"
+        }
+      ]
+    },
+    {
+      "type": "verify",
+      "optional": false,
+      "requires": [
+        "specs"
+      ],
+      "state": "complete",
+      "files": [
+        {
+          "key": "default:helper/evidence-packet",
+          "filename": "specs/default/helper/evidence-packet/verify.md",
+          "state": "complete",
+          "validatedHash": "sha256:f9e7434da005c48b40497dc4c5a8fa635670b646ebd818475cc372eafa67d966"
+        }
+      ]
+    },
+    {
+      "type": "design",
+      "optional": false,
+      "requires": [
+        "proposal",
+        "specs",
+        "verify"
+      ],
+      "state": "complete",
+      "files": [
+        {
+          "key": "design",
+          "filename": "design.md",
+          "state": "complete",
+          "validatedHash": "sha256:0a3c4a545c390c47837c54e002521e56125490f8d604358f4b71741cd2e228c2"
+        }
+      ]
+    },
+    {
+      "type": "tasks",
+      "optional": false,
+      "requires": [
+        "specs",
+        "design"
+      ],
+      "state": "complete",
+      "files": [
+        {
+          "key": "tasks",
+          "filename": "tasks.md",
+          "state": "complete",
+          "validatedHash": "sha256:db37f1798e7e1a597b4f204327d03ac05f0995cf8b23aa88cf09c95ddc815010"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "type": "created",
+      "at": "2026-11-29T23:17:20.381Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "specIds": [
+        "default:helper/evidence-packet"
+      ],
+      "schemaName": "schema-std",
+      "schemaVersion": 1
+    },
+    {
+      "type": "artifacts-synced",
+      "at": "2026-11-29T23:17:20.405Z",
+      "by": {
+        "name": "specd",
+        "email": "system@getspecd.dev"
+      },
+      "typesAdded": [
+        "proposal",
+        "specs",
+        "verify",
+        "design",
+        "tasks"
+      ],
+      "typesRemoved": [],
+      "filesAdded": [
+        {
+          "type": "proposal",
+          "key": "proposal"
+        },
+        {
+          "type": "specs",
+          "key": "default:helper/evidence-packet"
+        },
+        {
+          "type": "verify",
+          "key": "default:helper/evidence-packet"
+        },
+        {
+          "type": "design",
+          "key": "design"
+        },
+        {
+          "type": "tasks",
+          "key": "tasks"
+        }
+      ],
+      "filesRemoved": []
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T23:18:12.878Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "drafting",
+      "to": "designing"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T23:18:16.125Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "designing",
+      "to": "ready"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T23:18:16.578Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "ready",
+      "to": "implementing"
+    },
+    {
+      "type": "invalidated",
+      "at": "2026-11-29T23:20:46.362Z",
+      "by": {
+        "name": "specd",
+        "email": "system@getspecd.dev"
+      },
+      "cause": "artifact-drift",
+      "message": "Invalidated because validated artifacts drifted: design [design]",
+      "affectedArtifacts": [
+        {
+          "type": "design",
+          "files": [
+            "design"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T23:20:46.362Z",
+      "by": {
+        "name": "specd",
+        "email": "system@getspecd.dev"
+      },
+      "from": "implementing",
+      "to": "designing"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T23:21:14.580Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "designing",
+      "to": "ready"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T23:21:15.102Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "ready",
+      "to": "implementing"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T23:21:15.591Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "implementing",
+      "to": "verifying"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T23:21:16.015Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "verifying",
+      "to": "done"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T23:21:16.503Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "done",
+      "to": "archivable"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-29T23:21:16.863Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "archivable",
+      "to": "archiving"
+    }
+  ],
+  "archivedAt": "2026-11-29T23:21:16.871Z",
+  "archivedBy": {
+    "name": "Theseus Jester (AI)",
+    "email": "jester@theseus.invalid"
+  }
+}

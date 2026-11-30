@@ -5,6 +5,7 @@ from pathlib import Path
 
 import test_agent_cli
 import test_helper_corpus
+import test_helper_evidence_packet
 import test_helper_graph_ranking
 import test_helper_routing
 
@@ -36,16 +37,25 @@ RANKING_WITNESSES = {
 }
 
 
+PACKET_WITNESSES = {
+    "EP-01": ("test_ep01_rejects_conflicting_identity", "test_ep01_preserves_independent_degraded_status"),
+    "EP-02": ("test_ep02_exact_roundtrip_and_shared_edges", "test_ep02_different_edge_provenance_is_not_deduplicated",
+              "test_ep02_rejects_bad_references"),
+    "EP-03": ("test_ep03_byte_budget_exact", "test_ep03_invalid_bounds_and_estimates"),
+}
+
+
 class HelperSpecDContractTests(unittest.TestCase):
     def test_requirements_have_named_discoverable_test_witnesses(self):
         cases = (
             (SPEC, WITNESSES, test_helper_corpus.CorpusAwarenessTests),
             (SPEC.parent / "evidence-routing", ROUTING_WITNESSES, test_helper_routing.RoutingTests),
             (SPEC.parent / "graph-ranking", RANKING_WITNESSES, test_helper_graph_ranking.GraphRankingTests),
+            (SPEC.parent / "evidence-packet", PACKET_WITNESSES, test_helper_evidence_packet.EvidencePacketTests),
         )
         for spec, witnesses, test_class in cases:
             for name in ("spec.md", "verify.md"):
-                ids = re.findall(r"^### Requirement: ((?:CA|ER|GR)-\d+) ", (spec / name).read_text(), re.MULTILINE)
+                ids = re.findall(r"^### Requirement: ((?:CA|ER|GR|EP)-\d+) ", (spec / name).read_text(), re.MULTILINE)
                 self.assertEqual(len(ids), len(set(ids)))
                 self.assertEqual(set(ids), set(witnesses))
             discovered = set(unittest.defaultTestLoader.getTestCaseNames(test_class))
@@ -56,4 +66,8 @@ class HelperSpecDContractTests(unittest.TestCase):
 
     def test_ranking_cli_witness_is_discoverable(self):
         self.assertIn("test_rank_branches_uses_existing_exact_graph",
+                      unittest.defaultTestLoader.getTestCaseNames(test_agent_cli.AgentCliTests))
+
+    def test_packet_cli_witness_is_discoverable(self):
+        self.assertIn("test_evidence_packet_matches_independent_rank_and_context",
                       unittest.defaultTestLoader.getTestCaseNames(test_agent_cli.AgentCliTests))
