@@ -99,8 +99,8 @@ def main():
     WHERE relation='value_dependency' AND evidence_grade='ELABORATED_VALUE_DEPENDENCY'
     ORDER BY 1,2"""
     p = subprocess.run(["duckdb", "-readonly", "-no-init", "-csv", "-noheader",
-                        str(GRAPH), "-c", "SET threads=2; SET memory_limit='512MB'; "+sql],
-                       text=True, capture_output=True, check=True, timeout=60)
+                        "graph.duckdb", "-c", "SET threads=2; SET memory_limit='512MB'; "+sql],
+                       cwd=GRAPH.parent, text=True, capture_output=True, check=True, timeout=60)
     adj = collections.defaultdict(set)
     for u, v in csv.reader(io.StringIO(p.stdout)):
         adj[u].add(v)

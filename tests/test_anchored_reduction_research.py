@@ -2,8 +2,8 @@
 import hashlib
 import itertools
 import json
-import sys
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -49,7 +49,7 @@ class AnchoredReductionResearchTests(unittest.TestCase):
     def test_rejects_caller_supplied_graph_path(self):
         script = RESEARCH / "weighted_reduction_pilot.py"
         proc = subprocess.run([sys.executable, str(script), "--help"],
-                              capture_output=True, text=True, timeout=5)
+                              capture_output=True, text=True, timeout=5, check=False)
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("uses only the pinned graph cache", proc.stderr)
 
