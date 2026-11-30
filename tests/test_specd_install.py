@@ -1,10 +1,10 @@
 """Local installer lifecycle with an isolated, cheap fake package installer."""
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,7 +35,7 @@ class SpecdInstallTests(unittest.TestCase):
         return p
 
     def invoke(self, p, **env):
-        return subprocess.run([str(p / 'install')], env=dict(self.env, **env), capture_output=True, text=True)
+        return subprocess.run([str(p / 'install')], env=dict(self.env, **env), capture_output=True, text=True, check=False)
 
     def test_two_fresh_worktrees_share_one_install(self):
         a, b = self.project('a'), self.project('b')
