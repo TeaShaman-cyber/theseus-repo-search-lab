@@ -28,6 +28,12 @@ from .errors import RepoSearchError
 from .graph import GraphResult, dependencies, reverse_dependencies
 from .graph import path as graph_path
 from .helper_evidence_packet import assemble_packet, validate_packet_bounds
+from .helper_evidence_selection import (
+    ALGORITHMS,
+    OBJECTIVES,
+    select_evidence,
+    validate_selection,
+)
 from .helper_graph_ranking import rank_branches, validate_ranking_request
 from .kusto_query import KustoClient, expand_search_hits, federated_reach, reach
 from .local_graph_cache import prepare_catalog_graph
@@ -955,10 +961,12 @@ def _cmd_turso_graph(args: argparse.Namespace, *, catalog: AcceptedCatalog | Non
     item = next((c for c in catalog.corpora if c.source_id == args.source_id), None)
     if item is None:
         raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG", "source not in accepted catalog")
-    if args.operation in ("rank-branches", "evidence-packet"):
+    if args.operation in ("rank-branches", "evidence-packet", "select-evidence"):
         validate_ranking_request(args.name, args.candidate, args.depth, args.max_edges)
     if args.operation == "evidence-packet":
         validate_packet_bounds(args.token_budget, args.max_bytes)
+    if args.operation == "select-evidence":
+        validate_selection(args.objective, args.algorithm, len(args.candidate), args.token_budget, args.max_bytes)
     db: Path | None = None
     executable = getattr(args, "duckdb", None) or os.environ.get("REPO_SEARCH_DUCKDB", "duckdb")
     if item.split_projection_sha256 is not None:
@@ -983,15 +991,20 @@ def _cmd_turso_graph(args: argparse.Namespace, *, catalog: AcceptedCatalog | Non
                 _turso_graph_payload(context, conn, item, catalog),
                 source, target, depth=args.depth, max_edges=args.max_edges,
                 token_budget=args.token_budget)
-        elif args.operation in ("rank-branches", "evidence-packet"):
+        elif args.operation in ("rank-branches", "evidence-packet", "select-evidence"):
             reverse = query_graph(conn, "rdeps", args.name, depth=args.depth, max_edges=args.max_edges)
             payload = rank_branches(catalog, item.source_id, args.name, args.candidate,
                                     _turso_graph_payload(reverse, conn, item, catalog),
                                     depth=args.depth, max_edges=args.max_edges)
-            if args.operation == "evidence-packet":
+            if args.operation != "rank-branches":
                 context = query_graph(conn, "context", args.name, depth=0, token_budget=args.token_budget)
-                payload = assemble_packet(payload, _turso_graph_payload(context, conn, item, catalog),
-                                          source_token_budget=args.token_budget, max_bytes=args.max_bytes)
+                source = _turso_graph_payload(context, conn, item, catalog)
+                if args.operation == "select-evidence":
+                    payload = select_evidence(payload, source, objective=args.objective, algorithm=args.algorithm,
+                                              source_token_budget=args.token_budget, max_bytes=args.max_bytes)
+                else:
+                    payload = assemble_packet(payload, source,
+                                              source_token_budget=args.token_budget, max_bytes=args.max_bytes)
         else:
             result = query_graph(conn, args.operation, args.name, target=args.target, depth=args.depth,
                                  max_edges=args.max_edges, token_budget=args.token_budget)
@@ -1188,16 +1201,19 @@ def _add_agent_query(subparsers) -> None:
         graph_reach.add_argument("--depth", type=int, default=3)
         graph_reach.add_argument("--limit", type=int, default=100)
         graph_reach.add_argument("--reverse", action="store_true")
-    for operation in ("rank-branches", "evidence-packet"):
+    for operation in ("rank-branches", "evidence-packet", "select-evidence"):
         rank = ops.add_parser(operation, help=operation_help(operation), description=operation_help(operation))
         rank.add_argument("source_id")
         rank.add_argument("name", help="exact target Lean ID")
         rank.add_argument("--candidate", action="append", required=True, help="exact candidate Lean ID; repeatable")
         rank.add_argument("--depth", type=int, default=3)
         rank.add_argument("--max-edges", type=int, default=200)
-        if operation == "evidence-packet":
+        if operation != "rank-branches":
             rank.add_argument("--token-budget", type=int, default=4000)
             rank.add_argument("--max-bytes", type=int, default=32768)
+        if operation == "select-evidence":
+            rank.add_argument("--objective", choices=OBJECTIVES, required=True)
+            rank.add_argument("--algorithm", choices=ALGORITHMS, required=True)
     for op in ("deps", "rdeps", "path", "context", "path-context"):
         graph = ops.add_parser(op, help=operation_help(op), description=operation_help(op))
         graph.add_argument("source_id")

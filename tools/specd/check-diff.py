@@ -19,6 +19,7 @@ HELPER_SPEC = {
     "src/theseus_repo_search/helper_routing.py": "default:helper/evidence-routing",
     "src/theseus_repo_search/helper_graph_ranking.py": "default:helper/graph-ranking",
     "src/theseus_repo_search/helper_evidence_packet.py": "default:helper/evidence-packet",
+    "src/theseus_repo_search/helper_evidence_selection.py": "default:helper/evidence-selection",
 }
 
 

@@ -1,0 +1,229 @@
+{
+  "name": "evidence-selection",
+  "createdAt": "2026-11-30T02:00:05.037Z",
+  "description": "Explicit bounded whole-path selection methods",
+  "schema": {
+    "name": "schema-std",
+    "version": 1
+  },
+  "specIds": [
+    "default:helper/evidence-selection"
+  ],
+  "specDependsOn": {
+    "default:helper/evidence-selection": [
+      "default:helper/evidence-packet"
+    ]
+  },
+  "artifacts": [
+    {
+      "type": "proposal",
+      "optional": false,
+      "requires": [],
+      "state": "complete",
+      "files": [
+        {
+          "key": "proposal",
+          "filename": "proposal.md",
+          "state": "complete",
+          "validatedHash": "sha256:bea34e21f06a692ed8a471a0e997497ce55ac4c5fb20f827cb53edf7656fed97"
+        }
+      ]
+    },
+    {
+      "type": "specs",
+      "optional": false,
+      "requires": [
+        "proposal"
+      ],
+      "state": "complete",
+      "files": [
+        {
+          "key": "default:helper/evidence-selection",
+          "filename": "specs/default/helper/evidence-selection/spec.md",
+          "state": "complete",
+          "validatedHash": "sha256:372392a80bcc6443e4118b04457ea3998cbccb44259de9aaa21b225029f55ec3"
+        }
+      ]
+    },
+    {
+      "type": "verify",
+      "optional": false,
+      "requires": [
+        "specs"
+      ],
+      "state": "complete",
+      "files": [
+        {
+          "key": "default:helper/evidence-selection",
+          "filename": "specs/default/helper/evidence-selection/verify.md",
+          "state": "complete",
+          "validatedHash": "sha256:961066a4dba73d507ad55a45b126301e43e4c2b84884fdde3e36303608c6ec48"
+        }
+      ]
+    },
+    {
+      "type": "design",
+      "optional": false,
+      "requires": [
+        "proposal",
+        "specs",
+        "verify"
+      ],
+      "state": "complete",
+      "files": [
+        {
+          "key": "design",
+          "filename": "design.md",
+          "state": "complete",
+          "validatedHash": "sha256:d345247f9f85c36e88471859d207f5f99aeda3cce0a4f2042a175beb25ccf2b5"
+        }
+      ]
+    },
+    {
+      "type": "tasks",
+      "optional": false,
+      "requires": [
+        "specs",
+        "design"
+      ],
+      "state": "complete",
+      "files": [
+        {
+          "key": "tasks",
+          "filename": "tasks.md",
+          "state": "complete",
+          "validatedHash": "sha256:e8c08708aa66fcade280bb59084680cf73a6f7410fa576ac8c231b03ac325ee0"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "type": "created",
+      "at": "2026-11-30T02:00:05.037Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "specIds": [
+        "default:helper/evidence-selection"
+      ],
+      "schemaName": "schema-std",
+      "schemaVersion": 1
+    },
+    {
+      "type": "artifacts-synced",
+      "at": "2026-11-30T02:00:05.066Z",
+      "by": {
+        "name": "specd",
+        "email": "system@getspecd.dev"
+      },
+      "typesAdded": [
+        "proposal",
+        "specs",
+        "verify",
+        "design",
+        "tasks"
+      ],
+      "typesRemoved": [],
+      "filesAdded": [
+        {
+          "type": "proposal",
+          "key": "proposal"
+        },
+        {
+          "type": "specs",
+          "key": "default:helper/evidence-selection"
+        },
+        {
+          "type": "verify",
+          "key": "default:helper/evidence-selection"
+        },
+        {
+          "type": "design",
+          "key": "design"
+        },
+        {
+          "type": "tasks",
+          "key": "tasks"
+        }
+      ],
+      "filesRemoved": []
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-30T02:00:09.395Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "drafting",
+      "to": "designing"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-30T02:00:09.940Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "designing",
+      "to": "ready"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-30T02:00:10.414Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "ready",
+      "to": "implementing"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-30T02:00:10.767Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "implementing",
+      "to": "verifying"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-30T02:00:11.155Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "verifying",
+      "to": "done"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-30T02:00:38.074Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "done",
+      "to": "archivable"
+    },
+    {
+      "type": "transitioned",
+      "at": "2026-11-30T02:00:38.500Z",
+      "by": {
+        "name": "Theseus Jester (AI)",
+        "email": "jester@theseus.invalid"
+      },
+      "from": "archivable",
+      "to": "archiving"
+    }
+  ],
+  "archivedAt": "2026-11-30T02:00:38.513Z",
+  "archivedBy": {
+    "name": "Theseus Jester (AI)",
+    "email": "jester@theseus.invalid"
+  }
+}

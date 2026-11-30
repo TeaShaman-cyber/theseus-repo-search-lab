@@ -27,12 +27,23 @@ class QueryCapabilitiesTests(unittest.TestCase):
         turso.assert_not_called()
         kusto.assert_not_called()
         operations = {op["name"]: op for op in result["operations"]}
-        self.assertEqual(set(operations), {"startup", "capabilities", "corpora", "search", "graph-search", "reach", "reach-all", "deps", "rdeps", "path", "context", "path-context", "overlap", "rank-branches", "evidence-packet"})
+        self.assertEqual(set(operations), {"startup", "capabilities", "corpora", "search", "graph-search", "reach", "reach-all", "deps", "rdeps", "path", "context", "path-context", "overlap", "rank-branches", "evidence-packet", "select-evidence"})
         self.assertEqual(result["research_routes"]["discover_structure"], ["graph-search", "context"])
         self.assertEqual(result["research_routes"]["compare_known_declarations"], ["reach-all", "context"])
         self.assertEqual(operations["graph-search"]["backends"], ["turso", "kusto"])
         self.assertEqual(operations["context"]["backends"], ["turso", "local-duckdb"])
         self.assertIn("storage", result["motherduck_role"])
+
+    def test_selection_bounds_discoverable_without_backend(self):
+        with patch.object(cli, "_emit") as emit:
+            self.assertEqual(cli.main(["query", "capabilities"]), 0)
+        op = next(x for x in emit.call_args.args[0]["operations"] if x["name"] == "select-evidence")
+        with contextlib.redirect_stdout(io.StringIO()) as out, self.assertRaises(SystemExit):
+            cli.main(["query", "select-evidence", "--help"])
+        for text in (op["description"], " ".join(out.getvalue().split())):
+            self.assertIn("exact: 1..12", text)
+            self.assertIn("greedy: 1..32", text)
+            self.assertIn("1..262144 bytes", text)
 
     def test_help_exposes_all_research_operations(self):
         with contextlib.redirect_stdout(io.StringIO()) as out, self.assertRaises(SystemExit) as exc:
