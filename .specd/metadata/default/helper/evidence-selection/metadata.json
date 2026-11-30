@@ -1,0 +1,90 @@
+{
+  "title": "Evidence selection",
+  "description": "Choose a bounded subset of existing exact mathematical paths for a specified structural research objective.",
+  "dependsOn": [
+    "default:helper/evidence-packet"
+  ],
+  "context": [
+    "Choose a bounded subset of existing exact mathematical paths for a specified structural research objective."
+  ],
+  "rules": [
+    {
+      "requirement": "ES-01 Explicit objective and bounded algorithm",
+      "rules": [
+        "The operation MUST require one objective (edges, paths, entrances) and one algorithm (exact or greedy). Exact MUST reject more than 12 requested candidates, greedy more than 32. No implicit fallback or universal relevance. Edges count distinct complete edge objects, paths count retained candidates, entrances count distinct final edge objects."
+      ]
+    },
+    {
+      "requirement": "ES-02 Whole evidence and honest budget",
+      "rules": [
+        "Every successful response MUST fit its full canonical UTF-8 JSON byte ceiling. Preserve complete selected paths, identical source context, provenance, unwitnessed IDs and explicit omitted witnessed IDs. Preserve original retrieval statuses separately; partial selection MUST be DEGRADED even if retrieval is complete. If the empty selection cannot fit, block without truncation. Existing evidence-packet unchanged."
+      ]
+    },
+    {
+      "requirement": "ES-03 Determinism and qualification",
+      "rules": [
+        "Exact MUST maximize the selected objective over all witnessed subsets, then minimize canonical response size, then use deterministic mask order. Greedy MUST choose positive marginal objective gain per added byte with deterministic ties and never claim optimality. Both only describe the bounded witnessed graph, not proof, semantic relevance or unseen paths. The CLI MUST advertise explicit bounds and method."
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "requirement": "ES-01 Explicit objective and bounded algorithm",
+      "name": "Explicit method",
+      "given": [
+        "invalid methods or candidate counts"
+      ],
+      "when": [
+        "validation runs"
+      ],
+      "then": [
+        "reject without query or silent fallback"
+      ]
+    },
+    {
+      "requirement": "ES-02 Whole evidence and honest budget",
+      "name": "Partial bounded selection",
+      "given": [
+        "a packet with whole paths and a source context"
+      ],
+      "when": [
+        "only some paths fit"
+      ],
+      "then": [
+        "preserve exact selected paths, omissions, source and original retrieval status",
+        "AND block when empty envelope exceeds the limit"
+      ]
+    },
+    {
+      "requirement": "ES-03 Determinism and qualification",
+      "name": "Independent objective oracle",
+      "given": [
+        "a small graph with competing objectives"
+      ],
+      "when": [
+        "selecting exactly and greedily"
+      ],
+      "then": [
+        "exact agrees with enumeration for the selected objective and greedy stays bounded without optimality claims"
+      ]
+    },
+    {
+      "requirement": "ES-03 Determinism and qualification",
+      "name": "Existing read-only CLI",
+      "given": [
+        "a real query fixture"
+      ],
+      "when": [
+        "selecting with explicit objective and algorithm"
+      ],
+      "then": [
+        "return the declared packet without changing existing evidence-packet"
+      ]
+    }
+  ],
+  "contentHashes": {
+    "spec.md": "sha256:372392a80bcc6443e4118b04457ea3998cbccb44259de9aaa21b225029f55ec3",
+    "verify.md": "sha256:961066a4dba73d507ad55a45b126301e43e4c2b84884fdde3e36303608c6ec48"
+  },
+  "generatedBy": "core"
+}

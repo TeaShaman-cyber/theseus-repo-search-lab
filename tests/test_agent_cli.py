@@ -81,6 +81,23 @@ class AgentCliTests(unittest.TestCase):
         self.assertEqual(packet["status"], "FOUND")
         self.assertEqual(packet["source_token_budget"], 4000)
 
+    def test_select_evidence_matches_existing_packet(self):
+        from theseus_repo_search.helper_evidence_packet import (
+            expand_packet,
+            packet_bytes,
+        )
+        target = "lean:Zeta23.Tiny.N0star_lower_moment"
+        candidate = "lean:Zeta23.Tiny.lemmaR_tight_two"
+        args = ("zeta", target, "--candidate", candidate, "--depth", "1")
+        _, original = self.invoke("evidence-packet", *args)
+        rc, selected = self.invoke("select-evidence", *args, "--objective", "paths", "--algorithm", "exact")
+        self.assertEqual(rc, 0)
+        self.assertEqual(selected["status"], "FOUND")
+        self.assertEqual(expand_packet(selected["packet"]), expand_packet(original))
+        self.assertEqual(selected["metrics"], {"edges": 1, "paths": 1, "entrances": 1})
+        self.assertEqual(selected["omitted_candidates"], [])
+        self.assertLessEqual(len(packet_bytes(selected)), selected["max_bytes"])
+
     def test_path(self):
         rc, result = self.invoke("path", "zeta", "Zeta23.Tiny.lemmaR_tight_two", "Zeta23.Tiny.N0star_lower_moment")
         self.assertEqual(rc, 0)
