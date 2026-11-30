@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research/dependency-bottlenecks"))
 try:
     from bottlenecks import analyze
-    from run_bottlenecks import verify
+    from run_bottlenecks import forward_distance, validate_control, verify
 finally:
     sys.path.pop(0)
 
@@ -58,6 +58,19 @@ class BottleneckResearchTests(unittest.TestCase):
                     with self.subTest(mask=mask, depth=depth, complete=complete):
                         result = analyze(edges, "T", ["A", "M"], depth, complete)
                         self.assertGreaterEqual(verify(edges, "T", ["A", "M"], result, complete, depth), 2)
+
+    def test_control_file_cannot_change_query_arguments(self):
+        fixed = ("zeta23", "lean:RHLinalg.frobSq", 3)
+        row = {"source": fixed[0], "target": fixed[1], "depth": fixed[2]}
+        validate_control(row, fixed)
+        for key, value in (("source", "--catalog"), ("target", "--help"), ("depth", 999999)):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                validate_control({**row, key: value}, fixed)
+
+    def test_forward_oracle_rejects_out_of_bounds_depth(self):
+        for depth in (-1, 6, True):
+            with self.subTest(depth=depth), self.assertRaises(ValueError):
+                forward_distance([], "A", "T", depth)
 
     def test_bounds(self):
         for args in [(6, True), (-1, True), (2, "true")]:

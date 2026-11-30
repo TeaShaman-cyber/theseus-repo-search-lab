@@ -14,9 +14,27 @@ from theseus_repo_search.accepted_catalog import load_accepted_catalog
 from theseus_repo_search.helper_evidence_packet import packet_bytes
 from theseus_repo_search.helper_graph_ranking import rank_branches
 
+# Fixed query arguments, independently matched against the versioned prior receipt.
+CASES = (
+    ("poincare-proof-endpoints", "lean:PoincareMT.m75SmoothPoincare", 5),
+    ("clrs-lean", "lean:CLRS.Chapter21.Analysis.Ackermann.root_height_le_inverseAckermann", 4),
+    ("clrs-lean", "lean:CLRS.Chapter22.Graph.kahnAux_sound", 4),
+    ("fixing-the-fixpoint", "lean:DBSP.StreamTheory.Incremental.incremental", 3),
+    ("zeta23", "lean:RHLinalg.frobSq", 3),
+    ("leanprover-community-flt-regular", "lean:FltRegular.FltRegular.flt_regular", 3),
+    ("provenance-lean", "lean:AnnotatedDatabase.toComposite", 3),
+)
+
+
+def validate_control(row, case):
+    if (row["source"], row["target"], row["depth"]) != case or type(row["depth"]) is not int:
+        raise ValueError("control receipt does not match fixed query")
+
 
 def forward_distance(edges, source, target, depth, removed=None):
     """Independent layer-by-layer forward oracle; no reverse path tree."""
+    if type(depth) is not int or not 0 <= depth <= 5:
+        raise ValueError("invalid oracle depth")
     if source == removed or target == removed:
         return None
     out = defaultdict(set)
@@ -25,7 +43,9 @@ def forward_distance(edges, source, target, depth, removed=None):
             out[a].add(b)
     frontier = {source}
     visited = set()
-    for d in range(depth+1):
+    for d in range(6):
+        if d > depth:
+            break
         if target in frontier:
             return d
         visited.update(frontier)
@@ -75,9 +95,10 @@ def verify(edges, target, candidates, result, complete, depth):
 def main():
     catalog = load_accepted_catalog(Path("producer/accepted-corpora.json"))
     controls = Path("research/evidence-budget/265-repertoire.jsonl")
-    for line in controls.read_text().splitlines():
+    for case, line in zip(CASES, controls.read_text().splitlines(), strict=True):
         r = json.loads(line)
-        sid, target, depth = r["source"], r["target"], r["depth"]
+        validate_control(r, case)
+        sid, target, depth = case
         candidates = r["candidates"]
         graph = json.loads(subprocess.check_output([
             "./tools/repo-search", "query", "rdeps", sid, target,
