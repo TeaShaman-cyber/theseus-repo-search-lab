@@ -1,0 +1,12 @@
+{
+  "schema": "theseus.native-shard-plan.v1",
+  "source_descriptor": "producer/sources/openai-edit-distance.json",
+  "runner_config": "producer/runners/leandepviz-lean436-adapted.json",
+  "groups": [
+    [
+      "OAI.Combinatorics.EditDistance.Metric",
+      "OAI.Combinatorics.EditDistance.Model",
+      "OAI.Combinatorics.EditApproximation.Definitions"
+    ]
+  ]
+}

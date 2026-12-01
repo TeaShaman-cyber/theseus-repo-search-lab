@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from scripts.native_shard_plan import read_plan
+from theseus_repo_search.errors import RepoSearchError
 
 
 class NativeShardPlanTests(unittest.TestCase):
@@ -46,6 +47,26 @@ class NativeShardPlanTests(unittest.TestCase):
         for groups in ([], [[]], [["A.One"], ["A.One"]], [["B.X"]], [["A.X,foo"]], [["A.X\nbar"]]):
             with self.subTest(groups=groups), self.assertRaises(ValueError):
                 self.plan["groups"] = groups
+                self.read()
+
+    def test_git_project_subdirectory_is_bound_to_checkout(self):
+        descriptor = self.root / "producer/sources/example.json"
+        value = json.loads(descriptor.read_text())
+        value["source_subdir"] = "lean"
+        descriptor.write_text(json.dumps(value))
+        checkout = self.root / "upstream"
+        project = checkout / "lean"
+        project.mkdir(parents=True)
+        plan = self.read()
+        self.assertEqual(plan.source.source_subdir, "lean")
+        self.assertEqual(plan.source.resolve_source_root(checkout), project.resolve())
+
+    def test_subdir_escape_is_rejected(self):
+        descriptor = self.root / "producer/sources/example.json"
+        value = json.loads(descriptor.read_text())
+        for subdir in ("../outside", "/tmp/outside"):
+            with self.subTest(subdir=subdir), self.assertRaisesRegex(RepoSearchError, "source_subdir"):
+                descriptor.write_text(json.dumps({**value, "source_subdir": subdir}))
                 self.read()
 
     def test_configuration_path_cannot_escape_checkout(self):
