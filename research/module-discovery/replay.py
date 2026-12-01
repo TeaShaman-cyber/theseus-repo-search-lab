@@ -1,0 +1,79 @@
+"""Reproduce the scoped metadata retrieval comparison on verified cached splits."""
+import json
+import sqlite3
+import subprocess
+from contextlib import closing
+from hashlib import sha256
+from pathlib import Path
+
+from module_discovery import discover_cached, tokens
+
+from theseus_repo_search.accepted_catalog import accepted_catalog_sha256, load_accepted_catalog
+from theseus_repo_search.retrieval import search_connection
+
+CASES = (
+    ("original_camel", "openai-edit-distance", "editDistance", None),
+    ("plain_words", "openai-edit-distance", "edit distance", None),
+    ("original_synonym", "openai-edit-distance", "Levenshtein", None),
+    ("metric_intent", "openai-edit-distance", "editDistance", "triangle"),
+    ("heldout_module", "fixing-the-fixpoint", "resourceAnalysis", None),
+    ("heldout_module", "provenance-lean", "aggQueryRewriting", None),
+    ("heldout_gap", "fixing-the-fixpoint", "fixed point", None),
+    ("negative_scope", "fixing-the-fixpoint", "edit distance", None),
+)
+
+
+def baseline(conn, query):
+    hits = search_connection(conn, query, mode="evidence", limit=5)
+    return {"query": query, "hits": [
+        {"declaration_id": h.declaration_id, "source_path": h.source_path,
+         "match_mode": h.match_mode} for h in hits
+    ]}
+
+
+def main():
+    cache = Path.home() / ".cache/theseus-repo-search"
+    catalog = load_accepted_catalog(Path("producer/accepted-corpora.json"))
+    digest = accepted_catalog_sha256(catalog)
+    results = []
+    for label, sid, query, name in CASES:
+        item = next(x for x in catalog.corpora if x.source_id == sid)
+        meta = discover_cached(item, cache, digest, query, name=name, candidate_limit=5)
+        if meta["status"] == "UNAVAILABLE":
+            raise RuntimeError(f"unavailable replay input: {sid}")
+        db = next((cache / "split-v1" / item.artifact_identity).glob("*/search.sqlite"))
+        direct = query + (" " + name if name else "")
+        with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+            orig = baseline(conn, direct)
+            reform = baseline(conn, " ".join(tokens(direct)))
+            exact = baseline(conn, "cost_triangle") if label == "metric_intent" else None
+        results.append({"label": label, "source_id": sid, "baseline": orig,
+                        "normalized_baseline": reform, "known_exact_control": exact,
+                        "metadata": meta})
+    metric = next(x for x in results if x["label"] == "metric_intent")
+    root = metric["metadata"]["modules"][0]["candidates"][0]["declaration_id"]
+    assert root == "lean:OAI.EditDistortion.cost_triangle"
+    cli = str(Path.home() / ".local/bin/repo-search")
+    p = json.loads(subprocess.run(
+        [cli, "query", "context", "openai-edit-distance", root, "--depth", "1",
+         "--max-edges", "30", "--token-budget", "1000"],
+        capture_output=True, text=True, timeout=90, check=True).stdout)
+    assert p["status"] == "FOUND" and p["target_id"] == root
+    for key in ("catalog_sha256", "artifact_identity", "source_revision"):
+        assert p[key] == metric["metadata"][key]
+    assert any(e["target_id"] == "lean:OAI.EditDistortion.cost_spec" for e in p["graph_edges"])
+    context = {k: p[k] for k in ("status", "target_id", "catalog_sha256",
+                                "artifact_identity", "source_revision")}
+    context["sha256"] = sha256(json.dumps(p, sort_keys=True, ensure_ascii=False,
+                                         separators=(",", ":")).encode()).hexdigest()
+    print(json.dumps({"schema": "theseus.module-discovery-research.v1",
+                      "catalog_sha256": digest,
+                      "scope": "three verified local split projections, not full federation",
+                      "baseline": "search_connection evidence mode top5, normalized alternative, known exact control",
+                      "cases": results, "live_context": context,
+                      "boundary": "metadata only; no automatic semantic rewrite or agent task evaluation"},
+                     indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
