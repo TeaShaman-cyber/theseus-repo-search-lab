@@ -31,6 +31,8 @@ def replay_step(paths, vertex):
     # Independent flat relation scan, not the producer's adjacency updates.
     incoming = [(u, p) for (u, v), p in paths.items() if v == vertex and u != vertex]
     outgoing = [(v, p) for (u, v), p in paths.items() if u == vertex and v != vertex]
+    if min(len(incoming), len(outgoing)) > 1:
+        raise ValueError("ineligible suppression: both degrees exceed one")
     remaining = {(u, v): p for (u, v), p in paths.items() if vertex not in (u, v)}
     for u, left in incoming:
         for v, right in outgoing:

@@ -1,5 +1,7 @@
 """Replay certificate controls: witnesses alone are not completeness."""
+import hashlib
 import itertools
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -59,3 +61,31 @@ class ReductionCertificateTests(unittest.TestCase):
             order, reduced = produce(original, {"s", "a", "t"})
             witnesses = verify(original, {"s", "a", "t"}, order, reduced)
             self.assertEqual(len(witnesses), sum(map(len, reduced.values())))
+
+    def test_ineligible_elimination_rejected_even_with_exact_result(self):
+        graph = {"a": {"v"}, "b": {"v"}, "v": {"c", "d"}, "c": set(), "d": set()}
+        reduced = {"a": {"c": 2, "d": 2}, "b": {"c": 2, "d": 2}, "c": {}, "d": {}}
+        with self.assertRaisesRegex(ValueError, "ineligible"):
+            verify(graph, {"a", "b", "c", "d"}, ["v"], reduced)
+
+    def test_composed_witness(self):
+        graph = {"s": {"v"}, "v": {"w"}, "w": {"t"}, "t": set()}
+        order, reduced = produce(graph, {"s", "t"})
+        self.assertEqual(len(order), 2)
+        self.assertEqual(verify(graph, {"s", "t"}, order, reduced)["s", "t"],
+                         ("s", "v", "w", "t"))
+        self.assertEqual(reduced["s"]["t"], 3)
+
+    def test_receipt_identity(self):
+        receipt = json.loads((RESEARCH / "263-replay-certificate-receipt.json").read_text())
+        for field, filename in (
+            ("source_sha256", "anchored_replay_certificate.py"),
+            ("producer_sha256", "weighted_reduction_pilot.py"),
+        ):
+            self.assertEqual(receipt[field], hashlib.sha256((RESEARCH / filename).read_bytes()).hexdigest())
+        prior = json.loads((RESEARCH / "263-weighted-reduction-receipt.json").read_text())
+        for field in ("graph_sha256", "anchor_set_sha256", "anchors"):
+            self.assertEqual(receipt[field], prior[field])
+        self.assertEqual(receipt["suppression_steps"], prior["removed_nodes"])
+        self.assertEqual(receipt["verified_final_edges"], prior["reduced_edges"])
+        self.assertEqual(receipt["retained_vertices"], prior["reduced_nodes"])
