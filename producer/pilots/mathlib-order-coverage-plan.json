@@ -1,0 +1,37 @@
+{
+  "purpose": "Brain CLI #15: order-theoretic least fixed point and monotone/Galois connection definitions and witnesses, not a certificate of a dataflow implementation.",
+  "producer_kind": "lean-dep-viz",
+  "required_modules": [
+    "Mathlib.Order.FixedPoints",
+    "Mathlib.Order.GaloisConnection.Defs",
+    "Mathlib.Order.GaloisConnection.Basic",
+    "Mathlib.Order.Monotone.Defs",
+    "Mathlib.Order.CompleteLattice.Defs",
+    "Mathlib.Order.CompleteLattice.Basic",
+    "Mathlib.Order.Hom.Basic",
+    "Mathlib.Order.Hom.Order"
+  ],
+  "excluded_raw_modules": {},
+  "excluded_raw_declarations": {},
+  "lexical_boundary": "Eight exact graph modules, directory-filtered lexical superset of direct root/Mathlib/Order files and GaloisConnection/Monotone/CompleteLattice/Hom directories. No claim of graph coverage outside declared roots.",
+  "witnesses": [
+    {
+      "declaration": "OrderHom.map_lfp",
+      "source_path": "Mathlib/Order/FixedPoints.lean",
+      "direction": "forward",
+      "neighbor": "OrderHom.lfp_le"
+    },
+    {
+      "declaration": "OrderHom.lfp_induction",
+      "source_path": "Mathlib/Order/FixedPoints.lean",
+      "direction": "forward",
+      "neighbor": "OrderHom.map_le_lfp"
+    },
+    {
+      "declaration": "GaloisConnection.monotone_u",
+      "source_path": "Mathlib/Order/GaloisConnection/Defs.lean",
+      "direction": "forward",
+      "neighbor": "GaloisConnection.le_u"
+    }
+  ]
+}

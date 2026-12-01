@@ -1,0 +1,17 @@
+{
+  "schema": "theseus.native-shard-plan.v1",
+  "source_descriptor": "producer/sources/mathlib-order.json",
+  "runner_config": "producer/runners/leandepviz-lean436-adapted.json",
+  "groups": [
+    [
+      "Mathlib.Order.FixedPoints",
+      "Mathlib.Order.GaloisConnection.Defs",
+      "Mathlib.Order.GaloisConnection.Basic",
+      "Mathlib.Order.Monotone.Defs",
+      "Mathlib.Order.CompleteLattice.Defs",
+      "Mathlib.Order.CompleteLattice.Basic",
+      "Mathlib.Order.Hom.Basic",
+      "Mathlib.Order.Hom.Order"
+    ]
+  ]
+}
