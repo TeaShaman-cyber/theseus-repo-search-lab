@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sqlite3
 from contextlib import closing
@@ -16,6 +17,10 @@ from theseus_repo_search.accepted_catalog import (
 from theseus_repo_search.projection import read_projection_provenance
 from theseus_repo_search.split_projection import verify_split_projection
 from theseus_repo_search.split_turso import split_projection_sha256
+
+
+def default_cache() -> Path:
+    return Path(os.environ.get("REPO_SEARCH_GRAPH_CACHE", str(Path.home() / ".cache/theseus-repo-search")))
 
 
 def tokens(value: str) -> tuple[str, ...]:
@@ -96,7 +101,7 @@ def main() -> None:
     p.add_argument("query")
     p.add_argument("--source", required=True)
     p.add_argument("--catalog", type=Path, default=Path("producer/accepted-corpora.json"))
-    p.add_argument("--cache", type=Path, default=Path.home()/".cache/theseus-repo-search")
+    p.add_argument("--cache", type=Path, default=default_cache())
     p.add_argument("--name")
     p.add_argument("--module-limit", type=int, default=5)
     p.add_argument("--candidate-limit", type=int, default=5)

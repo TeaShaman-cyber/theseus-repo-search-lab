@@ -21,7 +21,8 @@ PYTHONPATH=.:src python3 research/module-discovery/replay.py
 PYTHONPATH=.:src python3 -m unittest discover -s tests -p test_module_discovery_research.py
 ```
 
-The cache must contain one existing split projection for the selected corpus;
+Both scripts honor REPO_SEARCH_GRAPH_CACHE (the normal default is
+~/.cache/theseus-repo-search). The cache must contain one existing split projection for the selected corpus;
 the pilot independently verifies its split fingerprint against the current
 catalog. Missing/ambiguous cache is UNAVAILABLE; corrupt or mismatched evidence
 fails rather than being searched. It does not recover absent caches or contact

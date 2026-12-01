@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from tests import test_projection
 from theseus_repo_search.accepted_catalog import AcceptedCorpus
@@ -13,8 +14,8 @@ from theseus_repo_search.split_turso import split_projection_sha256
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research/module-discovery"))
 try:
-    from module_discovery import discover, discover_cached, tokens
-    from replay import compare
+    from module_discovery import default_cache, discover, discover_cached, tokens
+    from replay import compare, validate_context
 finally:
     sys.path.pop(0)
 
@@ -99,3 +100,25 @@ class ModuleDiscoveryTests(unittest.TestCase):
             self.assertEqual(result["metadata"]["full_projection_fingerprint"], fingerprint)
             self.assertEqual(result["metadata"]["matched_modules"], 1)
             self.assertEqual(result["metadata"]["modules"][0]["matched_candidates"], 2)
+
+    def test_default_cache_honors_configured_environment(self):
+        with patch.dict("os.environ", {"REPO_SEARCH_GRAPH_CACHE": "/tmp/custom-graph-cache"}):
+            self.assertEqual(default_cache(), Path("/tmp/custom-graph-cache"))
+
+    def test_replay_rejects_wrong_status_identity_or_edge_even_when_optimized(self):
+        root = "lean:OAI.EditDistortion.cost_triangle"
+        metadata = {"catalog_sha256": "c", "artifact_identity": "a",
+                    "source_revision": "r", "source_id": "s",
+                    "split_projection_sha256": "p"}
+        edge = {"source_id": root, "target_id": "lean:OAI.EditDistortion.cost_spec",
+                "evidence_grade": "ELABORATED_VALUE_DEPENDENCY"}
+        valid = {**metadata, "status": "FOUND", "target_id": root, "graph_edges": [edge]}
+        validate_context(valid, metadata, root)
+        for key, wrong in (("status", "UNKNOWN"), ("target_id", "wrong"),
+                           ("catalog_sha256", "wrong"), ("artifact_identity", "wrong"),
+                           ("source_revision", "wrong"), ("source_id", "wrong"),
+                           ("split_projection_sha256", "wrong"), ("graph_edges", []),
+                           ("graph_edges", [{**edge, "source_id": "wrong"}]),
+                           ("graph_edges", [{**edge, "evidence_grade": "LEXICAL_HIT"}])):
+            with self.subTest(key=key, wrong=wrong), self.assertRaises(ValueError):
+                validate_context({**valid, key: wrong}, metadata, root)

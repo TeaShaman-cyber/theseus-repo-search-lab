@@ -6,7 +6,7 @@ from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
 
-from module_discovery import discover_cached, tokens
+from module_discovery import default_cache, discover_cached, tokens
 
 from theseus_repo_search.accepted_catalog import accepted_catalog_sha256, load_accepted_catalog
 from theseus_repo_search.retrieval import search_connection
@@ -47,8 +47,22 @@ def compare(item, cache, digest, label, query, name=None):
             "metadata": meta}
 
 
+def validate_context(payload, metadata, root):
+    if payload.get("status") != "FOUND" or payload.get("target_id") != root:
+        raise ValueError("unexpected context result")
+    for key in ("catalog_sha256", "artifact_identity", "source_revision",
+                "source_id", "split_projection_sha256"):
+        if payload.get(key) != metadata[key]:
+            raise ValueError(f"context identity mismatch: {key}")
+    if not any(e.get("source_id") == root
+               and e.get("target_id") == "lean:OAI.EditDistortion.cost_spec"
+               and e.get("evidence_grade") == "ELABORATED_VALUE_DEPENDENCY"
+               for e in payload.get("graph_edges", [])):
+        raise ValueError("required context edge absent")
+
+
 def main():
-    cache = Path.home() / ".cache/theseus-repo-search"
+    cache = default_cache()
     catalog = load_accepted_catalog(Path("producer/accepted-corpora.json"))
     digest = accepted_catalog_sha256(catalog)
     results = []
@@ -57,16 +71,14 @@ def main():
         results.append(compare(item, cache, digest, label, query, name))
     metric = next(x for x in results if x["label"] == "metric_intent")
     root = metric["metadata"]["modules"][0]["candidates"][0]["declaration_id"]
-    assert root == "lean:OAI.EditDistortion.cost_triangle"
+    if root != "lean:OAI.EditDistortion.cost_triangle":
+        raise ValueError("unexpected metric candidate")
     cli = str(Path.home() / ".local/bin/repo-search")
     p = json.loads(subprocess.run(
         [cli, "query", "context", "openai-edit-distance", root, "--depth", "1",
          "--max-edges", "30", "--token-budget", "1000"],
         capture_output=True, text=True, timeout=90, check=True).stdout)
-    assert p["status"] == "FOUND" and p["target_id"] == root
-    for key in ("catalog_sha256", "artifact_identity", "source_revision"):
-        assert p[key] == metric["metadata"][key]
-    assert any(e["target_id"] == "lean:OAI.EditDistortion.cost_spec" for e in p["graph_edges"])
+    validate_context(p, metric["metadata"], root)
     context = {k: p[k] for k in ("status", "target_id", "catalog_sha256",
                                 "artifact_identity", "source_revision")}
     context["sha256"] = sha256(json.dumps(p, sort_keys=True, ensure_ascii=False,
