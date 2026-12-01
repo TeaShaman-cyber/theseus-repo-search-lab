@@ -87,7 +87,8 @@ def discover_cached(item: AcceptedCorpus, cache: Path, catalog_digest: str, quer
         result = discover(conn, query, name=name, module_limit=module_limit, candidate_limit=candidate_limit)
         provenance = read_projection_provenance(conn)
     return {**result, **identity, "source_kind": provenance.source_kind,
-            "source_revision": provenance.source_revision}
+            "source_revision": provenance.source_revision,
+            "full_projection_fingerprint": receipt["full_projection_fingerprint"]}
 
 
 def main() -> None:

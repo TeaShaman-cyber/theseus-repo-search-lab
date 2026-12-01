@@ -5,11 +5,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests import test_projection
 from theseus_repo_search.accepted_catalog import AcceptedCorpus
+from theseus_repo_search.projection import build_projection
+from theseus_repo_search.split_projection import build_split_projection
+from theseus_repo_search.split_turso import split_projection_sha256
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research/module-discovery"))
 try:
     from module_discovery import discover, discover_cached, tokens
+    from replay import compare
 finally:
     sys.path.pop(0)
 
@@ -73,3 +78,24 @@ class ModuleDiscoveryTests(unittest.TestCase):
     def test_missing_source_path_is_not_fabricated(self):
         result = discover(self.db, "resource analysis")
         self.assertIsNone(result["modules"][0]["candidates"][0]["source_path"])
+
+    def test_replay_reads_verified_projection_not_unreceipted_sqlite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            artifact = cache / "artifact"
+            test_projection.ProjectionTests().build_artifact(artifact)
+            full = cache / "full.sqlite"
+            fingerprint = build_projection(artifact, full)
+            with sqlite3.connect(full) as conn:
+                identity = conn.execute("SELECT value FROM meta WHERE key='artifact_identity'").fetchone()[0]
+            root = cache / "split-v1" / identity
+            stale = root / "000-unreceipted"
+            stale.mkdir(parents=True)
+            (stale / "search.sqlite").write_bytes(b"not a database")
+            receipt = build_split_projection(full, root / fingerprint, fingerprint)
+            item = AcceptedCorpus("c", "tag", "package", "receipt", "descriptor",
+                                  identity, "b" * 64, split_projection_sha256=split_projection_sha256(receipt))
+            result = compare(item, cache, "d" * 64, "control", "Zeta23.Tiny")
+            self.assertEqual(result["metadata"]["full_projection_fingerprint"], fingerprint)
+            self.assertEqual(result["metadata"]["matched_modules"], 1)
+            self.assertEqual(result["metadata"]["modules"][0]["matched_candidates"], 2)

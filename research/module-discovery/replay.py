@@ -31,6 +31,22 @@ def baseline(conn, query):
     ]}
 
 
+def compare(item, cache, digest, label, query, name=None):
+    meta = discover_cached(item, cache, digest, query, name=name, candidate_limit=5)
+    if meta["status"] == "UNAVAILABLE":
+        raise RuntimeError(f"unavailable replay input: {item.source_id}")
+    db = (cache / "split-v1" / item.artifact_identity
+          / meta["full_projection_fingerprint"] / "search.sqlite")
+    direct = query + (" " + name if name else "")
+    with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+        orig = baseline(conn, direct)
+        reform = baseline(conn, " ".join(tokens(direct)))
+        exact = baseline(conn, "cost_triangle") if label == "metric_intent" else None
+    return {"label": label, "source_id": item.source_id, "baseline": orig,
+            "normalized_baseline": reform, "known_exact_control": exact,
+            "metadata": meta}
+
+
 def main():
     cache = Path.home() / ".cache/theseus-repo-search"
     catalog = load_accepted_catalog(Path("producer/accepted-corpora.json"))
@@ -38,18 +54,7 @@ def main():
     results = []
     for label, sid, query, name in CASES:
         item = next(x for x in catalog.corpora if x.source_id == sid)
-        meta = discover_cached(item, cache, digest, query, name=name, candidate_limit=5)
-        if meta["status"] == "UNAVAILABLE":
-            raise RuntimeError(f"unavailable replay input: {sid}")
-        db = next((cache / "split-v1" / item.artifact_identity).glob("*/search.sqlite"))
-        direct = query + (" " + name if name else "")
-        with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
-            orig = baseline(conn, direct)
-            reform = baseline(conn, " ".join(tokens(direct)))
-            exact = baseline(conn, "cost_triangle") if label == "metric_intent" else None
-        results.append({"label": label, "source_id": sid, "baseline": orig,
-                        "normalized_baseline": reform, "known_exact_control": exact,
-                        "metadata": meta})
+        results.append(compare(item, cache, digest, label, query, name))
     metric = next(x for x in results if x["label"] == "metric_intent")
     root = metric["metadata"]["modules"][0]["candidates"][0]["declaration_id"]
     assert root == "lean:OAI.EditDistortion.cost_triangle"
