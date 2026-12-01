@@ -156,7 +156,7 @@ rebuild merely because these optimizations were discovered.
 The repository-owned accepted-corpus catalog can be queried through one recoverable runtime entrypoint:
 
 ```text
-python3 -m theseus_repo_search multicorpus-search \
+./tools/repo-search multicorpus-search \
   --catalog producer/accepted-corpora.json \
   --cache-dir <path> \
   --query <text> \
@@ -188,7 +188,7 @@ PostgreSQL.
 Sync the full accepted catalog with one command:
 
 ```text
-python3 -m theseus_repo_search sync-turso-catalog \
+./tools/repo-search sync-turso-catalog \
   --catalog producer/accepted-corpora.json \
   --cache-dir <path> \
   --organization <turso-organization> \
@@ -227,7 +227,7 @@ The same accepted catalog and retrieval logic can query the existing Turso
 projections without downloading or rebuilding local SQLite files:
 
 ```text
-python3 -m theseus_repo_search turso-search \
+./tools/repo-search turso-search \
   --catalog producer/accepted-corpora.json \
   --organization <turso-organization> \
   --platform-base-url <governed-platform-proxy> \
