@@ -1191,6 +1191,8 @@ def _cmd_agent_query(args: argparse.Namespace) -> int:
                     return _turso_graph_query_payload(context_args, catalog=catalog)
                 except RepoSearchError as exc:
                     return _error_payload(exc)
+                except TimeoutError:
+                    return _error_payload(RepoSearchError("UNAVAILABLE_LOCAL_GRAPH", "context graph operation timed out"))
                 except sqlite3.Error as exc:
                     return _error_payload(RepoSearchError("UNAVAILABLE_PROJECTION", f"SQLite projection unavailable: {exc}"))
 

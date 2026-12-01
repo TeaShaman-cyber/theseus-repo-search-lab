@@ -267,6 +267,17 @@ class AgentCliTests(unittest.TestCase):
         self.assertTrue(result["discovery"]["hits"])
         self.assertEqual(result["contexts"][0]["failure"]["code"], "UNAVAILABLE_LOCAL_GRAPH")
 
+    def test_nd02_discover_preserves_context_timeout(self):
+        with patch.object(cli, "_agent_kusto_client"), patch.object(cli, "expand_search_hits", return_value={
+                "graph_status": "FOUND", "graphs": [], "graph_seeds": 5}), patch.object(
+                    cli, "_turso_graph_query_payload", side_effect=TimeoutError("native graph session timed out")):
+            rc, result = self.invoke("discover", "moment", "--context-limit", "1")
+        self.assertEqual(rc, 0)
+        self.assertEqual(result["status"], "DEGRADED")
+        self.assertTrue(result["discovery"]["hits"])
+        self.assertEqual(result["contexts"][0]["status"], "UNAVAILABLE")
+        self.assertEqual(result["contexts"][0]["failure"]["code"], "UNAVAILABLE_LOCAL_GRAPH")
+
     def test_graph_search_empty_does_not_need_kusto(self):
         with patch.object(cli, "_agent_kusto_client") as client:
             rc, result = self.invoke("graph-search", "zz_missing_probe_zz")
