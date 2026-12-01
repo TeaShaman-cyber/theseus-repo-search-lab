@@ -1,0 +1,26 @@
+{
+  "purpose": "Brain CLI #40: retrieve unit-cost edit-script metric definitions and exact triangle/zero/symmetry witnesses, not certification of the Go implementation.",
+  "producer_kind": "lean-dep-viz",
+  "required_modules": [
+    "OAI.Combinatorics.EditDistance.Metric",
+    "OAI.Combinatorics.EditDistance.Model",
+    "OAI.Combinatorics.EditApproximation.Definitions"
+  ],
+  "excluded_raw_modules": {},
+  "excluded_raw_declarations": {},
+  "lexical_boundary": "Three exact graph modules, directory-filtered lexical superset including direct ancestor and EditDistance/EditApproximation Lean files. No claim of graph coverage outside the three declared modules.",
+  "witnesses": [
+    {
+      "declaration": "OAI.EditDistortion.cost_triangle",
+      "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+      "direction": "forward",
+      "neighbor": "OAI.EditDistortion.cost_spec"
+    },
+    {
+      "declaration": "OAI.EditDistortion.cost_eq_zero_iff",
+      "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+      "direction": "forward",
+      "neighbor": "OAI.EditDistortion.cost_spec"
+    }
+  ]
+}
