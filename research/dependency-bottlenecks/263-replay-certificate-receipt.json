@@ -1,0 +1,17 @@
+{
+  "anchor_set_sha256": "b8af64aa2b755aa001b6f98c7854ca5d240a68f5a40c56a7607c2938cb2756a5",
+  "anchors": 34,
+  "boundary": "unit-cost indexed graph only; fixed retained deletion domain; no Lean source-level or semantic proof equivalence",
+  "graph_sha256": "a3956cc42d542908dc4b22b3ef7d8d7bd87249d146a05161eb5c98505270be90",
+  "max_witness_cost": 13,
+  "order_sha256": "706163bbed599c7f3db380cdd2cf8683d136381ffcd6db76e05d84ead3b0a6e8",
+  "producer_sha256": "def370231c4ace4927bfe124ccf0a129a137580c09f520c46a9b3b2848098088",
+  "reduced_graph_sha256": "2cab19f5cfcc63bcf71ebeae0a31f7cf7d191c8cd1de38c256f339a847ff44e9",
+  "retained_vertices": 66,
+  "source_sha256": "31392915795edcf5a4eb53a6b23a8d33fac40bfd829da5623b888ec1739338e9",
+  "status": "EXACT_REPLAY_VERIFIED",
+  "suppression_steps": 6144,
+  "verified_final_edges": 193,
+  "witness_original_edge_occurrences": 859,
+  "witnesses_sha256": "cb52e32ea92df0e52d146b3b12e232499d168b0583fd33158ce055daa10e0e8b"
+}
