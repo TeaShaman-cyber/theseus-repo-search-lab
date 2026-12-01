@@ -152,5 +152,11 @@
     "path": "src/CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis/InverseAckermann.lean",
     "corpus_class": "PROOF_CORPUS",
     "issue": 268
+  },
+  "openai-edit-distance": {
+    "declaration": "OAI.EditDistortion.cost_triangle",
+    "path": "OAI/Combinatorics/EditDistance/Metric.lean",
+    "corpus_class": "PARTIAL_PROOF_CORPUS",
+    "issue": 37
   }
 }
