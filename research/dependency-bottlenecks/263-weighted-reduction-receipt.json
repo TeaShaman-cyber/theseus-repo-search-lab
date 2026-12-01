@@ -1,0 +1,24 @@
+{
+  "anchor_rule": "roots + direct successors + 24 smallest SHA256 ranks of other vertices",
+  "anchor_set_sha256": "b8af64aa2b755aa001b6f98c7854ca5d240a68f5a40c56a7607c2938cb2756a5",
+  "anchors": 34,
+  "baseline_ordered_pair_checks": 1156,
+  "boundary": "exploratory fixed-anchor distance checks only; no provenance, path multiplicity, logical necessity, source-level Lean refactoring or semantic similarity claim",
+  "deletion_root_anchor_checks": 580,
+  "deletion_scenarios": 9,
+  "direct_anchors": 8,
+  "graph_sha256": "a3956cc42d542908dc4b22b3ef7d8d7bd87249d146a05161eb5c98505270be90",
+  "max_reduced_edge_cost": 13,
+  "mismatches": 0,
+  "original_edges": 44937,
+  "original_nodes": 6210,
+  "reduced_edges": 193,
+  "reduced_nodes": 66,
+  "removed_nodes": 6144,
+  "roots": [
+    "lean:MainResults.mainTheorem",
+    "lean:MainResults.ethIsFalse"
+  ],
+  "scope": "union of two reflexive value-dependency cones; unit original costs",
+  "source_sha256": "def370231c4ace4927bfe124ccf0a129a137580c09f520c46a9b3b2848098088"
+}
