@@ -36,6 +36,16 @@ REQUIRED = (
 
 
 class WorkflowStructureTests(unittest.TestCase):
+    def test_native_single_shard_download_keeps_checkpoint_directory(self):
+        text = (ROOT / ".github/workflows/lean-native-shard-producer.yml").read_text()
+        merge = text.split("  merge:\n", 1)[1]
+        self.assertIn("if: needs.plan.outputs.matrix == '[]'", merge)
+        self.assertIn("name: shard-000", merge)
+        self.assertIn("path: _checkpoints/shard-000", merge)
+        self.assertIn("if: needs.plan.outputs.matrix != '[]'", merge)
+        self.assertIn("pattern: shard-*", merge)
+        self.assertIn("path: _checkpoints\n", merge)
+
     def test_static_source_workflow_skips_lean_build_and_keeps_fresh_consumer(self):
         self.assertTrue(STATIC_SOURCE.is_file())
         text = STATIC_SOURCE.read_text(encoding="utf-8")

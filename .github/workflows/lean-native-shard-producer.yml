@@ -65,7 +65,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      # A single matching artifact is unpacked directly into path, even
+      # with pattern and merge-multiple=false. Preserve the planned identity.
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        if: needs.plan.outputs.matrix == '[]'
+        with:
+          name: shard-000
+          path: _checkpoints/shard-000
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        if: needs.plan.outputs.matrix != '[]'
         with:
           pattern: shard-*
           path: _checkpoints
