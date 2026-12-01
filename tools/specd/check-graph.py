@@ -31,6 +31,7 @@ def main():
         if indexed["errors"] or not stats["symbolCount"] or not stats["specCount"]:
             raise ValueError("incomplete native graph")
         symbols = {
+            "compose_discovery": "helper_discovery.py",
             "selectable_sources": "helper_corpus.py",
             "reconcile_corpus": "helper_corpus.py",
             "recommend_followup": "helper_routing.py",
@@ -45,6 +46,7 @@ def main():
                        for row in result["symbols"]):
                 raise ValueError(f"missing helper symbol: {symbol}")
         expected_contexts = {
+            "default:helper/discovery": {"default:helper/discovery", "default:helper/corpus-awareness"},
             "default:helper/corpus-awareness": {"default:helper/corpus-awareness"},
             "default:helper/evidence-selection": {
                 "default:helper/evidence-selection", "default:helper/evidence-packet",

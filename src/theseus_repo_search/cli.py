@@ -27,6 +27,13 @@ from .artifact import (
 from .errors import RepoSearchError
 from .graph import GraphResult, dependencies, reverse_dependencies
 from .graph import path as graph_path
+from .helper_discovery import (
+    CONTEXT_DEPTH,
+    CONTEXT_MAX_EDGES,
+    CONTEXT_TOKEN_BUDGET,
+    compose_discovery,
+    validate_discovery_limit,
+)
 from .helper_evidence_packet import assemble_packet, validate_packet_bounds
 from .helper_evidence_selection import (
     ALGORITHMS,
@@ -87,7 +94,7 @@ def _emit(payload: dict[str, object], *, stream=sys.stdout) -> None:
     stream.write(json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n")
 
 
-def _error(exc: RepoSearchError) -> int:
+def _error_payload(exc: RepoSearchError) -> dict[str, object]:
     if exc.code.startswith("BLOCKED_"):
         status = "BLOCKED"
     elif exc.code.startswith("UNAVAILABLE_"):
@@ -96,10 +103,11 @@ def _error(exc: RepoSearchError) -> int:
         status = "DEGRADED"
     else:
         status = "ERROR"
-    _emit(
-        {"status": status, "code": exc.code, "message": str(exc)},
-        stream=sys.stderr,
-    )
+    return {"status": status, "code": exc.code, "message": str(exc)}
+
+
+def _error(exc: RepoSearchError) -> int:
+    _emit(_error_payload(exc), stream=sys.stderr)
     return 2
 
 
@@ -952,7 +960,7 @@ def _path_context_payload(path: dict[str, object], context: dict[str, object],
     }
 
 
-def _cmd_turso_graph(args: argparse.Namespace, *, catalog: AcceptedCatalog | None = None) -> int:
+def _turso_graph_query_payload(args: argparse.Namespace, *, catalog: AcceptedCatalog | None = None) -> dict[str, object]:
     if catalog is None:
         try:
             catalog = load_accepted_catalog(args.catalog)
@@ -1009,7 +1017,11 @@ def _cmd_turso_graph(args: argparse.Namespace, *, catalog: AcceptedCatalog | Non
             result = query_graph(conn, args.operation, args.name, target=args.target, depth=args.depth,
                                  max_edges=args.max_edges, token_budget=args.token_budget)
             payload = _turso_graph_payload(result, conn, item, catalog)
-    _emit(payload)
+    return payload
+
+
+def _cmd_turso_graph(args: argparse.Namespace, *, catalog: AcceptedCatalog | None = None) -> int:
+    _emit(_turso_graph_query_payload(args, catalog=catalog))
     return 0
 
 
@@ -1088,6 +1100,36 @@ def _agent_kusto_client() -> KustoClient:
     return KustoClient(cluster, database)
 
 
+def _agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog) -> dict[str, object]:
+    structural = args.operation in ("graph-search", "discover")
+    if structural and (not 1 <= args.limit <= 10 or not 1 <= args.depth <= 3 or not 1 <= args.graph_limit <= 50):
+        raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "graph-search: limit 1..10, depth 1..3, graph-limit 1..50")
+    result = search_turso_catalog(catalog, _turso_client(args), query=args.query,
+                                  limit=args.limit, mode=args.mode, source_id=args.source_id,
+                                  grouped=args.grouped, prefer_graph=structural)
+    if structural:
+        payload = _multicorpus_payload(args, result, catalog=catalog)
+        # Preserve lexical evidence even when the graph route is unavailable.
+        if not result.hits:
+            graph = {"graph_status": "NOT_RUN", "graph_seeds": 0, "graphs": [],
+                     "graph_unavailable": []}
+        else:
+            try:
+                graph = expand_search_hits(catalog, _agent_kusto_client(), result.hits,
+                                           depth=args.depth, limit=args.graph_limit, reverse=args.reverse)
+            except RepoSearchError as exc:
+                graph = {"graph_status": "UNAVAILABLE", "graphs": [],
+                         "graph_unavailable": [{"code": exc.code, "message": str(exc)}]}
+        if args.grouped:
+            graph["graph_coverage"] = "selected_group_representatives_only"
+        lexical_status = payload["status"]
+        graph_status = graph["graph_status"]
+        if result.hits and graph_status != "FOUND":
+            payload["status"] = "DEGRADED"
+        return {**payload, **graph, "lexical_status": lexical_status, "backend": "turso+kusto"}
+    return _multicorpus_payload(args, result, catalog=catalog)
+
+
 def _cmd_agent_query(args: argparse.Namespace) -> int:
     if args.operation == "capabilities":
         _emit(query_capabilities())
@@ -1134,34 +1176,29 @@ def _cmd_agent_query(args: argparse.Namespace) -> int:
         _emit(catalog_overlap(catalog, _turso_client(args), limit=args.limit,
                               occurrence_limit=args.occurrences, raw=args.raw))
         return 0
-    if args.operation in ("search", "graph-search"):
-        if args.operation == "graph-search" and (not 1 <= args.limit <= 10 or not 1 <= args.depth <= 3 or not 1 <= args.graph_limit <= 50):
-            raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "graph-search: limit 1..10, depth 1..3, graph-limit 1..50")
-        result = search_turso_catalog(catalog, _turso_client(args), query=args.query,
-                                      limit=args.limit, mode=args.mode, source_id=args.source_id,
-                                      grouped=args.grouped, prefer_graph=args.operation == "graph-search")
-        if args.operation == "graph-search":
-            payload = _multicorpus_payload(args, result, catalog=catalog)
-            # Preserve lexical evidence even when the graph route is unavailable.
-            if not result.hits:
-                graph = {"graph_status": "NOT_RUN", "graph_seeds": 0, "graphs": [],
-                         "graph_unavailable": []}
-            else:
+    if args.operation in ("search", "graph-search", "discover"):
+        if args.operation == "discover":
+            validate_discovery_limit(args.context_limit)
+        payload = _agent_search_payload(args, catalog)
+        if args.operation == "discover":
+            def read_context(source: str, root: str) -> dict[str, object]:
+                context_args = argparse.Namespace(**vars(args))
+                context_args.operation = "context"
+                context_args.source_id, context_args.name, context_args.target = source, root, None
+                context_args.depth, context_args.max_edges = CONTEXT_DEPTH, CONTEXT_MAX_EDGES
+                context_args.token_budget = CONTEXT_TOKEN_BUDGET
                 try:
-                    graph = expand_search_hits(catalog, _agent_kusto_client(), result.hits,
-                                               depth=args.depth, limit=args.graph_limit, reverse=args.reverse)
+                    return _turso_graph_query_payload(context_args, catalog=catalog)
                 except RepoSearchError as exc:
-                    graph = {"graph_status": "UNAVAILABLE", "graphs": [],
-                             "graph_unavailable": [{"code": exc.code, "message": str(exc)}]}
-            if args.grouped:
-                graph["graph_coverage"] = "selected_group_representatives_only"
-            lexical_status = payload["status"]
-            graph_status = graph["graph_status"]
-            if result.hits and graph_status != "FOUND":
-                payload["status"] = "DEGRADED"
-            _emit({**payload, **graph, "lexical_status": lexical_status, "backend": "turso+kusto"})
-            return 0
-        return _emit_multicorpus_result(args, result, catalog=catalog)
+                    return _error_payload(exc)
+                except TimeoutError:
+                    return _error_payload(RepoSearchError("UNAVAILABLE_LOCAL_GRAPH", "context graph operation timed out"))
+                except sqlite3.Error as exc:
+                    return _error_payload(RepoSearchError("UNAVAILABLE_PROJECTION", f"SQLite projection unavailable: {exc}"))
+
+            payload = compose_discovery(catalog, payload, read_context, context_limit=args.context_limit)
+        _emit(payload)
+        return 0
     return _cmd_turso_graph(args, catalog=catalog)
 
 
@@ -1193,6 +1230,12 @@ def _add_agent_query(subparsers) -> None:
             search.add_argument("--depth", type=int, default=2)
             search.add_argument("--graph-limit", type=int, default=30)
             search.add_argument("--reverse", action="store_true")
+    discover = ops.add_parser("discover", help=operation_help("discover"), description=operation_help("discover"))
+    discover.add_argument("query")
+    discover.add_argument("--source", dest="source_id")
+    discover.add_argument("--mode", choices=("discovery", "evidence"), default="discovery")
+    discover.add_argument("--context-limit", type=int, choices=(1, 2), default=2)
+    discover.set_defaults(limit=5, depth=2, graph_limit=30, reverse=False, grouped=False)
     for operation in ("reach", "reach-all"):
         graph_reach = ops.add_parser(operation, help=operation_help(operation), description=operation_help(operation))
         if operation == "reach":

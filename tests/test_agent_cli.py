@@ -222,6 +222,62 @@ class AgentCliTests(unittest.TestCase):
                 self.assertEqual(occurrence["artifact_identity"], self.identity)
                 self.assertNotIn("text", occurrence)
 
+    def test_nd03_discover_matches_direct_graph_and_context(self):
+        with patch.object(cli, "_agent_kusto_client"), patch.object(cli, "expand_search_hits", return_value={
+                "graph_status": "FOUND", "graphs": [], "graph_seeds": 5}):
+            _, direct = self.invoke("graph-search", "moment")
+            rc, result = self.invoke("discover", "moment")
+        self.assertEqual(rc, 0)
+        self.assertEqual(result["discovery"], direct)
+        self.assertTrue(result["contexts"])
+        self.assertLessEqual(len(result["contexts"]), 2)
+        for row in result["contexts"]:
+            _, context = self.invoke("context", row["source_id"], row["root"],
+                                     "--depth", "1", "--max-edges", "30", "--token-budget", "1000")
+            self.assertEqual(row["evidence"], context)
+
+    def test_nd01_discover_empty_no_graph_or_context(self):
+        with patch.object(cli, "_agent_kusto_client") as kusto, patch.object(cli, "query_graph") as context:
+            rc, result = self.invoke("discover", "zz_missing_probe_zz")
+        self.assertEqual(rc, 0)
+        self.assertEqual(result["status"], "UNKNOWN")
+        self.assertEqual(result["contexts"], [])
+        kusto.assert_not_called()
+        context.assert_not_called()
+
+    def test_nd02_discover_preserves_graph_failure(self):
+        from theseus_repo_search.errors import RepoSearchError
+
+        with patch.object(cli, "_agent_kusto_client", side_effect=RepoSearchError("UNAVAILABLE_KUSTO_AUTH", "unavailable")):
+            rc, result = self.invoke("discover", "moment", "--context-limit", "1")
+        self.assertEqual(rc, 0)
+        self.assertEqual(result["status"], "DEGRADED")
+        self.assertEqual(result["discovery"]["graph_status"], "UNAVAILABLE")
+        self.assertTrue(result["discovery"]["hits"])
+
+    def test_nd02_discover_preserves_context_failure(self):
+        from theseus_repo_search.errors import RepoSearchError
+
+        with patch.object(cli, "_agent_kusto_client"), patch.object(cli, "expand_search_hits", return_value={
+                "graph_status": "FOUND", "graphs": [], "graph_seeds": 5}), patch.object(
+                    cli, "_turso_graph_query_payload", side_effect=RepoSearchError("UNAVAILABLE_LOCAL_GRAPH", "unavailable")):
+            rc, result = self.invoke("discover", "moment", "--context-limit", "1")
+        self.assertEqual(rc, 0)
+        self.assertEqual(result["status"], "DEGRADED")
+        self.assertTrue(result["discovery"]["hits"])
+        self.assertEqual(result["contexts"][0]["failure"]["code"], "UNAVAILABLE_LOCAL_GRAPH")
+
+    def test_nd02_discover_preserves_context_timeout(self):
+        with patch.object(cli, "_agent_kusto_client"), patch.object(cli, "expand_search_hits", return_value={
+                "graph_status": "FOUND", "graphs": [], "graph_seeds": 5}), patch.object(
+                    cli, "_turso_graph_query_payload", side_effect=TimeoutError("native graph session timed out")):
+            rc, result = self.invoke("discover", "moment", "--context-limit", "1")
+        self.assertEqual(rc, 0)
+        self.assertEqual(result["status"], "DEGRADED")
+        self.assertTrue(result["discovery"]["hits"])
+        self.assertEqual(result["contexts"][0]["status"], "UNAVAILABLE")
+        self.assertEqual(result["contexts"][0]["failure"]["code"], "UNAVAILABLE_LOCAL_GRAPH")
+
     def test_graph_search_empty_does_not_need_kusto(self):
         with patch.object(cli, "_agent_kusto_client") as client:
             rc, result = self.invoke("graph-search", "zz_missing_probe_zz")

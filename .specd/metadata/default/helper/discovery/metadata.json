@@ -1,0 +1,78 @@
+{
+  "title": "Native structural discovery",
+  "description": "Make bounded mathematical discovery a single explicit research operation without inventing evidence.",
+  "dependsOn": [
+    "default:helper/corpus-awareness"
+  ],
+  "context": [
+    "Make bounded mathematical discovery a single explicit research operation without inventing evidence."
+  ],
+  "rules": [
+    {
+      "requirement": "ND-01 Explicit bounded execution",
+      "rules": [
+        "The discover operation MUST use the existing graph-search payload at fixed limit 5, depth 2, graph-limit 30, forward direction and ungrouped mode. Mode and source filter are explicit options; context limit MUST be 1 or 2, default 2. Each distinct valid exact source/root pair is selected in existing hit order up to the limit. Each context uses depth 1, max-edges 30 and 1000 estimated source tokens. No retries, alternate modes, models or automatic ranking. No hits means no context calls."
+      ]
+    },
+    {
+      "requirement": "ND-02 Preserve identity and bounded coverage",
+      "rules": [
+        "The full discovery payload MUST be preserved. Context evidence MUST match current catalog digest, accepted artifact, candidate, source revision and exact target. Wrong or missing binding MUST NOT be accepted. List omitted exact pairs and count hits without valid exact bindings. Preserve individual failure status and independent graph/lexical evidence; partial contexts, omitted roots or graph coverage failures MUST NOT upgrade completeness. UNKNOWN without hits is only bounded search evidence."
+      ]
+    },
+    {
+      "requirement": "ND-03 Native route parity",
+      "rules": [
+        "The CLI MUST advertise discover through capabilities and startup. Successful constituent payloads MUST equal corresponding existing direct operations at identical parameters. Existing graph-search, context and advisory routing semantics MUST remain unchanged. No new query-time process or dependency. This is retrieval, not proof, semantic rank or global absence."
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "requirement": "ND-01 Explicit bounded execution",
+      "name": "Finite budget and order",
+      "given": [
+        "zero, lexical-only, duplicate and multiple exact hits"
+      ],
+      "when": [
+        "executing discovery with a valid budget"
+      ],
+      "then": [
+        "call context for at most two distinct exact pairs in rank order",
+        "AND reject invalid budget before providers run"
+      ]
+    },
+    {
+      "requirement": "ND-02 Preserve identity and bounded coverage",
+      "name": "Independent partial and failure observations",
+      "given": [
+        "degraded retrieval, context errors or stale and mismatched identity"
+      ],
+      "when": [
+        "composing the response"
+      ],
+      "then": [
+        "preserve initial evidence, report omissions and refuse wrong identity",
+        "AND never upgrade incomplete evidence"
+      ]
+    },
+    {
+      "requirement": "ND-03 Native route parity",
+      "name": "Existing CLI fixture",
+      "given": [
+        "the same catalog and provider fixture"
+      ],
+      "when": [
+        "running discover and direct graph-search and context"
+      ],
+      "then": [
+        "constituent payloads are equal and capabilities advertise the operation"
+      ]
+    }
+  ],
+  "contentHashes": {
+    "spec.md": "sha256:19ffb53518adbd765f588a72d32241a6f76758df3ba658d30ebf3c015da13b57",
+    "verify.md": "sha256:6db7b2cf8adfdb51846443dae80b88dbb50572b51b106cb3943de6bb578307bd"
+  },
+  "generatedBy": "core"
+}

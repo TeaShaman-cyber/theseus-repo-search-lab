@@ -5,6 +5,7 @@ from pathlib import Path
 
 import test_agent_cli
 import test_helper_corpus
+import test_helper_discovery
 import test_helper_evidence_packet
 import test_helper_evidence_selection
 import test_helper_graph_ranking
@@ -54,10 +55,19 @@ SELECTION_WITNESSES = {
 }
 
 
+DISCOVERY_WITNESSES = {
+    "ND-01": ("test_nd01_finite_order_and_budget", "test_nd01_invalid_limit"),
+    "ND-02": ("test_nd02_wrong_identity_refused", "test_nd02_individual_failures_preserved",
+              "test_nd02_unavailable_is_not_no_signal", "test_nd02_archive_revision_binding"),
+    "ND-03": ("test_nd03_discover_matches_direct_graph_and_context",),
+}
+
+
 class HelperSpecDContractTests(unittest.TestCase):
     def test_requirements_have_named_discoverable_test_witnesses(self):
         cases = (
             (SPEC, WITNESSES, test_helper_corpus.CorpusAwarenessTests),
+            (SPEC.parent / "discovery", DISCOVERY_WITNESSES, test_helper_discovery.DiscoveryTests),
             (SPEC.parent / "evidence-routing", ROUTING_WITNESSES, test_helper_routing.RoutingTests),
             (SPEC.parent / "graph-ranking", RANKING_WITNESSES, test_helper_graph_ranking.GraphRankingTests),
             (SPEC.parent / "evidence-packet", PACKET_WITNESSES, test_helper_evidence_packet.EvidencePacketTests),
@@ -65,10 +75,12 @@ class HelperSpecDContractTests(unittest.TestCase):
         )
         for spec, witnesses, test_class in cases:
             for name in ("spec.md", "verify.md"):
-                ids = re.findall(r"^### Requirement: ((?:CA|ER|GR|EP|ES)-\d+) ", (spec / name).read_text(), re.MULTILINE)
+                ids = re.findall(r"^### Requirement: ((?:CA|ER|GR|EP|ES|ND)-\d+) ", (spec / name).read_text(), re.MULTILINE)
                 self.assertEqual(len(ids), len(set(ids)))
                 self.assertEqual(set(ids), set(witnesses))
             discovered = set(unittest.defaultTestLoader.getTestCaseNames(test_class))
+            if spec.name == "discovery":
+                discovered.update(unittest.defaultTestLoader.getTestCaseNames(test_agent_cli.AgentCliTests))
             for requirement, tests in witnesses.items():
                 with self.subTest(requirement=requirement):
                     self.assertTrue(tests)

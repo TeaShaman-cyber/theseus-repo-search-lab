@@ -51,8 +51,8 @@ not a replacement for that scope.
   every listed component in system reports, marking unverified health explicitly.
   Run only task-relevant live checks; startup is not a health probe.
 - **Research query discovery:** use `repo-search query capabilities` or
-  `query --help` for details. Select by research intent: `graph-search` for structural
-  discovery, `reach/reach-all` for known roots, `context` for source evidence,
+  `query --help` for details. Select by research intent: `discover` for structural discovery and bounded
+  source context, `graph-search` for graph discovery without source context, `reach/reach-all` for known roots, `context` for source evidence,
   `search` for text only. Do not rely on remembering database names; inspect
   returned coverage and evidence boundaries.
 - **Readable control flow:** prefer a linear flow, early returns and guard

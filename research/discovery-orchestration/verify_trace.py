@@ -1,4 +1,5 @@
 """Independent relational check of the bounded discovery execution trace."""
+import argparse
 import itertools
 import json
 import subprocess
@@ -33,18 +34,27 @@ SELECT * FROM violations ORDER BY scenario, rule
 """
 
 
-def collect():
+def collect(*, native=False):
+    if native:
+        from theseus_repo_search.accepted_catalog import AcceptedCatalog, AcceptedCorpus, accepted_catalog_sha256
+        from theseus_repo_search.helper_discovery import compose_discovery
+
+        catalog = AcceptedCatalog("theseus.repo-search.accepted-catalog.v1", "example/repo", (
+            AcceptedCorpus("c", "tag", "asset", "receipt", "descriptor", "a"*64, "b"*64),))
+        digest, artifact = accepted_catalog_sha256(catalog), "a"*64
+    else:
+        digest, artifact = "cat", "a"
     records = []
     for exact_count, budget, graph_status, context_status, wrong_identity, lexical_partial in itertools.product(
             range(4), (1, 2), ("FOUND", "DEGRADED", "UNAVAILABLE"),
             ("FOUND", "DEGRADED", "UNAVAILABLE"), (False, True), (False, True)):
         hits = [{"source_id": "c", "candidate_id": f"c::lean:{i}",
-                 "declaration_id": f"lean:{i}", "source_commit": "r", "artifact_identity": "a"}
+                 "declaration_id": f"lean:{i}", "source_commit": "r", "artifact_identity": artifact}
                 for i in range(exact_count)]
         initial = {"status": "DEGRADED" if lexical_partial or (hits and graph_status != "FOUND")
                    else "CANDIDATE" if hits else "UNKNOWN",
                    "graph_status": graph_status if hits else "NOT_RUN",
-                   "catalog_sha256": "cat", "hits": hits}
+                   "catalog_sha256": digest, "hits": hits}
         calls = []
 
         def run(*args, calls=calls, initial=initial, context_status=context_status, wrong_identity=wrong_identity):
@@ -52,10 +62,16 @@ def collect():
             if args[0] == "graph-search":
                 return initial
             return {"status": context_status, "source_id": "c", "target_id": args[2],
-                    "source_revision": "r", "catalog_sha256": "cat",
-                    "artifact_identity": "wrong" if wrong_identity else "a"}
+                    "source_revision": "r", "catalog_sha256": digest,
+                    "artifact_identity": "wrong" if wrong_identity else artifact}
 
-        result = discover(run, "q", context_limit=budget)
+        if native:
+            # Count the discovery payload input once; the actual CLI integration is tested separately.
+            run("graph-search")
+            result = compose_discovery(catalog, initial, lambda source, root: run("context", source, root),
+                                       context_limit=budget)
+        else:
+            result = discover(run, "q", context_limit=budget)
         records.append({"scenario": len(records), "exact_count": exact_count, "budget": budget,
                         "graph_status": initial["graph_status"], "context_status": context_status,
                         "wrong_identity": wrong_identity, "lexical_partial": lexical_partial,
@@ -79,7 +95,10 @@ def violations(records):
 
 
 def main():
-    rows = collect()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native", action="store_true", help="check the native composer rather than the historical pilot")
+    args = parser.parse_args()
+    rows = collect(native=args.native)
     observed = violations(rows)
     if observed:
         raise ValueError(f"Trace violations: {observed}")

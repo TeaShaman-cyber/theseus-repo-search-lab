@@ -62,3 +62,10 @@ against the strongest existing direct route; decide whether this orchestration
 belongs in the existing query CLI. If so, specify integration and bounded
 context choice in the native SpecD lifecycle before protected helper changes.
 No MCP deployment or automatic symbolic reasoning in this pilot.
+
+Native successor: `repo-search query discover` (see the discovery spec). The
+independent relational oracle can also evaluate the native composer:
+
+```sh
+PYTHONPATH=src python3 research/discovery-orchestration/verify_trace.py --native
+```
