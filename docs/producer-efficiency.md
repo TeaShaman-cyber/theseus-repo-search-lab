@@ -11,6 +11,11 @@ Applies to new corpus intake and producer rebuilds. See [Issue #8](https://githu
 5. When measured compilation approaches runner limits, split at completed, dependency-valid module targets. Preserve the actual completed output; do not rely on interrupting Lake at a timer boundary. Save exact raw extraction before normalization, and normalized output before replay. On failure resume from the latest compatible verified checkpoint, not from zero. Keep owner, source identity, hashes, retention and cleanup disposition in the covering issue.
 6. Finish the exact endpoint build and pinned extraction; run canonical QA and independent fresh source-free acceptance. A checkpoint, cache hit, or pilot is not an accepted corpus. Release and catalog selection retain their existing gates. Before selecting or replacing a corpus, follow the [coverage acceptance gate](corpus-coverage.md). Exact projection parity alone is insufficient.
 
+7. Persist the verified package in GitHub Immutable Releases under the
+   [standing owner authorization](../README.md#durable-artifact-storage).
+   No per-corpus approval is needed. Verify immutable tag, exact assets and
+   receipt; keep catalog selection and live serving acceptance separate.
+
 ## Optimization decisions and evidence
 
 | Technique | Current status | Conditions for use |

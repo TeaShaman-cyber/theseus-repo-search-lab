@@ -41,6 +41,15 @@ not a replacement for that scope.
   For native-path graph shard intake, use the versioned plan and reusable
   producer workflow described in the runbook; do not hand-copy a monolithic
   producer for a known expensive multi-root corpus.
+- **Durable corpus artifact storage (standing owner authorization):** GitHub
+  Immutable Releases under `accepted-artifact/<source-id>/<identity-prefix>`
+  are our research-data persistence mechanism, not product releases.
+  Once an in-scope corpus package passes the existing source/license,
+  producer, independent consumer and package verification gates, publish
+  it and verify the immutable tag and exact assets without asking the owner
+  again. This applies to every current and future corpus intake in this
+  repository, not just one queue or batch. See [the standing authorization](README.md#durable-artifact-storage).
+  Catalog selection and live projection checks remain separate.
 - **Corpus selection:** follow [coverage acceptance](docs/corpus-coverage.md).
   Record intended graph scope, explicit exclusions, and meaningful live
   Turso+Kusto witnesses before changing the accepted catalog. Do not equate
