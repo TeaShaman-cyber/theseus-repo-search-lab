@@ -1,0 +1,1207 @@
+{
+  "schema": "theseus.task-relevance-replay.v1",
+  "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+  "scope": "one verified split, development labels only",
+  "tasks": [
+    {
+      "task": "edit-model",
+      "source_id": "openai-edit-distance",
+      "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+      "split_projection_sha256": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61",
+      "full_projection_fingerprint": "9ebfcae41b7347a50201c4bdcbcdf0991caf28f83d86e931c3e364f4828b76b7",
+      "gold": [
+        "lean:OAI.EditDistortion.edit"
+      ],
+      "methods": {
+        "original_evidence": {
+          "query": "Levenshtein",
+          "mode": "evidence",
+          "hits": [],
+          "rank": null
+        },
+        "original_discovery": {
+          "query": "Levenshtein",
+          "mode": "discovery",
+          "hits": [],
+          "rank": null
+        },
+        "normalized_evidence": {
+          "query": "levenshtein",
+          "mode": "evidence",
+          "hits": [],
+          "rank": null
+        },
+        "normalized_discovery": {
+          "query": "levenshtein",
+          "mode": "discovery",
+          "hits": [],
+          "rank": null
+        },
+        "natural_reformulation_evidence": {
+          "query": "minimum edit script",
+          "mode": "evidence",
+          "hits": [],
+          "rank": null
+        },
+        "natural_reformulation_discovery": {
+          "query": "minimum edit script",
+          "mode": "discovery",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditDistortion.L1",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Model.lean:10:20",
+              "source_path": "OAI/Combinatorics/EditDistance/Model.lean",
+              "source_start_line": 10,
+              "source_end_line": 20,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "2c93bab682f60136ebedda38302ae58d869e649ad150c2cbb5a8bf94e0ef2037"
+            },
+            {
+              "declaration_id": "lean:OAI.EditDistortion.edit_le_max_length",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:207:209",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 207,
+              "source_end_line": 209,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "dcb0336ddd1b2c3e384bf242b84f5d685d9313df8e5b455e5d34e4dc87131a27"
+            },
+            {
+              "declaration_id": "lean:OAI.EditDistortion.edit",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:10801:10812",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 10801,
+              "source_end_line": 10812,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "1759a82377c09ab98040cfe459e95b366682ee94ef4e9757f52128c6c65b744e"
+            },
+            {
+              "declaration_id": "lean:OAI.EditApproximation.dpCell",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:682:689",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 682,
+              "source_end_line": 689,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "53bfc484e078b68fccc8c8c59324a5a292113505ef29e838b2da2bba497dbe1e"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Distortion.lean:83:85",
+              "source_path": "OAI/Combinatorics/EditDistance/Distortion.lean",
+              "source_start_line": 83,
+              "source_end_line": 85,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "1231775616ed77224ee77d4c39da32765959e3a6e5076f4d5d0d71ffcf116787"
+            }
+          ],
+          "rank": 3
+        },
+        "controlled_evidence": {
+          "query": "edit script",
+          "mode": "evidence",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditDistortion.edit_le_max_length",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:207:209",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 207,
+              "source_end_line": 209,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "dcb0336ddd1b2c3e384bf242b84f5d685d9313df8e5b455e5d34e4dc87131a27"
+            },
+            {
+              "declaration_id": "lean:OAI.EditDistortion.edit",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:10801:10812",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 10801,
+              "source_end_line": 10812,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "1759a82377c09ab98040cfe459e95b366682ee94ef4e9757f52128c6c65b744e"
+            },
+            {
+              "declaration_id": "lean:OAI.EditApproximation.physicalCoarseSeedTable",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:14693:14771",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 14693,
+              "source_end_line": 14771,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "fdf8f8afce5412584d586c1419285344c971d178b034a260dcf8c39788671f41"
+            }
+          ],
+          "rank": 2
+        },
+        "known_id_ceiling": {
+          "query": "lean:OAI.EditDistortion.edit",
+          "mode": "evidence",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditDistortion.edit",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:10801:10812",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 10801,
+              "source_end_line": 10812,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "exact",
+              "text_sha256": "1759a82377c09ab98040cfe459e95b366682ee94ef4e9757f52128c6c65b744e"
+            }
+          ],
+          "rank": 1
+        }
+      }
+    },
+    {
+      "task": "edit-triangle",
+      "source_id": "openai-edit-distance",
+      "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+      "split_projection_sha256": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61",
+      "full_projection_fingerprint": "9ebfcae41b7347a50201c4bdcbcdf0991caf28f83d86e931c3e364f4828b76b7",
+      "gold": [
+        "lean:OAI.EditDistortion.cost_triangle"
+      ],
+      "methods": {
+        "original_evidence": {
+          "query": "Levenshtein triangle inequality",
+          "mode": "evidence",
+          "hits": [],
+          "rank": null
+        },
+        "original_discovery": {
+          "query": "Levenshtein triangle inequality",
+          "mode": "discovery",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditDistortion.cost_triangle",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:152:154",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 152,
+              "source_end_line": 154,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "e3da49b5ec6e97a9568fbf98a656eaa45419b1f45fbe57f43476d32783cfd7ea"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/CutModels.lean:46:55",
+              "source_path": "OAI/Combinatorics/EditDistance/CutModels.lean",
+              "source_start_line": 46,
+              "source_end_line": 55,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "d445d5e52a230cfe3feb89e08d7c7245036754a5a6484d3e919f9319698052e4"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Windows.lean:136:149",
+              "source_path": "OAI/Combinatorics/EditDistance/Windows.lean",
+              "source_start_line": 136,
+              "source_end_line": 149,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "2b6d5d97e453d58822df1f00d591d9fd99aadc2a2c4cd7db9c0bb4d84f37072e"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Windows.lean:100:117",
+              "source_path": "OAI/Combinatorics/EditDistance/Windows.lean",
+              "source_start_line": 100,
+              "source_end_line": 117,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "2b1e0977a524c33023aeac6984087ccf00a1365ed4a7572716f193da0fefe768"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/WindowRecursion.lean:215:237",
+              "source_path": "OAI/Combinatorics/EditDistance/WindowRecursion.lean",
+              "source_start_line": 215,
+              "source_end_line": 237,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "ce7c5ba2b56cc9009998d61e255bd7679fbcef8f7ab01af51ecc034ce4d29253"
+            }
+          ],
+          "rank": 1
+        },
+        "normalized_evidence": {
+          "query": "levenshtein triangle inequality",
+          "mode": "evidence",
+          "hits": [],
+          "rank": null
+        },
+        "normalized_discovery": {
+          "query": "levenshtein triangle inequality",
+          "mode": "discovery",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditDistortion.cost_triangle",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:152:154",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 152,
+              "source_end_line": 154,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "e3da49b5ec6e97a9568fbf98a656eaa45419b1f45fbe57f43476d32783cfd7ea"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/CutModels.lean:46:55",
+              "source_path": "OAI/Combinatorics/EditDistance/CutModels.lean",
+              "source_start_line": 46,
+              "source_end_line": 55,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "d445d5e52a230cfe3feb89e08d7c7245036754a5a6484d3e919f9319698052e4"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Windows.lean:136:149",
+              "source_path": "OAI/Combinatorics/EditDistance/Windows.lean",
+              "source_start_line": 136,
+              "source_end_line": 149,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "2b6d5d97e453d58822df1f00d591d9fd99aadc2a2c4cd7db9c0bb4d84f37072e"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Windows.lean:100:117",
+              "source_path": "OAI/Combinatorics/EditDistance/Windows.lean",
+              "source_start_line": 100,
+              "source_end_line": 117,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "2b1e0977a524c33023aeac6984087ccf00a1365ed4a7572716f193da0fefe768"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/WindowRecursion.lean:215:237",
+              "source_path": "OAI/Combinatorics/EditDistance/WindowRecursion.lean",
+              "source_start_line": 215,
+              "source_end_line": 237,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "ce7c5ba2b56cc9009998d61e255bd7679fbcef8f7ab01af51ecc034ce4d29253"
+            }
+          ],
+          "rank": 1
+        },
+        "natural_reformulation_evidence": {
+          "query": "edit distance triangle",
+          "mode": "evidence",
+          "hits": [],
+          "rank": null
+        },
+        "natural_reformulation_discovery": {
+          "query": "edit distance triangle",
+          "mode": "discovery",
+          "hits": [
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Main.lean:12:22",
+              "source_path": "OAI/Combinatorics/EditDistance/Main.lean",
+              "source_start_line": 12,
+              "source_end_line": 22,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "6b621361b160b6b2887a78e4a33b994020932e65c8b36df166fa634d3337d9bd"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/UpperBound.lean:15:53",
+              "source_path": "OAI/Combinatorics/EditDistance/UpperBound.lean",
+              "source_start_line": 15,
+              "source_end_line": 53,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "d09990c702bab222c651f4a0249e8b91f917367f4fa194af322a6950e40fd246"
+            },
+            {
+              "declaration_id": "lean:OAI.EditDistortion.cost_triangle",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:152:154",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 152,
+              "source_end_line": 154,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "e3da49b5ec6e97a9568fbf98a656eaa45419b1f45fbe57f43476d32783cfd7ea"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/WholeMaps.lean:42:73",
+              "source_path": "OAI/Combinatorics/EditDistance/WholeMaps.lean",
+              "source_start_line": 42,
+              "source_end_line": 73,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "b295f420e22a00e73164fd85037ffc29cf03c21fda283838c2af63631d632389"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/CutModels.lean:46:55",
+              "source_path": "OAI/Combinatorics/EditDistance/CutModels.lean",
+              "source_start_line": 46,
+              "source_end_line": 55,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "d445d5e52a230cfe3feb89e08d7c7245036754a5a6484d3e919f9319698052e4"
+            }
+          ],
+          "rank": 3
+        },
+        "controlled_evidence": {
+          "query": "cost triangle",
+          "mode": "evidence",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditDistortion.cost_triangle",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:152:154",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 152,
+              "source_end_line": 154,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "e3da49b5ec6e97a9568fbf98a656eaa45419b1f45fbe57f43476d32783cfd7ea"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Windows.lean:136:149",
+              "source_path": "OAI/Combinatorics/EditDistance/Windows.lean",
+              "source_start_line": 136,
+              "source_end_line": 149,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "2b6d5d97e453d58822df1f00d591d9fd99aadc2a2c4cd7db9c0bb4d84f37072e"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Windows.lean:100:117",
+              "source_path": "OAI/Combinatorics/EditDistance/Windows.lean",
+              "source_start_line": 100,
+              "source_end_line": 117,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "2b1e0977a524c33023aeac6984087ccf00a1365ed4a7572716f193da0fefe768"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/WindowRecursion.lean:215:237",
+              "source_path": "OAI/Combinatorics/EditDistance/WindowRecursion.lean",
+              "source_start_line": 215,
+              "source_end_line": 237,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "ce7c5ba2b56cc9009998d61e255bd7679fbcef8f7ab01af51ecc034ce4d29253"
+            }
+          ],
+          "rank": 1
+        },
+        "known_id_ceiling": {
+          "query": "lean:OAI.EditDistortion.cost_triangle",
+          "mode": "evidence",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditDistortion.cost_triangle",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:152:154",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 152,
+              "source_end_line": 154,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "exact",
+              "text_sha256": "e3da49b5ec6e97a9568fbf98a656eaa45419b1f45fbe57f43476d32783cfd7ea"
+            }
+          ],
+          "rank": 1
+        }
+      }
+    },
+    {
+      "task": "edit-symmetry",
+      "source_id": "openai-edit-distance",
+      "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+      "split_projection_sha256": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61",
+      "full_projection_fingerprint": "9ebfcae41b7347a50201c4bdcbcdf0991caf28f83d86e931c3e364f4828b76b7",
+      "gold": [
+        "lean:OAI.EditDistortion.cost_symm"
+      ],
+      "methods": {
+        "original_evidence": {
+          "query": "Levenshtein symmetry",
+          "mode": "evidence",
+          "hits": [],
+          "rank": null
+        },
+        "original_discovery": {
+          "query": "Levenshtein symmetry",
+          "mode": "discovery",
+          "hits": [],
+          "rank": null
+        },
+        "normalized_evidence": {
+          "query": "levenshtein symmetry",
+          "mode": "evidence",
+          "hits": [],
+          "rank": null
+        },
+        "normalized_discovery": {
+          "query": "levenshtein symmetry",
+          "mode": "discovery",
+          "hits": [],
+          "rank": null
+        },
+        "natural_reformulation_evidence": {
+          "query": "edit cost symmetry",
+          "mode": "evidence",
+          "hits": [],
+          "rank": null
+        },
+        "natural_reformulation_discovery": {
+          "query": "edit cost symmetry",
+          "mode": "discovery",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditDistortion.indel_le_two_edit",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:191:194",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 191,
+              "source_end_line": 194,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "ac209d5d3c5abedc57b947c2953e86e9a6aa7c398df3779afa959469b6517c9d"
+            },
+            {
+              "declaration_id": "lean:OAI.EditDistortion.edit_le_indel",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:163:172",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 163,
+              "source_end_line": 172,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "8a9d71aca8560fe91bbb95f5d4f83c4acd88de4b4c02b7c776ae1558f9f50f54"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Distortion.lean:83:85",
+              "source_path": "OAI/Combinatorics/EditDistance/Distortion.lean",
+              "source_start_line": 83,
+              "source_end_line": 85,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "1231775616ed77224ee77d4c39da32765959e3a6e5076f4d5d0d71ffcf116787"
+            },
+            {
+              "declaration_id": "lean:OAI.EditDistortion.edit_le_max_length",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:207:209",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 207,
+              "source_end_line": 209,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "dcb0336ddd1b2c3e384bf242b84f5d685d9313df8e5b455e5d34e4dc87131a27"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Distortion.lean:86:92",
+              "source_path": "OAI/Combinatorics/EditDistance/Distortion.lean",
+              "source_start_line": 86,
+              "source_end_line": 92,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "598ae56b8e1c1339a3bede5a44526db615fcb93bbb65fe7dca02ec84353eaaa9"
+            }
+          ],
+          "rank": null
+        },
+        "controlled_evidence": {
+          "query": "cost symm",
+          "mode": "evidence",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditDistortion.cost_symm",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:147:151",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 147,
+              "source_end_line": 151,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "7540bbc2651db5ecb079695025dd0bacfa7a86a4a6030ed250d220d66040b6a9"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Families.lean:32:34",
+              "source_path": "OAI/Combinatorics/EditDistance/Families.lean",
+              "source_start_line": 32,
+              "source_end_line": 34,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "f07742836319fb7ca9c85d3c0b6487aa904b2920b0a5cbce1b0d762bf850ff75"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Windows.lean:136:149",
+              "source_path": "OAI/Combinatorics/EditDistance/Windows.lean",
+              "source_start_line": 136,
+              "source_end_line": 149,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "2b6d5d97e453d58822df1f00d591d9fd99aadc2a2c4cd7db9c0bb4d84f37072e"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/BinaryEmbedding.lean:32:48",
+              "source_path": "OAI/Combinatorics/EditDistance/BinaryEmbedding.lean",
+              "source_start_line": 32,
+              "source_end_line": 48,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "0e47c4f1d402d7f5e167afd70639a9507b31a1c80b589fc706dc2c38a98e9834"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/UpperBase.lean:58:70",
+              "source_path": "OAI/Combinatorics/EditDistance/UpperBase.lean",
+              "source_start_line": 58,
+              "source_end_line": 70,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "520153164e6ce7c0188ff1935491a6f188851881c9e0b2934ab3d4cbc29ec9e1"
+            }
+          ],
+          "rank": 1
+        },
+        "known_id_ceiling": {
+          "query": "lean:OAI.EditDistortion.cost_symm",
+          "mode": "evidence",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditDistortion.cost_symm",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:147:151",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 147,
+              "source_end_line": 151,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "exact",
+              "text_sha256": "7540bbc2651db5ecb079695025dd0bacfa7a86a4a6030ed250d220d66040b6a9"
+            }
+          ],
+          "rank": 1
+        }
+      }
+    },
+    {
+      "task": "edit-zero",
+      "source_id": "openai-edit-distance",
+      "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+      "split_projection_sha256": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61",
+      "full_projection_fingerprint": "9ebfcae41b7347a50201c4bdcbcdf0991caf28f83d86e931c3e364f4828b76b7",
+      "gold": [
+        "lean:OAI.EditDistortion.cost_eq_zero_iff"
+      ],
+      "methods": {
+        "original_evidence": {
+          "query": "editDistance zero iff equal",
+          "mode": "evidence",
+          "hits": [],
+          "rank": null
+        },
+        "original_discovery": {
+          "query": "editDistance zero iff equal",
+          "mode": "discovery",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditApproximation.BinaryFraction.coordinateVectorWithWork",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:7472:7568",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 7472,
+              "source_end_line": 7568,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "77ab5379a1397ff1c224907ac2695c40fee9bd1a513a3d1d7f8d3fd8d99ed2a8"
+            },
+            {
+              "declaration_id": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:138:146",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 138,
+              "source_end_line": 146,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "e451a5af94f9f62f40ea85c7da1ecea65639c3dc821ca50de341fe309a88857d"
+            },
+            {
+              "declaration_id": "lean:OAI.EditApproximation.queryEraseLoopAllocation",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:472:479",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 472,
+              "source_end_line": 479,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "fb33aa4d71b9cd3419d5736c1e1245a51db26fe73af2370e1abe20046e35f4ed"
+            },
+            {
+              "declaration_id": "lean:OAI.EditApproximation.queryOrderedInputsAllocation",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:698:702",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 698,
+              "source_end_line": 702,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "de1a008f1912f11f63768aed0f26cdb1303ba7ffb60dfb51c869eb613908aacb"
+            },
+            {
+              "declaration_id": "lean:OAI.EditApproximation.memberByWithWork",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:170:176",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 170,
+              "source_end_line": 176,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "ad45f3b1c017ea1ced10884d8d01be5e4902d29d0e4024c7bd4e96503050fb6c"
+            }
+          ],
+          "rank": 2
+        },
+        "normalized_evidence": {
+          "query": "edit distance zero iff equal",
+          "mode": "evidence",
+          "hits": [],
+          "rank": null
+        },
+        "normalized_discovery": {
+          "query": "edit distance zero iff equal",
+          "mode": "discovery",
+          "hits": [
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Distortion.lean:86:92",
+              "source_path": "OAI/Combinatorics/EditDistance/Distortion.lean",
+              "source_start_line": 86,
+              "source_end_line": 92,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "598ae56b8e1c1339a3bede5a44526db615fcb93bbb65fe7dca02ec84353eaaa9"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/UpperBound.lean:15:53",
+              "source_path": "OAI/Combinatorics/EditDistance/UpperBound.lean",
+              "source_start_line": 15,
+              "source_end_line": 53,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "d09990c702bab222c651f4a0249e8b91f917367f4fa194af322a6950e40fd246"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/WholeMaps.lean:13:41",
+              "source_path": "OAI/Combinatorics/EditDistance/WholeMaps.lean",
+              "source_start_line": 13,
+              "source_end_line": 41,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "9b2a66ac1a4d90ec8a6550759d5974e8044a41fa8f9e5dacf47fb6c41e82fac2"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/AlphabetLower.lean:32:65",
+              "source_path": "OAI/Combinatorics/EditDistance/AlphabetLower.lean",
+              "source_start_line": 32,
+              "source_end_line": 65,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "95211f4c01d8cec2fa488c97b61ca2edc215918a96a7665a0addc41b38eac747"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Main.lean:12:22",
+              "source_path": "OAI/Combinatorics/EditDistance/Main.lean",
+              "source_start_line": 12,
+              "source_end_line": 22,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "6b621361b160b6b2887a78e4a33b994020932e65c8b36df166fa634d3337d9bd"
+            }
+          ],
+          "rank": null
+        },
+        "natural_reformulation_evidence": {
+          "query": "edit cost zero equality",
+          "mode": "evidence",
+          "hits": [],
+          "rank": null
+        },
+        "natural_reformulation_discovery": {
+          "query": "edit cost zero equality",
+          "mode": "discovery",
+          "hits": [
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Distortion.lean:86:92",
+              "source_path": "OAI/Combinatorics/EditDistance/Distortion.lean",
+              "source_start_line": 86,
+              "source_end_line": 92,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "598ae56b8e1c1339a3bede5a44526db615fcb93bbb65fe7dca02ec84353eaaa9"
+            },
+            {
+              "declaration_id": "lean:OAI.EditDistortion.indel_le_two_edit",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:191:194",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 191,
+              "source_end_line": 194,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "ac209d5d3c5abedc57b947c2953e86e9a6aa7c398df3779afa959469b6517c9d"
+            },
+            {
+              "declaration_id": "lean:OAI.EditDistortion.edit_le_indel",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:163:172",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 163,
+              "source_end_line": 172,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "8a9d71aca8560fe91bbb95f5d4f83c4acd88de4b4c02b7c776ae1558f9f50f54"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Distortion.lean:83:85",
+              "source_path": "OAI/Combinatorics/EditDistance/Distortion.lean",
+              "source_start_line": 83,
+              "source_end_line": 85,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "1231775616ed77224ee77d4c39da32765959e3a6e5076f4d5d0d71ffcf116787"
+            },
+            {
+              "declaration_id": "lean:OAI.EditDistortion.edit_le_max_length",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:207:209",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 207,
+              "source_end_line": 209,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "dcb0336ddd1b2c3e384bf242b84f5d685d9313df8e5b455e5d34e4dc87131a27"
+            }
+          ],
+          "rank": null
+        },
+        "controlled_evidence": {
+          "query": "cost eq zero iff",
+          "mode": "evidence",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:138:146",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 138,
+              "source_end_line": 146,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "e451a5af94f9f62f40ea85c7da1ecea65639c3dc821ca50de341fe309a88857d"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Distortion.lean:86:92",
+              "source_path": "OAI/Combinatorics/EditDistance/Distortion.lean",
+              "source_start_line": 86,
+              "source_end_line": 92,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "598ae56b8e1c1339a3bede5a44526db615fcb93bbb65fe7dca02ec84353eaaa9"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/RowConstruction.lean:48:63",
+              "source_path": "OAI/Combinatorics/EditDistance/RowConstruction.lean",
+              "source_start_line": 48,
+              "source_end_line": 63,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "2283e7085168efe8d854f9762a42db06058eab0b3f6186670be8a5a043703526"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/WholeMaps.lean:13:41",
+              "source_path": "OAI/Combinatorics/EditDistance/WholeMaps.lean",
+              "source_start_line": 13,
+              "source_end_line": 41,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "9b2a66ac1a4d90ec8a6550759d5974e8044a41fa8f9e5dacf47fb6c41e82fac2"
+            },
+            {
+              "declaration_id": "lean:OAI.EditApproximation.physicalCoarseSeedTable",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:14693:14771",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 14693,
+              "source_end_line": 14771,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "fdf8f8afce5412584d586c1419285344c971d178b034a260dcf8c39788671f41"
+            }
+          ],
+          "rank": 1
+        },
+        "known_id_ceiling": {
+          "query": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+          "mode": "evidence",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:138:146",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 138,
+              "source_end_line": 146,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "exact",
+              "text_sha256": "e451a5af94f9f62f40ea85c7da1ecea65639c3dc821ca50de341fe309a88857d"
+            }
+          ],
+          "rank": 1
+        }
+      }
+    },
+    {
+      "task": "edit-bound",
+      "source_id": "openai-edit-distance",
+      "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+      "split_projection_sha256": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61",
+      "full_projection_fingerprint": "9ebfcae41b7347a50201c4bdcbcdf0991caf28f83d86e931c3e364f4828b76b7",
+      "gold": [
+        "lean:OAI.EditDistortion.cost_length_bounds"
+      ],
+      "methods": {
+        "original_evidence": {
+          "query": "Levenshtein length difference",
+          "mode": "evidence",
+          "hits": [],
+          "rank": null
+        },
+        "original_discovery": {
+          "query": "Levenshtein length difference",
+          "mode": "discovery",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditApproximation.BinaryFraction.distanceWithWork",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:2304:2307",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 2304,
+              "source_end_line": 2307,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "4c24f68b0d857be809ce795149c7c0d87becf18d8ee7d3712b3873f68531ff55"
+            },
+            {
+              "declaration_id": "lean:OAI.EditApproximation.SignedBinary.addWithWork",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:1913:1927",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 1913,
+              "source_end_line": 1927,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "ecb7f6664792044cd4f61a1b1ed12bc73efbff1e9007d1475a459dce068bae0f"
+            },
+            {
+              "declaration_id": "lean:OAI.EditApproximation.translatedEndpointWithWork",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:1260:1264",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 1260,
+              "source_end_line": 1264,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "12b8cee24023b3e797f1825510227c43b45c1825ff09c8ab8b54f46396a0010a"
+            },
+            {
+              "declaration_id": "lean:OAI.EditApproximation.BinaryFraction.coefficientWithWork",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:2826:2830",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 2826,
+              "source_end_line": 2830,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "7dcacad70f5eec9a98b25864b39e62f7cbc9b10fb44dfa26c86a6056c05bd4d6"
+            },
+            {
+              "declaration_id": "lean:OAI.EditApproximation.BinaryFraction.decrementReadWithWork",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:2344:2351",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 2344,
+              "source_end_line": 2351,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "f1cb301e4feafe42253adf621310e3116b428ffdfe3a8358090721467676f749"
+            }
+          ],
+          "rank": null
+        },
+        "normalized_evidence": {
+          "query": "levenshtein length difference",
+          "mode": "evidence",
+          "hits": [],
+          "rank": null
+        },
+        "normalized_discovery": {
+          "query": "levenshtein length difference",
+          "mode": "discovery",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditApproximation.BinaryFraction.distanceWithWork",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:2304:2307",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 2304,
+              "source_end_line": 2307,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "4c24f68b0d857be809ce795149c7c0d87becf18d8ee7d3712b3873f68531ff55"
+            },
+            {
+              "declaration_id": "lean:OAI.EditApproximation.SignedBinary.addWithWork",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:1913:1927",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 1913,
+              "source_end_line": 1927,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "ecb7f6664792044cd4f61a1b1ed12bc73efbff1e9007d1475a459dce068bae0f"
+            },
+            {
+              "declaration_id": "lean:OAI.EditApproximation.translatedEndpointWithWork",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:1260:1264",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 1260,
+              "source_end_line": 1264,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "12b8cee24023b3e797f1825510227c43b45c1825ff09c8ab8b54f46396a0010a"
+            },
+            {
+              "declaration_id": "lean:OAI.EditApproximation.BinaryFraction.coefficientWithWork",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:2826:2830",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 2826,
+              "source_end_line": 2830,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "7dcacad70f5eec9a98b25864b39e62f7cbc9b10fb44dfa26c86a6056c05bd4d6"
+            },
+            {
+              "declaration_id": "lean:OAI.EditApproximation.BinaryFraction.decrementReadWithWork",
+              "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:2344:2351",
+              "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+              "source_start_line": 2344,
+              "source_end_line": 2351,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "f1cb301e4feafe42253adf621310e3116b428ffdfe3a8358090721467676f749"
+            }
+          ],
+          "rank": null
+        },
+        "natural_reformulation_evidence": {
+          "query": "edit cost length bounds",
+          "mode": "evidence",
+          "hits": [
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/AlphabetLower.lean:32:65",
+              "source_path": "OAI/Combinatorics/EditDistance/AlphabetLower.lean",
+              "source_start_line": 32,
+              "source_end_line": 65,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "95211f4c01d8cec2fa488c97b61ca2edc215918a96a7665a0addc41b38eac747"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/UpperBound.lean:15:53",
+              "source_path": "OAI/Combinatorics/EditDistance/UpperBound.lean",
+              "source_start_line": 15,
+              "source_end_line": 53,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "d09990c702bab222c651f4a0249e8b91f917367f4fa194af322a6950e40fd246"
+            }
+          ],
+          "rank": null
+        },
+        "natural_reformulation_discovery": {
+          "query": "edit cost length bounds",
+          "mode": "discovery",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditDistortion.cost_length_bounds",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:159:162",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 159,
+              "source_end_line": 162,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "3dfaeaa218e3418738ff1937b057f026485c118ee188946629e076c93bfdebf3"
+            },
+            {
+              "declaration_id": "lean:OAI.EditDistortion.edit_le_max_length",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:207:209",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 207,
+              "source_end_line": 209,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "dcb0336ddd1b2c3e384bf242b84f5d685d9313df8e5b455e5d34e4dc87131a27"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/AlphabetLower.lean:32:65",
+              "source_path": "OAI/Combinatorics/EditDistance/AlphabetLower.lean",
+              "source_start_line": 32,
+              "source_end_line": 65,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "95211f4c01d8cec2fa488c97b61ca2edc215918a96a7665a0addc41b38eac747"
+            },
+            {
+              "declaration_id": "lean:OAI.EditDistortion.indel_le_two_edit",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:191:194",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 191,
+              "source_end_line": 194,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "ac209d5d3c5abedc57b947c2953e86e9a6aa7c398df3779afa959469b6517c9d"
+            },
+            {
+              "declaration_id": "lean:OAI.EditDistortion.edit_le_indel",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:163:172",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 163,
+              "source_end_line": 172,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "any_terms",
+              "text_sha256": "8a9d71aca8560fe91bbb95f5d4f83c4acd88de4b4c02b7c776ae1558f9f50f54"
+            }
+          ],
+          "rank": 1
+        },
+        "controlled_evidence": {
+          "query": "cost length bounds",
+          "mode": "evidence",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditDistortion.cost_length_bounds",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:159:162",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 159,
+              "source_end_line": 162,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "3dfaeaa218e3418738ff1937b057f026485c118ee188946629e076c93bfdebf3"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/BinaryEmbedding.lean:60:83",
+              "source_path": "OAI/Combinatorics/EditDistance/BinaryEmbedding.lean",
+              "source_start_line": 60,
+              "source_end_line": 83,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "e81b0bd0082c92481adc019d88c29d1ac8a82f4b3c0887c1bf854d250181a262"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/AlphabetLower.lean:32:65",
+              "source_path": "OAI/Combinatorics/EditDistance/AlphabetLower.lean",
+              "source_start_line": 32,
+              "source_end_line": 65,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "95211f4c01d8cec2fa488c97b61ca2edc215918a96a7665a0addc41b38eac747"
+            },
+            {
+              "declaration_id": null,
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/UpperBound.lean:15:53",
+              "source_path": "OAI/Combinatorics/EditDistance/UpperBound.lean",
+              "source_start_line": 15,
+              "source_end_line": 53,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "all_terms",
+              "text_sha256": "d09990c702bab222c651f4a0249e8b91f917367f4fa194af322a6950e40fd246"
+            }
+          ],
+          "rank": 1
+        },
+        "known_id_ceiling": {
+          "query": "lean:OAI.EditDistortion.cost_length_bounds",
+          "mode": "evidence",
+          "hits": [
+            {
+              "declaration_id": "lean:OAI.EditDistortion.cost_length_bounds",
+              "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:159:162",
+              "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+              "source_start_line": 159,
+              "source_end_line": 162,
+              "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+              "match_mode": "exact",
+              "text_sha256": "3dfaeaa218e3418738ff1937b057f026485c118ee188946629e076c93bfdebf3"
+            }
+          ],
+          "rank": 1
+        }
+      }
+    }
+  ],
+  "unjudged_not_scored": [
+    "lfp",
+    "reaching",
+    "dominance",
+    "rotation"
+  ],
+  "totals": {
+    "controlled_evidence": {
+      "hit_at_5": 5,
+      "judged_tasks": 5,
+      "mrr_at_5": 0.9
+    },
+    "known_id_ceiling": {
+      "hit_at_5": 5,
+      "judged_tasks": 5,
+      "mrr_at_5": 1.0
+    },
+    "natural_reformulation_discovery": {
+      "hit_at_5": 3,
+      "judged_tasks": 5,
+      "mrr_at_5": 0.333333
+    },
+    "natural_reformulation_evidence": {
+      "hit_at_5": 0,
+      "judged_tasks": 5,
+      "mrr_at_5": 0.0
+    },
+    "normalized_discovery": {
+      "hit_at_5": 1,
+      "judged_tasks": 5,
+      "mrr_at_5": 0.2
+    },
+    "normalized_evidence": {
+      "hit_at_5": 0,
+      "judged_tasks": 5,
+      "mrr_at_5": 0.0
+    },
+    "original_discovery": {
+      "hit_at_5": 2,
+      "judged_tasks": 5,
+      "mrr_at_5": 0.3
+    },
+    "original_evidence": {
+      "hit_at_5": 0,
+      "judged_tasks": 5,
+      "mrr_at_5": 0.0
+    }
+  }
+}
