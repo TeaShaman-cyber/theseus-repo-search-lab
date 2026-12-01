@@ -7,8 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "research/task-relevance"), str(ROOT / "research/module-discovery")]
 try:
-    from task_relevance import formal_query, witness_rank
     from live_replay import context_receipt, validate_search
+    from task_relevance import formal_query, witness_rank
 finally:
     del sys.path[:2]
 
