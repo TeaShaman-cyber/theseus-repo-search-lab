@@ -33,6 +33,7 @@ class QueryStartupTests(unittest.TestCase):
                 self.assertIn(op["name"], result["components"][backend]["operations"])
         self.assertIn("reach-all", result["components"]["kusto"]["check"])
         self.assertIn("graph-search", result["components"]["kusto"]["operations"])
+        self.assertEqual(result["discovery"], "repo-search query discover QUERY")
         self.assertIn("dev/check", result["qa"])
         turso.assert_not_called()
         kusto.assert_not_called()

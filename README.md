@@ -55,6 +55,16 @@ defines the underlying retrieval architecture. The root [AGENTS.md](AGENTS.md)
 carries this permanent scope into agent work; Issues and PRs document delivery
 and historical decisions, not the enduring product definition.
 
+## Start a mathematical search
+
+`repo-search query discover 'permutation' --source clrs-lean` combines the existing
+bounded graph-search and up to two exact declaration contexts in one explicit
+read-only call. Inspect the nested graph/lexical statuses, individual context
+statuses, omitted exact roots and unbound hit count. Use `--context-limit 1` for
+a smaller context budget, `--mode evidence` for strict lexical evidence. This
+does not rank mathematical relevance or prove a theorem. Direct graph-search,
+context and exact-target operations remain available.
+
 ## QA cadence
 
 The canonical local gate is `./tools/dev/check`; run it for every implementation commit.

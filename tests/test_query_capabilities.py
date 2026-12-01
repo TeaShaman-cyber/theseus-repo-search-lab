@@ -27,10 +27,11 @@ class QueryCapabilitiesTests(unittest.TestCase):
         turso.assert_not_called()
         kusto.assert_not_called()
         operations = {op["name"]: op for op in result["operations"]}
-        self.assertEqual(set(operations), {"startup", "capabilities", "corpora", "search", "graph-search", "reach", "reach-all", "deps", "rdeps", "path", "context", "path-context", "overlap", "rank-branches", "evidence-packet", "select-evidence"})
-        self.assertEqual(result["research_routes"]["discover_structure"], ["graph-search", "context"])
+        self.assertEqual(set(operations), {"startup", "capabilities", "corpora", "search", "graph-search", "discover", "reach", "reach-all", "deps", "rdeps", "path", "context", "path-context", "overlap", "rank-branches", "evidence-packet", "select-evidence"})
+        self.assertEqual(result["research_routes"]["discover_structure"], ["discover"])
         self.assertEqual(result["research_routes"]["compare_known_declarations"], ["reach-all", "context"])
         self.assertEqual(operations["graph-search"]["backends"], ["turso", "kusto"])
+        self.assertEqual(operations["discover"]["backends"], ["turso", "kusto", "local-duckdb"])
         self.assertEqual(operations["context"]["backends"], ["turso", "local-duckdb"])
         self.assertIn("storage", result["motherduck_role"])
 

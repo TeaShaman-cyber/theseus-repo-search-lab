@@ -10,6 +10,7 @@ _OPERATIONS = (
     ("corpora", "List accepted corpus identities (not live availability)", (), "query corpora"),
     ("search", "Find declarations or source text without graph expansion", ("turso",), "query search 'spectral measure' --limit 5"),
     ("graph-search", "Discover mathematical structure: search and expand dependency neighborhoods", ("turso", "kusto"), "query graph-search 'spectral measure' --limit 5 --depth 2"),
+    ("discover", "Combine bounded structural discovery and up to two exact source contexts", ("turso", "kusto", "local-duckdb"), "query discover 'spectral measure' --context-limit 2"),
     ("reach", "Explore reachable declarations from a known root in one corpus", ("kusto",), "query reach zeta23 Zeta23.XiPrime.coeffMoments_atV --depth 3"),
     ("reach-all", "Compare known declarations across independent corpus graphs", ("kusto",), "query reach-all Zeta23.XiPrime.coeffMoments_atV --depth 2"),
     ("deps", "Typed dependency edges of a known declaration", ("turso", "local-duckdb"), "query deps zeta23 Zeta23.XiPrime.coeffMoments_atV"),
@@ -24,7 +25,7 @@ _OPERATIONS = (
 )
 
 QUERY_DESCRIPTION = (
-    "Read-only mathematical research. Start with graph-search for structural discovery; "
+    "Read-only mathematical research. Start with discover for structural discovery and bounded source context; "
     "use reach/reach-all for known roots and context for source evidence. "
     "Use search alone for text retrieval. Run startup for the compact map, capabilities for details."
 )
@@ -46,7 +47,7 @@ def query_capabilities() -> dict[str, object]:
             for name, description, backends, example in _OPERATIONS
         ],
         "research_routes": {
-            "discover_structure": ["graph-search", "context"],
+            "discover_structure": ["discover"],
             "compare_known_declarations": ["reach-all", "context"],
             "inspect_typed_dependencies": ["deps", "rdeps", "path", "context"],
             "find_path_and_target_source": ["path-context"],
@@ -58,6 +59,7 @@ def query_capabilities() -> dict[str, object]:
         },
         "routing": {
             "graph-search": "Turso lexical Top-K followed by native Kusto reachability, at most 10 seeds, depth 1..3, graph-limit 1..50 per seed. Optional --grouped factors exact lexical text before global Top-K; graph expansion is representative-only. Group occurrences inherit hits[i] except text, remove omit keys, then apply overrides.",
+            "discover": "Fixed graph-search limit 5, depth 2, graph-limit 30; up to 2 distinct exact contexts in hit order, each depth 1, max-edges 30, 1000 estimated source tokens. Preserves omitted roots, unbound hits and independent statuses.",
             "reach": "Native Kusto reachability, depth 1..3, limit 1..500.",
             "reach-all": "Independent native Kusto reachability per corpus, depth 1..3, limit 1..500 per corpus.",
             "typed_graph": "Turso for full entries; Turso source metadata/text plus local DuckDB graph for selected split entries.",
@@ -120,5 +122,6 @@ def query_startup(catalog: AcceptedCatalog | None) -> dict[str, object]:
         },
         "qa": "./tools/dev/check; exact-head CI/review; relevant live query and recovery checks",
         "boundary": "Search-only; no proof certification or silent fallback. Report unchecked components explicitly.",
+        "discovery": "repo-search query discover QUERY",
         "details": "repo-search query capabilities",
     }
