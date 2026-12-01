@@ -2,10 +2,12 @@ import contextlib
 import io
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from theseus_repo_search import cli
@@ -70,6 +72,20 @@ class QueryCapabilitiesTests(unittest.TestCase):
             self.assertEqual(argv[0], "repo-search")
             parsed = cli.build_parser().parse_args(argv[1:])
             self.assertEqual(parsed.operation, op["name"])
+
+    def test_readme_query_examples_cover_advertised_operations(self):
+        readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+        parser = cli.build_parser()
+        examples = set()
+        for block in re.findall(r"^```sh\n(.*?)^```$", readme, re.MULTILINE | re.DOTALL):
+            for line in block.splitlines():
+                if not line.startswith(("./tools/repo-search query ", "repo-search query ")):
+                    continue
+                args = shlex.split(line)
+                parsed = parser.parse_args(args[1:])
+                examples.add(parsed.operation)
+        advertised = {op["name"] for op in cli.query_capabilities()["operations"]}
+        self.assertEqual(examples, advertised)
 
     def test_offline_json_wire_format(self):
         env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": "src"}

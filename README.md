@@ -57,13 +57,20 @@ and historical decisions, not the enduring product definition.
 
 ## Start a mathematical search
 
-`repo-search query discover 'permutation' --source clrs-lean` combines the existing
-bounded graph-search and up to two exact declaration contexts in one explicit
-read-only call. Inspect the nested graph/lexical statuses, individual context
-statuses, omitted exact roots and unbound hit count. Use `--context-limit 1` for
-a smaller context budget, `--mode evidence` for strict lexical evidence. This
-does not rank mathematical relevance or prove a theorem. Direct graph-search,
-context and exact-target operations remain available.
+On the governed exe.dev workbench with the installed profile, use:
+
+```sh
+repo-search query startup
+repo-search query discover 'permutation' --source clrs-lean
+```
+
+From a repository checkout, use `./tools/repo-search` instead of
+`repo-search`; see [connection setup and the complete command guide](#unified-agent-query-cli-read-only).
+Startup is offline orientation, not a live health check. Discovery combines
+lexical search, bounded graph expansion and up to two exact source contexts.
+Inspect the returned statuses and omissions before drawing conclusions. For
+other tasks, use `query capabilities` and `query --help` rather than memorizing
+backend names. No Lean installation is needed for queries.
 
 ## QA cadence
 
@@ -86,7 +93,7 @@ prioritize debt; scores do not gate acceptance.
 
 Hosted acceptance is phase-specific rather than one mandatory producer+consumer run for every change.
 
-- **Producer-affecting changes** — source revision/descriptor, extractor/toolchain pins, normalization contract, or another producer-fingerprint input require the heavy `lean-source-producer-smoke.yml` path. The exact producer artifact is accepted on a hosted runner and may then be promoted to an immutable accepted-artifact release.
+- **Producer-affecting changes** — source revision/descriptor, extractor/toolchain pins, normalization contract, or another producer-fingerprint input require the applicable hosted producer path (generic smoke or qualified bounded producer; see the runbook). The exact producer artifact is accepted on a hosted runner and may then be promoted to an immutable accepted-artifact release.
 - **Consumer-only changes** — retrieval, projection, replay, context, receipt, or research-smoke changes may reuse an unchanged accepted producer artifact from an immutable release. The exact current consumer head must still verify the release/tag/assets and producer fingerprint, build a fresh disposable projection, and rerun the relevant consumer checks.
 
 Any later head change invalidates a hosted claim about that head. Producer reuse is allowed only while the complete producer fingerprint still matches; drift returns `REBUILD_REQUIRED`. Missing, corrupt, or unverifiable release evidence fails closed.
@@ -102,9 +109,9 @@ Runtime roles are explicit:
 - **GitHub Actions** — default reproducible hosted acceptance surface, using either the heavy producer path or the release-backed consumer-only path according to the changed phase.
 - **GitHub Immutable Releases** — durable store for already accepted producer artifacts and their canonical acceptance metadata; never a substitute for fresh consumer verification.
 - **Codespaces** — on-demand interactive/differential debugging when an independent runtime comparison is useful.
-- **MarcoPolo** — orchestration, Git/GitHub operations, MCP access, and bounded checks; do not retry heavy artifact replay there merely to close acceptance after a runtime-specific `137`.
+- **exe.dev / MarcoPolo** — governed orchestration and bounded checks, subject to the project runtime rules. Heavy producer builds belong on hosted runners, not these workbenches.
 
-Consumer execution must remain source-free: no upstream checkout, Elan/Lake setup, Lean build, or `--source-root`. A legitimate need for source-owned computation belongs in producer acceptance or forces `REBUILD_REQUIRED`; it must not be hidden inside a release-backed consumer fallback.
+Ordinary self-contained release consumption needs no upstream checkout, Elan/Lake setup, Lean build, or caller-supplied `--source-root`. A [source-referenced release](docs/producer-efficiency.md#source-referenced-git-release-packages) may recover the exact pinned Git source to reconstruct its omitted member, with hash verification, but never builds Lean. A need for source-owned computation belongs in producer acceptance or forces `REBUILD_REQUIRED`.
 
 ### Accepted-artifact release pilot
 
@@ -142,14 +149,14 @@ rebuild merely because these optimizations were discovered.
 
 ## Lexical search modes
 
-`repo-search search` defaults to `--mode discovery`: multi-term lexical search may use broad OR matching and reports such hits as `CANDIDATE`. Use `--mode evidence` when all query terms must match the same source chunk; qualifying hits report `FOUND`. Exact declaration lookup remains `FOUND` in either mode.
+`repo-search query search` defaults to `--mode discovery`: multi-term lexical search may use broad OR matching and reports such hits as `CANDIDATE`. Use `--mode evidence` when all query terms must match the same source chunk; qualifying hits report `FOUND`. Exact declaration lookup remains `FOUND` in either mode.
 
 ### Recoverable multi-corpus search
 
 The repository-owned accepted-corpus catalog can be queried through one recoverable runtime entrypoint:
 
 ```text
-python3 -m theseus_repo_search multicorpus-search \
+./tools/repo-search multicorpus-search \
   --catalog producer/accepted-corpora.json \
   --cache-dir <path> \
   --query <text> \
@@ -181,7 +188,7 @@ PostgreSQL.
 Sync the full accepted catalog with one command:
 
 ```text
-python3 -m theseus_repo_search sync-turso-catalog \
+./tools/repo-search sync-turso-catalog \
   --catalog producer/accepted-corpora.json \
   --cache-dir <path> \
   --organization <turso-organization> \
@@ -190,7 +197,10 @@ python3 -m theseus_repo_search sync-turso-catalog \
   [--platform-token-env <environment-variable>]
 ```
 
-The command reuses the normal accepted-release verification and local projection
+This is an operator-only materialization command, not a prerequisite for
+queries over an already selected catalog. For selected split entries it
+materializes only the pinned search projection (see the [split contract](docs/split-projection.md)).
+For full entries, the command reuses the normal accepted-release verification and local projection
 cache, creates missing Turso databases with `seed.type=database_upload`, uploads
 the exact prepared SQLite file, verifies artifact identity, table/FTS counts,
 SQLite integrity and page geometry, then enables delete protection. Existing
@@ -200,7 +210,8 @@ old immutable query copy rather than overwriting it. An identity or projection
 mismatch fails closed. The JSON envelope reports every accepted corpus and explicit failures, so
 a partial sync is `DEGRADED`, never silently complete.
 
-`materialize-turso` provides the same path for one `--source-id`. Direct Turso API
+`materialize-turso` provides the single-corpus path for full entries only;
+selected split entries require the explicit split materializer. Direct Turso API
 use supplies a platform token through an environment variable, never a command
 argument. A credential-injecting provider proxy may instead be selected with
 `--platform-base-url` and no local platform token. Turso is a derived query copy:
@@ -216,7 +227,7 @@ The same accepted catalog and retrieval logic can query the existing Turso
 projections without downloading or rebuilding local SQLite files:
 
 ```text
-python3 -m theseus_repo_search turso-search \
+./tools/repo-search turso-search \
   --catalog producer/accepted-corpora.json \
   --organization <turso-organization> \
   --platform-base-url <governed-platform-proxy> \
@@ -335,24 +346,47 @@ artifacts are not part of this tracked-JSON lint scope.
 
 ## Unified agent query CLI (read-only)
 
-Start with `./tools/repo-search query startup` for a compact offline architecture,
-catalog and verification map. It reads only the local catalog and never checks
-provider health; `NOT_CHECKED` means exactly that. Use `query capabilities` or
-`query --help` for detailed routes. The map is independent of live credentials. For **mathematical structure discovery**, start with
-`graph-search`, then inspect exact declarations with `context`. For known
-roots, use `reach` / `reach-all` to explore or compare reachable neighborhoods.
-Use `search` alone when only text is needed. Typed edges and bounded paths use
-`deps`, `rdeps`, and `path`. The caller chooses research intent, not a database.
+Use the installed `repo-search` launcher on the governed workbench, or
+`./tools/repo-search` from a checkout. Start with `query startup` for the
+offline architecture and catalog map; `query capabilities` lists all supported
+operations, examples and provider routes, and `query OP --help` gives exact
+arguments. These commands do not verify provider availability.
 
-From a checked-out repository, set the authorized connection profile once:
+Choose the operation by research intent:
+
+| Intent | Operation |
+| --- | --- |
+| Orientation, catalog identity, accepted source IDs | `startup`, `capabilities`, `corpora` |
+| Structural discovery plus source context | `discover` |
+| Text or declaration lookup only | `search` |
+| Graph discovery without source context; customize expansion or group hits | `graph-search` |
+| Explore a known declaration in one or all corpora | `reach`, `reach-all` |
+| Typed dependencies, uses, path, source context | `deps`, `rdeps`, `path`, `context` |
+| Bounded path and exact target source together | `path-context` |
+| Rank known candidate branches toward a known target | `rank-branches` |
+| Reversible graph paths plus target source | `evidence-packet` |
+| Select whole paths under an explicit objective and byte budget | `select-evidence` |
+| Find cross-corpus short-name overlap | `overlap` |
+
+Do not choose exact-target operations before obtaining the necessary corpus
+and declaration IDs. They are not automatic follow-ups for every search.
+
+The installed workbench launcher supplies its authorized profile. For a separate
+checkout, configure the authorized connection profile once:
 
 ```sh
 export REPO_SEARCH_TURSO_ORGANIZATION='<your organization>'
 export REPO_SEARCH_TURSO_PLATFORM_URL=https://turso.int.exe.xyz
+export REPO_SEARCH_KUSTO_CLUSTER='https://<cluster>.<region>.kusto.windows.net'
+export REPO_SEARCH_KUSTO_DATABASE='<database>'
 ```
 
-The proxy example is specific to an authorized exe.dev workbench with the
-Turso integration attached. The launcher defaults to the checked-out accepted
+Kusto configuration is needed for `discover`, `graph-search` and
+`reach/reach-all`; authentication uses the governed az-owner wrapper. Split
+graph contexts also require native DuckDB (set `REPO_SEARCH_DUCKDB` or
+`query --duckdb PATH` if needed). The read-only query path does not need
+MotherDuck credentials. The proxy example is specific to an authorized
+exe.dev workbench with the Turso integration attached. The launcher defaults to the checked-out accepted
 catalog; override with `REPO_SEARCH_CATALOG`. Other environments can configure
 the official API URL and `REPO_SEARCH_TURSO_TOKEN_ENV` (the **name** of an
 environment variable containing a platform token). Do not paste tokens into
@@ -363,6 +397,7 @@ credential boundary for untrusted remote clients.
 ./tools/repo-search query startup
 ./tools/repo-search query capabilities
 ./tools/repo-search query corpora
+./tools/repo-search query discover 'permutation' --source clrs-lean
 ./tools/repo-search query graph-search 'spectral measure' --limit 5 --depth 2
 ./tools/repo-search query search 'spectral measure' --limit 5
 ./tools/repo-search query search 'coeffMoments_atV' --source zeta23
@@ -379,6 +414,11 @@ zero hits. `--source` restricts search to one accepted corpus without changing
 the catalog identity. Single-corpus graph operations name a corpus; federated graph queries preserve
 each corpus identity and do not infer cross-corpus edges.
 Use the existing `discovery` (OR) or `evidence` (AND) search mode.
+Search text is bounded to 1–512 characters; `search` limit is 1–50
+(default 10), `graph-search` limit is 1–10 (default 5), depth 1–3
+(default 2), graph-limit 1–50 (default 30). Typed graph operations accept
+depth 0–5, max-edges 1–500; context caps traversal at 50 examined edges
+and uses 1–4000 estimated source tokens.
 A successful process exit does not imply a complete result: inspect `status`
 and coverage fields. Profile flags may precede the operation, for example
 `query --catalog /path/catalog.json corpora`.
@@ -388,8 +428,41 @@ Local SQLite commands remain available. Kusto executes reachability and
 structural discovery. Typed graph operations route by the selected corpus
 profile: full entries use Turso; split entries use local DuckDB for edges and
 Turso for metadata/text. MotherDuck stores verified split graphs, not warm
-query results. MCP hosting,
-declaration grouping and feedback remain separate work (#123, #159, #162).
+query results. Private MCP hosting and feedback remain separate work
+(#123, #162). Optional lexical grouping (#159) is already available for search and graph-search.
+
+### Bounded discovery: one call, inspect every stage
+
+`discover QUERY` uses the existing ungrouped forward graph-search at limit 5,
+depth 2, graph-limit 30; `--source ID` and `--mode discovery|evidence` are
+optional. It selects distinct exact source/declaration pairs in existing hit
+order, not by mathematical relevance. `--context-limit 1|2` defaults to 2;
+each context has depth 1, max-edges 30 and 1000 estimated source tokens.
+For different bounds or reverse/grouped graph discovery, call `graph-search`
+and `context` explicitly. There is no automatic mode switch or retry.
+
+```sh
+./tools/repo-search query discover 'integral_cell' --source zeta23 --mode evidence --context-limit 1
+```
+
+Read the JSON in this order:
+
+- `discovery`: the unchanged graph-search payload, including
+  `lexical_status`, `graph_status`, `searched_corpora`, `unavailable_corpora`,
+  hits and exact provenance. `NOT_RUN` means graph expansion did not run.
+- `contexts`: each selected pair has its own status and `evidence` or failure
+  information; inspect `chunks`, `omitted_chunks` and `missing_source` within
+  evidence. Context with mismatched identity is rejected.
+- `omitted_exact` lists exact pairs outside the context budget; `unbound_hits`
+  counts hits without valid exact bindings. Do not equate omission with absence.
+- Top-level `status` summarizes the bounded response, not mathematical truth.
+  `FOUND` is retrieval evidence, `CANDIDATE` is a weaker discovery match,
+  `DEGRADED` is partial retrieval or context coverage, `UNKNOWN` is no
+  witnessed result within the executed scope, and `UNAVAILABLE` indicates
+  unavailable evidence. `BLOCKED` means a precondition or identity check failed.
+  A successful exit may still carry degraded or blocked evidence; inspect the
+  JSON, including individual failure codes. Nonzero exits can emit structured
+  errors on stderr (argument parsing may emit usage text instead).
 
 ### Kusto graph analytics in the same CLI
 
@@ -504,7 +577,9 @@ route. No changes to stored artifacts, FTS scoring, or accepted graph evidence.
 
 ### Explicit path and target evidence (#263)
 
-`repo-search query path-context poincare-proof-endpoints PoincareMT.topologicalPoincareSkeleton PoincareMT.m75SmoothPoincare --token-budget 1000`
+```sh
+./tools/repo-search query path-context poincare-proof-endpoints PoincareMT.topologicalPoincareSkeleton PoincareMT.m75SmoothPoincare --token-budget 1000
+```
 
 For a known pair of exact declaration names (optionally prefixed by `lean:`),
 this combines the existing bounded path operation with source context at depth
@@ -516,3 +591,47 @@ chunk or partial traversal is DEGRADED; a complete bounded path miss with
 target evidence is UNKNOWN, never global mathematical independence.
 Use `context` separately if a neighborhood is needed. Existing operations and
 default discovery behavior remain unchanged. No model or additional backend.
+
+
+### Symbolic evidence helpers: exact candidates and explicit budgets
+
+Use these when the corpus, target and candidate declarations are known.
+The examples below use exact CLRS declaration IDs; substitute IDs retrieved
+from your own corpus. All three commands require the `lean:` prefix on the
+target and each repeatable `--candidate`, in the same accepted corpus.
+
+```sh
+./tools/repo-search query rank-branches clrs-lean lean:CLRS.Chapter22.Graph.kahnAux_sound --candidate lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder
+./tools/repo-search query evidence-packet clrs-lean lean:CLRS.Chapter22.Graph.kahnAux_sound --candidate lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder
+./tools/repo-search query select-evidence clrs-lean lean:CLRS.Chapter22.Graph.kahnAux_sound --candidate lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder --objective edges --algorithm exact
+```
+
+- **rank-branches**: ranks witnessed elaborated value-dependency paths by
+  distance then exact ID. Inspect `ranked`, `unwitnessed`, `distance_kind`
+  and `complete_within_scope`. Partial distances are upper bounds, and a
+  missing witness is not global independence. Accepts 1–32 distinct
+  candidates, depth 0–5 (default 3), max-edges 1–500 (default 200).
+- **evidence-packet**: combines the same ranking and depth-zero target
+  source in a reversible representation with `shared`, `ranking`,
+  `context` and interned `edges`. Each ranked path holds integer indices
+  into the edge table. Restore shared fields and expand the references to
+  reconstruct the original results. It blocks instead of truncating an
+  oversized packet.
+- **select-evidence**: chooses whole witnessed paths under a caller-selected
+  structural objective: `edges` (distinct complete edges), `paths` (number
+  of retained paths) or `entrances` (distinct final edges into the target).
+  `--algorithm exact` enumerates witnessed subsets (1–12 requested candidates);
+  `greedy` uses positive marginal gain per added byte (1–32), with no optimality
+  guarantee. Inspect `selection_status`, `metrics`, `omitted_candidates`,
+  `optimality` and the nested packet's original retrieval statuses. A partial
+  selection is DEGRADED; unwitnessed candidates remain separate.
+
+Both packet operations accept `--token-budget` 1–4000 estimated source tokens
+(default 4000) and `--max-bytes` 1–262144 canonical compact UTF-8 JSON bytes
+(default 32768, excluding the terminal newline). Selection applies its byte
+limit to the entire outer envelope; an oversized empty envelope blocks.
+These operations do not claim semantic relevance, proof certification or
+model-token precision. The authoritative requirements are the
+[ranking](specs/helper/graph-ranking/spec.md),
+[packet](specs/helper/evidence-packet/spec.md) and
+[selection](specs/helper/evidence-selection/spec.md) specs.

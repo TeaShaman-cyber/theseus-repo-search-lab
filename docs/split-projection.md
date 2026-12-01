@@ -2,7 +2,8 @@
 
 Owner: [#215](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/issues/215).
 The immutable accepted artifact and existing full projection fingerprint remain
-the recovery authority. No selected catalog entry changes in this step.
+the recovery authority. The initial split-intake design is historical; inspect the current catalog with
+`repo-search query startup` and `query corpora`.
 
 A candidate directory contains a search-only SQLite file (nodes, source chunks,
 FTS and metadata; no edge table), a deterministic integer-to-declaration-ID
@@ -28,12 +29,10 @@ modified. CSV is a portable staging representation, not a serving database.
 Convert it to Parquet at the existing governed native DuckDB boundary for
 MotherDuck ingestion, and independently verify the loaded rows.
 
-Next: explicit catalog profile routing, separate remote identity/fingerprint
-verification for the two projections, bounded native graph query sessions,
-and live parity of search, dependencies, paths, context and graph-search.
-Kusto remains the analytical projection. Existing full Turso targets stay
-selected until the replacement has passed those checks and can be recovered
-from the immutable release. Actual quota savings require provider usage
+The current consumer implements explicit catalog profile routing and bounded
+native graph query sessions. Kusto remains the analytical projection. Any
+future replacement must still pass remote identity/fingerprint, live parity
+and recovery checks before selection. Actual quota savings require provider usage
 readback after retirement; do not equate file bytes with billed storage.
 
 ## Automated local preparation
@@ -81,11 +80,13 @@ not a warm graph query. The existing accepted release is still authoritative.
 
 ### Local graph serving
 
-For a selected split entry, `query deps/rdeps/path/context` resolves metadata
+For a selected split entry, `query deps/rdeps/path/context` and the exact-target
+helpers resolve metadata
 and source text through the exact Turso search projection and routes bounded
 edge frontiers to standalone local DuckDB. No MotherDuck connection is
 required on this path. Kusto reach/reach-all and graph-search remain on
-the existing analytical route in this iteration.
+the analytical route; `query discover` combines graph-search with bounded
+contexts on the selected split graph. See the [command guide](../README.md#unified-agent-query-cli-read-only).
 
 Set `REPO_SEARCH_GRAPH_CACHE` to the same directory passed to candidate
 materialization (default `~/.cache/theseus-repo-search`). Intake publishes

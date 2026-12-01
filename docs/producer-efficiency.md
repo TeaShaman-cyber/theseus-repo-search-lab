@@ -60,7 +60,9 @@ opt-in. See #248 for native fixture and compatibility evidence.
 
 For a Git project using native Lake source paths, the reusable
 `lean-native-shard-producer.yml` workflow accepts a versioned
-`producer/pilots/*.json` plan. The first group is a real extraction pilot,
+`producer/pilots/*.json` plan. The current plan reader requires a Git project at the repository root
+(empty `source_subdir`); projects in subdirectories are not supported by this
+route. The first group is a real extraction pilot,
 not just an extractor compilation test. Only after its success does the
 workflow fan out the remaining independently built root groups (at most four
 concurrent workers). Each completed worker uploads only graph metadata,
