@@ -58,6 +58,10 @@ def verify(original, anchors, order, reduced):
             raise ValueError("invalid suppression order")
         paths = replay_step(paths, vertex)
         retained.remove(vertex)
+    indegree = collections.Counter(v for _, v in paths)
+    outdegree = collections.Counter(u for u, _ in paths)
+    if any(min(indegree[u], outdegree[u]) <= 1 for u in retained - anchors):
+        raise ValueError("suppression order did not reach a fixed point")
     expected = {u: {} for u in retained}
     for (u, v), path in paths.items():
         expected[u][v] = len(path) - 1

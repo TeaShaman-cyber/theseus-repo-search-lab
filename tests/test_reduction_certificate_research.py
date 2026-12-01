@@ -89,3 +89,9 @@ class ReductionCertificateTests(unittest.TestCase):
         self.assertEqual(receipt["suppression_steps"], prior["removed_nodes"])
         self.assertEqual(receipt["verified_final_edges"], prior["reduced_edges"])
         self.assertEqual(receipt["retained_vertices"], prior["reduced_nodes"])
+
+    def test_premature_stop_rejected(self):
+        graph = {"s": {"v"}, "v": {"t"}, "t": set()}
+        partial = {"s": {"v": 1}, "v": {"t": 1}, "t": {}}
+        with self.assertRaisesRegex(ValueError, "fixed point"):
+            verify(graph, {"s", "t"}, [], partial)
