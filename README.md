@@ -113,6 +113,24 @@ Runtime roles are explicit:
 
 Ordinary self-contained release consumption needs no upstream checkout, Elan/Lake setup, Lean build, or caller-supplied `--source-root`. A [source-referenced release](docs/producer-efficiency.md#source-referenced-git-release-packages) may recover the exact pinned Git source to reconstruct its omitted member, with hash verification, but never builds Lean. A need for source-owned computation belongs in producer acceptance or forces `REBUILD_REQUIRED`.
 
+### Durable artifact storage
+
+The owner explicitly grants standing authorization (reaffirmed 2026-12-01,
+[#37](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/issues/37#issuecomment-7326640251))
+to persist verified, in-scope corpus artifacts in this project's GitHub
+Immutable Releases. This is a storage and recovery mechanism, not a product
+release, and is part of ordinary corpus intake. It covers future corpora,
+not just a previously named queue. **Do not request separate approval for
+each such artifact.** After the existing source/license, producer, independent
+consumer and deterministic package verification gates pass, publish the
+`accepted-artifact/<source-id>/<identity-prefix>` release at the exact
+accepted head, verify immutability, tag and asset hashes, and record the
+receipt in the owning issue. Do not publish unverified, private or
+license-incompatible data. This standing authorization does not cover
+third-party publication, product releases, unrelated data, new paid
+resources or permission changes. Catalog selection and live projection
+acceptance retain their independent gates.
+
 ### Accepted-artifact release pilot
 
 The first verified durable corpus is `leanprover-community/flt-regular` under immutable tag `accepted-artifact/flt-regular/41bfa1d236ee59a8`. The release-backed canary in `.github/workflows/accepted-artifact-consumer-canary.yml` verifies the exact release and package, creates a fresh SQLite projection, reruns FLT replay, and reruns the versioned research-smoke scenario without rebuilding Lean. `.github/workflows/accepted-artifact-consumer-negative-canary.yml` proves producer drift requires rebuild and invalid release evidence fails closed.
