@@ -50,11 +50,16 @@ not a replacement for that scope.
   current local catalog counts, routes and checks without network access. Cover
   every listed component in system reports, marking unverified health explicitly.
   Run only task-relevant live checks; startup is not a health probe.
-- **Research query discovery:** use `repo-search query capabilities` or
-  `query --help` for details. Select by research intent: `discover` for structural discovery and bounded
-  source context, `graph-search` for graph discovery without source context, `reach/reach-all` for known roots, `context` for source evidence,
-  `search` for text only. Do not rely on remembering database names; inspect
-  returned coverage and evidence boundaries.
+- **Research query discovery:** follow the [README command guide](README.md#unified-agent-query-cli-read-only)
+  and inspect `repo-search query capabilities` or `query OP --help`. Prefer
+  the installed profile on the governed workbench; use `./tools/repo-search`
+  from a checkout. Select by intent: `discover` for structural discovery and
+  bounded source context, `graph-search` for graph discovery alone,
+  `reach/reach-all` for known roots, `context` for source evidence, `search`
+  for text only. Exact-target helpers (`path-context`, `rank-branches`,
+  `evidence-packet`, `select-evidence`) require known identities. Inspect
+  statuses and omissions, not just process exit. Do not rebuild Lean or
+  provision new backends for queries.
 - **Readable control flow:** prefer a linear flow, early returns and guard
   clauses when they reduce nesting and cognitive load. Use `else` when it
   expresses mutually exclusive alternatives more clearly. Preserve behavior;
@@ -66,7 +71,7 @@ not a replacement for that scope.
 
 Prefer existing narrow Issues for coordination, small reversible changes, and
 exact-head readback. These instructions supplement rather than replace the
-project contract and MarcoPolo workspace rules.
+project contract and the selected governed runtime rules.
 
 ## Helper SpecD workflow (#265)
 
