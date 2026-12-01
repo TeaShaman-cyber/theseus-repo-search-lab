@@ -1,0 +1,16 @@
+{
+  "schema": "theseus.task-relevance-panel.v1",
+  "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+  "scope": "Development task panel, not independent holdout; known edit-law labels from pinned source and accepted coverage, unknown labels for other research intents.",
+  "tasks": [
+    {"id":"edit-model","brain_issue":40,"intent":"Unit insertion/deletion/substitution minimum edit script","query":"Levenshtein","reformulation":"minimum edit script","source":"openai-edit-distance","gold":["lean:OAI.EditDistortion.edit"],"gold_status":"KNOWN_WITNESS"},
+    {"id":"edit-triangle","brain_issue":40,"intent":"Triangle inequality of edit cost","query":"Levenshtein triangle inequality","reformulation":"edit distance triangle","source":"openai-edit-distance","gold":["lean:OAI.EditDistortion.cost_triangle"],"gold_status":"KNOWN_WITNESS"},
+    {"id":"edit-symmetry","brain_issue":40,"intent":"Symmetry of edit cost","query":"Levenshtein symmetry","reformulation":"edit cost symmetry","source":"openai-edit-distance","gold":["lean:OAI.EditDistortion.cost_symm"],"gold_status":"KNOWN_WITNESS"},
+    {"id":"edit-zero","brain_issue":40,"intent":"Zero distance iff sequences equal","query":"editDistance zero iff equal","reformulation":"edit cost zero equality","source":"openai-edit-distance","gold":["lean:OAI.EditDistortion.cost_eq_zero_iff"],"gold_status":"KNOWN_WITNESS"},
+    {"id":"edit-bound","brain_issue":40,"intent":"Length difference lower bound","query":"Levenshtein length difference","reformulation":"edit cost length bounds","source":"openai-edit-distance","gold":["lean:OAI.EditDistortion.cost_length_bounds"],"gold_status":"KNOWN_WITNESS"},
+    {"id":"lfp","brain_issue":15,"intent":"Least solution for monotone transfer on a complete lattice","query":"least fixed point","reformulation":"monotone complete lattice least fixed point","source":null,"gold":[],"gold_status":"UNJUDGED"},
+    {"id":"reaching","brain_issue":27,"intent":"Kill-aware CFG reaching definitions","query":"reaching definitions","reformulation":"dataflow reaching definitions","source":null,"gold":[],"gold_status":"UNJUDGED"},
+    {"id":"dominance","brain_issue":35,"intent":"CFG dominance and natural loops","query":"dominator","reformulation":"control flow graph dominance","source":null,"gold":[],"gold_status":"UNJUDGED"},
+    {"id":"rotation","brain_issue":41,"intent":"Cyclic permutation of seats and boundary adjacency","query":"permutation","reformulation":"cyclic permutation modular arithmetic","source":null,"gold":[],"gold_status":"UNJUDGED"}
+  ]
+}
