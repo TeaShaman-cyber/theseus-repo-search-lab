@@ -2,9 +2,16 @@
 import itertools
 import unittest
 
-from theseus_repo_search.accepted_catalog import AcceptedCatalog, AcceptedCorpus, accepted_catalog_sha256
+from theseus_repo_search.accepted_catalog import (
+    AcceptedCatalog,
+    AcceptedCorpus,
+    accepted_catalog_sha256,
+)
 from theseus_repo_search.errors import RepoSearchError
-from theseus_repo_search.helper_discovery import compose_discovery, validate_discovery_limit
+from theseus_repo_search.helper_discovery import (
+    compose_discovery,
+    validate_discovery_limit,
+)
 
 
 class DiscoveryTests(unittest.TestCase):
