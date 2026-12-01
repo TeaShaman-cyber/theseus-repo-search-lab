@@ -4,6 +4,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from theseus_repo_search.cli import build_parser
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research/discovery-orchestration"))
 try:
     from discovery_orchestration import discover
@@ -95,11 +97,25 @@ class DiscoveryModel(unittest.TestCase):
 
         result = discover(run, "edit distance", mode="evidence")
         self.assertEqual(result["status"], "UNKNOWN")
-        self.assertEqual(calls, [("graph-search", "edit distance", "--limit", "5",
-                                  "--depth", "2", "--mode", "evidence")])
+        self.assertEqual(calls, [("graph-search", "--limit", "5", "--depth", "2",
+                                  "--mode", "evidence", "--", "edit distance")])
         with self.assertRaises(ValueError):
             discover(run, "q", mode="invalid")
         self.assertEqual(len(calls), 1)
+
+    def test_option_like_text_reaches_real_child_parser_unchanged(self):
+        for query in ("-x", "--foo", "--help", "--", "ordinary text"):
+            with self.subTest(query=query):
+                def run(*args, expected=query):
+                    parsed = build_parser().parse_args(["query", *args])
+                    self.assertEqual(parsed.query, expected)
+                    self.assertEqual(parsed.source_id, "clrs-lean")
+                    self.assertEqual(parsed.mode, "evidence")
+                    self.assertEqual(parsed.limit, 5)
+                    self.assertEqual(parsed.depth, 2)
+                    return {"status": "UNKNOWN", "hits": []}
+                self.assertEqual(discover(run, query, source="clrs-lean",
+                                          mode="evidence")["status"], "UNKNOWN")
 
     def test_invalid_budget_before_call(self):
         for limit in (0, 3):

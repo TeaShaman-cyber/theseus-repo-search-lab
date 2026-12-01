@@ -10,10 +10,10 @@ def discover(run, query, *, context_limit=2, source=None, mode="discovery"):
         raise ValueError("context_limit must be 1..2")
     if mode not in ("discovery", "evidence"):
         raise ValueError("mode must be discovery or evidence")
-    args = ("graph-search", query, "--limit", "5", "--depth", "2", "--mode", mode)
+    args = ("graph-search", "--limit", "5", "--depth", "2", "--mode", mode)
     if source is not None:
         args += ("--source", source)
-    initial = run(*args)
+    initial = run(*args, "--", query)
     result = {"schema": "research.discovery-orchestration.v1",
               "status": initial["status"], "discovery": initial,
               "contexts": [], "omitted_exact": [],
