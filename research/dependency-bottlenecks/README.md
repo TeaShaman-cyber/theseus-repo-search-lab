@@ -146,3 +146,37 @@ and reachability observations. This does not preserve path multiplicities,
 unselected vertices, edge provenance, raw dependency-set similarity, or
 arbitrary deletion of suppressed vertices. No runtime, cache or corpus
 acceptance change; no claim of semantic proof similarity or speedup.
+
+## Replay certificate for the anchored reduction (#263)
+
+A compact **recipe**, not a list of all paths: the certificate consists of
+the ordered eliminated vertices and the claimed final vertex/weighted-edge
+relation, bound to the exact original graph and protected anchor set.
+The independent checker replays every local elimination using a flat
+relation scan and constructs original-edge witness walks. For each endpoint
+pair it selects the least total cost among the surviving edge and local
+two-segment alternatives. It compares the complete final relation, including
+isolated retained vertices, with the claimed result. A witness alone only
+establishes an upper bound; checking all alternatives prevents a missing
+cheaper edge from passing. Each recovered witness has only eliminated
+vertices in its interior, so it avoids any permitted deletion of other
+retained vertices. The abstract single-step invariants compose along the
+order. Unit original edge costs, positive shortcut lengths, no signed
+weights, provenance of one cheapest alternative only; this does not
+preserve multiplicity, all exact walk costs, or source-level proof identity.
+
+```sh
+python3 -B research/dependency-bottlenecks/anchored_replay_certificate.py
+python3 -B -m unittest discover -s tests -p test_reduction_certificate_research.py
+```
+
+The pinned ETH pilot produces 6,144 elimination steps, 66 retained vertices
+and 193 verified final edges. Original-edge witnesses total 859 edge
+occurrences (maximum cost 13). Two executions agree byte for byte.
+The public receipt contains hashes, not the actual declaration inventory or
+graph. Reconstruct the certificate and witnesses deterministically from the
+exact accepted local projection. The checker is deliberately independent and
+simple, not a linear-time or minimal-size certificate theorem: it scans the
+current relation at each step. No production query changes, speedup claim,
+or semantic equivalence claim. Synthetic controls include all 4,096 directed
+four-vertex graphs without loops and deliberately corrupted certificates.
