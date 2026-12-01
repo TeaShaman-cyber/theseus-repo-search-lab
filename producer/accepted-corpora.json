@@ -226,6 +226,17 @@
       "split_projection_sha256": "6f29f9312515e91ffa8f9d22d0efe7103fbe75f2aca6b5711afff6106a3de50d"
     },
     {
+      "source_id": "openai-edit-distance",
+      "release_tag": "accepted-artifact/openai-edit-distance/ca8eef8f211d7107",
+      "package_asset": "openai-edit-distance-accepted.tar.gz",
+      "receipt_asset": "openai-edit-distance-release-receipt.json",
+      "source_descriptor": "producer/sources/openai-edit-distance.json",
+      "runner_config": "producer/runners/leandepviz-lean436-adapted.json",
+      "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+      "fingerprint_sha256": "81a1f4c578e557af95b87545d26a1f69f789512b694934fbadab9979a239711e",
+      "split_projection_sha256": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61"
+    },
+    {
       "source_id": "openai-euler",
       "release_tag": "accepted-artifact/openai-euler/d96ee5ae8f32131d",
       "package_asset": "openai-euler-accepted.tar.gz",

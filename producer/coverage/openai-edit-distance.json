@@ -1,0 +1,509 @@
+{
+  "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+  "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+  "fingerprint_sha256": "81a1f4c578e557af95b87545d26a1f69f789512b694934fbadab9979a239711e",
+  "plan": {
+    "excluded_raw_declarations": {},
+    "excluded_raw_modules": {},
+    "lexical_boundary": "Three exact graph modules, directory-filtered lexical superset including direct ancestor and EditDistance/EditApproximation Lean files. No claim of graph coverage outside the three declared modules.",
+    "producer_kind": "lean-dep-viz",
+    "purpose": "Brain CLI #40: retrieve unit-cost edit-script metric definitions and exact triangle/zero/symmetry witnesses, not certification of the Go implementation.",
+    "required_modules": [
+      "OAI.Combinatorics.EditDistance.Metric",
+      "OAI.Combinatorics.EditDistance.Model",
+      "OAI.Combinatorics.EditApproximation.Definitions"
+    ],
+    "witnesses": [
+      {
+        "declaration": "OAI.EditDistortion.cost_triangle",
+        "direction": "forward",
+        "neighbor": "OAI.EditDistortion.cost_spec",
+        "source_path": "OAI/Combinatorics/EditDistance/Metric.lean"
+      },
+      {
+        "declaration": "OAI.EditDistortion.cost_eq_zero_iff",
+        "direction": "forward",
+        "neighbor": "OAI.EditDistortion.cost_spec",
+        "source_path": "OAI/Combinatorics/EditDistance/Metric.lean"
+      }
+    ]
+  },
+  "plan_sha256": "0899c2af233a850ac7efc6d1c74623e3b9e686a323700d448f8d0b2dcec75851",
+  "schema": "theseus.corpus-selection-coverage.v1",
+  "source_id": "openai-edit-distance",
+  "split_evidence": {
+    "graph": {
+      "edges": 12052,
+      "nodes": 1627,
+      "status": "CREATED",
+      "tables": [
+        "my_db.main.rs_split_d896d5b0814064e3d80e1738b28d1268_nodes",
+        "my_db.main.rs_split_d896d5b0814064e3d80e1738b28d1268_edges",
+        "my_db.main.rs_split_d896d5b0814064e3d80e1738b28d1268_meta"
+      ]
+    },
+    "search": {
+      "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+      "database": "repo-search-s-openai-edit-distance-d896d5b0814064e3",
+      "database_id": "01a23394-1f01-782c-b262-098d55ab393a",
+      "split_projection_sha256": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61",
+      "sqlite_bytes": 3575808,
+      "status": "CREATED"
+    },
+    "split": {
+      "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+      "edges": 12052,
+      "files": {
+        "edges.csv": {
+          "bytes": 1614036,
+          "sha256": "cf63f1a1dbc330773cd1f5df68f69c73fd01df4bd5853639d64494ba287b1839"
+        },
+        "nodes.csv": {
+          "bytes": 95460,
+          "sha256": "49177d211d8fe4c36a14b84476cc6783a6858631e651c0dd2a202c8e30663a6a"
+        },
+        "search.sqlite": {
+          "bytes": 3575808,
+          "sha256": "049ba52c4e49c0461ad5a2181a27227e45a6cc13f25252c08e5b0bcdae76e870"
+        }
+      },
+      "full_projection_fingerprint": "9ebfcae41b7347a50201c4bdcbcdf0991caf28f83d86e931c3e364f4828b76b7",
+      "nodes": 1627,
+      "profile": "repo-search-split-v1",
+      "search_projection_fingerprint": "b4f8d5904ae687aa7fa6c9d2f43468d355e36a1b9b2070841e2e581481ef2657",
+      "sources": 1662
+    }
+  },
+  "witnesses": [
+    {
+      "context": {
+        "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "chunks": [
+          {
+            "declaration_hint": "cost_triangle",
+            "declaration_id": "lean:OAI.EditDistortion.cost_triangle",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+            "source_end_line": 154,
+            "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+            "source_start_line": 152
+          },
+          {
+            "declaration_hint": "cost",
+            "declaration_id": "lean:OAI.EditDistortion.cost",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+            "source_end_line": 10823,
+            "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+            "source_start_line": 10813
+          },
+          {
+            "declaration_hint": "trans",
+            "declaration_id": "lean:OAI.EditDistortion.Script.trans",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+            "source_end_line": 74,
+            "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+            "source_start_line": 68
+          },
+          {
+            "declaration_hint": "cost_le",
+            "declaration_id": "lean:OAI.EditDistortion.cost_le",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+            "source_end_line": 131,
+            "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+            "source_start_line": 127
+          },
+          {
+            "declaration_hint": "cost_spec",
+            "declaration_id": "lean:OAI.EditDistortion.cost_spec",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+            "source_end_line": 134,
+            "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+            "source_start_line": 132
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 214,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:OAI.EditDistortion.cost_triangle",
+            "target_id": "lean:OAI.EditDistortion.cost"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:OAI.EditDistortion.cost_triangle",
+            "target_id": "lean:OAI.EditDistortion.Script.trans"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:OAI.EditDistortion.cost_triangle",
+            "target_id": "lean:OAI.EditDistortion.cost"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:OAI.EditDistortion.cost_triangle",
+            "target_id": "lean:OAI.EditDistortion.cost_le"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:OAI.EditDistortion.cost_triangle",
+            "target_id": "lean:OAI.EditDistortion.cost_spec"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:OAI.EditDistortion.cost_triangle",
+        "scope_root_modules": [
+          "OAI.Combinatorics.EditDistance.Metric",
+          "OAI.Combinatorics.EditDistance.Model",
+          "OAI.Combinatorics.EditApproximation.Definitions"
+        ],
+        "source_id": "openai-edit-distance",
+        "source_kind": "git",
+        "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+        "split_projection_sha256": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61",
+        "status": "FOUND",
+        "target_id": "lean:OAI.EditDistortion.cost_triangle",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+            "backend": "kusto",
+            "candidate_id": "openai-edit-distance::lean:OAI.EditDistortion.cost_triangle",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:OAI.EditDistortion.Script.trans"
+              },
+              {
+                "depth": 1,
+                "id": "lean:OAI.EditDistortion.cost"
+              },
+              {
+                "depth": 1,
+                "id": "lean:OAI.EditDistortion.cost_le"
+              },
+              {
+                "depth": 1,
+                "id": "lean:OAI.EditDistortion.cost_spec"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 12052,
+            "projection_nodes": 1627,
+            "root": "lean:OAI.EditDistortion.cost_triangle",
+            "scope_root_modules": [
+              "OAI.Combinatorics.EditDistance.Metric",
+              "OAI.Combinatorics.EditDistance.Model",
+              "OAI.Combinatorics.EditApproximation.Definitions"
+            ],
+            "source_authority": null,
+            "source_id": "openai-edit-distance",
+            "source_kind": "git",
+            "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+            "candidate_id": "openai-edit-distance::lean:OAI.EditDistortion.cost_triangle",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "cost_triangle",
+            "declaration_id": "lean:OAI.EditDistortion.cost_triangle",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+            "source_end_line": 154,
+            "source_id": "openai-edit-distance",
+            "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+            "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:152:154",
+            "source_start_line": 152
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:OAI.EditDistortion.cost_triangle",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "openai-edit-distance",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "chunks": [
+          {
+            "declaration_hint": "cost_eq_zero_iff",
+            "declaration_id": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+            "source_end_line": 146,
+            "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+            "source_start_line": 138
+          },
+          {
+            "declaration_hint": "Script",
+            "declaration_id": "lean:OAI.EditDistortion.Script",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+            "source_end_line": 10800,
+            "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+            "source_start_line": 10796
+          },
+          {
+            "declaration_hint": "cost",
+            "declaration_id": "lean:OAI.EditDistortion.cost",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+            "source_end_line": 10823,
+            "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+            "source_start_line": 10813
+          },
+          {
+            "declaration_hint": "eq_of_zero",
+            "declaration_id": "lean:OAI.EditDistortion.Script.eq_of_zero",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+            "source_end_line": 112,
+            "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+            "source_start_line": 109
+          },
+          {
+            "declaration_hint": "cost_spec",
+            "declaration_id": "lean:OAI.EditDistortion.cost_spec",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+            "source_end_line": 134,
+            "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+            "source_start_line": 132
+          },
+          {
+            "declaration_hint": "cost_refl",
+            "declaration_id": "lean:OAI.EditDistortion.cost_refl",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+            "source_end_line": 137,
+            "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+            "source_start_line": 135
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 271,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "type_dependency",
+            "source_id": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+            "target_id": "lean:OAI.EditDistortion.cost"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+            "target_id": "lean:OAI.EditDistortion.Script"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+            "target_id": "lean:OAI.EditDistortion.Script.eq_of_zero"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+            "target_id": "lean:OAI.EditDistortion.cost"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+            "target_id": "lean:OAI.EditDistortion.cost_refl"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@42c69557c92bcb4d36aaf08e60cba4203c740954",
+            "relation": "value_dependency",
+            "source_id": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+            "target_id": "lean:OAI.EditDistortion.cost_spec"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+        "scope_root_modules": [
+          "OAI.Combinatorics.EditDistance.Metric",
+          "OAI.Combinatorics.EditDistance.Model",
+          "OAI.Combinatorics.EditApproximation.Definitions"
+        ],
+        "source_id": "openai-edit-distance",
+        "source_kind": "git",
+        "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+        "split_projection_sha256": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61",
+        "status": "FOUND",
+        "target_id": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+            "backend": "kusto",
+            "candidate_id": "openai-edit-distance::lean:OAI.EditDistortion.cost_eq_zero_iff",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:OAI.EditDistortion.Script"
+              },
+              {
+                "depth": 1,
+                "id": "lean:OAI.EditDistortion.Script.eq_of_zero"
+              },
+              {
+                "depth": 1,
+                "id": "lean:OAI.EditDistortion.cost"
+              },
+              {
+                "depth": 1,
+                "id": "lean:OAI.EditDistortion.cost_refl"
+              },
+              {
+                "depth": 1,
+                "id": "lean:OAI.EditDistortion.cost_spec"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 12052,
+            "projection_nodes": 1627,
+            "root": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+            "scope_root_modules": [
+              "OAI.Combinatorics.EditDistance.Metric",
+              "OAI.Combinatorics.EditDistance.Model",
+              "OAI.Combinatorics.EditApproximation.Definitions"
+            ],
+            "source_authority": null,
+            "source_id": "openai-edit-distance",
+            "source_kind": "git",
+            "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+            "candidate_id": "openai-edit-distance::lean:OAI.EditDistortion.cost_eq_zero_iff",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "cost_eq_zero_iff",
+            "declaration_id": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+            "source_end_line": 146,
+            "source_id": "openai-edit-distance",
+            "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+            "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:138:146",
+            "source_start_line": 138
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "openai-edit-distance",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    }
+  ]
+}
