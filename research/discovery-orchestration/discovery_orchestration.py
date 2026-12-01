@@ -69,7 +69,7 @@ def query_cli(*args):
     try:
         payload = json.loads(completed.stdout if completed.returncode == 0 else completed.stderr)
         if not isinstance(payload, dict) or not isinstance(payload.get("status"), str):
-            raise ValueError("invalid query envelope")
+            raise TypeError("invalid query envelope")
         if completed.returncode and payload["status"] not in ("BLOCKED", "UNAVAILABLE", "DEGRADED", "ERROR"):
             raise ValueError("unexpected failure status")
         return payload

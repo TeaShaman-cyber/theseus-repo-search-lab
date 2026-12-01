@@ -31,7 +31,7 @@ class DiscoveryModel(unittest.TestCase):
                  "catalog_sha256": "cat", "hits": hits}
             calls = []
 
-            def run(*args):
+            def run(*args, calls=calls, g=g, context_state=context_state):
                 calls.append(args)
                 if args[0] == "graph-search":
                     return g

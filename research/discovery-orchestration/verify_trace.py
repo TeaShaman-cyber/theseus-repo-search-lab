@@ -47,7 +47,7 @@ def collect():
                    "catalog_sha256": "cat", "hits": hits}
         calls = []
 
-        def run(*args):
+        def run(*args, calls=calls, initial=initial, context_status=context_status, wrong_identity=wrong_identity):
             calls.append(args)
             if args[0] == "graph-search":
                 return initial
