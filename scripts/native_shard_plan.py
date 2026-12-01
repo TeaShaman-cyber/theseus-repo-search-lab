@@ -54,7 +54,7 @@ def read_plan(path: Path, root: Path) -> Plan:
     source = load_lean_source(descriptor)
     runner = load_runner_pins(runner_path)
     if not isinstance(source, LeanGitSource):
-        raise ValueError("native shard plan requires Git source authority")
+        raise TypeError("native shard plan requires Git source authority")
     groups = value["groups"]
     if not isinstance(groups, list) or not 1 <= len(groups) <= 64:
         raise ValueError("invalid shard group count")

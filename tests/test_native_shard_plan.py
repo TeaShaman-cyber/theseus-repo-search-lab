@@ -69,6 +69,28 @@ class NativeShardPlanTests(unittest.TestCase):
                 descriptor.write_text(json.dumps({**value, "source_subdir": subdir}))
                 self.read()
 
+    def test_archive_authority_remains_unsupported(self):
+        descriptor = self.root / "producer/sources/example.json"
+        descriptor.write_text(json.dumps({
+            "schema": "theseus.lean-archive-source.v1", "source_id": "example",
+            "archive_url": "https://example.org/source.zip", "archive_sha256": "a"*64,
+            "archive_format": "zip", "source_subdir": "", "root_modules": ["A"],
+            "build_target": "A", "exclude_source_prefixes": []}))
+        with self.assertRaisesRegex(TypeError, "requires Git source authority"):
+            self.read()
+
+    def test_resolved_symlink_subdir_cannot_escape_checkout(self):
+        descriptor = self.root / "producer/sources/example.json"
+        value = json.loads(descriptor.read_text())
+        descriptor.write_text(json.dumps({**value, "source_subdir": "lean"}))
+        checkout = self.root / "upstream"
+        checkout.mkdir()
+        outside = self.root / "outside"
+        outside.mkdir()
+        (checkout / "lean").symlink_to(outside, target_is_directory=True)
+        with self.assertRaisesRegex(RepoSearchError, "escapes materialized source"):
+            self.read().source.resolve_source_root(checkout)
+
     def test_configuration_path_cannot_escape_checkout(self):
         self.plan["source_descriptor"] = "../source.json"
         with self.assertRaises(ValueError):
