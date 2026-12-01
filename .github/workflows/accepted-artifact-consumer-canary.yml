@@ -1,119 +1,117 @@
-name: Accepted artifact consumer canary
-
+name: Edit-distance checkpoint acceptance
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
-
-concurrency:
-  group: accepted-artifact-consumer-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  consume-flt-release:
+  normalize:
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       PYTHONPATH: ${{ github.workspace }}/src
-      GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: accepted-artifact/flt-regular/41bfa1d236ee59a8
-      PACKAGE_ASSET: leanprover-community-flt-regular-accepted.tar.gz
-      RECEIPT_ASSET: leanprover-community-flt-regular-release-receipt.json
-      SOURCE_DESCRIPTOR: producer/sources/leanprover-community-flt-regular.json
-      SOURCE_ID: leanprover-community-flt-regular
+      SOURCE_DESCRIPTOR: producer/sources/openai-edit-distance.json
+      RUNNER_CONFIG: producer/runners/leandepviz-lean436-adapted.json
+      PLAN_PATH: producer/pilots/openai-edit-distance-native.json
+      EXPECTED_ID: ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7
     steps:
-      - name: Checkout repository lens
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-
-      - name: Verify exact consumer checkout
+          fetch-depth: 0
+      - name: Verify extraction inputs and download exact raw checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          observed="$(git rev-parse HEAD)"
-          test "$observed" = "${{ github.sha }}"
-          printf 'consumer_checkout_sha=%s\n' "$observed"
-
-      - name: Verify immutable release and download exact assets
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46746849431" | jq -e '.head_sha=="2923d97e1b5417ac8aba0bb6cfa56a5153b7de1a" and .conclusion=="failure"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/142999030758" | jq -e '.run_id==46746849431 and .conclusion=="success"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15540662588" | jq -e '.name=="shard-000" and .workflow_run.id==46746849431 and .digest=="sha256:715a69b252d2042eb44d66453bca83e340ee3c20966f2901f2254df6bbf46ee2" and .expired==false' >/dev/null
+          git diff --exit-code 2923d97e1b5417ac8aba0bb6cfa56a5153b7de1a HEAD -- "$SOURCE_DESCRIPTOR" "$RUNNER_CONFIG" "$PLAN_PATH" scripts/producer_guard.py scripts/load_producer_env.py src/theseus_repo_search .github/workflows/lean-native-shard-worker.yml
+          mkdir -p _checkpoints/shard-000
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15540662588/zip" > _checkpoints/shard.zip
+          echo "715a69b252d2042eb44d66453bca83e340ee3c20966f2901f2254df6bbf46ee2  _checkpoints/shard.zip" | sha256sum -c
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          with ZipFile("_checkpoints/shard.zip") as z:
+              assert sorted(z.namelist()) == ["raw-depgraph-receipt.json", "raw-depgraph.json", "roots.json"]
+              assert all(i.file_size < 100_000_000 for i in z.infolist())
+              z.extractall("_checkpoints/shard-000")
+          PY
+          python3 scripts/native_shard_plan.py merge --plan "$PLAN_PATH" --checkpoints _checkpoints --out _merged
+          echo "b4230189c83dc453f1399acd17a8458895d88df84fe94e171527986d1da9b61e  _merged/raw-depgraph.json" | sha256sum -c
+      - name: Checkout pinned Git source and normalize without Lean
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p _release
-          gh release verify "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY"
-          gh release download "$RELEASE_TAG" \
-            --repo "$GITHUB_REPOSITORY" \
-            --pattern "$PACKAGE_ASSET" \
-            --pattern "$RECEIPT_ASSET" \
-            --dir _release
-          gh release verify-asset "$RELEASE_TAG" "_release/$PACKAGE_ASSET" --repo "$GITHUB_REPOSITORY"
-          gh release verify-asset "$RELEASE_TAG" "_release/$RECEIPT_ASSET" --repo "$GITHUB_REPOSITORY"
-          tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.sha')"
-          receipt_head="$(jq -r '.acceptance.repository_head' "_release/$RECEIPT_ASSET")"
-          test "$tag_sha" = "$receipt_head"
-          printf 'release_tag_sha=%s\n' "$tag_sha"
-
-      - name: Install repository lens package
-        run: python3 -m pip install -e .
-
-      - name: Verify accepted package against current producer fingerprint
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 scripts/consume_accepted_release.py \
-            --archive "_release/$PACKAGE_ASSET" \
-            --receipt "_release/$RECEIPT_ASSET" \
-            --source-descriptor "$SOURCE_DESCRIPTOR" \
-            --runner-config producer/runner.json \
-            --dest _consumer/release \
-            --out _consumer/release-consumer-verification.json
-
-      - name: Build fresh disposable projection
-        shell: bash
-        run: |
-          set -euo pipefail
-          artifact="_consumer/release/artifact"
-          db="_consumer/${SOURCE_ID}.sqlite"
-          python3 -m theseus_repo_search verify-artifact --artifact "$artifact"
-          python3 -m theseus_repo_search build-index --artifact "$artifact" --db "$db"
-          python3 - "$db" <<'PY_SQLITE'
-          import sqlite3
-          import sys
-          with sqlite3.connect(sys.argv[1]) as conn:
-              observed = conn.execute("PRAGMA quick_check").fetchone()[0]
-          if observed != "ok":
-              raise SystemExit(f"SQLite quick_check failed: {observed}")
-          print(f"sqlite_quick_check={observed}")
-          PY_SQLITE
-
-      - name: Replay accepted artifact with current consumer
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 scripts/replay_flt_regular.py \
-            --db "_consumer/${SOURCE_ID}.sqlite" \
-            --artifact _consumer/release/artifact \
-            --descriptor "$SOURCE_DESCRIPTOR" \
-            --out "_consumer/${SOURCE_ID}-replay.json"
-
-      - name: Run fresh FLT research smoke
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 scripts/run_research_smoke.py \
-            --db "_consumer/${SOURCE_ID}.sqlite" \
-            --artifact _consumer/release/artifact \
-            --scenario qa/research-smoke/flt-bridge-v0.json \
-            --tool-commit "${{ github.sha }}" \
-            --out "_consumer/${SOURCE_ID}-research-smoke-receipt.json"
-
-      - name: Upload consumer-only canary receipts
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+          python3 scripts/producer_guard.py checkout --repo-url https://github.com/openai/math.git --commit 3344da59991ed94f9ba711217b29c1d760badfa6 --dest _target/source
+          python3 scripts/producer_guard.py verify --repo-dir _target/source --expected 3344da59991ed94f9ba711217b29c1d760badfa6
+          ./tools/repo-search build-source-artifact --source "$SOURCE_DESCRIPTOR" --source-root _target/source/lean --source-container _target/source --raw-depgraph _merged/raw-depgraph.json --raw-depgraph-receipt _merged/raw-depgraph-receipt.json --producer-kind lean-dep-viz --producer-tool-repo "$(jq -r .extractor_repo "$RUNNER_CONFIG")" --producer-tool-commit "$(jq -r .extractor_commit "$RUNNER_CONFIG")" --producer-tool-hash "$(jq -r .extractor_main_sha256 "$RUNNER_CONFIG")" --out _out/openai-edit-distance-artifact
+          ./tools/repo-search verify-artifact --artifact _out/openai-edit-distance-artifact | jq -e --arg identity "$EXPECTED_ID" '.status=="VERIFIED" and .artifact_identity==$identity and .nodes==1627 and .edges==12052 and .sources==1662'
+          python3 scripts/replay_queued_intake.py --db _out/replay.sqlite --artifact _out/openai-edit-distance-artifact --descriptor "$SOURCE_DESCRIPTOR" --runner "$RUNNER_CONFIG" --out _out/replay.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: flt-accepted-release-consumer-canary
+          name: openai-edit-distance-repo-index-v1
           path: |
-            _consumer/release-consumer-verification.json
-            _consumer/*-replay.json
-            _consumer/*-research-smoke-receipt.json
+            _out/openai-edit-distance-artifact/
+            _out/replay.json
           if-no-files-found: error
+          retention-days: 7
+  consume-artifact:
+    needs: normalize
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      SOURCE_DESCRIPTOR: producer/sources/openai-edit-distance.json
+      RUNNER_CONFIG: producer/runners/leandepviz-lean436-adapted.json
+      ARTIFACT_NAME: openai-edit-distance-repo-index-v1
+      EXPECTED_ID: ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: openai-edit-distance-repo-index-v1
+          path: _consumer/download
+      - name: Independent source-free replay and required edge controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e _target/source
+          artifact=_consumer/download/openai-edit-distance-artifact
+          db=_consumer/fresh.sqlite
+          ./tools/repo-search verify-artifact --artifact "$artifact" | jq -e --arg identity "$EXPECTED_ID" '.status=="VERIFIED" and .artifact_identity==$identity'
+          python3 scripts/replay_queued_intake.py --db "$db" --artifact "$artifact" --descriptor "$SOURCE_DESCRIPTOR" --runner "$RUNNER_CONFIG" --out _consumer/replay.json
+          cmp _consumer/download/replay.json _consumer/replay.json
+          python3 - "$db" <<'PY'
+          import sys
+          from pathlib import Path
+          from theseus_repo_search.graph import dependencies
+          from theseus_repo_search.retrieval import search, context
+          db = Path(sys.argv[1])
+          for name in ("cost_triangle", "cost_eq_zero_iff"):
+              target = "OAI.EditDistortion." + name
+              edges = dependencies(db, target, depth=1).edges
+              assert any(e["target_id"] == "lean:OAI.EditDistortion.cost_spec" and e["evidence_grade"] == "ELABORATED_VALUE_DEPENDENCY" for e in edges)
+              hits = search(db, "lean:" + target, limit=1)
+              assert len(hits) == 1 and hits[0].declaration_id == "lean:" + target
+              assert hits[0].source_path == "OAI/Combinatorics/EditDistance/Metric.lean"
+              result = context(db, target, depth=1, token_budget=1000)
+              assert any(c["source_path"] == hits[0].source_path for c in result["chunks"])
+              print("EXACT_EDGE_AND_CONTEXT_PASS", target)
+          PY
+          python3 scripts/write_consumer_receipt.py --artifact "$artifact" --db "$db" --replay _consumer/replay.json --source-descriptor "$SOURCE_DESCRIPTOR" --source-descriptor-path "$SOURCE_DESCRIPTOR" --runner-config "$RUNNER_CONFIG" --runner-config-path "$RUNNER_CONFIG" --artifact-name "$ARTIFACT_NAME" --repository-head "$GITHUB_SHA" --workflow-run-id "$GITHUB_RUN_ID" --workflow-run-attempt "$GITHUB_RUN_ATTEMPT" --workflow-ref "$GITHUB_WORKFLOW_REF" --workflow-sha "$GITHUB_WORKFLOW_SHA" --out _consumer/consumer-receipt.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: openai-edit-distance-repo-index-v1-consumer-receipt
+          path: |
+            _consumer/consumer-receipt.json
+            _consumer/replay.json
+          if-no-files-found: error
+          retention-days: 7
