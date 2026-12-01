@@ -21,6 +21,12 @@
       "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
       "direction": "forward",
       "neighbor": "OAI.EditDistortion.cost_spec"
+    },
+    {
+      "declaration": "OAI.EditDistortion.cost_symm",
+      "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+      "direction": "forward",
+      "neighbor": "OAI.EditDistortion.cost_spec"
     }
   ]
 }
