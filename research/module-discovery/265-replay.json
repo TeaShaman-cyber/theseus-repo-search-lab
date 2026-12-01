@@ -1,0 +1,707 @@
+{
+  "schema": "theseus.module-discovery-research.v1",
+  "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+  "scope": "three verified local split projections, not full federation",
+  "baseline": "search_connection evidence mode top5, normalized alternative, known exact control",
+  "cases": [
+    {
+      "label": "original_camel",
+      "source_id": "openai-edit-distance",
+      "baseline": {
+        "query": "editDistance",
+        "hits": []
+      },
+      "normalized_baseline": {
+        "query": "edit distance",
+        "hits": [
+          {
+            "declaration_id": null,
+            "source_path": "OAI/Combinatorics/EditDistance/Main.lean",
+            "match_mode": "all_terms"
+          },
+          {
+            "declaration_id": null,
+            "source_path": "OAI/Combinatorics/EditDistance/UpperBound.lean",
+            "match_mode": "all_terms"
+          },
+          {
+            "declaration_id": null,
+            "source_path": "OAI/Combinatorics/EditDistance/WholeMaps.lean",
+            "match_mode": "all_terms"
+          }
+        ]
+      },
+      "known_exact_control": null,
+      "metadata": {
+        "query": "editDistance",
+        "query_tokens": [
+          "edit",
+          "distance"
+        ],
+        "name_filter": null,
+        "status": "DEGRADED",
+        "matched_modules": 2,
+        "omitted_modules": 0,
+        "modules": [
+          {
+            "module": "OAI.Combinatorics.EditDistance.Metric",
+            "module_nodes": 40,
+            "matched_candidates": 40,
+            "omitted_candidates": 35,
+            "candidates": [
+              {
+                "declaration_id": "lean:OAI.EditDistortion.Script.allow_substitution",
+                "name": "allow_substitution",
+                "source_path": "OAI/Combinatorics/EditDistance/Metric.lean"
+              },
+              {
+                "declaration_id": "lean:OAI.EditDistortion.Script.append_left",
+                "name": "append_left",
+                "source_path": "OAI/Combinatorics/EditDistance/Metric.lean"
+              },
+              {
+                "declaration_id": "lean:OAI.EditDistortion.Script.append_right",
+                "name": "append_right",
+                "source_path": "OAI/Combinatorics/EditDistance/Metric.lean"
+              },
+              {
+                "declaration_id": "lean:OAI.EditDistortion.Script.common_sublist",
+                "name": "common_sublist",
+                "source_path": "OAI/Combinatorics/EditDistance/Metric.lean"
+              },
+              {
+                "declaration_id": "lean:OAI.EditDistortion.Script.eq_of_zero",
+                "name": "eq_of_zero",
+                "source_path": "OAI/Combinatorics/EditDistance/Metric.lean"
+              }
+            ]
+          },
+          {
+            "module": "OAI.Combinatorics.EditDistance.Model",
+            "module_nodes": 9,
+            "matched_candidates": 9,
+            "omitted_candidates": 4,
+            "candidates": [
+              {
+                "declaration_id": "lean:OAI.EditDistortion.BinaryWitness",
+                "name": "BinaryWitness",
+                "source_path": "OAI/Combinatorics/EditDistance/Model.lean"
+              },
+              {
+                "declaration_id": "lean:OAI.EditDistortion.E",
+                "name": "E",
+                "source_path": "OAI/Combinatorics/EditDistance/Model.lean"
+              },
+              {
+                "declaration_id": "lean:OAI.EditDistortion.L1",
+                "name": "L1",
+                "source_path": "OAI/Combinatorics/EditDistance/Model.lean"
+              },
+              {
+                "declaration_id": "lean:OAI.EditDistortion.MainClaim",
+                "name": "MainClaim",
+                "source_path": "OAI/Combinatorics/EditDistance/Model.lean"
+              },
+              {
+                "declaration_id": "lean:OAI.EditDistortion.Words",
+                "name": "Words",
+                "source_path": "OAI/Combinatorics/EditDistance/Model.lean"
+              }
+            ]
+          }
+        ],
+        "boundary": "metadata-only candidates, not semantic relevance or source/edge evidence",
+        "source_id": "openai-edit-distance",
+        "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+        "split_projection_sha256": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "source_kind": "git",
+        "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+        "full_projection_fingerprint": "9ebfcae41b7347a50201c4bdcbcdf0991caf28f83d86e931c3e364f4828b76b7"
+      }
+    },
+    {
+      "label": "plain_words",
+      "source_id": "openai-edit-distance",
+      "baseline": {
+        "query": "edit distance",
+        "hits": [
+          {
+            "declaration_id": null,
+            "source_path": "OAI/Combinatorics/EditDistance/Main.lean",
+            "match_mode": "all_terms"
+          },
+          {
+            "declaration_id": null,
+            "source_path": "OAI/Combinatorics/EditDistance/UpperBound.lean",
+            "match_mode": "all_terms"
+          },
+          {
+            "declaration_id": null,
+            "source_path": "OAI/Combinatorics/EditDistance/WholeMaps.lean",
+            "match_mode": "all_terms"
+          }
+        ]
+      },
+      "normalized_baseline": {
+        "query": "edit distance",
+        "hits": [
+          {
+            "declaration_id": null,
+            "source_path": "OAI/Combinatorics/EditDistance/Main.lean",
+            "match_mode": "all_terms"
+          },
+          {
+            "declaration_id": null,
+            "source_path": "OAI/Combinatorics/EditDistance/UpperBound.lean",
+            "match_mode": "all_terms"
+          },
+          {
+            "declaration_id": null,
+            "source_path": "OAI/Combinatorics/EditDistance/WholeMaps.lean",
+            "match_mode": "all_terms"
+          }
+        ]
+      },
+      "known_exact_control": null,
+      "metadata": {
+        "query": "edit distance",
+        "query_tokens": [
+          "edit",
+          "distance"
+        ],
+        "name_filter": null,
+        "status": "DEGRADED",
+        "matched_modules": 2,
+        "omitted_modules": 0,
+        "modules": [
+          {
+            "module": "OAI.Combinatorics.EditDistance.Metric",
+            "module_nodes": 40,
+            "matched_candidates": 40,
+            "omitted_candidates": 35,
+            "candidates": [
+              {
+                "declaration_id": "lean:OAI.EditDistortion.Script.allow_substitution",
+                "name": "allow_substitution",
+                "source_path": "OAI/Combinatorics/EditDistance/Metric.lean"
+              },
+              {
+                "declaration_id": "lean:OAI.EditDistortion.Script.append_left",
+                "name": "append_left",
+                "source_path": "OAI/Combinatorics/EditDistance/Metric.lean"
+              },
+              {
+                "declaration_id": "lean:OAI.EditDistortion.Script.append_right",
+                "name": "append_right",
+                "source_path": "OAI/Combinatorics/EditDistance/Metric.lean"
+              },
+              {
+                "declaration_id": "lean:OAI.EditDistortion.Script.common_sublist",
+                "name": "common_sublist",
+                "source_path": "OAI/Combinatorics/EditDistance/Metric.lean"
+              },
+              {
+                "declaration_id": "lean:OAI.EditDistortion.Script.eq_of_zero",
+                "name": "eq_of_zero",
+                "source_path": "OAI/Combinatorics/EditDistance/Metric.lean"
+              }
+            ]
+          },
+          {
+            "module": "OAI.Combinatorics.EditDistance.Model",
+            "module_nodes": 9,
+            "matched_candidates": 9,
+            "omitted_candidates": 4,
+            "candidates": [
+              {
+                "declaration_id": "lean:OAI.EditDistortion.BinaryWitness",
+                "name": "BinaryWitness",
+                "source_path": "OAI/Combinatorics/EditDistance/Model.lean"
+              },
+              {
+                "declaration_id": "lean:OAI.EditDistortion.E",
+                "name": "E",
+                "source_path": "OAI/Combinatorics/EditDistance/Model.lean"
+              },
+              {
+                "declaration_id": "lean:OAI.EditDistortion.L1",
+                "name": "L1",
+                "source_path": "OAI/Combinatorics/EditDistance/Model.lean"
+              },
+              {
+                "declaration_id": "lean:OAI.EditDistortion.MainClaim",
+                "name": "MainClaim",
+                "source_path": "OAI/Combinatorics/EditDistance/Model.lean"
+              },
+              {
+                "declaration_id": "lean:OAI.EditDistortion.Words",
+                "name": "Words",
+                "source_path": "OAI/Combinatorics/EditDistance/Model.lean"
+              }
+            ]
+          }
+        ],
+        "boundary": "metadata-only candidates, not semantic relevance or source/edge evidence",
+        "source_id": "openai-edit-distance",
+        "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+        "split_projection_sha256": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "source_kind": "git",
+        "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+        "full_projection_fingerprint": "9ebfcae41b7347a50201c4bdcbcdf0991caf28f83d86e931c3e364f4828b76b7"
+      }
+    },
+    {
+      "label": "original_synonym",
+      "source_id": "openai-edit-distance",
+      "baseline": {
+        "query": "Levenshtein",
+        "hits": []
+      },
+      "normalized_baseline": {
+        "query": "levenshtein",
+        "hits": []
+      },
+      "known_exact_control": null,
+      "metadata": {
+        "query": "Levenshtein",
+        "query_tokens": [
+          "levenshtein"
+        ],
+        "name_filter": null,
+        "status": "UNKNOWN",
+        "matched_modules": 0,
+        "omitted_modules": 0,
+        "modules": [],
+        "boundary": "metadata-only candidates, not semantic relevance or source/edge evidence",
+        "source_id": "openai-edit-distance",
+        "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+        "split_projection_sha256": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "source_kind": "git",
+        "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+        "full_projection_fingerprint": "9ebfcae41b7347a50201c4bdcbcdf0991caf28f83d86e931c3e364f4828b76b7"
+      }
+    },
+    {
+      "label": "metric_intent",
+      "source_id": "openai-edit-distance",
+      "baseline": {
+        "query": "editDistance triangle",
+        "hits": []
+      },
+      "normalized_baseline": {
+        "query": "edit distance triangle",
+        "hits": []
+      },
+      "known_exact_control": {
+        "query": "cost_triangle",
+        "hits": [
+          {
+            "declaration_id": "lean:OAI.EditDistortion.cost_triangle",
+            "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+            "match_mode": "exact"
+          }
+        ]
+      },
+      "metadata": {
+        "query": "editDistance",
+        "query_tokens": [
+          "edit",
+          "distance"
+        ],
+        "name_filter": "triangle",
+        "status": "CANDIDATE",
+        "matched_modules": 1,
+        "omitted_modules": 0,
+        "modules": [
+          {
+            "module": "OAI.Combinatorics.EditDistance.Metric",
+            "module_nodes": 40,
+            "matched_candidates": 1,
+            "omitted_candidates": 0,
+            "candidates": [
+              {
+                "declaration_id": "lean:OAI.EditDistortion.cost_triangle",
+                "name": "cost_triangle",
+                "source_path": "OAI/Combinatorics/EditDistance/Metric.lean"
+              }
+            ]
+          }
+        ],
+        "boundary": "metadata-only candidates, not semantic relevance or source/edge evidence",
+        "source_id": "openai-edit-distance",
+        "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+        "split_projection_sha256": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "source_kind": "git",
+        "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+        "full_projection_fingerprint": "9ebfcae41b7347a50201c4bdcbcdf0991caf28f83d86e931c3e364f4828b76b7"
+      }
+    },
+    {
+      "label": "heldout_module",
+      "source_id": "fixing-the-fixpoint",
+      "baseline": {
+        "query": "resourceAnalysis",
+        "hits": []
+      },
+      "normalized_baseline": {
+        "query": "resource analysis",
+        "hits": []
+      },
+      "known_exact_control": null,
+      "metadata": {
+        "query": "resourceAnalysis",
+        "query_tokens": [
+          "resource",
+          "analysis"
+        ],
+        "name_filter": null,
+        "status": "DEGRADED",
+        "matched_modules": 3,
+        "omitted_modules": 0,
+        "modules": [
+          {
+            "module": "DBSP.ResourceAnalysis.CktCost",
+            "module_nodes": 4,
+            "matched_candidates": 4,
+            "omitted_candidates": 0,
+            "candidates": [
+              {
+                "declaration_id": "lean:CktBasic.VType_space",
+                "name": "VType_space",
+                "source_path": "DBSP/ResourceAnalysis/CktCost.lean"
+              },
+              {
+                "declaration_id": "lean:CktBasic.add_cost",
+                "name": "add_cost",
+                "source_path": "DBSP/ResourceAnalysis/CktCost.lean"
+              },
+              {
+                "declaration_id": "lean:CktBasic.cost_f",
+                "name": "cost_f",
+                "source_path": "DBSP/ResourceAnalysis/CktCost.lean"
+              },
+              {
+                "declaration_id": "lean:CktBasic.sub_cost",
+                "name": "sub_cost",
+                "source_path": "DBSP/ResourceAnalysis/CktCost.lean"
+              }
+            ]
+          },
+          {
+            "module": "DBSP.ResourceAnalysis.Dominate",
+            "module_nodes": 17,
+            "matched_candidates": 17,
+            "omitted_candidates": 12,
+            "candidates": [
+              {
+                "declaration_id": "lean:DBSP.ResourceAnalysis.Dominate.Dom_add_Dom",
+                "name": "Dom_add_Dom",
+                "source_path": "DBSP/ResourceAnalysis/Dominate.lean"
+              },
+              {
+                "declaration_id": "lean:DBSP.ResourceAnalysis.Dominate.Dom_add_ignore",
+                "name": "Dom_add_ignore",
+                "source_path": "DBSP/ResourceAnalysis/Dominate.lean"
+              },
+              {
+                "declaration_id": "lean:DBSP.ResourceAnalysis.Dominate.Dom_add_same_bound",
+                "name": "Dom_add_same_bound",
+                "source_path": "DBSP/ResourceAnalysis/Dominate.lean"
+              },
+              {
+                "declaration_id": "lean:DBSP.ResourceAnalysis.Dominate.Dom_scale_k",
+                "name": "Dom_scale_k",
+                "source_path": "DBSP/ResourceAnalysis/Dominate.lean"
+              },
+              {
+                "declaration_id": "lean:DBSP.ResourceAnalysis.Dominate.Dom_trans",
+                "name": "Dom_trans",
+                "source_path": "DBSP/ResourceAnalysis/Dominate.lean"
+              }
+            ]
+          },
+          {
+            "module": "DBSP.ResourceAnalysis.HoareR",
+            "module_nodes": 35,
+            "matched_candidates": 35,
+            "omitted_candidates": 30,
+            "candidates": [
+              {
+                "declaration_id": "lean:DBSP.ResourceAnalysis.HoareR.HoareR",
+                "name": "HoareR",
+                "source_path": "DBSP/ResourceAnalysis/HoareR.lean"
+              },
+              {
+                "declaration_id": "lean:DBSP.ResourceAnalysis.HoareR.HoareR_D",
+                "name": "HoareR_D",
+                "source_path": "DBSP/ResourceAnalysis/HoareR.lean"
+              },
+              {
+                "declaration_id": "lean:DBSP.ResourceAnalysis.HoareR.HoareR_I",
+                "name": "HoareR_I",
+                "source_path": "DBSP/ResourceAnalysis/HoareR.lean"
+              },
+              {
+                "declaration_id": "lean:DBSP.ResourceAnalysis.HoareR.HoareR_add",
+                "name": "HoareR_add",
+                "source_path": "DBSP/ResourceAnalysis/HoareR.lean"
+              },
+              {
+                "declaration_id": "lean:DBSP.ResourceAnalysis.HoareR.HoareR_bracket",
+                "name": "HoareR_bracket",
+                "source_path": "DBSP/ResourceAnalysis/HoareR.lean"
+              }
+            ]
+          }
+        ],
+        "boundary": "metadata-only candidates, not semantic relevance or source/edge evidence",
+        "source_id": "fixing-the-fixpoint",
+        "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+        "split_projection_sha256": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "source_kind": "git",
+        "source_revision": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+        "full_projection_fingerprint": "59870e3b2357a2a2b227aa2dc878f5db190799620d5c8d14300c605ac136a717"
+      }
+    },
+    {
+      "label": "heldout_module",
+      "source_id": "provenance-lean",
+      "baseline": {
+        "query": "aggQueryRewriting",
+        "hits": []
+      },
+      "normalized_baseline": {
+        "query": "agg query rewriting",
+        "hits": [
+          {
+            "declaration_id": null,
+            "source_path": "Provenance/QueryRewriting.lean",
+            "match_mode": "all_terms"
+          },
+          {
+            "declaration_id": null,
+            "source_path": "Provenance/AggQueryGroupRewriting.lean",
+            "match_mode": "all_terms"
+          },
+          {
+            "declaration_id": null,
+            "source_path": "Provenance/QueryRewriting.lean",
+            "match_mode": "all_terms"
+          },
+          {
+            "declaration_id": null,
+            "source_path": "Provenance/AggQueryGroupRewriting.lean",
+            "match_mode": "all_terms"
+          },
+          {
+            "declaration_id": null,
+            "source_path": "Provenance/AggQueryGroupRewriting.lean",
+            "match_mode": "all_terms"
+          }
+        ]
+      },
+      "known_exact_control": null,
+      "metadata": {
+        "query": "aggQueryRewriting",
+        "query_tokens": [
+          "agg",
+          "query",
+          "rewriting"
+        ],
+        "name_filter": null,
+        "status": "DEGRADED",
+        "matched_modules": 2,
+        "omitted_modules": 0,
+        "modules": [
+          {
+            "module": "Provenance.AggQueryRewriting",
+            "module_nodes": 12,
+            "matched_candidates": 12,
+            "omitted_candidates": 7,
+            "candidates": [
+              {
+                "declaration_id": "lean:AggQueryIn.classical",
+                "name": "classical",
+                "source_path": "Provenance/AggQueryRewriting.lean"
+              },
+              {
+                "declaration_id": "lean:AggQueryIn.classical_kinds",
+                "name": "classical_kinds",
+                "source_path": "Provenance/AggQueryRewriting.lean"
+              },
+              {
+                "declaration_id": "lean:AggQueryIn.retagToRew",
+                "name": "retagToRew",
+                "source_path": "Provenance/AggQueryRewriting.lean"
+              },
+              {
+                "declaration_id": "lean:AggQueryIn.rewriting",
+                "name": "rewriting",
+                "source_path": "Provenance/AggQueryRewriting.lean"
+              },
+              {
+                "declaration_id": "lean:ColKind.rewKinds",
+                "name": "rewKinds",
+                "source_path": "Provenance/AggQueryRewriting.lean"
+              }
+            ]
+          },
+          {
+            "module": "Provenance.AggQueryRewritingValid",
+            "module_nodes": 10,
+            "matched_candidates": 10,
+            "omitted_candidates": 5,
+            "candidates": [
+              {
+                "declaration_id": "lean:AggQueryIn.retagToRew.congr_simp",
+                "name": "congr_simp",
+                "source_path": null
+              },
+              {
+                "declaration_id": "lean:AggQueryIn.rewriting.congr_simp",
+                "name": "congr_simp",
+                "source_path": null
+              },
+              {
+                "declaration_id": "lean:AggQueryIn.rewriting.eq_def",
+                "name": "eq_def",
+                "source_path": null
+              },
+              {
+                "declaration_id": "lean:AggQueryIn.rewriting_plain",
+                "name": "rewriting_plain",
+                "source_path": "Provenance/AggQueryRewritingValid.lean"
+              },
+              {
+                "declaration_id": "lean:AggQueryIn.rewriting_valid",
+                "name": "rewriting_valid",
+                "source_path": "Provenance/AggQueryRewritingValid.lean"
+              }
+            ]
+          }
+        ],
+        "boundary": "metadata-only candidates, not semantic relevance or source/edge evidence",
+        "source_id": "provenance-lean",
+        "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+        "split_projection_sha256": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "source_kind": "git",
+        "source_revision": "e129074e768f217dda611fda43fb47741d868af1",
+        "full_projection_fingerprint": "5fddeed7815caae057e62228397769fdc6d25c6eb33fa8d0e98f7892bc953ea5"
+      }
+    },
+    {
+      "label": "heldout_gap",
+      "source_id": "fixing-the-fixpoint",
+      "baseline": {
+        "query": "fixed point",
+        "hits": [
+          {
+            "declaration_id": "lean:DBSP.Convergence.Spec.ExtFP2",
+            "source_path": "DBSP/Convergence/Spec.lean",
+            "match_mode": "all_terms"
+          },
+          {
+            "declaration_id": "lean:DBSP.Convergence.FPDetector.StFP2",
+            "source_path": "DBSP/Convergence/FPDetector.lean",
+            "match_mode": "all_terms"
+          },
+          {
+            "declaration_id": "lean:DBSP.Convergence.Spec.IntFP2",
+            "source_path": "DBSP/Convergence/Spec.lean",
+            "match_mode": "all_terms"
+          }
+        ]
+      },
+      "normalized_baseline": {
+        "query": "fixed point",
+        "hits": [
+          {
+            "declaration_id": "lean:DBSP.Convergence.Spec.ExtFP2",
+            "source_path": "DBSP/Convergence/Spec.lean",
+            "match_mode": "all_terms"
+          },
+          {
+            "declaration_id": "lean:DBSP.Convergence.FPDetector.StFP2",
+            "source_path": "DBSP/Convergence/FPDetector.lean",
+            "match_mode": "all_terms"
+          },
+          {
+            "declaration_id": "lean:DBSP.Convergence.Spec.IntFP2",
+            "source_path": "DBSP/Convergence/Spec.lean",
+            "match_mode": "all_terms"
+          }
+        ]
+      },
+      "known_exact_control": null,
+      "metadata": {
+        "query": "fixed point",
+        "query_tokens": [
+          "fixed",
+          "point"
+        ],
+        "name_filter": null,
+        "status": "UNKNOWN",
+        "matched_modules": 0,
+        "omitted_modules": 0,
+        "modules": [],
+        "boundary": "metadata-only candidates, not semantic relevance or source/edge evidence",
+        "source_id": "fixing-the-fixpoint",
+        "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+        "split_projection_sha256": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "source_kind": "git",
+        "source_revision": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+        "full_projection_fingerprint": "59870e3b2357a2a2b227aa2dc878f5db190799620d5c8d14300c605ac136a717"
+      }
+    },
+    {
+      "label": "negative_scope",
+      "source_id": "fixing-the-fixpoint",
+      "baseline": {
+        "query": "edit distance",
+        "hits": []
+      },
+      "normalized_baseline": {
+        "query": "edit distance",
+        "hits": []
+      },
+      "known_exact_control": null,
+      "metadata": {
+        "query": "edit distance",
+        "query_tokens": [
+          "edit",
+          "distance"
+        ],
+        "name_filter": null,
+        "status": "UNKNOWN",
+        "matched_modules": 0,
+        "omitted_modules": 0,
+        "modules": [],
+        "boundary": "metadata-only candidates, not semantic relevance or source/edge evidence",
+        "source_id": "fixing-the-fixpoint",
+        "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+        "split_projection_sha256": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "source_kind": "git",
+        "source_revision": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+        "full_projection_fingerprint": "59870e3b2357a2a2b227aa2dc878f5db190799620d5c8d14300c605ac136a717"
+      }
+    }
+  ],
+  "live_context": {
+    "status": "FOUND",
+    "target_id": "lean:OAI.EditDistortion.cost_triangle",
+    "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+    "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+    "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+    "sha256": "7a72322d64b314041b82ada541d13ada76e6a5ceede484d57bb2f79ba60d9aba"
+  },
+  "boundary": "metadata only; no automatic semantic rewrite or agent task evaluation",
+  "base": "133898e3e1d735b10956972522d6224964c86729"
+}
