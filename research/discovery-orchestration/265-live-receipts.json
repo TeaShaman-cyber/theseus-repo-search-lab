@@ -1,0 +1,110 @@
+{
+  "base": "39bf32c868fd0aabc04248f350fd785e56e0d776",
+  "records": [
+    {
+      "query": "lcs_correct",
+      "source": "clrs-lean",
+      "status": "DEGRADED",
+      "lexical_status": "FOUND",
+      "graph_status": "FOUND",
+      "catalog_sha256": "46520e15ed5e97636f3730c2ac2e95402b100676b6a026fdba4452bf4e29ff9d",
+      "contexts": [
+        {
+          "root": "lean:CLRS.Chapter15.lcs_correct",
+          "source_id": "clrs-lean",
+          "status": "DEGRADED",
+          "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+          "complete_within_scope": true,
+          "omitted_chunks": 4,
+          "missing_source": 0
+        }
+      ],
+      "omitted_exact": [],
+      "underlying_calls": 2,
+      "agent_invocations": 1,
+      "direct_agent_invocations": 2,
+      "payload_bytes": 10197,
+      "direct_combined_bytes": 9830,
+      "direct_payload_sha256": [
+        "f1ca21c141d1d971b072dc0c95b94efffc3711065926b64c22907d7cbf8a1233",
+        "f0501958d86a1b3a5502cebe2a606d3d40f4def524f297672012d3beb94fc8a4"
+      ],
+      "all_direct_payloads_equal": true,
+      "pilot_sha256": "86ec24fb94c34470f9c9ba38b0c795f086110e7cf1fbf544289446fef5d5df56",
+      "wall_seconds_single_sample": 9.267,
+      "mode": "discovery"
+    },
+    {
+      "query": "integral_cell",
+      "source": "zeta23",
+      "status": "FOUND",
+      "lexical_status": "FOUND",
+      "graph_status": "FOUND",
+      "catalog_sha256": "46520e15ed5e97636f3730c2ac2e95402b100676b6a026fdba4452bf4e29ff9d",
+      "contexts": [
+        {
+          "root": "lean:Zeta23.PairCeiling.integral_cell",
+          "source_id": "zeta23",
+          "status": "FOUND",
+          "artifact_identity": "786b5ab339dd85b7817642d6f4921747e5e0cdcdd3ffed2dd9d02bd79277ae2c",
+          "complete_within_scope": true,
+          "omitted_chunks": 0,
+          "missing_source": 0
+        }
+      ],
+      "omitted_exact": [],
+      "underlying_calls": 2,
+      "agent_invocations": 1,
+      "direct_agent_invocations": 2,
+      "payload_bytes": 8289,
+      "direct_combined_bytes": 7922,
+      "direct_payload_sha256": [
+        "b70d8356829226f332bdf0855af2598accf1eadc9ae540857f8d190d12c28ac3",
+        "e6c74b1a1fd6a6965498859d22bd872a6f724163c9a4b3c42eff367258db110f"
+      ],
+      "all_direct_payloads_equal": true,
+      "pilot_sha256": "0e252e2177b35b251c5e2ea9ab52fadf5776e468fbf2bc8b3f3620ab2da64a61",
+      "wall_seconds_single_sample": 7.919,
+      "mode": "discovery"
+    },
+    {
+      "query": "edit distance",
+      "source": null,
+      "status": "DEGRADED",
+      "lexical_status": "CANDIDATE",
+      "graph_status": "DEGRADED",
+      "graph_seeds": 5,
+      "searched_corpora": 42,
+      "unavailable_corpora": 0,
+      "catalog_sha256": "46520e15ed5e97636f3730c2ac2e95402b100676b6a026fdba4452bf4e29ff9d",
+      "contexts": [
+        {
+          "root": "lean:GoodLTC.normalisedDistance",
+          "status": "FOUND"
+        }
+      ],
+      "underlying_calls": 2,
+      "agent_invocations": 1,
+      "wall_seconds_single_sample": 20.331,
+      "pilot_sha256": "107628c9fde828c2f8ba7bade5e5b2faaa730766c88abdadd284e1ff02b2e8c0",
+      "mode": "discovery"
+    },
+    {
+      "query": "edit distance",
+      "mode": "evidence",
+      "source": null,
+      "status": "UNKNOWN",
+      "lexical_status": "UNKNOWN",
+      "graph_status": "NOT_RUN",
+      "graph_seeds": 0,
+      "searched_corpora": 42,
+      "unavailable_corpora": 0,
+      "catalog_sha256": "46520e15ed5e97636f3730c2ac2e95402b100676b6a026fdba4452bf4e29ff9d",
+      "contexts": [],
+      "underlying_calls": 1,
+      "agent_invocations": 1,
+      "wall_seconds_single_sample": 8.912,
+      "pilot_sha256": "c47f81f345cc60fc0b1fe979f7280e92e629dd3fda88c2e277470cfc1e5f2e25"
+    }
+  ]
+}
