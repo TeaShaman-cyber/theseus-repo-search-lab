@@ -21,12 +21,18 @@ schema, cloud database, or automatic relevance adaptation.
   catalog, coverage counts, stage statuses, graph failure codes, omissions and
   trace_id. This is separate from corpus authority. The configured revision is
   trusted local launch metadata, not an attestation of a mutable launcher.
-- OpenTelemetry records actual request/CLI parent-child spans and explicit
-  feedback spans. Query stage statuses are reported by the existing CLI:
-  **not separately measured backend durations**. No fake backend spans.
-  trace_status is the SQLite journal write/readback status, not an assurance of
-  exporter delivery. Span export is to a private local JSONL file; no OTLP
-  network exporter or Grafana dashboard has been enabled.
+- OpenTelemetry records request/CLI parent-child spans, explicit feedback
+  spans and actual client-side backend timings from the opt-in bounded
+  [stage protocol](../docs/query-stage-telemetry.md). The gateway validates
+  stage names, schema and measured time window before emitting child spans
+  under the same CLI span. Request summaries retain stage_status and per-stage
+  call/error counts and measured duration sums. OBSERVED means valid
+  observations without detected truncation, not exhaustive coverage;
+  PARTIAL covers rejected/truncated/interrupted events. NOT_REQUESTED and
+  NOT_OBSERVED remain distinct. Nested/concurrent durations overlap.
+  trace_status is the SQLite journal write/readback status, not exporter
+  delivery. Export is private local JSONL only; no OTLP network exporter
+  or Grafana dashboard is enabled.
 - Explicit feedback links a real baseline and optional follow-up request,
   failure class, outcome and bounded optional notes; exact replay is idempotent.
   A FOUND result can be OFF_TARGET. Review returns bounded recent problematic
@@ -53,8 +59,8 @@ uv sync --locked --no-build --python 3.12
 ```
 
 The smoke uses a disposable private journal and real stdio client, compares
-six direct result payloads, and verifies persisted request/feedback/span
-correlation before deleting its temporary directory. The checked-in receipt
+seven direct result payloads, and verifies persisted request/feedback/span
+correlation including all six measured stage types before deleting its temporary directory. The checked-in receipt
 is a sanitized canary summary, not a live journal or reusable request ref.
 The deterministic transport test also covers legacy/auto negotiation, restart,
 invalid input, feedback replay, and local span correlation.
@@ -71,9 +77,7 @@ persistently by this change.
 ## Next acceptance boundary
 
 Before a remote App: select a supported private authenticated transport and
-verify the existing governed credential boundary; instrument real Turso,
-Kusto, DuckDB dispatch/response timings and propagate the trace context;
-evaluate OTLP export to the existing Grafana/Tempo with sanitized attributes,
+verify the existing governed credential boundary; evaluate OTLP export to the existing Grafana/Tempo with sanitized attributes,
 delivery/failure checks and bounded retention; verify actual private
 ChatGPT tool discovery/call and feedback/readback. Keep the existing CLI
 operational and avoid new infrastructure unless evidenced necessary.

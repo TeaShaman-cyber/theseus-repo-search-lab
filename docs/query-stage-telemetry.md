@@ -39,6 +39,11 @@ REPO_SEARCH_STAGE_EVENTS=1 ./tools/repo-search query discover cost_triangle --so
 ```
 
 This opt-in stderr protocol is an internal local instrumentation bridge, not
-a network API. A future MCP consumer must validate the fixed schema and
-bounds before correlating observations to its existing request trace. The
-existing CLI credentials, catalog and retrieval algorithms remain unchanged.
+a network API. The local MCP gateway validates the fixed schema, bounds and execution
+time window and constructs backend child spans with measured start/end times
+under its CLI span. Its local summary stores counts, errors and duration sums
+plus OBSERVED/PARTIAL/NOT_OBSERVED/NOT_REQUESTED status. Neither the raw
+diagnostic text nor query arguments are included. A global 46-corpus search
+produced 462 observed backend calls in one live canary; exporting every call
+remotely requires an explicit volume/retention policy. The existing CLI
+credentials, catalog and retrieval algorithms remain unchanged.
