@@ -61,3 +61,17 @@ class PreviewTraceTests(unittest.TestCase):
         spans=ExportTraceServiceRequest.FromString(sender.call_args.args[0]).resource_spans[0].scope_spans[0].spans
         self.assertEqual(spans[2].status.code,2)
         self.assertNotIn(b"PRIVATE_ERROR",sender.call_args.args[0])
+
+    def test_graph_search_degradation_is_exportable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            journal=Journal(Path(tmp)/"events.sqlite")
+            sender=Mock(return_value={"delivery":"ACCEPTED_NOT_VERIFIED"})
+            result=record_query(journal,"c"*40,"graph-search",
+                lambda:{"status":"DEGRADED","lexical_status":"FOUND","graph_status":"UNAVAILABLE","hits":[]},
+                sender=sender,runtime="federated-preview")
+            self.assertEqual(result["status"],"DEGRADED")
+            self.assertEqual(result["telemetry_status"],"ACCEPTED_NOT_VERIFIED")
+            request=ExportTraceServiceRequest.FromString(sender.call_args.args[0])
+            attrs={a.key:a.value.string_value for a in request.resource_spans[0].scope_spans[0].spans[0].attributes}
+            self.assertEqual(attrs["repo_search.operation"],"graph-search")
+            self.assertEqual(attrs["repo_search.status"],"DEGRADED")
