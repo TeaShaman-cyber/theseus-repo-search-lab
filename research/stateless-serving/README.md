@@ -1,0 +1,51 @@
+# Stateless prepared-split serving research (#123)
+
+This experiment checks a prospective Vercel-compatible execution boundary,
+not a deployed Vercel Function. Keep the existing live federation unchanged.
+Heavy producer work occurs before serving. Two accepted corpora, Nikolaou
+and Theseus Digamma, are reconstructed by the canonical release consumer,
+split using existing projection code, verified against catalog split pins,
+and bundled with native DuckDB. The runtime child is launched from the
+separate package with an explicit minimal environment (no GitHub token,
+Turso/Kusto/admin credentials, exe.dev proxy configuration or live journal).
+It invokes the same core search and bounded graph/context code. It does not
+recover data at request time.
+
+The test drives the official pinned Python MCP server's stateless ASGI
+Streamable HTTP handler, not a bespoke JSON-RPC implementation. It compares
+exact hit/context/miss payloads with the full accepted local projection
+reference, repeats with a fresh server and checks file digests again.
+Only two source IDs are exposed. Unavailable scope is never silently
+substituted. These research tools are not the complete live MCP interface.
+No network listener, authentication or OAuth implementation, durable journal,
+global federation, cloud export, Vercel deployment or production promotion
+is performed. In-process ASGI transport tests do not attest Vercel's own
+request lifecycle or network behavior.
+
+Run from repository root with the pinned gateway environment:
+```sh
+(cd gateway && uv sync --locked --no-build --python 3.12)
+PYTHONPATH=src:. gateway/.venv/bin/python -B research/stateless-serving/replay.py --stage /absolute/disposable/new/stage --duckdb /absolute/duckdb
+```
+
+The branch-only workflow pins and verifies the native DuckDB 1.5.5 Linux
+amd64 asset. The package byte count includes code, test harness, reference
+payloads, prepared projections and native binary, but excludes installed
+Python dependencies and the build cache. This is not a measured Vercel
+deployment bundle. Hosted receipt stores only scope and result digests.
+No public or private operational data is exported.
+
+The Poincare heavy recovery succeeded independently on GitHub Actions
+(338s, ~3 GiB peak); use Codespaces/CI for heavy preparation, not Functions.
+Vercel's standard Python bundle limit is 500 MB; the documented Hobby CLI
+source-upload limit is 100 MB. Larger Fluid Compute bundles are available
+for eligible projects but not assumed for this account. A native executable
+and all graphs alone could exceed the source-upload limit; avoid requiring
+all lexical snapshots in the function and use a build/prebuilt package or
+direct data-plane access. Confirm the actual provider limits at deployment.
+
+Next: validate direct data-plane reader configuration for Turso and ADX
+without platform administration, an independent durable feedback store,
+and a protected Vercel preview using the same acceptance tests. Never
+overwrite the existing Zenodo/Observatory projects or deploy an unauthenticated
+query service. No new resource or credential is needed for this experiment.
