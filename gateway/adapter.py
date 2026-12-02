@@ -129,7 +129,24 @@ def summarize(operation, result):
             "omitted_chunks": list_count(result.get("omitted_chunks"))}
 
 
-class Journal:
+class FeedbackJournal:
+    """Shared immutable feedback record and reference contract."""
+
+    def feedback(self, baseline, followup, failure, outcome, notes):
+        require(failure in FAILURES and outcome in OUTCOMES, "INVALID_FEEDBACK_CLASS")
+        require(notes is None or isinstance(notes, str) and 1 <= len(notes) <= 4000, "INVALID_NOTES")
+        require(self.get("requests", baseline) is not None, "UNKNOWN_BASELINE_REQUEST")
+        if followup is not None:
+            require(self.get("requests", followup) is not None, "UNKNOWN_RESULT_REQUEST")
+        record = {"schema": "theseus.repo-search.feedback.v0",
+                  "baseline_request_ref": baseline, "result_request_ref": followup,
+                  "failure_class": failure, "outcome": outcome, "notes": notes}
+        ref = hashlib.sha256(encode(record).encode()).hexdigest()[:32]
+        status = self.put("feedback", ref, {**record, "feedback_ref": ref, "received_at": now()})
+        return {"feedback_ref": ref, "status": status}
+
+
+class Journal(FeedbackJournal):
     """Single local OS principal, explicit private notes, immutable insert/readback."""
 
     def __init__(self, path):
@@ -190,18 +207,6 @@ class Journal:
                 "feedback": [{k: v for k, v in json.loads(row[0]).items() if k != "notes"} for row in feedback],
                 "limit_per_collection": limit}
 
-    def feedback(self, baseline, followup, failure, outcome, notes):
-        require(failure in FAILURES and outcome in OUTCOMES, "INVALID_FEEDBACK_CLASS")
-        require(notes is None or isinstance(notes, str) and 1 <= len(notes) <= 4000, "INVALID_NOTES")
-        require(self.get("requests", baseline) is not None, "UNKNOWN_BASELINE_REQUEST")
-        if followup is not None:
-            require(self.get("requests", followup) is not None, "UNKNOWN_RESULT_REQUEST")
-        record = {"schema": "theseus.repo-search.feedback.v0",
-                  "baseline_request_ref": baseline, "result_request_ref": followup,
-                  "failure_class": failure, "outcome": outcome, "notes": notes}
-        ref = hashlib.sha256(encode(record).encode()).hexdigest()[:32]
-        status = self.put("feedback", ref, {**record, "feedback_ref": ref, "received_at": now()})
-        return {"feedback_ref": ref, "status": status}
 
 
 def decode_cli(completed, operation, diagnostic):
