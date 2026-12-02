@@ -158,6 +158,31 @@ class GatewayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Journal(alias / "events.sqlite")
 
+    def test_unconfigured_startup_preserves_offline_orientation(self):
+        import subprocess
+        payload = {"catalog": {"status": "NOT_CONFIGURED"}, "availability": "NOT_CHECKED",
+                   "components": {"turso": {"role": "lexical"}}}
+        process = subprocess.CompletedProcess([], 0, json.dumps(payload).encode(), b"")
+        with patch("adapter.subprocess.run", return_value=process):
+            reply = self.gateway.query("startup")
+            self.assertEqual(reply["result"], payload)
+            self.assertEqual(self.journal.get("requests", reply["request_ref"])["status"],
+                             "NOT_CONFIGURED")
+
+    def test_journal_does_not_recreate_missing_database(self):
+        path = self.root / "events.sqlite"
+        path.unlink()
+        with self.assertRaises(sqlite3.OperationalError):
+            self.journal.get("requests", "f" * 32)
+        self.assertFalse(path.exists())
+
+    def test_journal_path_special_characters_are_literal(self):
+        root = self.root / "state?mode=ro#test"
+        root.mkdir(mode=0o700)
+        journal = Journal(root / "events.sqlite")
+        self.assertEqual(journal.get("requests", "f" * 32), None)
+        self.assertTrue((root / "events.sqlite").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

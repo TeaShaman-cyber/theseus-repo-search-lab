@@ -22,6 +22,7 @@ from pathlib import Path
 OPERATIONS = ("startup", "corpora", "search", "discover", "context")
 STATUSES = ("FOUND", "CANDIDATE", "UNKNOWN", "DEGRADED", "BLOCKED", "UNAVAILABLE",
             "ERROR", "NOT_RUN", "VALIDATED", "BLOCKED_IDENTITY")
+STARTUP_STATUSES = (*STATUSES, "NOT_CONFIGURED")
 FAILURES = ("OFF_TARGET", "NO_HIT", "QUERY_FAILED", "PARTIAL", "WRONG_ROUTE", "OTHER")
 OUTCOMES = ("IMPROVED", "REGRESSED", "SAME", "MIXED", "UNKNOWN")
 REF = re.compile(r"[0-9a-f]{32}")
@@ -106,7 +107,8 @@ def summarize(operation, result):
     contexts = result.get("contexts")
     scope = payload.get("source_filter", payload.get("source_id"))
     identity = payload.get("artifact_identity")
-    return {"operation": operation, "status": safe_status(status),
+    return {"operation": operation,
+            "status": "NOT_CONFIGURED" if operation == "startup" and status == "NOT_CONFIGURED" else safe_status(status),
             "source_id": scope if isinstance(scope, str) and SOURCE.fullmatch(scope) else None,
             "artifact_identity": identity if isinstance(identity, str) and DIGEST.fullmatch(identity) else None,
             "lexical_failures": failure_rows(payload.get("unavailable")),
@@ -142,21 +144,27 @@ class Journal:
         require(not self.path.is_symlink() and self.path.is_file()
                 and self.path.stat().st_uid == os.getuid()
                 and stat.S_IMODE(self.path.stat().st_mode) & 0o077 == 0, "PRIVATE_JOURNAL_FILE_REQUIRED")
-        with closing(sqlite3.connect(self.path)) as conn, conn:
+        with closing(self._connect()) as conn, conn:
             conn.execute("CREATE TABLE IF NOT EXISTS requests (ref TEXT PRIMARY KEY, record TEXT NOT NULL)")
             conn.execute("CREATE TABLE IF NOT EXISTS feedback (ref TEXT PRIMARY KEY, record TEXT NOT NULL)")
+
+    def _connect(self):
+        # The path is a canonical, owner-only, absolute filename; as_uri encodes
+        # literal filename characters, and mode=rw never creates a replacement.
+        # Neither the database path nor SQLite URI options come from MCP tools.
+        return sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True)
 
     def get(self, table, ref):
         require(table in ("requests", "feedback"), "INVALID_TABLE")
         require(isinstance(ref, str) and REF.fullmatch(ref), "INVALID_REF")
-        with closing(sqlite3.connect(self.path)) as conn:
+        with closing(self._connect()) as conn:
             row = conn.execute(f"SELECT record FROM {table} WHERE ref=?", (ref,)).fetchone()
         return json.loads(row[0]) if row else None
 
     def put(self, table, ref, record):
         require(table in ("requests", "feedback"), "INVALID_TABLE")
         require(isinstance(ref, str) and REF.fullmatch(ref), "INVALID_REF")
-        with closing(sqlite3.connect(self.path)) as conn, conn:
+        with closing(self._connect()) as conn, conn:
             inserted = conn.execute(f"INSERT INTO {table}(ref, record) VALUES (?,?) ON CONFLICT(ref) DO NOTHING",
                                     (ref, encode(record))).rowcount
             row = conn.execute(f"SELECT record FROM {table} WHERE ref=?", (ref,)).fetchone()
@@ -168,7 +176,7 @@ class Journal:
 
     def review(self, limit):
         require(type(limit) is int and 1 <= limit <= 100, "INVALID_REVIEW_LIMIT")
-        with closing(sqlite3.connect(self.path)) as conn:
+        with closing(self._connect()) as conn:
             requests = conn.execute(
                 "SELECT record FROM requests WHERE json_extract(record,'$.status') IN "
                 "('UNKNOWN','DEGRADED','BLOCKED','UNAVAILABLE','ERROR','BLOCKED_IDENTITY') "
@@ -231,7 +239,8 @@ class Gateway:
             payload = json.loads(completed.stdout)
             require(isinstance(payload, dict), "INVALID_CLI_RESULT")
             observed = payload.get("catalog", {}).get("status") if args[0] == "startup" else payload.get("status")
-            require(isinstance(observed, str) and observed in STATUSES, "INVALID_CLI_STATUS")
+            allowed = STARTUP_STATUSES if args[0] == "startup" else STATUSES
+            require(isinstance(observed, str) and observed in allowed, "INVALID_CLI_STATUS")
         except (ValueError, UnicodeError, AttributeError):
             return {"status": "ERROR", "code": "INVALID_CLI_RESULT"}, "CLI_RESULT"
         return payload, "none"
