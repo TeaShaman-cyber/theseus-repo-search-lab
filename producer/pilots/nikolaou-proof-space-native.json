@@ -1,0 +1,12 @@
+{
+  "schema": "theseus.native-shard-plan.v1",
+  "source_descriptor": "producer/sources/nikolaou-proof-space.json",
+  "runner_config": "producer/runners/leandepviz-exact-names.json",
+  "groups": [
+    [
+      "ProofDist.Primes",
+      "ProofDist.Sqrt2",
+      "ProofDist.Gauss"
+    ]
+  ]
+}

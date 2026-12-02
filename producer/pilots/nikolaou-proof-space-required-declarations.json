@@ -1,0 +1,28 @@
+{
+  "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+  "h1_export_sha256": "b04282abee424ba567f8af3433330df5ac79763a5a297550f89c4759a82f4435",
+  "declarations": [
+    "PD.Gauss.B",
+    "PD.Gauss.Gp",
+    "PD.Gauss.H",
+    "PD.Gauss.I",
+    "PD.Gauss.I'",
+    "PD.Gauss.Ialpha",
+    "PD.Gauss.Iplus",
+    "PD.Primes.E",
+    "PD.Primes.E'",
+    "PD.Primes.Ealpha",
+    "PD.Primes.Eplus",
+    "PD.Primes.Eu",
+    "PD.Primes.F",
+    "PD.Primes.G",
+    "PD.Primes.M",
+    "PD.Sqrt2.P",
+    "PD.Sqrt2.P'",
+    "PD.Sqrt2.Palpha",
+    "PD.Sqrt2.Pplus",
+    "PD.Sqrt2.R",
+    "PD.Sqrt2.T",
+    "PD.Sqrt2.V"
+  ]
+}

@@ -83,6 +83,20 @@ jobs:
           esac
           echo "${EXTRACTOR_MAIN_SHA256}  $RUNNER_TEMP/LeanDepVizMain.lean" | sha256sum --check
 
+      - name: Resolve Nikolaou environment and verify observed H1 lock
+        if: env.SOURCE_ID == 'nikolaou-proof-space'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/producer_guard.py run --cwd "$SOURCE_ROOT" -- lake update
+          cmp producer/locks/nikolaou-proof-space.json "$SOURCE_ROOT/lake-manifest.json"
+          echo "d19f48c6b2aeea9d2369c634d1f18dc26119207325569052a48f861ff8790d06  $SOURCE_ROOT/lake-manifest.json" | sha256sum --check
+          while IFS=$'\t' read -r name revision; do
+            test "$(git -C "$SOURCE_ROOT/.lake/packages/$name" rev-parse HEAD)" = "$revision"
+          done < <(jq -r '.packages[] | [.name,.rev] | @tsv' producer/locks/nikolaou-proof-space.json)
+          python3 scripts/producer_guard.py run --cwd "$SOURCE_ROOT" -- lake env lean --version | tee "$RUNNER_TEMP/nikolaou-lean-version.txt"
+          grep -F 'commit 0b77e12952ad39077d80d8bd6b66d601f225c321' "$RUNNER_TEMP/nikolaou-lean-version.txt"
+
       # Cache compressed Mathlib downloads, not the multi-GiB source/build trees.
       # Exact source-owned Lean toolchain + Lake lock determine cache validity.
       - name: Compute pinned Mathlib archive cache key
@@ -188,6 +202,17 @@ jobs:
             --roots "$roots_csv" --include-prefix "$ROOT_MODULES_CSV" --json-out "$GITHUB_WORKSPACE/_out/raw-depgraph.json"
           jq -e '(.nodes|length)>0 and (.edges|type)=="array"' _out/raw-depgraph.json >/dev/null
           test -s _out/raw-depgraph-receipt.json
+      - name: Verify all Nikolaou theorem identities and resolved lock
+        if: env.SOURCE_ID == 'nikolaou-proof-space'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmp producer/locks/nikolaou-proof-space.json "$SOURCE_ROOT/lake-manifest.json"
+          jq -e --slurpfile required producer/pilots/nikolaou-proof-space-required-declarations.json '
+            ([.nodes[].fullName] | unique) as $observed |
+            ($required[0].declarations | length) == 22 and
+            ($required[0].declarations - $observed | length) == 0
+          ' _out/raw-depgraph.json
       - name: Preserve completed metadata checkpoint
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:

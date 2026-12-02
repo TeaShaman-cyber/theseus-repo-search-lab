@@ -1,0 +1,32 @@
+{
+  "purpose": "Retrieve the alternative formal proofs and explicit auxiliary dependencies in Nikolaou's three theorem families, with exact source binding; not H1 mixed-graph reproduction or proof certification.",
+  "producer_kind": "lean-dep-viz",
+  "required_modules": [
+    "ProofDist.Primes",
+    "ProofDist.Sqrt2",
+    "ProofDist.Gauss"
+  ],
+  "excluded_raw_modules": {},
+  "excluded_raw_declarations": {},
+  "lexical_boundary": "All six tracked Lean files; exact graph roots only the three proof modules. Exporter, RunExport and aggregate modules are not graph coverage. Original H1 untyped normalized-term closure remains separate.",
+  "witnesses": [
+    {
+      "declaration": "PD.Primes.E'",
+      "source_path": "ProofDist/Primes.lean",
+      "direction": "forward",
+      "neighbor": "PD.Primes.Aux.missingPrime"
+    },
+    {
+      "declaration": "PD.Sqrt2.P'",
+      "source_path": "ProofDist/Sqrt2.lean",
+      "direction": "forward",
+      "neighbor": "PD.Sqrt2.Aux.descent"
+    },
+    {
+      "declaration": "PD.Gauss.I'",
+      "source_path": "ProofDist/Gauss.lean",
+      "direction": "forward",
+      "neighbor": "PD.Gauss.Aux.step"
+    }
+  ]
+}
