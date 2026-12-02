@@ -471,3 +471,63 @@ or configuration change. Positive Preview and negative Development control
 are verified; this is not exhaustive testing of every other issuer or subject.
 The reproducible operator-only witness is verify_kusto_oidc_denial.py.
 Durable Turso authorization and private client acceptance remain open.
+
+### Candidate: dynamically rotated Turso reader via Key Vault (2026-12-02)
+
+The Turso platform token can authorize minting SQL tokens with more than
+read-only privileges; do not enroll this authority into the serving runtime.
+Group SQL tokens cannot be revoked individually. Vercel environment
+rotation requires redeployment, and Turso's documented external JWKS beta
+does not qualify Vercel OIDC directly.
+
+Source-only alternative: reuse the already verified Preview-only workload
+identity to obtain a vault.azure.net access token and read the latest version
+of one dedicated secret, repo-search-turso-read-token. Explicit opt-in
+REPO_SEARCH_TURSO_SECRET_SOURCE=key-vault and
+REPO_SEARCH_TURSO_KEY_VAULT_NAME select the dedicated vault. Default remains
+the current static reader. In vault mode an old static token is not loaded
+and is not a fallback. The vault URL and secret name are deployment config,
+not caller input. No redirects, bounded responses, enabled and unexpired
+secret metadata, exact secret resource ID, one lazy exchange and one GET per
+HTTP invocation even across concurrent corpus fanout. Failure is latched
+for that invocation; the next invocation can observe a new version.
+No minting, cross-request cache, secret logging or credentials in source.
+The provider remains responsible for enforcing SQL read-only permissions.
+
+The latest-version GET is documented by Microsoft, and Azure RBAC offers
+Key Vault Secrets User at a dedicated vault or individual secret scope.
+A future test must verify exact scope, denial of unrelated secret access,
+positive rotation on the same deployment, expiry/disabled version behavior,
+and actual request latency. Existing 30s hosted budget and serial
+8s exchange + 5s vault GET bounds need live qualification; the two backend
+exchanges have distinct audiences. Source tests are not cloud acceptance.
+
+Cost preflight: current subscription's ARM vault inventory is empty.
+Official Azure Retail Prices API (serviceName Key Vault, armRegionName
+northeurope, Standard Operations) returned USD 0.03 / 10K transactions.
+Azure advertises 10,000 Standard transactions in its eligible 12-month
+free offer; this subscription's eligibility is UNKNOWN. No premium HSM,
+managed renewal or dedicated compute is proposed. Manual Set Secret
+creates a new version; automated renewal pricing is not included in the
+GET-only estimate. One read per query is not 46 reads per query.
+
+This separates credential delivery from issuance, not automatic rotation:
+a separately authorized operator/issuer must mint bounded read-only SQL
+tokens and set a new version before expiry. A future autonomous issuer
+requires its own permission, lifecycle, cost and negative controls;
+do not transfer mint authority to Preview. No vault, secret, RBAC grant,
+timer, credential or deployment was created/changed for this source spike.
+Nine new synthetic tests (eight vault tests and one identity snapshot
+regression); 44 Preview tests PASS. New live resource and grant require
+an explicit owner decision.
+
+Sources:
+https://docs.turso.tech/api-reference/authentication
+https://docs.turso.tech/api-reference/groups/create-token
+https://docs.turso.tech/sdk/authorization/jwks
+https://vercel.com/docs/environment-variables/rotating-secrets
+https://learn.microsoft.com/en-us/rest/api/keyvault/secrets/get-secret/get-secret?view=rest-keyvault-secrets-2025-07-01
+https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide
+https://azure.microsoft.com/en-us/pricing/details/key-vault/
+https://azure.microsoft.com/en-gb/pricing/free-services
+https://prices.azure.com/api/retail/prices
