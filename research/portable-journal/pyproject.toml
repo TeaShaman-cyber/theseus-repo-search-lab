@@ -2,7 +2,10 @@
 name = "theseus-repo-search-journal-research"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["psycopg[binary]==3.2.13"]
+dependencies = [
+    "certifi==2026.11.20",
+    "psycopg[binary]==3.2.13",
+]
 
 [tool.uv]
 package = false

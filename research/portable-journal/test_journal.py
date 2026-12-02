@@ -139,7 +139,9 @@ class RuntimeConfigurationTests(unittest.TestCase):
             self.assertEqual(kwargs["user"], "repo_search_journal_runtime")
             connect.return_value.execute.assert_called_once_with("SET ROLE repo_search_journal_writer")
             self.assertEqual(kwargs["sslmode"], "verify-full")
-            self.assertEqual(kwargs["sslrootcert"], "system")
+            import certifi
+            self.assertEqual(kwargs["sslrootcert"],certifi.where())
+            self.assertTrue(Path(certifi.where()).is_file())
             self.assertEqual(kwargs["channel_binding"], "require")
 
 class DiagnosticTests(unittest.TestCase):

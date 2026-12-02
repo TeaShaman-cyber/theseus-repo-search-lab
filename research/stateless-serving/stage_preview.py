@@ -50,7 +50,7 @@ def main():
                 chunks[-1] += line
         with (out / "requirements.txt").open("a") as stream:
             for chunk in chunks:
-                if chunk.startswith(("psycopg==","psycopg[binary]==","psycopg-binary==")):
+                if chunk.startswith(("psycopg==","psycopg[binary]==","psycopg-binary==","certifi==")):
                     stream.write(chunk)
     (out / ".python-version").write_text("3.12\n")
     (out / "vercel.json").write_text(json.dumps({
