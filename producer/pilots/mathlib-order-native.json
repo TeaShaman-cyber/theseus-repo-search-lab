@@ -1,7 +1,7 @@
 {
   "schema": "theseus.native-shard-plan.v1",
   "source_descriptor": "producer/sources/mathlib-order.json",
-  "runner_config": "producer/runners/leandepviz-lean436-adapted.json",
+  "runner_config": "producer/runners/leandepviz-exact-names.json",
   "groups": [
     [
       "Mathlib.Order.FixedPoints",

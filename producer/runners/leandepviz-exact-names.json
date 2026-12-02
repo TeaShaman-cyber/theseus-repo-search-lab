@@ -1,0 +1,8 @@
+{
+  "schema": "theseus.lean-producer-runner.v1",
+  "extractor_repo": "TeaShaman-cyber/theseus-repo-search-lab",
+  "extractor_commit": "7dc87fca8a26a5960f13d35d23243a0d647bec45",
+  "extractor_main_sha256": "2ca3df9e080bafe8b6a8572e5440314870f32df17471e9f33a896428a4890ae7",
+  "elan_version": "v4.2.3",
+  "elan_sha256": "df0b2b3a439961ffcbb3985214365ffe40f49bc871df04dff268c7d8e21ca8b2"
+}

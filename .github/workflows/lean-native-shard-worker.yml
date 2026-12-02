@@ -58,8 +58,12 @@ jobs:
             TeaShaman-cyber/theseus-repo-search-lab)
               curl --fail --location --proto "=https" --tlsv1.2 \
                 --output "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" "https://raw.githubusercontent.com/cameronfreer/LeanDepViz/7859d91f89b37c9193d9a09709a58be6d98f94d6/LeanDepViz/Main.lean"
-              git show "$EXTRACTOR_COMMIT:scripts/adapt_leandepviz_lean436.py" > "$RUNNER_TEMP/adapt-extractor.py"
-              cmp "$RUNNER_TEMP/adapt-extractor.py" scripts/adapt_leandepviz_lean436.py
+              adapter=scripts/adapt_leandepviz_lean436.py
+              if [ "$(cat _out/runner.txt)" = producer/runners/leandepviz-exact-names.json ]; then
+                adapter=scripts/adapt_leandepviz_exact_names.py
+              fi
+              git show "$EXTRACTOR_COMMIT:$adapter" > "$RUNNER_TEMP/adapt-extractor.py"
+              cmp "$RUNNER_TEMP/adapt-extractor.py" "$adapter"
               python3 "$RUNNER_TEMP/adapt-extractor.py" --input "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" --output "$RUNNER_TEMP/LeanDepVizMain.lean"
               ;;
             *) echo "Unsupported extractor route" >&2; exit 2 ;;
@@ -152,6 +156,25 @@ jobs:
           python3 scripts/producer_guard.py run --cwd "$SOURCE_ROOT" -- lake --no-build build "${targets[@]}"
           printf 'shard_build_seconds=%s\n' "$(( $(date +%s) - start ))"
           df -h /
+      - name: Reproduce legacy identity failure on Mathlib candidate
+        if: env.SOURCE_ID == 'mathlib-order'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _out/identity-diagnostic
+          python3 scripts/adapt_leandepviz_lean436.py --input "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" --output "$RUNNER_TEMP/Legacy.lean"
+          echo "15006db09a151d74139c088cd9da310af350fd24a5469408a585d11f682f7a6d  $RUNNER_TEMP/Legacy.lean" | sha256sum --check
+          roots_csv=$(jq -r 'join(",")' _out/roots.json)
+          ulimit -s 262144
+          python3 scripts/producer_guard.py run --cwd "$SOURCE_ROOT" -- lake env lean -s 262144 -j 1 --run "$RUNNER_TEMP/Legacy.lean" --roots "$roots_csv" --include-prefix "$ROOT_MODULES_CSV" --json-out "$GITHUB_WORKSPACE/_out/identity-diagnostic/legacy.json"
+      - name: Retain diagnostic raw graph (not accepted evidence)
+        if: always() && env.SOURCE_ID == 'mathlib-order' && hashFiles('_out/identity-diagnostic/legacy.json') != ''
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: mathlib-legacy-diagnostic
+          path: _out/identity-diagnostic/legacy.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Extract and bind exact graph checkpoint
         shell: bash
         run: |
