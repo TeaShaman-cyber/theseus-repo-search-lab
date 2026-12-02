@@ -142,6 +142,21 @@ class RuntimeConfigurationTests(unittest.TestCase):
             self.assertEqual(kwargs["sslrootcert"], "system")
             self.assertEqual(kwargs["channel_binding"], "require")
 
+class DiagnosticTests(unittest.TestCase):
+    def test_only_fixed_error_class_without_secret_material(self):
+        from postgres_journal import storage_error_class
+        for message, expected in [
+            ("could not read root certificate file PRIVATE_MARKER", "TLS_CERTIFICATE"),
+            ("password authentication failed PRIVATE_MARKER", "AUTHENTICATION"),
+            ("unsupported startup parameter: options PRIVATE_MARKER", "STARTUP_PARAMETER"),
+            ("channel binding required PRIVATE_MARKER", "CHANNEL_BINDING"),
+            ("could not translate host name PRIVATE_MARKER", "DNS"),
+            ("connection timed out PRIVATE_MARKER", "TIMEOUT"),
+            ("PRIVATE_MARKER", "OTHER"),
+        ]:
+            with self.subTest(expected=expected):
+                self.assertEqual(storage_error_class(psycopg.OperationalError(message)),expected)
+
 
 if __name__ == "__main__":
     unittest.main()
