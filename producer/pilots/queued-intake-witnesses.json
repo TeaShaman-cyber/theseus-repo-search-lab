@@ -170,5 +170,11 @@
     "path": "ProofDist/Primes.lean",
     "corpus_class": "PARTIAL_PROOF_CORPUS",
     "issue": 37
+  },
+  "theseus-digamma": {
+    "declaration": "H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+    "path": "TheseusDigamma/Curvature.lean",
+    "corpus_class": "PARTIAL_PROOF_CORPUS",
+    "issue": 37
   }
 }

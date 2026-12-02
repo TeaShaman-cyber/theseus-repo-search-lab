@@ -1,0 +1,31 @@
+{
+  "purpose": "Retrieve original H50 conditional symmetric minimum and sharp individual/symmetric curvature thresholds with exact project-owned proof dependencies. No claim of scientific novelty, proof acceptance from retrieval, or RH.",
+  "producer_kind": "lean-dep-viz",
+  "required_modules": [
+    "TheseusDigamma.Curvature",
+    "TheseusDigamma.Remainder"
+  ],
+  "excluded_raw_modules": {},
+  "excluded_raw_declarations": {},
+  "lexical_boundary": "Only the two original H50 Lean modules; licensed package subdirectory, not the math lab or imported Zeta23/Mathlib corpus.",
+  "witnesses": [
+    {
+      "declaration": "H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+      "source_path": "TheseusDigamma/Curvature.lean",
+      "direction": "forward",
+      "neighbor": "H50.symmetric_real_digamma_midpoint_minimum"
+    },
+    {
+      "declaration": "H50Remainder.digamma_sharp_threshold",
+      "source_path": "TheseusDigamma/Remainder.lean",
+      "direction": "forward",
+      "neighbor": "H50Remainder.sharp_threshold_exists"
+    },
+    {
+      "declaration": "H50Remainder.symmetric_strictConvex_iff",
+      "source_path": "TheseusDigamma/Remainder.lean",
+      "direction": "forward",
+      "neighbor": "H50Remainder.sharp_threshold_exists"
+    }
+  ]
+}
