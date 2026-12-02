@@ -491,3 +491,24 @@ by the owner and retired from active source; historical tests remain in Git.
 No new cloud service or grant is required. See issue #123 owner decision
 and the live enrollment receipt for acceptance status.
 https://docs.turso.tech/api-reference/groups/create-token
+
+Permanent reader live acceptance: one token issued with explicit
+expiration=never and authorization=read-only through the governed Turso
+route. Local decoded expiry claim check passed; no token value recorded.
+Vercel enrolled it as the existing Preview-only Secret, no group-wide
+revocation. Simplified source 4e42a47fdb631897d9e0fe3857574fef2eaf0ba1,
+923 base tests and 35 Preview tests PASS, CI 46953728034 all three jobs
+SUCCESS. Fresh replay six exact witnesses and restart parity PASS.
+Dry upload 181 files / 72,541,855 bytes, no credential filenames detected.
+Protected deployment dpl_GWrNXMJif1RRSmoiw6H7wn8sWSy6 READY, non-production.
+Full graph search HTTP 200 / 10958ms, 46/46 corpora, zero unavailable,
+graph FOUND, five nodes, exact CLI parity
+63fc45f6b67c00d5eb066a0f194248f9731ef3818c23eba5c5b23ed28d601647.
+Request 48f2e53c67e84e278dba94d0fb328f7d, trace
+38523ff0d12e44eda9814b1b9a309490. Journal receipt exact revision read back.
+Independent Tempo readback verified all three linked spans. Anonymous
+HTTP 302, all deployment protection enabled, zero bypass entries.
+No paid service, new role or production promotion. The permanent
+credential has no scheduled expiration; eventual provider revocation,
+group membership drift and account quota remain operational concerns.
+Private ChatGPT/Hermes client authorization remains to be qualified.

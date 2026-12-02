@@ -9,8 +9,8 @@ import urllib.request
 
 from runtime_kusto import CLUSTER, DATABASE
 
-URL = "https://theseus-repo-search-preview-1b5jmrc0k-semyon-s-nakama.vercel.app/mcp"
-REVISION = "a9d891e74035feecccd893f54d893a1005c1e32c"
+URL = "https://theseus-repo-search-preview-4plfhn8sy-semyon-s-nakama.vercel.app/mcp"
+REVISION = "4e42a47fdb631897d9e0fe3857574fef2eaf0ba1"
 QUERY = "lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero"
 SOURCE = "theseus-digamma"
 HEADERS = {"Accept": "application/json, text/event-stream",
