@@ -1,0 +1,279 @@
+"""Local read-only CLI bridge and private operational evidence journal.
+
+Request summaries contain no query, source text, raw error, or feedback notes.
+This is outer request instrumentation, not measured backend subspans.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import sqlite3
+import stat
+import subprocess
+import time
+import uuid
+from collections import Counter
+from contextlib import closing, nullcontext
+from datetime import datetime, timezone
+from pathlib import Path
+
+OPERATIONS = ("startup", "corpora", "search", "discover", "context")
+STATUSES = ("FOUND", "CANDIDATE", "UNKNOWN", "DEGRADED", "BLOCKED", "UNAVAILABLE",
+            "ERROR", "NOT_RUN", "VALIDATED", "BLOCKED_IDENTITY")
+STARTUP_STATUSES = (*STATUSES, "NOT_CONFIGURED")
+FAILURES = ("OFF_TARGET", "NO_HIT", "QUERY_FAILED", "PARTIAL", "WRONG_ROUTE", "OTHER")
+OUTCOMES = ("IMPROVED", "REGRESSED", "SAME", "MIXED", "UNKNOWN")
+REF = re.compile(r"[0-9a-f]{32}")
+DIGEST = re.compile(r"[0-9a-f]{64}")
+SOURCE = re.compile(r"[a-z0-9][a-z0-9-]{0,127}")
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def encode(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def text_arg(value):
+    require(isinstance(value, str) and 1 <= len(value) <= 512 and value.strip()
+            and not value.startswith("-") and "\x00" not in value, "INVALID_QUERY_ARGUMENT")
+    return value
+
+
+def query_args(operation, query=None, source=None, *, mode="discovery", limit=5, depth=1):
+    require(operation in OPERATIONS, "UNKNOWN_OPERATION")
+    if operation in ("startup", "corpora"):
+        require(query is None and source is None, "INVALID_QUERY_ARGUMENT")
+        return [operation]
+    text_arg(query)
+    if source is not None:
+        require(isinstance(source, str) and SOURCE.fullmatch(source), "INVALID_SOURCE")
+    require(mode in ("discovery", "evidence"), "INVALID_MODE")
+    require(type(limit) is int and 1 <= limit <= 10, "INVALID_LIMIT")
+    require(type(depth) is int and 0 <= depth <= 3, "INVALID_DEPTH")
+    if operation == "context":
+        require(source is not None, "SOURCE_REQUIRED")
+        return [operation, source, query, "--depth", str(depth), "--max-edges", "50",
+                "--token-budget", "4000"]
+    args = [operation, query]
+    if source is not None:
+        args += ["--source", source]
+    args += ["--mode", mode]
+    if operation == "search":
+        args += ["--limit", str(limit)]
+    else:
+        args += ["--context-limit", "2"]
+    return args
+
+
+def safe_status(value):
+    return value if isinstance(value, str) and value in STATUSES else "ERROR"
+
+
+def count(value):
+    return value if type(value) is int and value >= 0 else None
+
+
+def list_count(value):
+    return len(value) if isinstance(value, list) else None
+
+
+def failure_rows(value):
+    if not isinstance(value, list):
+        return []
+    return [{"source_id": row["source_id"], "code": row["code"]}
+            for row in value if isinstance(row, dict)
+            and isinstance(row.get("source_id"), str) and SOURCE.fullmatch(row["source_id"])
+            and isinstance(row.get("code"), str) and re.fullmatch(r"[A-Z][A-Z0-9_]{0,79}", row["code"])]
+
+
+def summarize(operation, result):
+    nested = result.get("discovery")
+    payload = nested if isinstance(nested, dict) else result
+    catalog = result.get("catalog")
+    digest = payload.get("catalog_sha256")
+    if isinstance(catalog, dict):
+        digest = catalog.get("sha256")
+    status = result.get("status", catalog.get("status") if isinstance(catalog, dict) else None)
+    contexts = result.get("contexts")
+    scope = payload.get("source_filter", payload.get("source_id"))
+    identity = payload.get("artifact_identity")
+    return {"operation": operation,
+            "status": "NOT_CONFIGURED" if operation == "startup" and status == "NOT_CONFIGURED" else safe_status(status),
+            "source_id": scope if isinstance(scope, str) and SOURCE.fullmatch(scope) else None,
+            "artifact_identity": identity if isinstance(identity, str) and DIGEST.fullmatch(identity) else None,
+            "lexical_failures": failure_rows(payload.get("unavailable")),
+            "graph_failures": failure_rows(payload.get("graph_unavailable")),
+            "catalog_sha256": digest if isinstance(digest, str) and DIGEST.fullmatch(digest) else None,
+            "lexical_status": safe_status(payload.get("lexical_status")) if "lexical_status" in payload else None,
+            "graph_status": safe_status(payload.get("graph_status")) if "graph_status" in payload else None,
+            "searched_corpora": count(payload.get("searched_corpora")),
+            "unavailable_corpora": count(payload.get("unavailable_corpora")),
+            "hits": list_count(payload.get("hits")),
+            "graph_seeds": count(payload.get("graph_seeds")),
+            "unbound_hits": count(result.get("unbound_hits")),
+            "omitted_exact": list_count(result.get("omitted_exact")),
+            "context_statuses": dict(Counter(safe_status(c.get("status")) for c in contexts
+                                            if isinstance(c, dict))) if isinstance(contexts, list) else {},
+            "omitted_chunks": list_count(result.get("omitted_chunks"))}
+
+
+class Journal:
+    """Single local OS principal, explicit private notes, immutable insert/readback."""
+
+    def __init__(self, path):
+        self.path = Path(path)
+        require(self.path.is_absolute() and self.path.name == "events.sqlite",
+                "FIXED_ABSOLUTE_JOURNAL_FILENAME_REQUIRED")
+        root = self.path.parent
+        require(root.resolve() == root, "CANONICAL_JOURNAL_DIRECTORY_REQUIRED")
+        require(root.is_dir() and not root.is_symlink() and root.stat().st_uid == os.getuid()
+                and stat.S_IMODE(root.stat().st_mode) & 0o077 == 0, "PRIVATE_JOURNAL_DIRECTORY_REQUIRED")
+        if not self.path.exists():
+            fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+            os.close(fd)
+        require(not self.path.is_symlink() and self.path.is_file()
+                and self.path.stat().st_uid == os.getuid()
+                and stat.S_IMODE(self.path.stat().st_mode) & 0o077 == 0, "PRIVATE_JOURNAL_FILE_REQUIRED")
+        with closing(self._connect()) as conn, conn:
+            conn.execute("CREATE TABLE IF NOT EXISTS requests (ref TEXT PRIMARY KEY, record TEXT NOT NULL)")
+            conn.execute("CREATE TABLE IF NOT EXISTS feedback (ref TEXT PRIMARY KEY, record TEXT NOT NULL)")
+
+    def _connect(self):
+        # The path is a canonical, owner-only, absolute filename; as_uri encodes
+        # literal filename characters, and mode=rw never creates a replacement.
+        # Neither the database path nor SQLite URI options come from MCP tools.
+        return sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True)
+
+    def get(self, table, ref):
+        require(table in ("requests", "feedback"), "INVALID_TABLE")
+        require(isinstance(ref, str) and REF.fullmatch(ref), "INVALID_REF")
+        with closing(self._connect()) as conn:
+            row = conn.execute(f"SELECT record FROM {table} WHERE ref=?", (ref,)).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def put(self, table, ref, record):
+        require(table in ("requests", "feedback"), "INVALID_TABLE")
+        require(isinstance(ref, str) and REF.fullmatch(ref), "INVALID_REF")
+        with closing(self._connect()) as conn, conn:
+            inserted = conn.execute(f"INSERT INTO {table}(ref, record) VALUES (?,?) ON CONFLICT(ref) DO NOTHING",
+                                    (ref, encode(record))).rowcount
+            row = conn.execute(f"SELECT record FROM {table} WHERE ref=?", (ref,)).fetchone()
+            observed = json.loads(row[0]) if row else None
+            expected = {k: v for k, v in record.items() if k != "received_at"}
+            require(observed is not None and {k: v for k, v in observed.items() if k != "received_at"} == expected,
+                    "JOURNAL_READBACK_MISMATCH")
+        return "RECORDED" if inserted else "UNCHANGED"
+
+    def review(self, limit):
+        require(type(limit) is int and 1 <= limit <= 100, "INVALID_REVIEW_LIMIT")
+        with closing(self._connect()) as conn:
+            requests = conn.execute(
+                "SELECT record FROM requests WHERE json_extract(record,'$.status') IN "
+                "('UNKNOWN','DEGRADED','BLOCKED','UNAVAILABLE','ERROR','BLOCKED_IDENTITY') "
+                "ORDER BY json_extract(record,'$.received_at') DESC, ref LIMIT ?", (limit,)).fetchall()
+            feedback = conn.execute(
+                "SELECT record FROM feedback ORDER BY json_extract(record,'$.received_at') DESC, ref LIMIT ?",
+                (limit,)).fetchall()
+        return {"problem_requests": [json.loads(row[0]) for row in requests],
+                "feedback": [{k: v for k, v in json.loads(row[0]).items() if k != "notes"} for row in feedback],
+                "limit_per_collection": limit}
+
+    def feedback(self, baseline, followup, failure, outcome, notes):
+        require(failure in FAILURES and outcome in OUTCOMES, "INVALID_FEEDBACK_CLASS")
+        require(notes is None or isinstance(notes, str) and 1 <= len(notes) <= 4000, "INVALID_NOTES")
+        require(self.get("requests", baseline) is not None, "UNKNOWN_BASELINE_REQUEST")
+        if followup is not None:
+            require(self.get("requests", followup) is not None, "UNKNOWN_RESULT_REQUEST")
+        record = {"schema": "theseus.repo-search.feedback.v0",
+                  "baseline_request_ref": baseline, "result_request_ref": followup,
+                  "failure_class": failure, "outcome": outcome, "notes": notes}
+        ref = hashlib.sha256(encode(record).encode()).hexdigest()[:32]
+        status = self.put("feedback", ref, {**record, "feedback_ref": ref, "received_at": now()})
+        return {"feedback_ref": ref, "status": status}
+
+
+class Gateway:
+    def __init__(self, journal, cli, revision, tracer=None):
+        self.journal, self.cli, self.revision = journal, cli, revision
+        self.tracer = tracer
+
+    def span(self, name, attributes):
+        if self.tracer is None:
+            return nullcontext(None)
+        return self.tracer.start_as_current_span(name, attributes=attributes,
+                                                record_exception=False, set_status_on_exception=False)
+
+    def _execute(self, args):
+        try:
+            completed = subprocess.run([str(self.cli), "query", *args], capture_output=True,
+                                       timeout=120, check=False)
+        except subprocess.TimeoutExpired:
+            return {"status": "UNAVAILABLE", "code": "CLI_TIMEOUT"}, "TIMEOUT"
+        except OSError:
+            return {"status": "UNAVAILABLE", "code": "CLI_EXECUTION_ERROR"}, "EXECUTION_ERROR"
+        if completed.returncode:
+            # Preserve a typed failure, never raw messages/stderr.
+            try:
+                require(len(completed.stderr) <= 64_000, "ERROR_OUTPUT_LIMIT")
+                error = json.loads(completed.stderr)
+                status, code = error["status"], error["code"]
+                require(status in ("UNAVAILABLE", "BLOCKED", "DEGRADED", "ERROR")
+                        and isinstance(code, str)
+                        and re.fullmatch(r"[A-Z][A-Z0-9_]{0,79}", code), "INVALID_ERROR")
+            except (ValueError, KeyError, TypeError):
+                return {"status": "ERROR", "code": "CLI_FAILED"}, "CLI_ERROR"
+            return {"status": status, "code": code}, "CLI_ERROR"
+        try:
+            if len(completed.stdout) > 2_000_000:
+                raise ValueError("OUTPUT_LIMIT")
+            payload = json.loads(completed.stdout)
+            require(isinstance(payload, dict), "INVALID_CLI_RESULT")
+            observed = payload.get("catalog", {}).get("status") if args[0] == "startup" else payload.get("status")
+            allowed = STARTUP_STATUSES if args[0] == "startup" else STATUSES
+            require(isinstance(observed, str) and observed in allowed, "INVALID_CLI_STATUS")
+        except (ValueError, UnicodeError, AttributeError):
+            return {"status": "ERROR", "code": "INVALID_CLI_RESULT"}, "CLI_RESULT"
+        return payload, "none"
+
+    def query(self, operation, query=None, source=None, **options):
+        args = query_args(operation, query, source, **options)
+        ref = uuid.uuid4().hex
+        started = time.monotonic()
+        attrs = {"repo_search.request_ref": ref, "repo_search.operation": operation,
+                 "repo_search.cli_revision": self.revision}
+        with self.span("repo_search.request", attrs) as root:
+            with self.span("repo_search.cli", attrs) as child:
+                result, failure = self._execute(args)
+                if child is not None:
+                    child.set_attribute("repo_search.failure_layer", failure)
+            record = {"schema": "theseus.repo-search.request-summary.v0", "request_ref": ref,
+                      "received_at": now(), "cli_revision": self.revision,
+                      "elapsed_ms": round((time.monotonic() - started)*1000),
+                      "failure_layer": failure, **summarize(operation, result)}
+            if root is not None:
+                record["trace_id"] = format(root.get_span_context().trace_id, "032x")
+                for key, value in record.items():
+                    if value is not None and type(value) in (str, int):
+                        root.set_attribute("repo_search." + key, value)
+                for key in ("lexical_failures", "graph_failures"):
+                    root.set_attribute("repo_search." + key, encode(record[key]))
+                root.set_attribute("repo_search.context_statuses", encode(record["context_statuses"]))
+            try:
+                self.journal.put("requests", ref, record)
+            except (sqlite3.Error, OSError, ValueError):
+                trace_status = "UNAVAILABLE"
+            else:
+                trace_status = "RECORDED"
+            if root is not None:
+                root.set_attribute("repo_search.journal_status", trace_status)
+        return {"request_ref": ref, "trace_status": trace_status, "result": result}

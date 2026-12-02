@@ -1,2 +1,3 @@
 # kind path
 pip-hashed requirements/ci-heavy.txt
+pip-hashed gateway/requirements.lock
