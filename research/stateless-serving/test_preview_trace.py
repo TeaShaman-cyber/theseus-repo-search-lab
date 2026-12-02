@@ -1,0 +1,63 @@
+"""Measured preview traces; synthetic input only."""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"gateway"))
+from adapter import Journal
+from journal_tools import record_query
+from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
+
+
+class PreviewTraceTests(unittest.TestCase):
+    def run_query(self, journal, sender=None):
+        def query(*args):
+            return {"status":"UNKNOWN","hits":[],"source_id":"theseus-digamma",
+                    "artifact_identity":"a"*64,"catalog_sha256":"b"*64,
+                    "private":"PRIVATE_QUERY"}
+        return record_query(journal,"c"*40,"search",query,"PRIVATE_QUERY", sender=sender)
+
+    def test_real_spans_match_persisted_reference_and_exclude_input(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            journal=Journal(Path(tmp)/"events.sqlite")
+            sender=Mock(return_value={"delivery":"ACCEPTED_NOT_VERIFIED"})
+            result=self.run_query(journal,sender)
+            self.assertEqual(result["telemetry_status"],"ACCEPTED_NOT_VERIFIED")
+            row=journal.get("requests",result["request_ref"])
+            self.assertEqual(row["trace_id"],result["trace_id"])
+            sender.assert_called_once()
+            wire=sender.call_args.args[0]
+            self.assertNotIn(b"PRIVATE_QUERY",wire)
+            req=ExportTraceServiceRequest.FromString(wire)
+            spans=req.resource_spans[0].scope_spans[0].spans
+            self.assertEqual([x.name for x in spans],["repo_search.request","repo_search.prepared_query","repo_search.journal"])
+            for child in spans[1:]:
+                self.assertEqual(child.trace_id.hex(),row["trace_id"])
+                self.assertEqual(child.parent_span_id,spans[0].span_id)
+                self.assertGreaterEqual(child.start_time_unix_nano,spans[0].start_time_unix_nano)
+                self.assertLessEqual(child.end_time_unix_nano,spans[0].end_time_unix_nano)
+            self.assertLessEqual(spans[1].end_time_unix_nano,spans[2].start_time_unix_nano)
+
+    def test_disabled_and_failed_transport_preserve_search(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            journal=Journal(Path(tmp)/"events.sqlite")
+            first=self.run_query(journal)
+            self.assertEqual(first["telemetry_status"],"NOT_CONFIGURED")
+            fail=Mock(side_effect=OSError("PRIVATE_ERROR"))
+            second=self.run_query(journal,fail)
+            self.assertEqual(second["telemetry_status"],"UNKNOWN")
+            self.assertEqual(second["status"],"UNKNOWN")
+            self.assertEqual(second["journal_status"],"RECORDED")
+            fail.assert_called_once()
+
+    def test_failed_journal_is_a_separate_outcome(self):
+        journal=Mock()
+        journal.put.side_effect=ValueError("PRIVATE_ERROR")
+        sender=Mock(return_value={"delivery":"REJECTED"})
+        result=self.run_query(journal,sender)
+        self.assertEqual(result["journal_status"],"UNAVAILABLE")
+        self.assertEqual(result["telemetry_status"],"REJECTED")
+        spans=ExportTraceServiceRequest.FromString(sender.call_args.args[0]).resource_spans[0].scope_spans[0].spans
+        self.assertEqual(spans[2].status.code,2)
+        self.assertNotIn(b"PRIVATE_ERROR",sender.call_args.args[0])

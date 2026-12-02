@@ -15,10 +15,13 @@ bundle = Bundle(ROOT / "bundle", ROOT / "bin/duckdb")
 security = preview_security(os.environ.get("VERCEL_URL", ""))
 journal = None
 revision = None
+sender = None
 if (ROOT / "journal").is_dir():
     sys.path.insert(0, str(ROOT / "journal"))
     from runtime_journal import configured_journal
     journal = configured_journal()
+    from preview_trace import configured_sender
+    sender = configured_sender()
     revision = (ROOT / "journal/revision.txt").read_text().strip()
 
 
@@ -33,6 +36,6 @@ async def app(scope, receive, send):
                     await send({"type": "lifespan.shutdown.complete"})
                     return
         return
-    server = create_app(bundle, transport_security=security, journal=journal, revision=revision)
+    server = create_app(bundle, transport_security=security, journal=journal, revision=revision, sender=sender)
     async with server.router.lifespan_context(server):
         await server(scope, receive, send)

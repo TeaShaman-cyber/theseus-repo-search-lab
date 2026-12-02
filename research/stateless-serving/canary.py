@@ -112,7 +112,7 @@ def preview_security(host):
                                      allowed_hosts=[host], allowed_origins=["https://" + host])
 
 
-def create_app(bundle, *, transport_security=None, journal=None, revision=None):
+def create_app(bundle, *, transport_security=None, journal=None, revision=None, sender=None):
     mcp = MCPServer("Repo Search prepared-split research canary")
     if journal is not None:
         from journal_tools import record_query, register
@@ -123,7 +123,7 @@ def create_app(bundle, *, transport_security=None, journal=None, revision=None):
     def invoke(operation, call, *args):
         if journal is None:
             return call(*args)
-        return record_query(journal,revision,operation,call,*args)
+        return record_query(journal,revision,operation,call,*args,sender=sender)
 
     @mcp.tool()
     def portable_scope() -> dict:

@@ -13,9 +13,12 @@ WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent
                         open_world_hint=False)
 
 
-def record_query(journal, revision, operation, call, *args):
+def record_query(journal, revision, operation, call, *args, sender=None):
+    from preview_trace import PreviewTrace
+    trace = PreviewTrace()
     started = time.monotonic()
     result = call(*args)
+    query_end = trace.stamp()
     payload = result if operation != "context" else {
         **result, "status": result["context"].get("status", "UNKNOWN")}
     ref = uuid.uuid4().hex
@@ -24,15 +27,21 @@ def record_query(journal, revision, operation, call, *args):
               "elapsed_ms":round((time.monotonic()-started)*1000),
               "failure_layer":"none", "stage_status":"NOT_REQUESTED",
               "stage_summary":{}, **summarize(operation,payload)}
+    record["trace_id"] = trace.trace_id
+    record["prepared_query_ns"] = query_end - trace.start_ns
     record["runtime"] = "prepared-split-preview"
     record["research_subset"] = True
+    journal_start = trace.stamp()
     try:
         journal.put("requests",ref,record)
     except (ValueError,OSError,sqlite3.Error):
         status = "UNAVAILABLE"
     else:
         status = "RECORDED"
-    return {**result,"request_ref":ref,"journal_status":status}
+    journal_end = trace.stamp()
+    telemetry = trace.export(record,query_end,journal_start,journal_end,status,sender)
+    return {**result,"request_ref":ref,"journal_status":status,"trace_id":trace.trace_id,
+            "telemetry_status":telemetry}
 
 
 def register(mcp,journal):

@@ -32,7 +32,7 @@ def main():
         target.mkdir()
         for name in ("postgres_journal.py", "runtime_journal.py"):
             shutil.copyfile(root / "research/portable-journal" / name, target / name)
-        for name in ("adapter.py", "server.py", "stage_bridge.py"):
+        for name in ("adapter.py", "server.py", "stage_bridge.py", "compact_trace.py", "otlp_export.py"):
             shutil.copyfile(root / "gateway" / name, target / name)
         revision = subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()
         (target / "revision.txt").write_text(revision + "\n")
