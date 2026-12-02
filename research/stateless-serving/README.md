@@ -171,3 +171,19 @@ a health probe. All deployments remain authenticated; no persistent bypass.
 Local 8 Preview tests, 39 original MCP tests, six exact result comparisons
 and restart parity PASS. Hosted QA run46913225396. No change to production.
 Disposition: PREVIEW_TRACE_CORRELATION_VERIFIED / TEMPO_EXPORT_NOT_CONFIGURED.
+
+### Live Tempo acceptance (2026-12-02)
+
+Owner enrolled a separate token via Grafana and Vercel UI. Vercel metadata
+confirms REPO_SEARCH_PREVIEW_OTLP_TOKEN is Sensitive, Preview only.
+Redeployed exact trace instrumentation source 2a44e716c17ee30206ad6fe37c1ff47cd69fcacb
+as protected Preview dpl_7TrznN5GbRSncPNiydWHYey6FNdg, with no bypass.
+Independent gcx exact-trace readback verified all three spans for trace
+a46190ffb22b4584a62dad0454d78973; Neon independently confirmed the
+matching request fd770723199646b8b32f8d5a56bb06ee and revision.
+Root 668.762203ms, prepared query 4.800194ms, journal 663.433155ms;
+HTTP search 1458ms, initialize 2144ms, request read 240ms. The remaining
+HTTP latency is not separately attributed. Synthetic evidence only.
+Status TEMPO_EXPORT_VERIFIED for the two-corpus research runtime.
+See #162 comment 7351280483. No new code or production promotion;
+full federation, exception/feedback tracing and private ChatGPT OAuth remain open.
