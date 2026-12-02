@@ -100,3 +100,33 @@ Provider-enforced read-only rights, target-bound credential delivery,
 rotation, redirect policy, full live federation and the prepared graph
 resolver must be qualified before wiring the private MCP to these clients.
 Tests use synthetic authorization and local SQLite/fake protocol responses.
+
+### Live acceptance after cleanup
+
+The owner revoked the automatically generated automation bypass; API readback
+confirmed zero secrets and unchanged All Deployments protection. Use the
+native CLI's same-project development OIDC via `env run` for the operator
+test (no persistent bypass creation). The original preview reached Python
+but returned HTTP 421; independent runtime logs showed Invalid Host header.
+The SDK was using loopback-only transport security. The fix uses the
+provider's exact `VERCEL_URL` (system variables enabled in project settings),
+with DNS rebinding protection and exact Host/Origin checks retained.
+Regression tests cover valid host, unexpected host/origin, missing and
+invalid configuration. No client-supplied host is used to configure trust.
+
+Fixed Preview dpl_EYjtGYSWVa3bg4LPt5mFpyVkUBpf, source
+5edea58d198f9576b3e6d18afb5e0b92af95c7c1. The reproducible verifier
+`verify_preview.py` targets that exact deployment and compares two known
+public-corpus digests. Run from a disposable directory with the governed
+CLI, supplying the absolute path to the checked verifier:
+```sh
+vercel env run --project prj_kga4gqAjmoGLE2FCDjnVAvLzHqro --scope semyon-s-nakama --environment development -- python3 -B /absolute/path/to/verify_preview.py
+```
+All nine authorized HTTP calls returned 200; six search/context/miss
+comparisons exactly matched the earlier independent GitHub runner and
+exe.dev receipts. First initialize 1600ms, remaining calls 60–229ms.
+Independent Vercel runtime logs attest Python3.12 in fra1. This is
+VERCEL_RUNTIME_VERIFIED for the two-corpus subset, not PRIVATE_MCP_VERIFIED
+for ChatGPT or full federation. The OIDC operator test is not a proposed
+end-user MCP authorization design. No additional backend credentials or
+private journal data were deployed.
