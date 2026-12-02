@@ -1,0 +1,254 @@
+{
+  "schema": "theseus.task-relevance-live.v1",
+  "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+  "scope": "explicit known source, top5, separate live context",
+  "tasks": [
+    {
+      "task": "edit-model",
+      "query": "edit script",
+      "status": "FOUND",
+      "searched_corpora": 1,
+      "unavailable_corpora": 0,
+      "rank": 2,
+      "hits": [
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": "lean:OAI.EditDistortion.edit_le_max_length",
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:207:209",
+          "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+          "text_sha256": "dcb0336ddd1b2c3e384bf242b84f5d685d9313df8e5b455e5d34e4dc87131a27"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": "lean:OAI.EditDistortion.edit",
+          "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:10801:10812",
+          "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+          "text_sha256": "1759a82377c09ab98040cfe459e95b366682ee94ef4e9757f52128c6c65b744e"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": "lean:OAI.EditApproximation.physicalCoarseSeedTable",
+          "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:14693:14771",
+          "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+          "text_sha256": "fdf8f8afce5412584d586c1419285344c971d178b034a260dcf8c39788671f41"
+        }
+      ],
+      "context": {
+        "status": "FOUND",
+        "target_id": "lean:OAI.EditDistortion.edit",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+        "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+        "graph_edges": 1,
+        "omitted_chunks": [],
+        "sha256": "3d12a27c9c0149e3b4f23753b6b4677876c3627a55ca8c13297d7c5050adec15"
+      }
+    },
+    {
+      "task": "edit-triangle",
+      "query": "cost triangle",
+      "status": "FOUND",
+      "searched_corpora": 1,
+      "unavailable_corpora": 0,
+      "rank": 1,
+      "hits": [
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": "lean:OAI.EditDistortion.cost_triangle",
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:152:154",
+          "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+          "text_sha256": "e3da49b5ec6e97a9568fbf98a656eaa45419b1f45fbe57f43476d32783cfd7ea"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": null,
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/Windows.lean:136:149",
+          "source_path": "OAI/Combinatorics/EditDistance/Windows.lean",
+          "text_sha256": "2b6d5d97e453d58822df1f00d591d9fd99aadc2a2c4cd7db9c0bb4d84f37072e"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": null,
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/Windows.lean:100:117",
+          "source_path": "OAI/Combinatorics/EditDistance/Windows.lean",
+          "text_sha256": "2b1e0977a524c33023aeac6984087ccf00a1365ed4a7572716f193da0fefe768"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": null,
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/WindowRecursion.lean:215:237",
+          "source_path": "OAI/Combinatorics/EditDistance/WindowRecursion.lean",
+          "text_sha256": "ce7c5ba2b56cc9009998d61e255bd7679fbcef8f7ab01af51ecc034ce4d29253"
+        }
+      ],
+      "context": {
+        "status": "FOUND",
+        "target_id": "lean:OAI.EditDistortion.cost_triangle",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+        "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+        "graph_edges": 5,
+        "omitted_chunks": [],
+        "sha256": "7a72322d64b314041b82ada541d13ada76e6a5ceede484d57bb2f79ba60d9aba"
+      }
+    },
+    {
+      "task": "edit-symmetry",
+      "query": "cost symm",
+      "status": "FOUND",
+      "searched_corpora": 1,
+      "unavailable_corpora": 0,
+      "rank": 1,
+      "hits": [
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": "lean:OAI.EditDistortion.cost_symm",
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:147:151",
+          "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+          "text_sha256": "7540bbc2651db5ecb079695025dd0bacfa7a86a4a6030ed250d220d66040b6a9"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": null,
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/Families.lean:32:34",
+          "source_path": "OAI/Combinatorics/EditDistance/Families.lean",
+          "text_sha256": "f07742836319fb7ca9c85d3c0b6487aa904b2920b0a5cbce1b0d762bf850ff75"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": null,
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/Windows.lean:136:149",
+          "source_path": "OAI/Combinatorics/EditDistance/Windows.lean",
+          "text_sha256": "2b6d5d97e453d58822df1f00d591d9fd99aadc2a2c4cd7db9c0bb4d84f37072e"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": null,
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/BinaryEmbedding.lean:32:48",
+          "source_path": "OAI/Combinatorics/EditDistance/BinaryEmbedding.lean",
+          "text_sha256": "0e47c4f1d402d7f5e167afd70639a9507b31a1c80b589fc706dc2c38a98e9834"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": null,
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/UpperBase.lean:58:70",
+          "source_path": "OAI/Combinatorics/EditDistance/UpperBase.lean",
+          "text_sha256": "520153164e6ce7c0188ff1935491a6f188851881c9e0b2934ab3d4cbc29ec9e1"
+        }
+      ],
+      "context": {
+        "status": "FOUND",
+        "target_id": "lean:OAI.EditDistortion.cost_symm",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+        "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+        "graph_edges": 5,
+        "omitted_chunks": [],
+        "sha256": "04bb7df59e7aad2c1a3002ad935bed35cb0eb9d86c2d741e0ff2628547dceb7f"
+      }
+    },
+    {
+      "task": "edit-zero",
+      "query": "cost eq zero iff",
+      "status": "FOUND",
+      "searched_corpora": 1,
+      "unavailable_corpora": 0,
+      "rank": 1,
+      "hits": [
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:138:146",
+          "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+          "text_sha256": "e451a5af94f9f62f40ea85c7da1ecea65639c3dc821ca50de341fe309a88857d"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": null,
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/Distortion.lean:86:92",
+          "source_path": "OAI/Combinatorics/EditDistance/Distortion.lean",
+          "text_sha256": "598ae56b8e1c1339a3bede5a44526db615fcb93bbb65fe7dca02ec84353eaaa9"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": null,
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/RowConstruction.lean:48:63",
+          "source_path": "OAI/Combinatorics/EditDistance/RowConstruction.lean",
+          "text_sha256": "2283e7085168efe8d854f9762a42db06058eab0b3f6186670be8a5a043703526"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": null,
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/WholeMaps.lean:13:41",
+          "source_path": "OAI/Combinatorics/EditDistance/WholeMaps.lean",
+          "text_sha256": "9b2a66ac1a4d90ec8a6550759d5974e8044a41fa8f9e5dacf47fb6c41e82fac2"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": "lean:OAI.EditApproximation.physicalCoarseSeedTable",
+          "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:14693:14771",
+          "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+          "text_sha256": "fdf8f8afce5412584d586c1419285344c971d178b034a260dcf8c39788671f41"
+        }
+      ],
+      "context": {
+        "status": "FOUND",
+        "target_id": "lean:OAI.EditDistortion.cost_eq_zero_iff",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+        "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+        "graph_edges": 6,
+        "omitted_chunks": [],
+        "sha256": "9db1293ddfcb196775cf08db45413f40a261b40e13a7e746d76d404a8eccacb5"
+      }
+    },
+    {
+      "task": "edit-bound",
+      "query": "cost length bounds",
+      "status": "FOUND",
+      "searched_corpora": 1,
+      "unavailable_corpora": 0,
+      "rank": 1,
+      "hits": [
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": "lean:OAI.EditDistortion.cost_length_bounds",
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:159:162",
+          "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+          "text_sha256": "3dfaeaa218e3418738ff1937b057f026485c118ee188946629e076c93bfdebf3"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": null,
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/BinaryEmbedding.lean:60:83",
+          "source_path": "OAI/Combinatorics/EditDistance/BinaryEmbedding.lean",
+          "text_sha256": "e81b0bd0082c92481adc019d88c29d1ac8a82f4b3c0887c1bf854d250181a262"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": null,
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/AlphabetLower.lean:32:65",
+          "source_path": "OAI/Combinatorics/EditDistance/AlphabetLower.lean",
+          "text_sha256": "95211f4c01d8cec2fa488c97b61ca2edc215918a96a7665a0addc41b38eac747"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": null,
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/UpperBound.lean:15:53",
+          "source_path": "OAI/Combinatorics/EditDistance/UpperBound.lean",
+          "text_sha256": "d09990c702bab222c651f4a0249e8b91f917367f4fa194af322a6950e40fd246"
+        }
+      ],
+      "context": {
+        "status": "FOUND",
+        "target_id": "lean:OAI.EditDistortion.cost_length_bounds",
+        "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+        "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+        "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+        "graph_edges": 4,
+        "omitted_chunks": [],
+        "sha256": "d86c5b1c02b1f9121d0d3cb5b8b529858105af6108cab77fd510d27ea930a8d1"
+      }
+    }
+  ]
+}

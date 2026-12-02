@@ -1,0 +1,14 @@
+{
+  "schema": "theseus.task-vocabulary.v1",
+  "source_id": "openai-edit-distance",
+  "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+  "aliases": ["Levenshtein", "edit distance", "editDistance"],
+  "facets": [
+    {"phrase": "", "query": "edit script"},
+    {"phrase": "triangle inequality", "query": "cost triangle"},
+    {"phrase": "symmetry", "query": "cost symm"},
+    {"phrase": "zero iff equal", "query": "cost eq zero iff"},
+    {"phrase": "length difference", "query": "cost length bounds"}
+  ],
+  "boundary": "Corpus-conditioned development vocabulary, manually selected after inspecting source terminology. Explicit opt-in; no theorem identity or semantic-equivalence claim."
+}

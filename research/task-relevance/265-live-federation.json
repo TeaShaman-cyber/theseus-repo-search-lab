@@ -1,0 +1,232 @@
+{
+  "schema": "theseus.task-relevance-live.v1",
+  "catalog_sha256": "4e32759efd69aa88dd8ec9dbf3917f352692c1401a5b12d736b86f549f5f3d30",
+  "scope": "unscoped controlled query, all 43 accepted corpora, top5",
+  "tasks": [
+    {
+      "task": "edit-model",
+      "query": "edit script",
+      "status": "FOUND",
+      "searched_corpora": 43,
+      "unavailable_corpora": 0,
+      "rank": 3,
+      "hits": [
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": "lean:OAI.EditDistortion.edit_le_max_length",
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:207:209",
+          "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+          "text_sha256": "dcb0336ddd1b2c3e384bf242b84f5d685d9313df8e5b455e5d34e4dc87131a27"
+        },
+        {
+          "source_id": "openai-matrix-exponent",
+          "declaration_id": null,
+          "source_row_id": "src:OAI/LinearAlgebra/MatrixExponent/Sphere/Control/Reorder.lean:564:597",
+          "source_path": "OAI/LinearAlgebra/MatrixExponent/Sphere/Control/Reorder.lean",
+          "text_sha256": "adef2b2bc4a52dbfd2d12cafb3f7ab396af2a576446015c570fa0d7ee0099214"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": "lean:OAI.EditDistortion.edit",
+          "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:10801:10812",
+          "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+          "text_sha256": "1759a82377c09ab98040cfe459e95b366682ee94ef4e9757f52128c6c65b744e"
+        },
+        {
+          "source_id": "openai-matrix-exponent",
+          "declaration_id": null,
+          "source_row_id": "src:OAI/LinearAlgebra/MatrixExponent/Sphere/Control/View.lean:307:397",
+          "source_path": "OAI/LinearAlgebra/MatrixExponent/Sphere/Control/View.lean",
+          "text_sha256": "6c4c171ccac0964d804c2e3a068f7d6c79fffe04318a8c937d52653c0b3aec3f"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": "lean:OAI.EditApproximation.physicalCoarseSeedTable",
+          "source_row_id": "src:OAI/Combinatorics/EditApproximation/Definitions.lean:14693:14771",
+          "source_path": "OAI/Combinatorics/EditApproximation/Definitions.lean",
+          "text_sha256": "fdf8f8afce5412584d586c1419285344c971d178b034a260dcf8c39788671f41"
+        }
+      ]
+    },
+    {
+      "task": "edit-triangle",
+      "query": "cost triangle",
+      "status": "FOUND",
+      "searched_corpora": 43,
+      "unavailable_corpora": 0,
+      "rank": 4,
+      "hits": [
+        {
+          "source_id": "anthropic-3sum-apsp",
+          "declaration_id": "lean:Light.Sec5.cmpE",
+          "source_row_id": "src:ThreeSumApsp/Programs/Sec5/Corollary39/MinMaxWeight/Host.lean:150:157",
+          "source_path": "ThreeSumApsp/Programs/Sec5/Corollary39/MinMaxWeight/Host.lean",
+          "text_sha256": "90586d7a0a258892637d5af68ae3f51c0dc1e4fcf01fe2f3da9e57fda8b351fb"
+        },
+        {
+          "source_id": "clrs-lean",
+          "declaration_id": "lean:CLRS.SearchList.mtf_step_four_competitive",
+          "source_row_id": "src:src/CLRSLean/FourthEdition/Chapter_27/Section_27_2_Maintaining_A_Search_List.lean:788:818",
+          "source_path": "src/CLRSLean/FourthEdition/Chapter_27/Section_27_2_Maintaining_A_Search_List.lean",
+          "text_sha256": "141a4552902692265135387653831ea453c391c8c226351f50a50e1e9fc41708"
+        },
+        {
+          "source_id": "leanprover-community-riemann-readable",
+          "declaration_id": "lean:New.Selmer.HasTriangleCost",
+          "source_row_id": "src:New/Congruences/FirstOrder/FittingBlock.lean:45:64",
+          "source_path": "New/Congruences/FirstOrder/FittingBlock.lean",
+          "text_sha256": "d0fba37d7bf58ab88a5bcbb730c86d9fc67c325cd53ff3c52cb3bd7dff6133c0"
+        },
+        {
+          "source_id": "openai-edit-distance",
+          "declaration_id": "lean:OAI.EditDistortion.cost_triangle",
+          "source_row_id": "src:OAI/Combinatorics/EditDistance/Metric.lean:152:154",
+          "source_path": "OAI/Combinatorics/EditDistance/Metric.lean",
+          "text_sha256": "e3da49b5ec6e97a9568fbf98a656eaa45419b1f45fbe57f43476d32783cfd7ea"
+        },
+        {
+          "source_id": "openai-matrix-exponent",
+          "declaration_id": "lean:OAI.LinearAlgebra.MatrixExponent.Prices.Motion.K0.cost_add",
+          "source_row_id": "src:OAI/LinearAlgebra/MatrixExponent/Prices/Motion/FourArms.lean:435:440",
+          "source_path": "OAI/LinearAlgebra/MatrixExponent/Prices/Motion/FourArms.lean",
+          "text_sha256": "a9019cd045e5849d860515c62863433166deda3b5e8fe1bfff76b812ed31deb7"
+        }
+      ]
+    },
+    {
+      "task": "edit-symmetry",
+      "query": "cost symm",
+      "status": "FOUND",
+      "searched_corpora": 43,
+      "unavailable_corpora": 0,
+      "rank": null,
+      "hits": [
+        {
+          "source_id": "anthropic-3sum-apsp",
+          "declaration_id": "lean:Light.Sec4.tile_spec",
+          "source_row_id": "src:ThreeSumApsp/Programs/Sec4/Theorem30/Tile.lean:182:218",
+          "source_path": "ThreeSumApsp/Programs/Sec4/Theorem30/Tile.lean",
+          "text_sha256": "99182f43727a8b1709950d319bc14fb7916227504ed67d012dae1b28a057ba10"
+        },
+        {
+          "source_id": "anthropic-eth",
+          "declaration_id": null,
+          "source_row_id": "src:proof/threesat/Exits/Count.lean:47:84",
+          "source_path": "proof/threesat/Exits/Count.lean",
+          "text_sha256": "83285aedccf2e19cea23f51e812ba2ce64deebc319ccbd1d9be13e17b25ecc1e"
+        },
+        {
+          "source_id": "anthropic-vp-vnp",
+          "declaration_id": "lean:NS1.Does.theta",
+          "source_row_id": "src:NS1/Comp.lean:350:374",
+          "source_path": "NS1/Comp.lean",
+          "text_sha256": "f651347615395504b8c1be06076b066b65799a582de914045d4689fbf746fa5b"
+        },
+        {
+          "source_id": "clrs-lean",
+          "declaration_id": "lean:CLRS.Chapter21.LinkedList.WeightedExecution.union_changes_cost",
+          "source_row_id": "src:src/CLRSLean/FourthEdition/Chapter_19/Section_19_2_Linked_List_Representation/WeightedExecution.lean:146:155",
+          "source_path": "src/CLRSLean/FourthEdition/Chapter_19/Section_19_2_Linked_List_Representation/WeightedExecution.lean",
+          "text_sha256": "415aa2dfb974ec8800abe5a184562a4d3451f8553731d3b498bbdca810dab249"
+        },
+        {
+          "source_id": "imperial-flt-partial",
+          "declaration_id": "lean:FLT.Slop.NumberTheory.TsumDivisorsAntidiagonal.tsum_lambert_of_summable_of_isTopologicallyNilpotent",
+          "source_row_id": "src:FLT/Slop/NumberTheory/TsumDivisorsAntidiagonal.lean:162:215",
+          "source_path": "FLT/Slop/NumberTheory/TsumDivisorsAntidiagonal.lean",
+          "text_sha256": "62402571cc48bdad6388b28ac2bb0ff87895654962deb1197d0faf677cdd7de4"
+        }
+      ]
+    },
+    {
+      "task": "edit-zero",
+      "query": "cost eq zero iff",
+      "status": "FOUND",
+      "searched_corpora": 43,
+      "unavailable_corpora": 0,
+      "rank": null,
+      "hits": [
+        {
+          "source_id": "anthropic-3sum-apsp",
+          "declaration_id": "lean:Light.Sec3.LopSplitHost.split_spec",
+          "source_row_id": "src:ThreeSumApsp/Programs/Sec3/Corollary15_16/Split.lean:363:415",
+          "source_path": "ThreeSumApsp/Programs/Sec3/Corollary15_16/Split.lean",
+          "text_sha256": "b088203bbeb14176e4925cdd0a7254df6962e98de9b2921bbee850667d6f09cc"
+        },
+        {
+          "source_id": "anthropic-eth",
+          "declaration_id": "lean:Eight.remaining_factor_query",
+          "source_row_id": "src:proof/networks/Eight/SecProof_Network.lean:334:367",
+          "source_path": "proof/networks/Eight/SecProof_Network.lean",
+          "text_sha256": "6c8ce2d16675e417e6ad6afbe6157ab786e644f178e63b261ed684533125d28f"
+        },
+        {
+          "source_id": "anthropic-vp-vnp",
+          "declaration_id": "lean:NS1.gw_ev",
+          "source_row_id": "src:NS1/Guess.lean:265:308",
+          "source_path": "NS1/Guess.lean",
+          "text_sha256": "f269bcd2e026afde00e579f58199f491cd64e8e48766f47fa9a1547328545265"
+        },
+        {
+          "source_id": "clrs-lean",
+          "declaration_id": "lean:CLRS.Chapter19.FH.decreaseKeyAtRaw_amortized",
+          "source_row_id": "src:src/CLRSLean/Chapter_19/Section_19_3_Decreasing_A_Key_And_Deleting_A_Node.lean:1809:1881",
+          "source_path": "src/CLRSLean/Chapter_19/Section_19_3_Decreasing_A_Key_And_Deleting_A_Node.lean",
+          "text_sha256": "85375b7a60c46afccb8d609da91808ffad6afde7bbdf01ec5750f8fd3116e258"
+        },
+        {
+          "source_id": "imperial-flt-partial",
+          "declaration_id": "lean:TateCurve.evalInt_mul",
+          "source_row_id": "src:FLT/KnownIn1980s/EllipticCurves/TateParameter.lean:295:348",
+          "source_path": "FLT/KnownIn1980s/EllipticCurves/TateParameter.lean",
+          "text_sha256": "58cb0d85f8c135a5bdc5f6b2a40b5fa919f0b5880825fa046ccadb9447bda9cf"
+        }
+      ]
+    },
+    {
+      "task": "edit-bound",
+      "query": "cost length bounds",
+      "status": "FOUND",
+      "searched_corpora": 43,
+      "unavailable_corpora": 0,
+      "rank": null,
+      "hits": [
+        {
+          "source_id": "anthropic-3sum-apsp",
+          "declaration_id": "lean:PaperStatements.Theorem_35_restarts",
+          "source_row_id": "src:PaperStatements.lean:3178:3263",
+          "source_path": "PaperStatements.lean",
+          "text_sha256": "f67c820b4b9de6b35b3e18c914d58ef95eb0ae24a0fb4167897cd6a71beb85fd"
+        },
+        {
+          "source_id": "anthropic-eth",
+          "declaration_id": null,
+          "source_row_id": "src:proof/threesat/Printed/Count.lean:167:198",
+          "source_path": "proof/threesat/Printed/Count.lean",
+          "text_sha256": "78622269830437e5b06f3e40310b6a16810399716b0fcd9a45fd6ebe97000479"
+        },
+        {
+          "source_id": "anthropic-vp-vnp",
+          "declaration_id": "lean:NS1.round",
+          "source_row_id": "src:NS1/Scale.lean:46:121",
+          "source_path": "NS1/Scale.lean",
+          "text_sha256": "1707593b096d3a6afe57d7d9d7338e7806ab6564fbb4815e89af358a4a7c2868"
+        },
+        {
+          "source_id": "clrs-lean",
+          "declaration_id": "lean:CLRS.Chapter17.trace_amortized_le",
+          "source_row_id": "src:src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables.lean:499:528",
+          "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables.lean",
+          "text_sha256": "770613030640cc6753f915e2559bd0ec1263086fc0af7175d3e00bb621c56c97"
+        },
+        {
+          "source_id": "leanprover-community-riemann-readable",
+          "declaration_id": "lean:New.Selmer.hasTriangleCost_tateTwist",
+          "source_row_id": "src:New/Congruences/FirstOrder/TateTwistCocycles.lean:221:304",
+          "source_path": "New/Congruences/FirstOrder/TateTwistCocycles.lean",
+          "text_sha256": "dbe64530b709be049997ee931c65e8b0bf7f7ddd7d6a2d046d61539d59808d18"
+        }
+      ]
+    }
+  ]
+}
