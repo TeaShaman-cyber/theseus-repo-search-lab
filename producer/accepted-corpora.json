@@ -216,6 +216,17 @@
       "split_projection_sha256": "24d07cd55bd158d0d2c12bc41988b0a04e0da460a4dcbff607d1f3a76fede4d8"
     },
     {
+      "source_id": "mathlib-order",
+      "release_tag": "accepted-artifact/mathlib-order/53a4fd233b552f7c",
+      "package_asset": "mathlib-order-accepted.tar.gz",
+      "receipt_asset": "mathlib-order-release-receipt.json",
+      "source_descriptor": "producer/sources/mathlib-order.json",
+      "runner_config": "producer/runners/leandepviz-exact-names.json",
+      "artifact_identity": "53a4fd233b552f7c3236efb4e7e597ba59d0fd9ab95762f057b6444ce89b4042",
+      "fingerprint_sha256": "a93f808bb19325bcb8627434e5dfb70d850edb982ea2bd47779ea2c2c3513eee",
+      "split_projection_sha256": "60dd568bc052ed201bdeb3a208844160e9ced5e6567ed1d4504111638689d7d7"
+    },
+    {
       "source_id": "openai-cdc-lean",
       "release_tag": "accepted-artifact/openai-cdc-lean/154e254c84a94b26",
       "package_asset": "openai-cdc-lean-accepted.tar.gz",
