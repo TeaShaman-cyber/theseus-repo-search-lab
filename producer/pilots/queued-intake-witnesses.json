@@ -164,5 +164,11 @@
     "path": "Mathlib/Order/FixedPoints.lean",
     "corpus_class": "PARTIAL_PROOF_CORPUS",
     "issue": 37
+  },
+  "nikolaou-proof-space": {
+    "declaration": "PD.Primes.E'",
+    "path": "ProofDist/Primes.lean",
+    "corpus_class": "PARTIAL_PROOF_CORPUS",
+    "issue": 37
   }
 }

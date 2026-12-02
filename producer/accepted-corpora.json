@@ -227,6 +227,17 @@
       "split_projection_sha256": "60dd568bc052ed201bdeb3a208844160e9ced5e6567ed1d4504111638689d7d7"
     },
     {
+      "source_id": "nikolaou-proof-space",
+      "release_tag": "accepted-artifact/nikolaou-proof-space/15f44f717861a3e2",
+      "package_asset": "nikolaou-proof-space-accepted.tar.gz",
+      "receipt_asset": "nikolaou-proof-space-release-receipt.json",
+      "source_descriptor": "producer/sources/nikolaou-proof-space.json",
+      "runner_config": "producer/runners/leandepviz-exact-names.json",
+      "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+      "fingerprint_sha256": "0806d1ff6020843c66e27b009b17888dbbab261cff9ed05d4a5dbb5bc6e889b5",
+      "split_projection_sha256": "44a2b7869fe9c6f6c0ad77bb811e85053a71385fda67950779425d1903cad8fb"
+    },
+    {
       "source_id": "openai-cdc-lean",
       "release_tag": "accepted-artifact/openai-cdc-lean/154e254c84a94b26",
       "package_asset": "openai-cdc-lean-accepted.tar.gz",
