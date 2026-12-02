@@ -1,0 +1,149 @@
+"""Private MCP query/feedback boundary tests, stdlib only."""
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from adapter import Gateway, Journal, query_args
+
+
+class GatewayTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.journal = Journal(self.root / "events.sqlite")
+        self.gateway = Gateway(self.journal, Path("/test/cli"), "a" * 40)
+
+    def test_only_bounded_operations_and_arguments(self):
+        self.assertEqual(query_args("search", "edit distance", "openai-edit-distance"),
+                         ["search", "edit distance", "--source", "openai-edit-distance",
+                          "--mode", "discovery", "--limit", "5"])
+        for args in (("materialize-turso", "x"), ("search", "--catalog"),
+                     ("search", "x", "--bad"), ("search", "x"*513)):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                query_args(*args)
+        with self.assertRaises(ValueError):
+            query_args("search", "x", limit=True)
+        with self.assertRaises(ValueError):
+            query_args("context", "x")
+
+    def test_partial_status_preserved_and_payload_not_logged(self):
+        result = {"status": "DEGRADED", "discovery": {
+            "status": "FOUND", "lexical_status": "FOUND", "graph_status": "UNAVAILABLE",
+            "searched_corpora": 45, "unavailable_corpora": 1,
+            "catalog_sha256": "b"*64, "hits": [{"text": "PRIVATE_SOURCE"}],
+            "graph_unavailable": [{"source_id": "openai-edit-distance", "code": "NO_DECLARATION_ID",
+                                   "message": "PRIVATE_ERROR"}]},
+            "contexts": [{"status": "UNKNOWN"}], "unbound_hits": 1, "omitted_exact": []}
+        with patch.object(self.gateway, "_execute", return_value=(result, "none")):
+            reply = self.gateway.query("discover", "PRIVATE_QUERY")
+        self.assertEqual(reply["result"], result)
+        ref = reply["request_ref"]
+        trace = self.journal.get("requests", ref)
+        self.assertEqual(trace["status"], "DEGRADED")
+        self.assertEqual(trace["graph_status"], "UNAVAILABLE")
+        self.assertEqual(trace["unavailable_corpora"], 1)
+        self.assertEqual(trace["context_statuses"], {"UNKNOWN": 1})
+        self.assertEqual(trace["graph_failures"], [{"source_id": "openai-edit-distance",
+                                                    "code": "NO_DECLARATION_ID"}])
+        self.assertNotIn("PRIVATE_", json.dumps(trace))
+        self.assertNotIn(b"PRIVATE_", (self.root / "events.sqlite").read_bytes())
+
+    def test_found_does_not_prejudge_relevance_and_feedback_is_idempotent(self):
+        with patch.object(self.gateway, "_execute", return_value=(
+                {"status": "FOUND", "hits": [], "searched_corpora": 46,
+                 "unavailable_corpora": 0}, "none")):
+            ref = self.gateway.query("search", "dominator")["request_ref"]
+        first = self.journal.feedback(ref, None, "OFF_TARGET", "UNKNOWN", "private note")
+        second = self.journal.feedback(ref, None, "OFF_TARGET", "UNKNOWN", "private note")
+        self.assertEqual(first["status"], "RECORDED")
+        self.assertEqual(second["status"], "UNCHANGED")
+        self.assertEqual(first["feedback_ref"], second["feedback_ref"])
+        row = self.journal.get("feedback", first["feedback_ref"])
+        self.assertEqual(row["notes"], "private note")
+        self.assertEqual(row["baseline_request_ref"], ref)
+        self.assertEqual(self.journal.get("requests", ref)["status"], "FOUND")
+        self.assertEqual(Journal(self.root / "events.sqlite").get("feedback", first["feedback_ref"]), row)
+
+    def test_unknown_reference_and_invalid_feedback_fail_closed(self):
+        for ref, failure in (("f"*32, "OFF_TARGET"), ("bad", "OFF_TARGET"),
+                             ("f"*32, "invented")):
+            with self.subTest(ref=ref, failure=failure), self.assertRaises(ValueError):
+                self.journal.feedback(ref, None, failure, "UNKNOWN", None)
+
+    def test_telemetry_failure_does_not_change_successful_result(self):
+        with (
+            patch.object(self.gateway, "_execute", return_value=({"status": "FOUND"}, "none")),
+            patch.object(self.journal, "put", side_effect=sqlite3.OperationalError("private")),
+        ):
+            reply = self.gateway.query("search", "x")
+        self.assertEqual(reply["result"], {"status": "FOUND"})
+        self.assertEqual(reply["trace_status"], "UNAVAILABLE")
+
+    def test_timeout_and_process_failure_are_not_no_signal(self):
+        import subprocess
+        for error, kind in ((subprocess.TimeoutExpired("private", 1), "TIMEOUT"),
+                            (OSError("private"), "EXECUTION_ERROR")):
+            with self.subTest(kind=kind), patch("adapter.subprocess.run", side_effect=error):
+                reply = self.gateway.query("search", "x")
+                self.assertEqual(reply["result"]["status"], "UNAVAILABLE")
+                self.assertEqual(self.journal.get("requests", reply["request_ref"])["failure_layer"], kind)
+                self.assertNotIn("private", json.dumps(reply))
+
+    def test_nonzero_structured_cli_failure_preserves_class_not_message(self):
+        import subprocess
+        process = subprocess.CompletedProcess([], 2, b"", b'{"status":"UNAVAILABLE","code":"UNAVAILABLE_PROJECTION","message":"PRIVATE"}')
+        with patch("adapter.subprocess.run", return_value=process):
+            reply = self.gateway.query("search", "x")
+        self.assertEqual(reply["result"], {"status": "UNAVAILABLE", "code": "UNAVAILABLE_PROJECTION"})
+        self.assertEqual(self.journal.get("requests", reply["request_ref"])["failure_layer"], "CLI_ERROR")
+        self.assertNotIn("PRIVATE", json.dumps(reply))
+
+    def test_malformed_success_cannot_be_a_semantic_miss(self):
+        import subprocess
+        process = subprocess.CompletedProcess([], 0, b'{"oops":42}', b"")
+        with patch("adapter.subprocess.run", return_value=process):
+            reply = self.gateway.query("search", "x")
+        self.assertEqual(reply["result"]["status"], "ERROR")
+
+    def test_actual_otel_parent_child_and_correlation_without_text(self):
+        from opentelemetry.sdk.trace import TracerProvider
+        from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+        from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+        provider = TracerProvider()
+        self.addCleanup(provider.shutdown)
+        exporter = InMemorySpanExporter()
+        provider.add_span_processor(SimpleSpanProcessor(exporter))
+        self.gateway.tracer = provider.get_tracer("test")
+        with patch.object(self.gateway, "_execute", return_value=(
+                {"status": "UNKNOWN", "hits": []}, "none")):
+            reply = self.gateway.query("search", "PRIVATE_QUERY")
+        child, root = exporter.get_finished_spans()
+        self.assertEqual(root.name, "repo_search.request")
+        self.assertEqual(child.name, "repo_search.cli")
+        self.assertEqual(child.parent.span_id, root.context.span_id)
+        self.assertEqual(root.attributes["repo_search.request_ref"], reply["request_ref"])
+        row = self.journal.get("requests", reply["request_ref"])
+        self.assertEqual(row["trace_id"], format(root.context.trace_id, "032x"))
+        self.assertNotIn("PRIVATE_QUERY", root.to_json() + child.to_json())
+
+    def test_review_includes_failed_queries_and_off_target_feedback_without_notes(self):
+        with patch.object(self.gateway, "_execute", return_value=({"status": "UNKNOWN"}, "none")):
+            miss = self.gateway.query("search", "x")["request_ref"]
+        with patch.object(self.gateway, "_execute", return_value=({"status": "FOUND"}, "none")):
+            found = self.gateway.query("search", "y")["request_ref"]
+        feedback = self.journal.feedback(found, None, "OFF_TARGET", "UNKNOWN", "PRIVATE_NOTE")
+        review = self.journal.review(10)
+        self.assertEqual([r["request_ref"] for r in review["problem_requests"]], [miss])
+        self.assertEqual(review["feedback"][0]["feedback_ref"], feedback["feedback_ref"])
+        self.assertEqual(review["feedback"][0]["baseline_request_ref"], found)
+        self.assertNotIn("PRIVATE_NOTE", json.dumps(review))
+        with self.assertRaises(ValueError):
+            self.journal.review(101)
+
+
+if __name__ == "__main__":
+    unittest.main()
