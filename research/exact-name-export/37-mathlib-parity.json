@@ -1,0 +1,65 @@
+{
+  "changed_node_names": 3765,
+  "collision_edges": [
+    {
+      "kind": "value",
+      "source": "not_iff",
+      "target": "Mathlib.Tactic.Push.not_iff"
+    },
+    {
+      "kind": "value",
+      "source": "not_iff",
+      "target": "Prop.isCompl_iff"
+    },
+    {
+      "kind": "value",
+      "source": "not_iff",
+      "target": "Prop.compl_singleton"
+    }
+  ],
+  "collision_nodes": [
+    {
+      "fullName": "Mathlib.Tactic.Push.not_iff",
+      "kind": "thm",
+      "module": "Mathlib.Tactic.Push",
+      "name": "not_iff"
+    },
+    {
+      "fullName": "not_iff",
+      "kind": "thm",
+      "module": "Mathlib.Basic.Logic.Basic",
+      "name": "not_iff"
+    }
+  ],
+  "exact_artifact": {
+    "id": 15572207964,
+    "sha256": "13dee08065ca99820716d4157b2bb6bb8c14c217a20fbc8cfdf02236f76bb4c2"
+  },
+  "head": "d86562cb085d31d0d9ef68ab044dde07824ba306",
+  "legacy_ambiguous": {
+    "not_iff": [
+      "Mathlib.Basic.Logic.Basic.not_iff",
+      "Mathlib.Tactic.Push.not_iff"
+    ]
+  },
+  "legacy_artifact": {
+    "id": 15571848388,
+    "sha256": "c2aa2c213a4cb406382fd746a2b1fffee27e6161967d40d5476eea43e0e6aa67"
+  },
+  "merged_artifact": {
+    "id": 15570879857,
+    "raw_sha256": "d0112a39a46ef3b2d777697398967c2551f18806df44efc3191afc551dcbe3f8",
+    "sha256": "34cc50d53450eca4a07bc62a3e5cc0da5d392dd9d9bb3572a033125c44e5f8be"
+  },
+  "normalized_edges": 7406,
+  "normalized_nodes": 1159,
+  "raw_edges": 189586,
+  "raw_hashes": {
+    "exact": "22f03149549361cf29e1aca2e0aeb04d8a99d5b2a5332ba5456852b9f20fdb5f",
+    "legacy": "b84b8ce584e040291499e13f15a153400eaafaf9f008e05b2f99acbd8948b0cc"
+  },
+  "raw_nodes": 20330,
+  "run_id": "46813271859",
+  "schema": "theseus.exact-name-export-comparison.v1",
+  "source_revision": "d13f23b723b8a846827a245b89c10fc7d3f11612"
+}

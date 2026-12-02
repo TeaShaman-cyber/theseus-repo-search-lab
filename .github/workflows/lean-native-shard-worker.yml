@@ -156,25 +156,6 @@ jobs:
           python3 scripts/producer_guard.py run --cwd "$SOURCE_ROOT" -- lake --no-build build "${targets[@]}"
           printf 'shard_build_seconds=%s\n' "$(( $(date +%s) - start ))"
           df -h /
-      - name: Reproduce legacy identity failure on Mathlib candidate
-        if: env.SOURCE_ID == 'mathlib-order'
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p _out/identity-diagnostic
-          python3 scripts/adapt_leandepviz_lean436.py --input "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" --output "$RUNNER_TEMP/Legacy.lean"
-          echo "15006db09a151d74139c088cd9da310af350fd24a5469408a585d11f682f7a6d  $RUNNER_TEMP/Legacy.lean" | sha256sum --check
-          roots_csv=$(jq -r 'join(",")' _out/roots.json)
-          ulimit -s 262144
-          python3 scripts/producer_guard.py run --cwd "$SOURCE_ROOT" -- lake env lean -s 262144 -j 1 --run "$RUNNER_TEMP/Legacy.lean" --roots "$roots_csv" --include-prefix "$ROOT_MODULES_CSV" --json-out "$GITHUB_WORKSPACE/_out/identity-diagnostic/legacy.json"
-      - name: Retain diagnostic raw graph (not accepted evidence)
-        if: always() && env.SOURCE_ID == 'mathlib-order' && hashFiles('_out/identity-diagnostic/legacy.json') != ''
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: mathlib-legacy-diagnostic
-          path: _out/identity-diagnostic/legacy.json
-          if-no-files-found: error
-          retention-days: 7
       - name: Extract and bind exact graph checkpoint
         shell: bash
         run: |
