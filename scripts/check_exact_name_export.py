@@ -8,7 +8,6 @@ from pathlib import Path
 
 from theseus_repo_search.normalize import normalize_leandepviz
 
-
 LEAN_PREFIX = "lean:"
 
 

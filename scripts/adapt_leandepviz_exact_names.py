@@ -1,7 +1,8 @@
 """Exact-name variant of the pinned LeanDepViz source adapter."""
 from __future__ import annotations
 
-from scripts.adapt_leandepviz_lean436 import PINNED_UPSTREAM_SHA256, adapt_source as adapt_legacy
+from scripts.adapt_leandepviz_lean436 import PINNED_UPSTREAM_SHA256
+from scripts.adapt_leandepviz_lean436 import adapt_source as adapt_legacy
 
 
 def adapt_source(source: bytes, *, expected_sha256: str = PINNED_UPSTREAM_SHA256) -> bytes:
