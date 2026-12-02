@@ -69,3 +69,69 @@ Next: freeze wider independent tasks and corpus pool before model selection;
 compare strongest existing lexical reformulation and exact name routes. Keep
 structural graph evidence independent; test typed graph-assisted discovery as
 a separate ablation, not a proof or equivalence claim.
+
+## Pilot 003 — new modules and typed dependency ranking
+
+Frozen at 730d68a; expected row-count arithmetic corrected to 423 at
+d2fe9a841a96782b4e8aab50a9e4e8005d9d8616 before inference, without changing
+queries, modules or ranking. Six modules disjoint from 001/002, four accepted
+artifacts, 17 English known-witness tasks, two proof-structure controls,
+two absent controls. Authored development holdout, not independent human gold.
+335/423 rows uniquely bind to declaration nodes; all 19 gold witnesses bind.
+88 unbound rows in Provenance remain eligible for text ranking but not graph
+expansion. Verified CSV graph projections: 603 distinct elaborated value
+edges and 201 elaborated type edges with both endpoints in this pool. No
+cross-artifact joins, no global graph coverage or proof certification.
+Forward means uses; reverse means is used by. Distinct in-pool neighbors
+receive reciprocal seed rank / degree votes; use five seeds, top20 graph
+and base candidates, fixed RRF k60. Same final k and source identities.
+
+| Method | BGE @1/@5/@10 | BGE MRR10 | USER2 @1/@5/@10 | USER2 MRR10 |
+|---|---:|---:|---:|---:|
+| lexical OR | 2/7/10 | .262885 | 2/7/10 | .262885 |
+| prefix dense | 5/10/11 | .425070 | 4/9/10 | .372549 |
+| RRF | 5/10/11 | .418301 | 5/10/10 | .403922 |
+| RRF + forward | 2/8/11 | .257423 | 1/8/10 | .215266 |
+| RRF + reverse | 8/10/11 | .517647 | 5/9/11 | .404062 |
+
+Counts out of 17. Forward expansion worsens rank for both encoders and
+adds no known witnesses at k10. Reverse improves BGE rank but not total
+k10 coverage; it loses one k5 witness and adds another. USER2 reverse
+adds one k10 witness but loses two k5 witnesses while adding one. Neither
+direction is a qualified default. Both absent controls still produce ten
+dense and graph candidates; graph is not an abstention gate.
+
+Structural controls, base RRF -> reverse: Gauss I' 2->1 in both models;
+Euclid E' BGE 14->6 and USER2 15->5. Both have real reverse value-dependency
+witnesses to top-five seeds; Euclid also has a type-dependency witness.
+This is a small positive demonstration of proof-structure retrieval, not
+mathematical equivalence. Detailed row identities and typed witness records
+are in the two receipts. Independent top10 identity-based scoring audit
+matches all counts and MRRs; both runs reverified unchanged source/graph
+projections and identical witnesses.
+
+Initial BGE monolithic invocation returned no diagnostic; follow-up
+explicit timeout exit124 after 408/423 encoded. Split into three bounded
+141-row foreground batches; every part stores the model/panel/representation
+identity, contiguous bounds and normalized finite FP32 vectors. The pinned
+adapter verifies model/runtime on each encode. Scratch is trusted disposable
+local state, not a durable or adversarially secure vector store. No raw vectors
+committed. Total observed encode + query compute across three batches:
+BGE 51.948s, USER2 47.818s (excludes separate model loading and capture).
+No controlled throughput comparison with 002.
+
+Reproduce with the pinned venv, adapter and model directories from 001/002.
+Use a fresh scratch directory per experiment (part files must not exist).
+For each model, run part 0,1,2 then evaluate without --part:
+
+    PYTHONPATH="src:.:$ADAPTER_DIR" "$PYTHON" -B research/semantic-pilot/graph_pilot.py --model bge --model-dir "$BGE_DIR" --cache "$PART_DIR" --part 0
+    PYTHONPATH="src:.:$ADAPTER_DIR" "$PYTHON" -B research/semantic-pilot/graph_pilot.py --model bge --model-dir "$BGE_DIR" --cache "$PART_DIR" --part 1
+    PYTHONPATH="src:.:$ADAPTER_DIR" "$PYTHON" -B research/semantic-pilot/graph_pilot.py --model bge --model-dir "$BGE_DIR" --cache "$PART_DIR" --part 2
+    PYTHONPATH="src:.:$ADAPTER_DIR" "$PYTHON" -B research/semantic-pilot/graph_pilot.py --model bge --model-dir "$BGE_DIR" --cache "$PART_DIR" --receipt /tmp/rs303-003-bge.json
+
+For USER2 substitute --model user2 and its model directory. Keep both
+receipts. No cloud calls, new model or deployment. Next: independently
+label task intent, compare bounded graph-aware candidate selection with
+the strongest existing lexical reformulation, and measure abstention.
+Treat expansion as optional evidence retrieval until wider controls
+qualify automatic ranking; retain exact/lexical routes.
