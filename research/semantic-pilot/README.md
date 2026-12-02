@@ -135,3 +135,64 @@ label task intent, compare bounded graph-aware candidate selection with
 the strongest existing lexical reformulation, and measure abstention.
 Treat expansion as optional evidence retrieval until wider controls
 qualify automatic ranking; retain exact/lexical routes.
+
+## Pilot 004 — explicit intent and rejection controls
+
+Frozen panel at ad73a01f277bed0804cd26ef0144aabe38782538 before fresh query
+encoding. Reuses the verified 003 pool and locally cached model vectors,
+checks the same panel and representation identity, contiguous parts and
+normalization. 20 known source-row witnesses (12 statements, four forward
+and four reverse tasks), four designed out-of-scope controls and four
+unjudged near-misses. Queries are new; the corpus is not an independent
+holdout. Reformulated lexical terms are authored with source knowledge and
+constitute an optimistic control, not a deployable automatic rewriter.
+Exact anchors are explicit additional input; no inferred anchor claim.
+
+| Method | BGE @1/@5/@10 | USER2 @1/@5/@10 |
+|---|---:|---:|
+| Original lexical | 4/7/10 | 4/7/10 |
+| Source-informed reformulation | 18/20/20 | 18/20/20 |
+| Dense | 8/13/15 | 8/12/14 |
+| RRF | 6/13/14 | 6/11/14 |
+| Always reverse | 8/11/13 | 8/12/13 |
+| Explicit cue routing | 11/14/14 | 10/12/14 |
+
+Counts out of 20. Cue routing only recognizes the preregistered leading
+phrases, otherwise retains RRF; this is not general intent classification.
+On eight explicit graph tasks, BGE routed finds 8/8 at rank1 vs RRF 3/8;
+USER2 routed finds 7/8 vs RRF 3/8. Explicit anchor-constrained cosine
+ranking finds 8/8 at rank1 in both models, with in-pool degrees 1,1,1,1,2,2,5,6.
+All eight gold-anchor pairs have actual elaborated value-dependency edges.
+Four singleton neighborhoods make half these controls trivial once anchored.
+No claim of solving unanchored retrieval or global graph reachability.
+
+Rejection: threshold is max top1 score of two 003 absent controls, no
+tuning on 004. Counts of queries accepted, not relevant candidate counts:
+
+| Gate | BGE positive/absent | USER2 positive/absent |
+|---|---:|---:|
+| Cosine only | 20/20 and 3/4 | 19/20 and 1/4 |
+| Lexical nonempty | 20/20 and 2/4 | 20/20 and 2/4 |
+| Both | 20/20 and 2/4 | 19/20 and 1/4 |
+
+Thresholds 0.6150641441 and 0.7605199218 respectively. USER2 rejects one
+positive query whose witness was already outside routed top10. All four
+unjudged, close-but-different mathematical claims pass every gate in both
+models. Neither the negative controls nor high cosine establish mathematical
+absence or truth. Do not deploy the rejection rule. Return candidate/unknown
+and source evidence, preserve rejected-query diagnostics. Need independent
+judgments of confusable hypotheses, plus wider candidate pool.
+
+Reproduce with prior pinned venv, adapter and model directories, and the
+verified 003 parts. The exact model/runtime pins and scratch cache policy
+remain those in 001-003. For example:
+
+    PYTHONPATH="src:.:$ADAPTER_DIR" "$PYTHON" -B research/semantic-pilot/intent_pilot.py --model bge --model-dir "$BGE_DIR" --cache "$PART_DIR" --receipt /tmp/rs303-004-bge.json
+
+For USER2 substitute its model and directory. Receipts store source
+identities, top10 rankings and gate decisions. Independent identity-based
+score and gate audit passed. Both runs reverified unchanged source/graph
+capture. No new cloud resources, inference services or model downloads.
+Next: evaluate a source-blind reformulator against fresh tasks, not the
+source-informed ceiling, and use explicit graph intent/anchor metadata in
+a bounded opt-in experiment before any production change.
