@@ -1,0 +1,29 @@
+{
+  "schema":"theseus.semantic-pilot.001",
+  "catalog":"fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349",
+  "scope":{"mathlib-order":"Mathlib/Order/FixedPoints.lean","openai-edit-distance":"OAI/Combinatorics/EditDistance/Metric.lean","nikolaou-proof-space":"ProofDist/Sqrt2.lean","theseus-digamma":"TheseusDigamma/Curvature.lean"},
+  "pool":"All source rows in these four exact modules, including unbound rows. No gold injection or cross-corpus claim.",
+  "recipe":"deepvk/USER2-small@23f65b34cf7632032061f5cc66c14714e6d4cee4; pinned Session Search adapter at 8f5c405f28e9a166f42e854f42436368a7de2528; FP32, 384d, cap512",
+  "tasks":[
+    ["lfp","en","the smallest solution of an order preserving self map","mathlib-order","lean:OrderHom.lfp"],
+    ["gfp","en","the largest solution of an order preserving self map","mathlib-order","lean:OrderHom.gfp"],
+    ["kleene","en","obtain the least stationary point by repeated application starting at bottom","mathlib-order","lean:fixedPoints.lfp_eq_sSup_iterate"],
+    ["fixed","en","applying the function to its least fixed point leaves it unchanged","mathlib-order","lean:OrderHom.map_lfp"],
+    ["triangle","en","Levenshtein triangle inequality","openai-edit-distance","lean:OAI.EditDistortion.cost_triangle"],
+    ["symmetry","en","Levenshtein symmetry","openai-edit-distance","lean:OAI.EditDistortion.cost_symm"],
+    ["zero","en","editing has zero cost exactly when both lists coincide","openai-edit-distance","lean:OAI.EditDistortion.cost_eq_zero_iff"],
+    ["length","en","lower bound on edit distance by difference in sequence lengths","openai-edit-distance","lean:OAI.EditDistortion.cost_length_bounds"],
+    ["descent","en","halve both natural numbers while preserving the equation a squared equals twice b squared","nikolaou-proof-space","lean:PD.Sqrt2.Aux.descent"],
+    ["claim","en","no nonzero denominator in a natural number representation of square root of two","nikolaou-proof-space","lean:PD.Sqrt2.Claim"],
+    ["center","en","the derivative vanishes at the symmetry center of the original digamma expression","theseus-digamma","lean:H50.symmetric_real_digamma_deriv_midpoint_zero"],
+    ["minimum","en","lower bound by the central value of the symmetric digamma on the left half interval","theseus-digamma","lean:H50.symmetric_real_digamma_midpoint_minimum"],
+    ["equality","en","at the center the symmetric digamma equals twice the logarithm of pi conditional on a nonnegative mu zero","theseus-digamma","lean:H50.symmetric_real_digamma_midpoint_eq_two_log_pi"],
+    ["lfp-ru","ru","наименьшее решение монотонного отображения","mathlib-order","lean:OrderHom.lfp"],
+    ["symmetry-ru","ru","симметричность расстояния Левенштейна","openai-edit-distance","lean:OAI.EditDistortion.cost_symm"],
+    ["exact","exact","lean:OrderHom.lfp","mathlib-order","lean:OrderHom.lfp"],
+    ["absent","absent","quaternionic Navier Stokes turbulence closure on a rotating torus",null,null],
+    ["absent2","absent","zxq_nonexistent_303_witness",null,null]
+  ],
+  "arms":"same source rows: native-style FTS5 AND/OR on path, hint and source text; dense USER2 on same fields; RRF k60 using top20 each (OR+dense). Explicit exact identifier path as separate control; no dense abstention threshold. Source-bound gold is a known witness, not exhaustive relevance.",
+  "metrics":"hit@1/5/10 and MRR@10 by cohort, ranks, payload bytes, model load/encoding/search wall time, peak RSS, truncation, absent top1 scores; no relevance claim for unjudged candidates."
+}
