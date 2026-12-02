@@ -188,3 +188,30 @@ class WireTests(unittest.TestCase):
                 "otlp_export.subprocess.run") as lookup, redirect_stdout(io.StringIO()):
             self.assertEqual(main(),0)
             lookup.assert_not_called()
+
+    def test_empty_existing_database_is_not_initialized_by_export(self):
+        with TemporaryDirectory() as tmp:
+            state = Path(tmp)
+            db = state / "events.sqlite"
+            db.touch(mode=0o600)
+            before = db.read_bytes()
+            with patch("sys.argv", ["otlp_export.py", REF]), patch(
+                    "otlp_export.Path.home", return_value=state), patch(
+                    "otlp_export.prepare", side_effect=lambda _, ref: prepare(state, ref)):
+                with redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(main(), 2)
+                self.assertEqual(json.loads(out.getvalue())["delivery"], "BLOCKED")
+            self.assertEqual(db.read_bytes(), before)
+
+    def test_corrupt_span_attributes_are_sanitized(self):
+        with TemporaryDirectory() as tmp:
+            state = Path(tmp)
+            Journal(state / "events.sqlite").put("requests", REF, {"trace_id": "1"*32})
+            path = state / "spans.jsonl"
+            path.write_text('{"attributes":null}\n')
+            path.chmod(0o600)
+            with patch("sys.argv", ["otlp_export.py", REF]), patch(
+                    "otlp_export.prepare", side_effect=lambda _, ref: prepare(state, ref)):
+                with redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(main(), 2)
+                self.assertEqual(json.loads(out.getvalue())["delivery"], "BLOCKED")

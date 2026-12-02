@@ -13,13 +13,13 @@ import re
 import stat
 import sqlite3
 import subprocess
+from contextlib import closing
 from urllib.parse import unquote
 from pathlib import Path
 
 from google.protobuf.message import DecodeError
 from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceResponse
 
-from adapter import Journal
 from compact_trace import build_request, require, MAX_BYTES
 
 MAX_JOURNAL_BYTES = 64 * 1024 * 1024
@@ -36,11 +36,26 @@ def endpoint_host(endpoint):
     return match[1]
 
 
-def read_rows(state, ref):
+def read_request(state, ref):
     require(re.fullmatch(r"[0-9a-f]{32}", ref))
-    require((state / "events.sqlite").is_file())
-    record = Journal(state / "events.sqlite").get("requests", ref)
-    require(record is not None)
+    require(state.is_absolute() and state.resolve() == state)
+    directory = state.stat()
+    require(stat.S_ISDIR(directory.st_mode) and directory.st_uid == os.getuid()
+            and directory.st_mode & 0o077 == 0)
+    path = state / "events.sqlite"
+    info = path.lstat()
+    require(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid()
+            and info.st_mode & 0o077 == 0)
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as conn:
+        row = conn.execute("SELECT record FROM requests WHERE ref=?", (ref,)).fetchone()
+    require(row is not None)
+    record = json.loads(row[0])
+    require(isinstance(record, dict))
+    return record
+
+
+def read_rows(state, ref):
+    record = read_request(state, ref)
     fd = os.open(state / "spans.jsonl", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, "rb") as stream:
         info = os.fstat(stream.fileno())
@@ -53,6 +68,7 @@ def read_rows(state, ref):
             require(0 < len(line) <= MAX_LINE and line.endswith(b"\n"))
             remaining -= len(line)
             row = json.loads(line)
+            require(isinstance(row, dict) and isinstance(row.get("attributes"), dict))
             if row["attributes"].get("repo_search.request_ref") == ref:
                 rows.append(row)
                 require(len(rows) <= 514)
@@ -164,7 +180,7 @@ def main():
         payload, receipt = prepare(state, args.request_ref)
         if args.send:
             receipt.update(send_keyring(payload) if args.keyring else send_configured(payload))
-    except (ValueError, KeyError, TypeError, OSError, sqlite3.Error):
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError, OSError, sqlite3.Error):
         print(json.dumps({"delivery": "BLOCKED", "code": "INVALID_OR_UNAVAILABLE_EXPORT_INPUT"}))
         return 2
     print(json.dumps(receipt, sort_keys=True))
