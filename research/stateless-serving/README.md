@@ -84,3 +84,19 @@ No private feedback or backend operator credentials deployed. Only the
 two public research corpora are available. See issue #123 for lifecycle
 and cleanup evidence. No production promotion or broad auth expansion
 is authorized by this experiment.
+
+## Data-plane reader boundary (source experiment)
+
+The branch adds `search_reader_catalog`, accepting a trusted reader factory
+rather than the Turso platform client. Both routes reuse the same artifact
+identity and split receipt checks, retrieval, bounded fanout and merge.
+An unconfigured reader is explicit unavailable coverage, not an empty
+successful query. `ReadConnection` requires only a query-rows interface.
+`KustoQueryClient` separates the existing ADX query/response contract from
+the workbench's `az-owner` acquisition path; the latter remains available
+through `KustoClient`. This does not provision reader roles, exchange real
+tokens, harden external HTTP transport or configure the deployed Preview.
+Provider-enforced read-only rights, target-bound credential delivery,
+rotation, redirect policy, full live federation and the prepared graph
+resolver must be qualified before wiring the private MCP to these clients.
+Tests use synthetic authorization and local SQLite/fake protocol responses.
