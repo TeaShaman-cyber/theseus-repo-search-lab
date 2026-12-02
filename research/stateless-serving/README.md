@@ -369,3 +369,35 @@ https://learn.microsoft.com/en-us/azure/data-explorer/provision-entra-id-app.
 
 Disposition: LIVE_EXPIRY_AND_RENEWAL_PASS on exe.dev; hosted credential
 rotation and private client round trip remain open. No new paid resource.
+
+### Request-scoped Kusto workload identity candidate (2026-12-02)
+
+Live public cluster authentication metadata reported KustoServiceResourceId
+https://kusto.kusto.windows.net and LoginEndpoint
+https://login.microsoftonline.com. Use that exact resource scope, not an
+assumed cluster-specific audience. Vercel documents that the function
+assertion is request-scoped (x-vercel-oidc-token), not a runtime environment
+variable: https://vercel.com/docs/oidc and https://vercel.com/docs/oidc/azure.
+Microsoft ADX resource discovery:
+https://learn.microsoft.com/en-us/kusto/api/rest/authenticate-with-msal.
+
+The candidate runtime creates a lazy graph reader per HTTP invocation,
+sharing the catalog and graph bundle but not the workload assertion.
+Preview-only configuration requires a dedicated tenant/client identity.
+Missing or duplicate assertions, malformed config and exchange failures
+fail closed. The Entra endpoint and ADX target are fixed, exchange timeout
+8s, no redirects, response bounded. Entra, not the MCP server, must verify
+issuer, subject, audience and signature of the workload assertion. Vercel
+deployment protection remains mandatory: this exchange does not implement
+MCP caller authentication. Lexical-only and zero-seed operations need no
+exchange. There is no client secret, workbench fallback or global token
+cache. No configuration or role grant has been made.
+
+Before enabling: separately approve and qualify a dedicated Preview-only
+federated identity and database Viewer grant; verify issuer/subject/audience
+against the actual Preview assertion, role inventory and real exchange.
+Verify bounded structural parity, denied identity behavior, actual
+deployment latency and token isolation. Existing ADX query client still
+uses its workbench timeout; hosted latency budget is not yet qualified.
+Synthetic tests verify configuration and request isolation, not cloud
+identity or provider header behavior. Current Preview unchanged.

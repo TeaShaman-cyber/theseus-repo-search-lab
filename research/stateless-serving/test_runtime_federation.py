@@ -40,3 +40,27 @@ class RuntimeTests(unittest.TestCase):
                 self.assertIs(fed.reader,reader.return_value)
                 with self.assertRaisesRegex(RepoSearchError,"graph reader not configured"):
                     fed.graph_client()
+
+    def test_request_federation_keeps_shared_readers_but_not_workload_assertion(self):
+        from runtime_federation import request_federation
+        from federation_tools import Federation
+
+        base = Federation(CATALOG, Mock(), graphs=Mock(), executable="/fixture/duckdb")
+        with patch("runtime_federation.request_graph_client", side_effect=[Mock(), Mock()]) as configure:
+            one = request_federation(base, {}, [(b"x-vercel-oidc-token", b"one")])
+            two = request_federation(base, {}, [(b"x-vercel-oidc-token", b"two")])
+        self.assertIs(one.reader, base.reader)
+        self.assertIs(two.graphs, base.graphs)
+        self.assertEqual(one.executable, base.executable)
+        self.assertIsNot(one.graph_client, two.graph_client)
+        self.assertIsNot(one.graph_client, base.graph_client)
+        self.assertEqual(configure.call_count, 2)
+        one.graph_client.assert_not_called()
+        two.graph_client.assert_not_called()
+
+    def test_request_federation_absent_bundle_does_not_configure_graph(self):
+        from runtime_federation import request_federation
+
+        with patch("runtime_federation.request_graph_client") as configure:
+            self.assertIsNone(request_federation(None, {}, []))
+        configure.assert_not_called()
