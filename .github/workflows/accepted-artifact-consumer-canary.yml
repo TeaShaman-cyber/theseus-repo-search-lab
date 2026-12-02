@@ -117,3 +117,36 @@ jobs:
             _consumer/*-replay.json
             _consumer/*-research-smoke-receipt.json
           if-no-files-found: error
+
+  portable-recovery:
+    if: github.ref_name == 'research/123-portable-recovery'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        corpus: [theseus-digamma, nikolaou-proof-space, poincare-proof-endpoints]
+    env:
+      PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_ID: ${{ matrix.corpus }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Recover cold then repeat with the same accepted input
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir _portable_receipts
+          free -m
+          for phase in cold warm; do
+            /usr/bin/time -v python3 research/portable-recovery/canary.py "$SOURCE_ID" "$phase" --cache _portable_cache --out "_portable_receipts/$phase.json"
+          done
+          jq -e --slurp 'length==2 and all(.[]; .status=="PASS") and .[0].result_sha256==.[1].result_sha256' _portable_receipts/*.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: portable-recovery-${{ matrix.corpus }}
+          path: _portable_receipts/*.json
+          if-no-files-found: error
