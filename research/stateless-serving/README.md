@@ -49,3 +49,38 @@ without platform administration, an independent durable feedback store,
 and a protected Vercel preview using the same acceptance tests. Never
 overwrite the existing Zenodo/Observatory projects or deploy an unauthenticated
 query service. No new resource or credential is needed for this experiment.
+
+## Vercel protected research preview, 2026-12-02
+
+Dedicated Hobby project `theseus-repo-search-preview`, Vercel Authentication
+All Deployments. Source revision 5fe0982f0f265d2652a2b74f762e8d04d6754bfe
+for the initial uploaded entrypoint. The stage_preview.py recipe records
+the otherwise manual upload preparation. Run the existing replay first,
+then stage into a new disposable directory. This is not a production server.
+
+```sh
+gateway/.venv/bin/python -B research/stateless-serving/stage_preview.py --prepared /absolute/prepared --out /absolute/upload
+```
+
+Before uploading, verify exact target project and all-deployment protection
+through provider API, use a CLI dry run, and inspect the file inventory.
+Never upload credential files or the private journal. Link the exact project
+before using CLI commands requiring a link; do not allow implicit creation.
+Use explicit `--environment preview` and independently read back the actual
+deployment target. The first bare deploy on a new project unexpectedly
+created a production target; it was removed and verified absent from targets.
+An unlinked vercel curl created an unintended empty upload project; that
+project was removed and confirmed HTTP 404. The linked vercel curl also
+created a persistent automation bypass; this remains pending revocation.
+Do not use implicit bypass creation as a routine test path.
+
+Actual protected Preview dpl_GWkq8WCb2b7a6Jfq2LYA3JYrWyro reached READY.
+Build logs confirm Python 3.12, requirements install, 100 source files,
+successful build. Anonymous /mcp HTTP 302, All Deployments protection
+confirmed. Authenticated application invocation is NOT_VERIFIED: operator
+access attempt failed and subsequent credential cleanup/readback call was
+blocked. Do not equate READY or anonymous denial with functional parity.
+No private feedback or backend operator credentials deployed. Only the
+two public research corpora are available. See issue #123 for lifecycle
+and cleanup evidence. No production promotion or broad auth expansion
+is authorized by this experiment.
