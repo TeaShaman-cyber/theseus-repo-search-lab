@@ -23,6 +23,7 @@ docker exec "$cid" psql -X -v ON_ERROR_STOP=1 -U postgres -d repo_search_feedbac
 for f in schema.sql grant_writer.sql; do
   docker exec -i "$cid" psql -X -v ON_ERROR_STOP=1 -U postgres -d repo_search_feedback_issue162 < "research/portable-journal/$f"
 done
+docker exec "$cid" psql -X -v ON_ERROR_STOP=1 -U postgres -d repo_search_feedback_issue162 -c 'CREATE ROLE repo_search_journal_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE; GRANT repo_search_journal_writer TO repo_search_journal_runtime WITH INHERIT FALSE, SET TRUE;'
 port=$(docker port "$cid" 5432/tcp | cut -d: -f2)
 RS_TEST_DSN="host=127.0.0.1 port=$port dbname=repo_search_feedback_issue162 user=repo_search_journal_writer" PYTHONPATH="$root/gateway:$root/research/portable-journal" "$stage/venv/bin/python" -B -m unittest discover -s research/portable-journal -p 'test_*.py' -v
 docker exec "$cid" psql -X -U postgres -d repo_search_feedback_issue162 -Atc "SELECT 'requests',count(*) FROM repo_search_journal.requests UNION ALL SELECT 'feedback',count(*) FROM repo_search_journal.feedback;"

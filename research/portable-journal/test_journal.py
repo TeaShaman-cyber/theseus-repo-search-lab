@@ -100,6 +100,20 @@ class PortableJournalTests(unittest.TestCase):
         self.assertEqual(response["result"], {"status":"FOUND"})
         self.assertEqual(response["trace_status"], "UNAVAILABLE")
 
+    def test_scoped_login_can_assume_writer_but_not_mutate(self):
+        def connect():
+            conn = psycopg.connect(os.environ["RS_TEST_DSN"]+" user=repo_search_journal_runtime")
+            conn.execute("SET ROLE repo_search_journal_writer")
+            return conn
+        journal = PostgresJournal(connect)
+        ref = self.request()
+        row = journal.get("requests",ref)
+        self.assertEqual(row["request_ref"],ref)
+        self.assertEqual(journal.feedback(ref,None,"OTHER","UNKNOWN",None)["status"],"RECORDED")
+        with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+            with connect() as conn:
+                conn.execute("UPDATE repo_search_journal.requests SET record=record WHERE ref=%s",(ref,))
+
     def test_wrong_database_or_owner_role_rejected(self):
         for dsn in ("dbname=postgres", "user=postgres"):
             def connect():
@@ -122,7 +136,8 @@ class RuntimeConfigurationTests(unittest.TestCase):
             kwargs = connect.call_args.kwargs
             self.assertEqual(kwargs["host"], "ep-red-mountain-bg4gbfcy.c-9.eu-central-1.aws.neon.tech")
             self.assertEqual(kwargs["dbname"], DB)
-            self.assertEqual(kwargs["user"], ROLE)
+            self.assertEqual(kwargs["user"], "repo_search_journal_runtime")
+            connect.return_value.execute.assert_called_once_with("SET ROLE repo_search_journal_writer")
             self.assertEqual(kwargs["sslmode"], "verify-full")
             self.assertEqual(kwargs["sslrootcert"], "system")
             self.assertEqual(kwargs["channel_binding"], "require")
