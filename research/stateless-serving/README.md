@@ -187,3 +187,33 @@ HTTP latency is not separately attributed. Synthetic evidence only.
 Status TEMPO_EXPORT_VERIFIED for the two-corpus research runtime.
 See #162 comment 7351280483. No new code or production promotion;
 full federation, exception/feedback tracing and private ChatGPT OAuth remain open.
+
+## Direct Turso group reader (2026-12-02)
+
+Current accepted catalog has 46 split corpora, digest
+fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349.
+Independent live inventory: all 46 database names equal the names derived
+from the catalog, no missing or unexpected names, all in group repo-search
+of organization saymondzen. Exact hostname suffix
+-saymondzen.aws-eu-central-1.turso.io. The direct reader reuses the existing
+Hrana request and response contract, identity/pin checks and federated
+retrieval. It has no management methods, accepts only catalog-bound targets,
+refuses redirects and bounds each response to 4 MiB and timeout to 5s.
+No caller-supplied SQL/hostname/token is exposed by MCP.
+
+Operator-only probe: PYTHONPATH=src:. python3 -B research/stateless-serving/probe_turso_group.py
+uses the existing governed proxy to acquire a five-minute read-only group
+authorization in memory, then queries the data plane directly. The observed
+full search was 46/46, zero unavailable, one exact Digamma hit, 5831ms.
+Single-source exact comparison with existing per-database-token route
+passed, SHA256 d2a101000bb30b847284732ac9be9b043b760b7e9ac539a77195948e2d2594e5.
+No database mutations or persistent credential, no secret output or transfer.
+Group credentials cannot be individually revoked according to provider docs:
+https://docs.turso.tech/api-reference/groups/create-token
+Use bounded expiry; do not invalidate existing group tokens.
+
+Disposition: TURSO_GROUP_DATA_PLANE_VERIFIED on workbench only.
+Persistent Vercel data-plane authorization, remote full-catalog MCP,
+Kusto reader and prepared graph resolver remain separate acceptance items.
+The live Preview is unchanged; do not equate group data-plane proof with
+hosted full federation.
