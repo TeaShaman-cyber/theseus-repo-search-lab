@@ -416,3 +416,41 @@ cover positive, absent, excess-role, FQN and malformed-inventory cases.
 No role mutation is performed by this witness. The earlier ChatGPT tool
 rejection did not establish its cause; using a versioned witness avoids
 repeated ad-hoc scripts. Hosted identity exchange remains unverified.
+
+### Hosted workload identity acceptance (2026-12-02)
+
+Exact deployed source a9d891e74035feecccd893f54d893a1005c1e32c.
+Fresh replay: six exact canary results and restart parity PASS; accepted
+catalog 46, SHA fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349.
+Dry upload: 179 files, 72,530,110 bytes, no .env/key/credential files
+by name. Preview dpl_Cd75FSw1rdwD2h57CCnWfwjK7GHP READY; actual target
+non-production, anonymous /mcp HTTP 302, all deployments protected,
+zero persistent bypass entries before deployment. Dedicated identity
+client/tenant config applies to this deployment only; no Azure secret.
+Replaced the existing Preview-only Turso reader with a bounded 2h read-only
+group credential using the governed proxy and CLI stdin, not an operator
+credential or a permanent refresh design.
+
+Synthetic protected MCP graph-search:
+- Digamma-only: HTTP 200 / 3021 ms, lexical and graph FOUND, five nodes,
+  zero graph failures, exact canonical CLI payload parity (excluding
+  journal/trace envelope), SHA 0e8d12ad46aa022a295faab6bf494801b2e546b37fa44bd2684b6b1d009cb9ee.
+  Request 48c6dbb203a843919c42df9bc265f23c,
+  trace c48a13d44d4e42d9b28bdca9b285cdd2.
+- All accepted corpora: HTTP 200 / 5119 ms, 46/46 lexical coverage,
+  zero unavailable corpora, graph FOUND, five nodes, zero graph failures,
+  exact CLI parity SHA 63fc45f6b67c00d5eb066a0f194248f9731ef3818c23eba5c5b23ed28d601647.
+  Request 4cd9cb096fb34060a654099107a5ea3d,
+  trace c5b7a7dd73c0478985342c335df4a4ac.
+
+Both request summaries read back through MCP with exact deployed revision
+and trace; telemetry ACCEPTED_NOT_VERIFIED, not independent Tempo readback.
+The hosted graph path has no workbench fallback. Positive exchange and
+actual Kusto read are qualified for these witnesses, not every graph query
+or a latency SLA. Negative workload-identity acceptance and independent
+telemetry readback remain outstanding. No production release; durable
+Turso refresh and private ChatGPT/Hermes client acceptance remain open.
+
+`verify_kusto_preview.py` is the exact-deployment operator witness (with
+`--full` for the second probe). It writes synthetic request summaries,
+not genuine feedback or a recurring health probe.
