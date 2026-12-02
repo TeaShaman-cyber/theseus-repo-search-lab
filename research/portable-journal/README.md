@@ -67,3 +67,48 @@ and the database is not yet attached to Vercel. No real records migrated.
 Disposition: HOSTED_SCHEMA_AND_GRANTS_VERIFIED / HOSTED_RUNTIME_UNVERIFIED.
 Next: scoped runtime authentication and genuine application-level
 write/readback; retain the existing SQLite journal unchanged.
+
+## Protected Vercel → Neon live acceptance
+
+Native Neon password reset for the original NOLOGIN writer returned HTTP
+422. Instead the provider created `repo_search_journal_runtime` with
+read_only access to the dedicated schema. The newly generated credential
+was sent directly to the Vercel Sensitive variable
+`REPO_SEARCH_JOURNAL_PASSWORD` (Preview only), without exposing its value
+in output or Git. SQL membership `GRANT repo_search_journal_writer TO
+repo_search_journal_runtime WITH INHERIT FALSE, SET TRUE` was verified:
+no admin option, no direct insert, no mutation rights; explicit SET ROLE
+allows inserts only through the existing writer. The runtime verifies
+database and current role on every connection. No account/admin credentials
+are present in the deployed application.
+
+First live Preview query returned a search result but journal UNAVAILABLE;
+independent Neon counts remained zero. Native Neon SQL verified the login
+and role transition. A second diagnostic Preview classified the connection
+failure as TLS_CERTIFICATE without exposing driver messages. Replaced
+system trust-store lookup with pinned certifi 2026.11.20 CA bundle; kept
+verify-full, channel binding required, exact host and connection timeout.
+
+Source 2698c22592f59775ac609b68fa9c757a7488a8dd, deployed protected Preview
+dpl_5CDZyuwPinX4X9tKWB6UBUsG9d56. Ten real authenticated MCP calls returned
+HTTP 200: exact search/context/miss parity, request persistence, feedback
+RECORDED, duplicate UNCHANGED, exact private readback, redacted review.
+First initialize 1964ms, subsequent calls 104–359ms. Independent Neon SQL
+confirmed exactly three request records with this revision and one feedback
+record linked to the miss. Feedback 8990f7bcd3b4a0d12c7303807e0a19d8;
+the note is explicitly SYNTHETIC_ISSUE162_PROTECTED_PREVIEW_ACCEPTANCE.
+Retain these three synthetic requests and one marked feedback as bounded
+test evidence, not genuine retrieval feedback or ranking input; exclude
+them from any future production review/migration. Do not repeat this
+write-bearing canary merely to check availability. The verifier
+research/stateless-serving/verify_journal_preview.py records the acceptance
+procedure and uses the same project's temporary operator OIDC. It is not
+a ChatGPT private OAuth acceptance test.
+
+Local 11 PostgreSQL tests, five Preview tests and 39 original MCP tests
+passed. Earlier independent CI at 72c8a17 succeeded all three jobs. No
+production promotion, no change to other projects or real feedback.
+All Deployment Protection remains enabled and bypass count is zero.
+Current disposition: HOSTED_JOURNAL_VERIFIED for the two-corpus research
+Preview; full federation, ChatGPT OAuth and Grafana automatic export
+remain separate acceptance items.
