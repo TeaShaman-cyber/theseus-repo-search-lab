@@ -512,3 +512,39 @@ No paid service, new role or production promotion. The permanent
 credential has no scheduled expiration; eventual provider revocation,
 group membership drift and account quota remain operational concerns.
 Private ChatGPT/Hermes client authorization remains to be qualified.
+
+### Private ChatGPT OAuth candidate (2026-12-02)
+
+Reuse the existing VZ experiment from theseus-arcade-lab #18 / PR #19,
+source d9226b87ff0331616535c8dd3041db722893db2a. No new authorization
+provider, password, database, paid feature, or change to the search plane.
+The default deployment remains protected-only. Explicit Preview OAuth
+mode requires two distinct fixed HTTPS Vercel aliases, a separate signing
+secret, and a predefined public client chatgpt-repo-search (PKCE S256).
+Resource is the exact public /mcp URL; scope repo-search:read plus optional
+offline_access; redirect fixed to ChatGPT's stable callback. Token endpoint
+does not require a client secret.
+
+The platform-protected login alias MUST restrict authorization to the owner.
+Verify single confirmed OWNER, no other authorized users or sharing grants,
+exact aliases and platform protection before making the machine alias
+reachable. Public alias exposes metadata, token exchange and bearer-gated
+MCP only; all other paths fail closed. No global protection reduction.
+Never point a public exception at a deployment without OAuth mode.
+
+Owner accepted the existing VZ stateless-code limitation for this personal
+experimental integration: authorization codes expire after five minutes
+and are PKCE/redirect/resource bound but are not durably single-use.
+Refresh tokens are signed and expire but are not durably revocable or
+single-use. Do not claim full OAuth 2.1 conformance. The signing key must
+remain private and stable across approved redeploys. The MCP client does
+not receive database credentials. Journal tools remain within the same
+authenticated private surface; read-only corpus access does not imply
+all journal operations are read-only.
+
+Local synthetic tests cover discovery, successful code/refresh exchange,
+client/resource/redirect/PKCE mismatches, anonymous/malformed/duplicate
+bearer denial, wrong token type, public/unknown authorization origin denial,
+unknown paths, fail-closed config and real MCP initialize/tools/list.
+They do not establish provider-level login enforcement or ChatGPT linking.
+Live alias and client acceptance remain separate.
