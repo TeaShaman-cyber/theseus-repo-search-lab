@@ -1,0 +1,2284 @@
+{
+  "status": "PASS",
+  "model": "user2",
+  "model_load_s": 5.109,
+  "query_batch_s": 0.368,
+  "peak_rss_kib": 579684,
+  "witnesses": [
+    {
+      "source": "mathlib-order",
+      "artifact": "53a4fd233b552f7c3236efb4e7e597ba59d0fd9ab95762f057b6444ce89b4042",
+      "projection": "60dd568bc052ed201bdeb3a208844160e9ced5e6567ed1d4504111638689d7d7",
+      "fingerprint": "e3ae2edd34618011c2361061e9c0b627781d87a5c92b2ac282a9c0057a35f330",
+      "rows": 42
+    },
+    {
+      "source": "openai-edit-distance",
+      "artifact": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+      "projection": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61",
+      "fingerprint": "9ebfcae41b7347a50201c4bdcbcdf0991caf28f83d86e931c3e364f4828b76b7",
+      "rows": 40
+    },
+    {
+      "source": "nikolaou-proof-space",
+      "artifact": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+      "projection": "44a2b7869fe9c6f6c0ad77bb811e85053a71385fda67950779425d1903cad8fb",
+      "fingerprint": "3502c7bfc78502c4f942a4664d2c9c6cfc8fbad988313e4d4751ed0cb2ad1452",
+      "rows": 11
+    },
+    {
+      "source": "theseus-digamma",
+      "artifact": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+      "projection": "9b838d6b66ba8e5a47ae07ef9b70a214caf94dad6c3798a0171f1f3803368595",
+      "fingerprint": "07323a0a27e104e20b41f7d046bf1bd0206a5b1f1f6142834c539cda29f7639d",
+      "rows": 147
+    }
+  ],
+  "source_unchanged": true,
+  "arms": {
+    "prefix": {
+      "changed": 159,
+      "truncated": 1,
+      "input_bytes": 72913,
+      "document_encoding_s": 22.93,
+      "totals": {
+        "en": {
+          "dense": {
+            "n": 13,
+            "hit_at_1": 2,
+            "hit_at_5": 6,
+            "hit_at_10": 8,
+            "mrr_at_10": 0.263126
+          },
+          "rrf": {
+            "n": 13,
+            "hit_at_1": 4,
+            "hit_at_5": 7,
+            "hit_at_10": 8,
+            "mrr_at_10": 0.407051
+          }
+        },
+        "ru": {
+          "dense": {
+            "n": 2,
+            "hit_at_1": 1,
+            "hit_at_5": 1,
+            "hit_at_10": 1,
+            "mrr_at_10": 0.5
+          },
+          "rrf": {
+            "n": 2,
+            "hit_at_1": 1,
+            "hit_at_5": 1,
+            "hit_at_10": 1,
+            "mrr_at_10": 0.5
+          }
+        },
+        "exact": {
+          "dense": {
+            "n": 1,
+            "hit_at_1": 0,
+            "hit_at_5": 0,
+            "hit_at_10": 0,
+            "mrr_at_10": 0.0
+          },
+          "rrf": {
+            "n": 1,
+            "hit_at_1": 0,
+            "hit_at_5": 0,
+            "hit_at_10": 0,
+            "mrr_at_10": 0.0
+          }
+        }
+      },
+      "results": [
+        {
+          "task": "lfp",
+          "cohort": "en",
+          "top1_cosine": 0.8011431694030762,
+          "rankings": {
+            "dense": {
+              "rank": null,
+              "top10": [
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:220:250",
+                  "sha256": "0ec78c28c1cdde4f82a2a7abf984f190699959786f863511e12081747b6e9f03"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:166:176",
+                  "sha256": "f6934f1dfc0c109eb25bb37a4c83b6dc6e0f9d3968bb83cb8c8056dec65bb201"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:251:268",
+                  "sha256": "0c1d41d1ce09677940e2116b7533ed82fa38f9633dc785cd04e0100f984e0c01"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:177:182",
+                  "sha256": "1c4ecc449d37b9e79a067895a3b7460e7e4a0861519369651ba435001ad45102"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:207:211",
+                  "sha256": "e275c9a44a513bc7bbda8ed5c99ca5cd22313ffd537b2b5c1ccb12ab629e3b85"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:216:219",
+                  "sha256": "c1b4f63b802d4c2a14d1163ad272d12cc732f2d8e9d052a773fc84051b52b13f"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:212:215",
+                  "sha256": "c509a9d78cb955d06099e4c9a9bb250739920aa3ac48ae2a2dfecc2a249eac9d"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:250:260",
+                  "sha256": "b54ace40fde0faefb50c4d1f669c758b0fef8417887c05008d35eef07739f73e"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:66:70",
+                  "sha256": "e78cd96900aab0fdebec0dbd1f8095a808f0bb10fe35cfc46b0f9dbe5fbe1e76"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:110:112",
+                  "sha256": "4a2dac7907b1786c6ba5029e876bcb3b09bb92b557b91179e1d102d95485d39d"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": null,
+              "top10": [
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:166:176",
+                  "sha256": "f6934f1dfc0c109eb25bb37a4c83b6dc6e0f9d3968bb83cb8c8056dec65bb201"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:177:182",
+                  "sha256": "1c4ecc449d37b9e79a067895a3b7460e7e4a0861519369651ba435001ad45102"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:212:215",
+                  "sha256": "c509a9d78cb955d06099e4c9a9bb250739920aa3ac48ae2a2dfecc2a249eac9d"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:110:112",
+                  "sha256": "4a2dac7907b1786c6ba5029e876bcb3b09bb92b557b91179e1d102d95485d39d"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:207:211",
+                  "sha256": "e275c9a44a513bc7bbda8ed5c99ca5cd22313ffd537b2b5c1ccb12ab629e3b85"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:251:268",
+                  "sha256": "0c1d41d1ce09677940e2116b7533ed82fa38f9633dc785cd04e0100f984e0c01"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:216:219",
+                  "sha256": "c1b4f63b802d4c2a14d1163ad272d12cc732f2d8e9d052a773fc84051b52b13f"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:108:109",
+                  "sha256": "db411c916d4a869fc77afefacbab0d6a910136c98985aeeab77ecab93f244b9e"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:113:115",
+                  "sha256": "a420173f12999e6b0415f84c59381e5d467a97af4c8a8b9ba5684024e19ad245"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:66:70",
+                  "sha256": "e78cd96900aab0fdebec0dbd1f8095a808f0bb10fe35cfc46b0f9dbe5fbe1e76"
+                }
+              ]
+            }
+          },
+          "gold": {
+            "source": "mathlib-order",
+            "id": "src:Mathlib/Order/FixedPoints.lean:47:51",
+            "sha256": "1a14bb76530dda39d515bd3f7ccbe663686556d47d3cf896a29c253a24cf6121"
+          }
+        },
+        {
+          "task": "gfp",
+          "cohort": "en",
+          "top1_cosine": 0.8142149448394775,
+          "rankings": {
+            "dense": {
+              "rank": null,
+              "top10": [
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:166:176",
+                  "sha256": "f6934f1dfc0c109eb25bb37a4c83b6dc6e0f9d3968bb83cb8c8056dec65bb201"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:220:250",
+                  "sha256": "0ec78c28c1cdde4f82a2a7abf984f190699959786f863511e12081747b6e9f03"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:251:268",
+                  "sha256": "0c1d41d1ce09677940e2116b7533ed82fa38f9633dc785cd04e0100f984e0c01"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:177:182",
+                  "sha256": "1c4ecc449d37b9e79a067895a3b7460e7e4a0861519369651ba435001ad45102"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:207:211",
+                  "sha256": "e275c9a44a513bc7bbda8ed5c99ca5cd22313ffd537b2b5c1ccb12ab629e3b85"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:216:219",
+                  "sha256": "c1b4f63b802d4c2a14d1163ad272d12cc732f2d8e9d052a773fc84051b52b13f"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:250:260",
+                  "sha256": "b54ace40fde0faefb50c4d1f669c758b0fef8417887c05008d35eef07739f73e"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:212:215",
+                  "sha256": "c509a9d78cb955d06099e4c9a9bb250739920aa3ac48ae2a2dfecc2a249eac9d"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:110:112",
+                  "sha256": "4a2dac7907b1786c6ba5029e876bcb3b09bb92b557b91179e1d102d95485d39d"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:66:70",
+                  "sha256": "e78cd96900aab0fdebec0dbd1f8095a808f0bb10fe35cfc46b0f9dbe5fbe1e76"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": null,
+              "top10": [
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:166:176",
+                  "sha256": "f6934f1dfc0c109eb25bb37a4c83b6dc6e0f9d3968bb83cb8c8056dec65bb201"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:177:182",
+                  "sha256": "1c4ecc449d37b9e79a067895a3b7460e7e4a0861519369651ba435001ad45102"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:212:215",
+                  "sha256": "c509a9d78cb955d06099e4c9a9bb250739920aa3ac48ae2a2dfecc2a249eac9d"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:110:112",
+                  "sha256": "4a2dac7907b1786c6ba5029e876bcb3b09bb92b557b91179e1d102d95485d39d"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:207:211",
+                  "sha256": "e275c9a44a513bc7bbda8ed5c99ca5cd22313ffd537b2b5c1ccb12ab629e3b85"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:108:109",
+                  "sha256": "db411c916d4a869fc77afefacbab0d6a910136c98985aeeab77ecab93f244b9e"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:113:115",
+                  "sha256": "a420173f12999e6b0415f84c59381e5d467a97af4c8a8b9ba5684024e19ad245"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:251:268",
+                  "sha256": "0c1d41d1ce09677940e2116b7533ed82fa38f9633dc785cd04e0100f984e0c01"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:216:219",
+                  "sha256": "c1b4f63b802d4c2a14d1163ad272d12cc732f2d8e9d052a773fc84051b52b13f"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:66:70",
+                  "sha256": "e78cd96900aab0fdebec0dbd1f8095a808f0bb10fe35cfc46b0f9dbe5fbe1e76"
+                }
+              ]
+            }
+          },
+          "gold": {
+            "source": "mathlib-order",
+            "id": "src:Mathlib/Order/FixedPoints.lean:52:56",
+            "sha256": "4fe699dba7e4220b6438a96021912878416398006ff57f178654e2ac3091abed"
+          }
+        },
+        {
+          "task": "kleene",
+          "cohort": "en",
+          "top1_cosine": 0.799992561340332,
+          "rankings": {
+            "dense": {
+              "rank": 4,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1053:1068",
+                  "sha256": "afe9add01e36dfd05565036f7ee7caa05ad6d97e603395c5f76585290301e744"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:44:49",
+                  "sha256": "56314d3a9e103461e91eb53cc5754c647831880c3e370921c96e60a974bfc5d3"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1069:1079",
+                  "sha256": "fb9cd47001f1de43a24d382d43901e9e5a70b2ee0fd7d805e10a180732faed31"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:269:280",
+                  "sha256": "7f5b6866bcd1aaef32df4cffaf164fee3edd2389ed6386678c3a46ac09978b1a"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:166:176",
+                  "sha256": "f6934f1dfc0c109eb25bb37a4c83b6dc6e0f9d3968bb83cb8c8056dec65bb201"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:177:182",
+                  "sha256": "1c4ecc449d37b9e79a067895a3b7460e7e4a0861519369651ba435001ad45102"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:893:928",
+                  "sha256": "0185999bea15e8e1735ddf630ffb2950991f60c98916b59189fc898af0ec31f9"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1931:1963",
+                  "sha256": "9ffebc105fe64f6cded692e9c8626764678f91c537e9f651b563ee8a385aa5a5"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:807:816",
+                  "sha256": "aab8ec5ca862769cfba1315f5fc0fb0cfacc10e22e372373da6321cc9cb1c88b"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:300:310",
+                  "sha256": "ad904f1dbf722df2ce3228b9fb7e05c942fbb51677f9db4f12a1427df333533b"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": 1,
+              "top10": [
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:269:280",
+                  "sha256": "7f5b6866bcd1aaef32df4cffaf164fee3edd2389ed6386678c3a46ac09978b1a"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:177:182",
+                  "sha256": "1c4ecc449d37b9e79a067895a3b7460e7e4a0861519369651ba435001ad45102"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:166:176",
+                  "sha256": "f6934f1dfc0c109eb25bb37a4c83b6dc6e0f9d3968bb83cb8c8056dec65bb201"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1053:1068",
+                  "sha256": "afe9add01e36dfd05565036f7ee7caa05ad6d97e603395c5f76585290301e744"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:44:49",
+                  "sha256": "56314d3a9e103461e91eb53cc5754c647831880c3e370921c96e60a974bfc5d3"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:47:51",
+                  "sha256": "1a14bb76530dda39d515bd3f7ccbe663686556d47d3cf896a29c253a24cf6121"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1069:1079",
+                  "sha256": "fb9cd47001f1de43a24d382d43901e9e5a70b2ee0fd7d805e10a180732faed31"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1684:1692",
+                  "sha256": "8a92f2cb3707738f9ad42912b8eb4e7de090aab3f674523d83081a5c3e2ade45"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:261:278",
+                  "sha256": "1f3f6c2db185d5370a943d82d6dc450515406a215919c0506e4eb4b7abf88a1f"
+                },
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:111:141",
+                  "sha256": "cca7ad4f6c66ca78022f404f0a0393b938d972d1e04626da11d3bf41e49707af"
+                }
+              ]
+            }
+          },
+          "gold": {
+            "source": "mathlib-order",
+            "id": "src:Mathlib/Order/FixedPoints.lean:269:280",
+            "sha256": "7f5b6866bcd1aaef32df4cffaf164fee3edd2389ed6386678c3a46ac09978b1a"
+          }
+        },
+        {
+          "task": "fixed",
+          "cohort": "en",
+          "top1_cosine": 0.8306174874305725,
+          "rankings": {
+            "dense": {
+              "rank": null,
+              "top10": [
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:166:176",
+                  "sha256": "f6934f1dfc0c109eb25bb37a4c83b6dc6e0f9d3968bb83cb8c8056dec65bb201"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:177:182",
+                  "sha256": "1c4ecc449d37b9e79a067895a3b7460e7e4a0861519369651ba435001ad45102"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:47:51",
+                  "sha256": "1a14bb76530dda39d515bd3f7ccbe663686556d47d3cf896a29c253a24cf6121"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:195:199",
+                  "sha256": "414b8631caa17a2898957897f60e2145c9baf2f1fa190766ed762d99dcc776d4"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:186:188",
+                  "sha256": "b52ef2c8e5d76fc63ebdf131f83e7c741fc9efe1d90b3ab74121181fdb1832ed"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:183:185",
+                  "sha256": "8579665a0041b6c5a1b3c3d048ec1e6cc8a38f13419b9c598c215dbe1f397c89"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:212:215",
+                  "sha256": "c509a9d78cb955d06099e4c9a9bb250739920aa3ac48ae2a2dfecc2a249eac9d"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:269:280",
+                  "sha256": "7f5b6866bcd1aaef32df4cffaf164fee3edd2389ed6386678c3a46ac09978b1a"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:200:202",
+                  "sha256": "b9ffe17b77f6d762e1b6e0d88fb77b3a38afd72011a1668cdc933d99792d974a"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:189:194",
+                  "sha256": "0258c0bb012a2e240758dc3d6fde8e6126794345270e264d08023ba3a201cdd0"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": null,
+              "top10": [
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:177:182",
+                  "sha256": "1c4ecc449d37b9e79a067895a3b7460e7e4a0861519369651ba435001ad45102"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:47:51",
+                  "sha256": "1a14bb76530dda39d515bd3f7ccbe663686556d47d3cf896a29c253a24cf6121"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:166:176",
+                  "sha256": "f6934f1dfc0c109eb25bb37a4c83b6dc6e0f9d3968bb83cb8c8056dec65bb201"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:269:280",
+                  "sha256": "7f5b6866bcd1aaef32df4cffaf164fee3edd2389ed6386678c3a46ac09978b1a"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:52:56",
+                  "sha256": "4fe699dba7e4220b6438a96021912878416398006ff57f178654e2ac3091abed"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:60:62",
+                  "sha256": "222db573efc504ed421d058efe80432cf5e16ccc8dacc5b3325bb348c39a0eaf"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:85:87",
+                  "sha256": "eb5c12aece168ae8b0fadc42e217cb4819b36153fc4939d0b41fd388dd164293"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:195:199",
+                  "sha256": "414b8631caa17a2898957897f60e2145c9baf2f1fa190766ed762d99dcc776d4"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:186:188",
+                  "sha256": "b52ef2c8e5d76fc63ebdf131f83e7c741fc9efe1d90b3ab74121181fdb1832ed"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:183:185",
+                  "sha256": "8579665a0041b6c5a1b3c3d048ec1e6cc8a38f13419b9c598c215dbe1f397c89"
+                }
+              ]
+            }
+          },
+          "gold": {
+            "source": "mathlib-order",
+            "id": "src:Mathlib/Order/FixedPoints.lean:71:73",
+            "sha256": "8b8801089c0df0c5ecf126c5d9d22aa720eb9dbc926c5d537e006acade6606d9"
+          }
+        },
+        {
+          "task": "triangle",
+          "cohort": "en",
+          "top1_cosine": 0.8068066835403442,
+          "rankings": {
+            "dense": {
+              "rank": null,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1964:1998",
+                  "sha256": "b81c653228dc909805fe3e01f2b37e3bd5261c91f63b03159a62f87bc460b04f"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:50:57",
+                  "sha256": "73dde4eacd28c5f5d04c6132734514822e3ea9a009a2b86b01edefd11a24bf42"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:76:87",
+                  "sha256": "d62f6d6f00766b1099bc396ad8a5684b325101c39bae0decc52ba1dd7452cdea"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1922:1930",
+                  "sha256": "498f86489969ca2cf310cf1d0806e2b2a79f1aaf933d9742d83f347ed1218381"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1080:1098",
+                  "sha256": "ed5be59fe4db6c9a84f01334383ac08c291485adcddb7d637eb6052e8ae3cd55"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:32:43",
+                  "sha256": "6550a820d1ea3f84485dc24e0c39e9df0dc533960011f48c6cb424030e3886d9"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1022:1036",
+                  "sha256": "0173197de700ed7680ddd7181f5e43a38953a7817336dbf1ccbcd6f1841e43d2"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1916:1921",
+                  "sha256": "cd72f74fa0586d8c5c8bc0ebcfa1deef8a482fcb416f1ce212a587a982cfdee5"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1156:1161",
+                  "sha256": "503b63650ac58f66a1d523a6b6a15949eced9bec5a2b31419e2a50633c34681c"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1999:2014",
+                  "sha256": "17b259ff6491a6283c0e71b6a2fa42440a12ef863c37bb3b7ac7b1d84186896c"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": 3,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:50:57",
+                  "sha256": "73dde4eacd28c5f5d04c6132734514822e3ea9a009a2b86b01edefd11a24bf42"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1479:1498",
+                  "sha256": "4884c98543543934ced0395411d2ee3e1b0e3b37e66f29e9c548eb02f65b5204"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:152:154",
+                  "sha256": "e3da49b5ec6e97a9568fbf98a656eaa45419b1f45fbe57f43476d32783cfd7ea"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1964:1998",
+                  "sha256": "b81c653228dc909805fe3e01f2b37e3bd5261c91f63b03159a62f87bc460b04f"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:76:87",
+                  "sha256": "d62f6d6f00766b1099bc396ad8a5684b325101c39bae0decc52ba1dd7452cdea"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1922:1930",
+                  "sha256": "498f86489969ca2cf310cf1d0806e2b2a79f1aaf933d9742d83f347ed1218381"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2281:2300",
+                  "sha256": "53fa1d5039c6f252aed7939253b9df34d265ac9dab6438aa2fb331800dfba38c"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1080:1098",
+                  "sha256": "ed5be59fe4db6c9a84f01334383ac08c291485adcddb7d637eb6052e8ae3cd55"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:32:43",
+                  "sha256": "6550a820d1ea3f84485dc24e0c39e9df0dc533960011f48c6cb424030e3886d9"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1022:1036",
+                  "sha256": "0173197de700ed7680ddd7181f5e43a38953a7817336dbf1ccbcd6f1841e43d2"
+                }
+              ]
+            }
+          },
+          "gold": {
+            "source": "openai-edit-distance",
+            "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:152:154",
+            "sha256": "e3da49b5ec6e97a9568fbf98a656eaa45419b1f45fbe57f43476d32783cfd7ea"
+          }
+        },
+        {
+          "task": "symmetry",
+          "cohort": "en",
+          "top1_cosine": 0.7784875631332397,
+          "rankings": {
+            "dense": {
+              "rank": null,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1714:1723",
+                  "sha256": "e0082eca876c3dd162a3939ad3573e6510c4c30aadb4eebe605d3a26061006b3"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2132:2144",
+                  "sha256": "1851deb75f9794241e68c8d039b8d0720ad9f59fc2695027da5944faafb72a1c"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1806:1822",
+                  "sha256": "beb18336cd7bfc12330575329fc0c7089eb30ed1189b9225228dac896b6beabf"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1772:1805",
+                  "sha256": "1f4e09b30eedc46c42e63b811e4e826d3b84f0744e233f90c201a0f111b869e2"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2112:2131",
+                  "sha256": "279713bf25e4273639b3c33a74938e93da184671bed39a91709d5ccc86cd93a8"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2015:2020",
+                  "sha256": "19efc84f460a1cebac385bdb141d614eaa5c945a177b8c6ea36541c3dc2d903f"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2145:2189",
+                  "sha256": "f17b89117f6acc61b16486dc91fdf5938495837eab33709b0f59b2fad2c73b92"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2190:2210",
+                  "sha256": "1c952b8b2ccf06278e0eb7690670f40bd55b21387b34bad2229272dc2ee6ba1a"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1737:1771",
+                  "sha256": "7175bc01da45d35e6eef14821f0454b549d3b69779770976265d95c894bfb5f0"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2242:2280",
+                  "sha256": "0a6f6f780fed30e5534c3533ba209a27fc0f812cd383f762ac35ad4cbc869efe"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": null,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2132:2144",
+                  "sha256": "1851deb75f9794241e68c8d039b8d0720ad9f59fc2695027da5944faafb72a1c"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1714:1723",
+                  "sha256": "e0082eca876c3dd162a3939ad3573e6510c4c30aadb4eebe605d3a26061006b3"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1806:1822",
+                  "sha256": "beb18336cd7bfc12330575329fc0c7089eb30ed1189b9225228dac896b6beabf"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1772:1805",
+                  "sha256": "1f4e09b30eedc46c42e63b811e4e826d3b84f0744e233f90c201a0f111b869e2"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2112:2131",
+                  "sha256": "279713bf25e4273639b3c33a74938e93da184671bed39a91709d5ccc86cd93a8"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2015:2020",
+                  "sha256": "19efc84f460a1cebac385bdb141d614eaa5c945a177b8c6ea36541c3dc2d903f"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2145:2189",
+                  "sha256": "f17b89117f6acc61b16486dc91fdf5938495837eab33709b0f59b2fad2c73b92"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2190:2210",
+                  "sha256": "1c952b8b2ccf06278e0eb7690670f40bd55b21387b34bad2229272dc2ee6ba1a"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1737:1771",
+                  "sha256": "7175bc01da45d35e6eef14821f0454b549d3b69779770976265d95c894bfb5f0"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2242:2280",
+                  "sha256": "0a6f6f780fed30e5534c3533ba209a27fc0f812cd383f762ac35ad4cbc869efe"
+                }
+              ]
+            }
+          },
+          "gold": {
+            "source": "openai-edit-distance",
+            "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:147:151",
+            "sha256": "7540bbc2651db5ecb079695025dd0bacfa7a86a4a6030ed250d220d66040b6a9"
+          }
+        },
+        {
+          "task": "zero",
+          "cohort": "en",
+          "top1_cosine": 0.8101248741149902,
+          "rankings": {
+            "dense": {
+              "rank": 4,
+              "top10": [
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:207:209",
+                  "sha256": "dcb0336ddd1b2c3e384bf242b84f5d685d9313df8e5b455e5d34e4dc87131a27"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:163:172",
+                  "sha256": "8a9d71aca8560fe91bbb95f5d4f83c4acd88de4b4c02b7c776ae1558f9f50f54"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:132:134",
+                  "sha256": "ac5818597562bbd0f27d010c15b2c2463190d0ebcd57558e35357f37a67bcfe2"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:138:146",
+                  "sha256": "e451a5af94f9f62f40ea85c7da1ecea65639c3dc821ca50de341fe309a88857d"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:127:131",
+                  "sha256": "a282e4cde2fdbe6856077e78d7d6e766ffc79f652f0b1f73e4463326ec6c9f68"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:261:278",
+                  "sha256": "1f3f6c2db185d5370a943d82d6dc450515406a215919c0506e4eb4b7abf88a1f"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:195:206",
+                  "sha256": "57231ef3ae2048ddd94f2c5bd53b9a3fc67ab9ead9ccd327602a80c6ab3ee289"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:210:216",
+                  "sha256": "7bc8f0a0098e86d4dffca118745c90c85b45e85415c82748a965616c73240cb1"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:221:232",
+                  "sha256": "153c16938ff90984c7ea3301c945ab5da2f8a49fedb6cb71984b40a0e65c2709"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:182:190",
+                  "sha256": "b79625a5d68731dd54480c63f5a30fffed7deb332dd83e12c60f17d2fc56bb5e"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": 1,
+              "top10": [
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:138:146",
+                  "sha256": "e451a5af94f9f62f40ea85c7da1ecea65639c3dc821ca50de341fe309a88857d"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:132:134",
+                  "sha256": "ac5818597562bbd0f27d010c15b2c2463190d0ebcd57558e35357f37a67bcfe2"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:163:172",
+                  "sha256": "8a9d71aca8560fe91bbb95f5d4f83c4acd88de4b4c02b7c776ae1558f9f50f54"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:127:131",
+                  "sha256": "a282e4cde2fdbe6856077e78d7d6e766ffc79f652f0b1f73e4463326ec6c9f68"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:147:151",
+                  "sha256": "7540bbc2651db5ecb079695025dd0bacfa7a86a4a6030ed250d220d66040b6a9"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:210:216",
+                  "sha256": "7bc8f0a0098e86d4dffca118745c90c85b45e85415c82748a965616c73240cb1"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:135:137",
+                  "sha256": "bafb6747e67559b9e5d96a8d7c6287f53331d4fb75bb0b32f763a6b59f42a557"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:217:220",
+                  "sha256": "0681da4d172d8031b0e422d8f3f10e33af8c6c6c001c5ba3d136c7fb8ab23579"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:155:158",
+                  "sha256": "c970c436ad568eb3bff5cb1cad5fbcc6e668b17922f67e68d62ad520a852e838"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:191:194",
+                  "sha256": "ac209d5d3c5abedc57b947c2953e86e9a6aa7c398df3779afa959469b6517c9d"
+                }
+              ]
+            }
+          },
+          "gold": {
+            "source": "openai-edit-distance",
+            "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:138:146",
+            "sha256": "e451a5af94f9f62f40ea85c7da1ecea65639c3dc821ca50de341fe309a88857d"
+          }
+        },
+        {
+          "task": "length",
+          "cohort": "en",
+          "top1_cosine": 0.861422061920166,
+          "rankings": {
+            "dense": {
+              "rank": 9,
+              "top10": [
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:113:118",
+                  "sha256": "d6695dd40984f4c1f0a8799adcbc8a5c02a3cd906c9875471f5d7eafa82ff24c"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:54:57",
+                  "sha256": "3d4dedbe83f46d18ec5158afef45eb556762d0abff2e802e9e5435b580f56068"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:207:209",
+                  "sha256": "dcb0336ddd1b2c3e384bf242b84f5d685d9313df8e5b455e5d34e4dc87131a27"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:195:206",
+                  "sha256": "57231ef3ae2048ddd94f2c5bd53b9a3fc67ab9ead9ccd327602a80c6ab3ee289"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:191:194",
+                  "sha256": "ac209d5d3c5abedc57b947c2953e86e9a6aa7c398df3779afa959469b6517c9d"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:106:108",
+                  "sha256": "07c25427ba386004c04a8168db0cbc4b2f819d1604e102513609826909ce5b9c"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:173:181",
+                  "sha256": "8fbc98da00c7a4db8dcbaa463928688e57f871f26223d96c886825aca5977ce6"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:182:190",
+                  "sha256": "b79625a5d68731dd54480c63f5a30fffed7deb332dd83e12c60f17d2fc56bb5e"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:159:162",
+                  "sha256": "3dfaeaa218e3418738ff1937b057f026485c118ee188946629e076c93bfdebf3"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:163:172",
+                  "sha256": "8a9d71aca8560fe91bbb95f5d4f83c4acd88de4b4c02b7c776ae1558f9f50f54"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": 15,
+              "top10": [
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:207:209",
+                  "sha256": "dcb0336ddd1b2c3e384bf242b84f5d685d9313df8e5b455e5d34e4dc87131a27"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:191:194",
+                  "sha256": "ac209d5d3c5abedc57b947c2953e86e9a6aa7c398df3779afa959469b6517c9d"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:163:172",
+                  "sha256": "8a9d71aca8560fe91bbb95f5d4f83c4acd88de4b4c02b7c776ae1558f9f50f54"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:113:118",
+                  "sha256": "d6695dd40984f4c1f0a8799adcbc8a5c02a3cd906c9875471f5d7eafa82ff24c"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1162:1194",
+                  "sha256": "46e3ca26e18b40c2798148a058e22f507644e0ea7de131bfe6f968540f7de317"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:54:57",
+                  "sha256": "3d4dedbe83f46d18ec5158afef45eb556762d0abff2e802e9e5435b580f56068"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:195:206",
+                  "sha256": "57231ef3ae2048ddd94f2c5bd53b9a3fc67ab9ead9ccd327602a80c6ab3ee289"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1195:1215",
+                  "sha256": "0acf16176262e3f333fc6d290d11f4e2947b2a2cd0eaae3c7ba624146a5011af"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:106:108",
+                  "sha256": "07c25427ba386004c04a8168db0cbc4b2f819d1604e102513609826909ce5b9c"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1931:1963",
+                  "sha256": "9ffebc105fe64f6cded692e9c8626764678f91c537e9f651b563ee8a385aa5a5"
+                }
+              ]
+            }
+          },
+          "gold": {
+            "source": "openai-edit-distance",
+            "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:159:162",
+            "sha256": "3dfaeaa218e3418738ff1937b057f026485c118ee188946629e076c93bfdebf3"
+          }
+        },
+        {
+          "task": "descent",
+          "cohort": "en",
+          "top1_cosine": 0.7953065037727356,
+          "rankings": {
+            "dense": {
+              "rank": 7,
+              "top10": [
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:17:19",
+                  "sha256": "c6a3434e4e43c360f70253cf972b5a09a561e9630f9d37e4f653c74c801bc112"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:203:206",
+                  "sha256": "39377875349a5d79f9b543076eb88039c704eed2dd7979a4818ba93c3b4073bd"
+                },
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:51:58",
+                  "sha256": "e9b955c00642ed13fe6a6b9e709ddfc288542163bebb0b4eeb5fa83a45f37dc3"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:248:263",
+                  "sha256": "e9e2e60f433eefc104154292ca3084fd0c94a2abc7fef77c5e3cd41022998bba"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:32:43",
+                  "sha256": "6550a820d1ea3f84485dc24e0c39e9df0dc533960011f48c6cb424030e3886d9"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1905:1915",
+                  "sha256": "4177cbbea1a90c390c5372eb720002b24e915837a3b76faf9f5a94bc546fc242"
+                },
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:44:50",
+                  "sha256": "7522cc4dd616cc87f8fc6220ac540eb6cb61cdb800b90b537f5a8bb7e0f7ecfa"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1999:2014",
+                  "sha256": "17b259ff6491a6283c0e71b6a2fa42440a12ef863c37bb3b7ac7b1d84186896c"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:200:202",
+                  "sha256": "b9ffe17b77f6d762e1b6e0d88fb77b3a38afd72011a1668cdc933d99792d974a"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1931:1963",
+                  "sha256": "9ffebc105fe64f6cded692e9c8626764678f91c537e9f651b563ee8a385aa5a5"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": 2,
+              "top10": [
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:17:19",
+                  "sha256": "c6a3434e4e43c360f70253cf972b5a09a561e9630f9d37e4f653c74c801bc112"
+                },
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:44:50",
+                  "sha256": "7522cc4dd616cc87f8fc6220ac540eb6cb61cdb800b90b537f5a8bb7e0f7ecfa"
+                },
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:152:168",
+                  "sha256": "13a02d8e6f3d20ee4ecbd79ee57f0ec62d44b5227ad6896d7772cc960875fc75"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1714:1723",
+                  "sha256": "e0082eca876c3dd162a3939ad3573e6510c4c30aadb4eebe605d3a26061006b3"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:203:206",
+                  "sha256": "39377875349a5d79f9b543076eb88039c704eed2dd7979a4818ba93c3b4073bd"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1684:1692",
+                  "sha256": "8a92f2cb3707738f9ad42912b8eb4e7de090aab3f674523d83081a5c3e2ade45"
+                },
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:51:58",
+                  "sha256": "e9b955c00642ed13fe6a6b9e709ddfc288542163bebb0b4eeb5fa83a45f37dc3"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1873:1880",
+                  "sha256": "0778c361484ce83bd6aac1968b022168c552f443b1f84e619eccc0712370d1d3"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2190:2210",
+                  "sha256": "1c952b8b2ccf06278e0eb7690670f40bd55b21387b34bad2229272dc2ee6ba1a"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:248:263",
+                  "sha256": "e9e2e60f433eefc104154292ca3084fd0c94a2abc7fef77c5e3cd41022998bba"
+                }
+              ]
+            }
+          },
+          "gold": {
+            "source": "nikolaou-proof-space",
+            "id": "src:ProofDist/Sqrt2.lean:44:50",
+            "sha256": "7522cc4dd616cc87f8fc6220ac540eb6cb61cdb800b90b537f5a8bb7e0f7ecfa"
+          }
+        },
+        {
+          "task": "claim",
+          "cohort": "en",
+          "top1_cosine": 0.7744722366333008,
+          "rankings": {
+            "dense": {
+              "rank": 3,
+              "top10": [
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:109:112",
+                  "sha256": "685cb624266d1232bd5572fc52c876e506c32079aa1b31a7c61dbd8fcff37f62"
+                },
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:59:71",
+                  "sha256": "5748fe3b2a71d74a1f049cc6da40e55095a851be4090d192942148ab34757db1"
+                },
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:17:19",
+                  "sha256": "c6a3434e4e43c360f70253cf972b5a09a561e9630f9d37e4f653c74c801bc112"
+                },
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:39:43",
+                  "sha256": "9548a9a970b371b456ccc4af7f1190f2b4a5fae1b3bc05cd292c862878151fdf"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:261:278",
+                  "sha256": "1f3f6c2db185d5370a943d82d6dc450515406a215919c0506e4eb4b7abf88a1f"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1999:2014",
+                  "sha256": "17b259ff6491a6283c0e71b6a2fa42440a12ef863c37bb3b7ac7b1d84186896c"
+                },
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:51:58",
+                  "sha256": "e9b955c00642ed13fe6a6b9e709ddfc288542163bebb0b4eeb5fa83a45f37dc3"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:75:77",
+                  "sha256": "e95fc0f65bae88f99156333e417cdc6968852b84cc6e6b5f92a05abdf1f28a68"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:101:105",
+                  "sha256": "01ceafd3783a465f39a6aad68eefbbb03b1498b09b1102cd8b0a4c7f2e17651b"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1964:1998",
+                  "sha256": "b81c653228dc909805fe3e01f2b37e3bd5261c91f63b03159a62f87bc460b04f"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": 3,
+              "top10": [
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:39:43",
+                  "sha256": "9548a9a970b371b456ccc4af7f1190f2b4a5fae1b3bc05cd292c862878151fdf"
+                },
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:59:71",
+                  "sha256": "5748fe3b2a71d74a1f049cc6da40e55095a851be4090d192942148ab34757db1"
+                },
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:17:19",
+                  "sha256": "c6a3434e4e43c360f70253cf972b5a09a561e9630f9d37e4f653c74c801bc112"
+                },
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:44:50",
+                  "sha256": "7522cc4dd616cc87f8fc6220ac540eb6cb61cdb800b90b537f5a8bb7e0f7ecfa"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:109:112",
+                  "sha256": "685cb624266d1232bd5572fc52c876e506c32079aa1b31a7c61dbd8fcff37f62"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1237:1249",
+                  "sha256": "e3556a1d2774d057e74acda49579ff0dd4c5c27bbb046cedb981ac9940870a4b"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2314:2343",
+                  "sha256": "121cd4ee0f852cf8a8f4d398e2b8592a9ee0cc299bc9e8073e3393c205d63eaa"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2394:2572",
+                  "sha256": "2001c30c0e0f813e87f465ba1f42949182525e3496030026cd9ac92182eb0c89"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1517:1523",
+                  "sha256": "32e18740e83b2715cde773b930534e5764131dfb70c8f426c64f992ab62d4a51"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:261:278",
+                  "sha256": "1f3f6c2db185d5370a943d82d6dc450515406a215919c0506e4eb4b7abf88a1f"
+                }
+              ]
+            }
+          },
+          "gold": {
+            "source": "nikolaou-proof-space",
+            "id": "src:ProofDist/Sqrt2.lean:17:19",
+            "sha256": "c6a3434e4e43c360f70253cf972b5a09a561e9630f9d37e4f653c74c801bc112"
+          }
+        },
+        {
+          "task": "center",
+          "cohort": "en",
+          "top1_cosine": 0.8786783814430237,
+          "rankings": {
+            "dense": {
+              "rank": 1,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2132:2144",
+                  "sha256": "1851deb75f9794241e68c8d039b8d0720ad9f59fc2695027da5944faafb72a1c"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2112:2131",
+                  "sha256": "279713bf25e4273639b3c33a74938e93da184671bed39a91709d5ccc86cd93a8"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1737:1771",
+                  "sha256": "7175bc01da45d35e6eef14821f0454b549d3b69779770976265d95c894bfb5f0"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1714:1723",
+                  "sha256": "e0082eca876c3dd162a3939ad3573e6510c4c30aadb4eebe605d3a26061006b3"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1806:1822",
+                  "sha256": "beb18336cd7bfc12330575329fc0c7089eb30ed1189b9225228dac896b6beabf"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2242:2280",
+                  "sha256": "0a6f6f780fed30e5534c3533ba209a27fc0f812cd383f762ac35ad4cbc869efe"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1118:1130",
+                  "sha256": "2798764343f744d79a09afd68576445b13cd13fcf934a118282f290b092cb2c1"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1772:1805",
+                  "sha256": "1f4e09b30eedc46c42e63b811e4e826d3b84f0744e233f90c201a0f111b869e2"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1724:1736",
+                  "sha256": "742f80b2dce903fd96285533449deb39d4899e8870f9046af5abe981e54be012"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1693:1713",
+                  "sha256": "4e62c6de554fb0a7b02298f985964454d8d5794366fbda597fac4792c6a8a158"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": 1,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2132:2144",
+                  "sha256": "1851deb75f9794241e68c8d039b8d0720ad9f59fc2695027da5944faafb72a1c"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1714:1723",
+                  "sha256": "e0082eca876c3dd162a3939ad3573e6510c4c30aadb4eebe605d3a26061006b3"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2112:2131",
+                  "sha256": "279713bf25e4273639b3c33a74938e93da184671bed39a91709d5ccc86cd93a8"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2242:2280",
+                  "sha256": "0a6f6f780fed30e5534c3533ba209a27fc0f812cd383f762ac35ad4cbc869efe"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2281:2300",
+                  "sha256": "53fa1d5039c6f252aed7939253b9df34d265ac9dab6438aa2fb331800dfba38c"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2190:2210",
+                  "sha256": "1c952b8b2ccf06278e0eb7690670f40bd55b21387b34bad2229272dc2ee6ba1a"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1806:1822",
+                  "sha256": "beb18336cd7bfc12330575329fc0c7089eb30ed1189b9225228dac896b6beabf"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2145:2189",
+                  "sha256": "f17b89117f6acc61b16486dc91fdf5938495837eab33709b0f59b2fad2c73b92"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1303:1314",
+                  "sha256": "87160ae6f1aecacb17121019e1be6f961a1580e2f6fea0ee7c3a7dc3895853c8"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1693:1713",
+                  "sha256": "4e62c6de554fb0a7b02298f985964454d8d5794366fbda597fac4792c6a8a158"
+                }
+              ]
+            }
+          },
+          "gold": {
+            "source": "theseus-digamma",
+            "id": "src:TheseusDigamma/Curvature.lean:2132:2144",
+            "sha256": "1851deb75f9794241e68c8d039b8d0720ad9f59fc2695027da5944faafb72a1c"
+          }
+        },
+        {
+          "task": "minimum",
+          "cohort": "en",
+          "top1_cosine": 0.8424355387687683,
+          "rankings": {
+            "dense": {
+              "rank": 3,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:418:438",
+                  "sha256": "319fbd210d25451544ec0120a63e7cabc8ede91bfdc086d573bcaa22f723cc0f"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1714:1723",
+                  "sha256": "e0082eca876c3dd162a3939ad3573e6510c4c30aadb4eebe605d3a26061006b3"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2145:2189",
+                  "sha256": "f17b89117f6acc61b16486dc91fdf5938495837eab33709b0f59b2fad2c73b92"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1224:1229",
+                  "sha256": "c0bedf1f5d560b226cfaedeff221e41a8c146e7e63dd696d611af2c1ba0f1a57"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2190:2210",
+                  "sha256": "1c952b8b2ccf06278e0eb7690670f40bd55b21387b34bad2229272dc2ee6ba1a"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:439:459",
+                  "sha256": "42c2398febe28260ba97e2050707fe131e9e760d923b624c203f95718b5f540a"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2132:2144",
+                  "sha256": "1851deb75f9794241e68c8d039b8d0720ad9f59fc2695027da5944faafb72a1c"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1022:1036",
+                  "sha256": "0173197de700ed7680ddd7181f5e43a38953a7817336dbf1ccbcd6f1841e43d2"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1230:1236",
+                  "sha256": "ec9778a17867cc74683291f8e66d9cd31365eb5af6edae6eae7cc712b59afc58"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1118:1130",
+                  "sha256": "2798764343f744d79a09afd68576445b13cd13fcf934a118282f290b092cb2c1"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": 8,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1714:1723",
+                  "sha256": "e0082eca876c3dd162a3939ad3573e6510c4c30aadb4eebe605d3a26061006b3"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2132:2144",
+                  "sha256": "1851deb75f9794241e68c8d039b8d0720ad9f59fc2695027da5944faafb72a1c"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:418:438",
+                  "sha256": "319fbd210d25451544ec0120a63e7cabc8ede91bfdc086d573bcaa22f723cc0f"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1224:1229",
+                  "sha256": "c0bedf1f5d560b226cfaedeff221e41a8c146e7e63dd696d611af2c1ba0f1a57"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1118:1130",
+                  "sha256": "2798764343f744d79a09afd68576445b13cd13fcf934a118282f290b092cb2c1"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2242:2280",
+                  "sha256": "0a6f6f780fed30e5534c3533ba209a27fc0f812cd383f762ac35ad4cbc869efe"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1131:1150",
+                  "sha256": "947a75e1362bdde9ba7ab8b1dc701f6926edf38eac3ce3fce868c7fbc14ce305"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2145:2189",
+                  "sha256": "f17b89117f6acc61b16486dc91fdf5938495837eab33709b0f59b2fad2c73b92"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2112:2131",
+                  "sha256": "279713bf25e4273639b3c33a74938e93da184671bed39a91709d5ccc86cd93a8"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2211:2241",
+                  "sha256": "55824c45de750ffef3cc1e53e86585b5bfe208df9a14cb25aecc5ef44d738d53"
+                }
+              ]
+            }
+          },
+          "gold": {
+            "source": "theseus-digamma",
+            "id": "src:TheseusDigamma/Curvature.lean:2145:2189",
+            "sha256": "f17b89117f6acc61b16486dc91fdf5938495837eab33709b0f59b2fad2c73b92"
+          }
+        },
+        {
+          "task": "equality",
+          "cohort": "en",
+          "top1_cosine": 0.8855035305023193,
+          "rankings": {
+            "dense": {
+              "rank": 1,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2190:2210",
+                  "sha256": "1c952b8b2ccf06278e0eb7690670f40bd55b21387b34bad2229272dc2ee6ba1a"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2211:2241",
+                  "sha256": "55824c45de750ffef3cc1e53e86585b5bfe208df9a14cb25aecc5ef44d738d53"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2132:2144",
+                  "sha256": "1851deb75f9794241e68c8d039b8d0720ad9f59fc2695027da5944faafb72a1c"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2145:2189",
+                  "sha256": "f17b89117f6acc61b16486dc91fdf5938495837eab33709b0f59b2fad2c73b92"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1022:1036",
+                  "sha256": "0173197de700ed7680ddd7181f5e43a38953a7817336dbf1ccbcd6f1841e43d2"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2242:2280",
+                  "sha256": "0a6f6f780fed30e5534c3533ba209a27fc0f812cd383f762ac35ad4cbc869efe"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1131:1150",
+                  "sha256": "947a75e1362bdde9ba7ab8b1dc701f6926edf38eac3ce3fce868c7fbc14ce305"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1714:1723",
+                  "sha256": "e0082eca876c3dd162a3939ad3573e6510c4c30aadb4eebe605d3a26061006b3"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2112:2131",
+                  "sha256": "279713bf25e4273639b3c33a74938e93da184671bed39a91709d5ccc86cd93a8"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:127:141",
+                  "sha256": "d2b1d6e8475cea35793b78d8d2161e798fa94926323b1ff1bf5edbad6dac4b26"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": 1,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2190:2210",
+                  "sha256": "1c952b8b2ccf06278e0eb7690670f40bd55b21387b34bad2229272dc2ee6ba1a"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2211:2241",
+                  "sha256": "55824c45de750ffef3cc1e53e86585b5bfe208df9a14cb25aecc5ef44d738d53"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2132:2144",
+                  "sha256": "1851deb75f9794241e68c8d039b8d0720ad9f59fc2695027da5944faafb72a1c"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2242:2280",
+                  "sha256": "0a6f6f780fed30e5534c3533ba209a27fc0f812cd383f762ac35ad4cbc869efe"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:142:180",
+                  "sha256": "c8f671c3bab0f39ee485dc02269254096150b626e04a593b50943db7128d46fd"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:127:141",
+                  "sha256": "d2b1d6e8475cea35793b78d8d2161e798fa94926323b1ff1bf5edbad6dac4b26"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2145:2189",
+                  "sha256": "f17b89117f6acc61b16486dc91fdf5938495837eab33709b0f59b2fad2c73b92"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1714:1723",
+                  "sha256": "e0082eca876c3dd162a3939ad3573e6510c4c30aadb4eebe605d3a26061006b3"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1131:1150",
+                  "sha256": "947a75e1362bdde9ba7ab8b1dc701f6926edf38eac3ce3fce868c7fbc14ce305"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2112:2131",
+                  "sha256": "279713bf25e4273639b3c33a74938e93da184671bed39a91709d5ccc86cd93a8"
+                }
+              ]
+            }
+          },
+          "gold": {
+            "source": "theseus-digamma",
+            "id": "src:TheseusDigamma/Curvature.lean:2190:2210",
+            "sha256": "1c952b8b2ccf06278e0eb7690670f40bd55b21387b34bad2229272dc2ee6ba1a"
+          }
+        },
+        {
+          "task": "lfp-ru",
+          "cohort": "ru",
+          "top1_cosine": 0.7695128321647644,
+          "rankings": {
+            "dense": {
+              "rank": 1,
+              "top10": [
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:47:51",
+                  "sha256": "1a14bb76530dda39d515bd3f7ccbe663686556d47d3cf896a29c253a24cf6121"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1999:2014",
+                  "sha256": "17b259ff6491a6283c0e71b6a2fa42440a12ef863c37bb3b7ac7b1d84186896c"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:936:987",
+                  "sha256": "4bd5116a5a9bf6e34cdec6d5c7231fcd08d716470dc5b0f17ffd04ea96db7dfd"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:261:278",
+                  "sha256": "1f3f6c2db185d5370a943d82d6dc450515406a215919c0506e4eb4b7abf88a1f"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:32:43",
+                  "sha256": "6550a820d1ea3f84485dc24e0c39e9df0dc533960011f48c6cb424030e3886d9"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:109:112",
+                  "sha256": "685cb624266d1232bd5572fc52c876e506c32079aa1b31a7c61dbd8fcff37f62"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:166:176",
+                  "sha256": "f6934f1dfc0c109eb25bb37a4c83b6dc6e0f9d3968bb83cb8c8056dec65bb201"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:75:77",
+                  "sha256": "e95fc0f65bae88f99156333e417cdc6968852b84cc6e6b5f92a05abdf1f28a68"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:177:182",
+                  "sha256": "1c4ecc449d37b9e79a067895a3b7460e7e4a0861519369651ba435001ad45102"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:195:206",
+                  "sha256": "57231ef3ae2048ddd94f2c5bd53b9a3fc67ab9ead9ccd327602a80c6ab3ee289"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": 1,
+              "top10": [
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:47:51",
+                  "sha256": "1a14bb76530dda39d515bd3f7ccbe663686556d47d3cf896a29c253a24cf6121"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1999:2014",
+                  "sha256": "17b259ff6491a6283c0e71b6a2fa42440a12ef863c37bb3b7ac7b1d84186896c"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:936:987",
+                  "sha256": "4bd5116a5a9bf6e34cdec6d5c7231fcd08d716470dc5b0f17ffd04ea96db7dfd"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:261:278",
+                  "sha256": "1f3f6c2db185d5370a943d82d6dc450515406a215919c0506e4eb4b7abf88a1f"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:32:43",
+                  "sha256": "6550a820d1ea3f84485dc24e0c39e9df0dc533960011f48c6cb424030e3886d9"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:109:112",
+                  "sha256": "685cb624266d1232bd5572fc52c876e506c32079aa1b31a7c61dbd8fcff37f62"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:166:176",
+                  "sha256": "f6934f1dfc0c109eb25bb37a4c83b6dc6e0f9d3968bb83cb8c8056dec65bb201"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:75:77",
+                  "sha256": "e95fc0f65bae88f99156333e417cdc6968852b84cc6e6b5f92a05abdf1f28a68"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:177:182",
+                  "sha256": "1c4ecc449d37b9e79a067895a3b7460e7e4a0861519369651ba435001ad45102"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:195:206",
+                  "sha256": "57231ef3ae2048ddd94f2c5bd53b9a3fc67ab9ead9ccd327602a80c6ab3ee289"
+                }
+              ]
+            }
+          },
+          "gold": {
+            "source": "mathlib-order",
+            "id": "src:Mathlib/Order/FixedPoints.lean:47:51",
+            "sha256": "1a14bb76530dda39d515bd3f7ccbe663686556d47d3cf896a29c253a24cf6121"
+          }
+        },
+        {
+          "task": "symmetry-ru",
+          "cohort": "ru",
+          "top1_cosine": 0.774736762046814,
+          "rankings": {
+            "dense": {
+              "rank": null,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2242:2280",
+                  "sha256": "0a6f6f780fed30e5534c3533ba209a27fc0f812cd383f762ac35ad4cbc869efe"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:287:300",
+                  "sha256": "14f1fbd35e415dca4e6ae234d6748c3a2646d79df4aa605d530139c2ddaecd39"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:32:43",
+                  "sha256": "6550a820d1ea3f84485dc24e0c39e9df0dc533960011f48c6cb424030e3886d9"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:279:286",
+                  "sha256": "964da7079e59ee1a59c3062fb1c0cf5721307d19095a395d916ea6584a1314bb"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1714:1723",
+                  "sha256": "e0082eca876c3dd162a3939ad3573e6510c4c30aadb4eebe605d3a26061006b3"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1379:1425",
+                  "sha256": "a1be15eaa15707e10554fcbf05bd066b3f6a11d9ae5ae06bc35243a16c1e9c5b"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1772:1805",
+                  "sha256": "1f4e09b30eedc46c42e63b811e4e826d3b84f0744e233f90c201a0f111b869e2"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2145:2189",
+                  "sha256": "f17b89117f6acc61b16486dc91fdf5938495837eab33709b0f59b2fad2c73b92"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2190:2210",
+                  "sha256": "1c952b8b2ccf06278e0eb7690670f40bd55b21387b34bad2229272dc2ee6ba1a"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2132:2144",
+                  "sha256": "1851deb75f9794241e68c8d039b8d0720ad9f59fc2695027da5944faafb72a1c"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": null,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2242:2280",
+                  "sha256": "0a6f6f780fed30e5534c3533ba209a27fc0f812cd383f762ac35ad4cbc869efe"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:287:300",
+                  "sha256": "14f1fbd35e415dca4e6ae234d6748c3a2646d79df4aa605d530139c2ddaecd39"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:32:43",
+                  "sha256": "6550a820d1ea3f84485dc24e0c39e9df0dc533960011f48c6cb424030e3886d9"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:279:286",
+                  "sha256": "964da7079e59ee1a59c3062fb1c0cf5721307d19095a395d916ea6584a1314bb"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1714:1723",
+                  "sha256": "e0082eca876c3dd162a3939ad3573e6510c4c30aadb4eebe605d3a26061006b3"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1379:1425",
+                  "sha256": "a1be15eaa15707e10554fcbf05bd066b3f6a11d9ae5ae06bc35243a16c1e9c5b"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1772:1805",
+                  "sha256": "1f4e09b30eedc46c42e63b811e4e826d3b84f0744e233f90c201a0f111b869e2"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2145:2189",
+                  "sha256": "f17b89117f6acc61b16486dc91fdf5938495837eab33709b0f59b2fad2c73b92"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2190:2210",
+                  "sha256": "1c952b8b2ccf06278e0eb7690670f40bd55b21387b34bad2229272dc2ee6ba1a"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2132:2144",
+                  "sha256": "1851deb75f9794241e68c8d039b8d0720ad9f59fc2695027da5944faafb72a1c"
+                }
+              ]
+            }
+          },
+          "gold": {
+            "source": "openai-edit-distance",
+            "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:147:151",
+            "sha256": "7540bbc2651db5ecb079695025dd0bacfa7a86a4a6030ed250d220d66040b6a9"
+          }
+        },
+        {
+          "task": "exact",
+          "cohort": "exact",
+          "top1_cosine": 0.8183923959732056,
+          "rankings": {
+            "dense": {
+              "rank": 18,
+              "top10": [
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:63:65",
+                  "sha256": "a0d1d7084c492d38d6e18a0e47fa60336ca8d5e5f103f13604f9b0a133080106"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:57:59",
+                  "sha256": "35c650c3501f4a60b752b572c991b8a7297fd6cad2020fb7e5a8dab6b363a09b"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:143:153",
+                  "sha256": "8faa0a1f75254f682fae69d47b6ef77131900038996adb4da43d00c84dc26789"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:60:62",
+                  "sha256": "222db573efc504ed421d058efe80432cf5e16ccc8dacc5b3325bb348c39a0eaf"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:97:99",
+                  "sha256": "7832bb64fd523ba80990e674a648ee5adf08c988d4434a0b9fe5884f9fb2f41c"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:154:162",
+                  "sha256": "62bd37a457e35c3064704a31593a5f265cacc01620b22f24ef308badf7d47aea"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:100:102",
+                  "sha256": "22abdffe38135c23fe9903957fbc107b4d8996d4a4219b2ad6c597039eb778f0"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:261:278",
+                  "sha256": "1f3f6c2db185d5370a943d82d6dc450515406a215919c0506e4eb4b7abf88a1f"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:75:77",
+                  "sha256": "e95fc0f65bae88f99156333e417cdc6968852b84cc6e6b5f92a05abdf1f28a68"
+                },
+                {
+                  "source": "openai-edit-distance",
+                  "id": "src:OAI/Combinatorics/EditDistance/Metric.lean:78:82",
+                  "sha256": "98c1f0f1a7ee38d84ec7c21725314955b96b259460cff7bea108548e1e64f15e"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": 11,
+              "top10": [
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:143:153",
+                  "sha256": "8faa0a1f75254f682fae69d47b6ef77131900038996adb4da43d00c84dc26789"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:154:162",
+                  "sha256": "62bd37a457e35c3064704a31593a5f265cacc01620b22f24ef308badf7d47aea"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:57:59",
+                  "sha256": "35c650c3501f4a60b752b572c991b8a7297fd6cad2020fb7e5a8dab6b363a09b"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:63:65",
+                  "sha256": "a0d1d7084c492d38d6e18a0e47fa60336ca8d5e5f103f13604f9b0a133080106"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:60:62",
+                  "sha256": "222db573efc504ed421d058efe80432cf5e16ccc8dacc5b3325bb348c39a0eaf"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:71:73",
+                  "sha256": "8b8801089c0df0c5ecf126c5d9d22aa720eb9dbc926c5d537e006acade6606d9"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:66:70",
+                  "sha256": "e78cd96900aab0fdebec0dbd1f8095a808f0bb10fe35cfc46b0f9dbe5fbe1e76"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:74:76",
+                  "sha256": "e487ad5200a7a76b2b171fcb4ca23edbc24b84e1b64958b18c1eb4963e8e0a38"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:126:134",
+                  "sha256": "eb7ffb0a5b8ec154eecce5301ee78ca865753caa874403e723d34b8a4116f919"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:85:87",
+                  "sha256": "eb5c12aece168ae8b0fadc42e217cb4819b36153fc4939d0b41fd388dd164293"
+                }
+              ]
+            }
+          },
+          "gold": {
+            "source": "mathlib-order",
+            "id": "src:Mathlib/Order/FixedPoints.lean:47:51",
+            "sha256": "1a14bb76530dda39d515bd3f7ccbe663686556d47d3cf896a29c253a24cf6121"
+          }
+        },
+        {
+          "task": "absent",
+          "cohort": "absent",
+          "top1_cosine": 0.7699532508850098,
+          "rankings": {
+            "dense": {
+              "rank": null,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1584:1609",
+                  "sha256": "c3f1db9c99ed323130d68b12deb612164556379d54542503ca5ec750e6541746"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1337:1357",
+                  "sha256": "c2eae3812f2ef180a1844e7b21c86d44f9b32d1de0b2026cb58d8c79295312dd"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1563:1583",
+                  "sha256": "d228cacf529813a4cd39f7ec8eb9a871e78e8d80c04d18862e2bf482d3cff5c0"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:936:987",
+                  "sha256": "4bd5116a5a9bf6e34cdec6d5c7231fcd08d716470dc5b0f17ffd04ea96db7dfd"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1379:1425",
+                  "sha256": "a1be15eaa15707e10554fcbf05bd066b3f6a11d9ae5ae06bc35243a16c1e9c5b"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1916:1921",
+                  "sha256": "cd72f74fa0586d8c5c8bc0ebcfa1deef8a482fcb416f1ce212a587a982cfdee5"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1964:1998",
+                  "sha256": "b81c653228dc909805fe3e01f2b37e3bd5261c91f63b03159a62f87bc460b04f"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1881:1904",
+                  "sha256": "228a9659c4c4436ee27db4cd8d5688af14884aeb889fab2e1e984bc02787e27b"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:505:514",
+                  "sha256": "82e602e9e9e6f513d342e07ffa2eb1dbfb403ecc2b9ca029a012af4b0c8d25c7"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1823:1872",
+                  "sha256": "78dfe12bb8bc6de9b166632db5fdbd90f9d579802e3bf1b47f615ec95271aedc"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": null,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1584:1609",
+                  "sha256": "c3f1db9c99ed323130d68b12deb612164556379d54542503ca5ec750e6541746"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1714:1723",
+                  "sha256": "e0082eca876c3dd162a3939ad3573e6510c4c30aadb4eebe605d3a26061006b3"
+                },
+                {
+                  "source": "nikolaou-proof-space",
+                  "id": "src:ProofDist/Sqrt2.lean:51:58",
+                  "sha256": "e9b955c00642ed13fe6a6b9e709ddfc288542163bebb0b4eeb5fa83a45f37dc3"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1337:1357",
+                  "sha256": "c2eae3812f2ef180a1844e7b21c86d44f9b32d1de0b2026cb58d8c79295312dd"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1563:1583",
+                  "sha256": "d228cacf529813a4cd39f7ec8eb9a871e78e8d80c04d18862e2bf482d3cff5c0"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1684:1692",
+                  "sha256": "8a92f2cb3707738f9ad42912b8eb4e7de090aab3f674523d83081a5c3e2ade45"
+                },
+                {
+                  "source": "mathlib-order",
+                  "id": "src:Mathlib/Order/FixedPoints.lean:269:280",
+                  "sha256": "7f5b6866bcd1aaef32df4cffaf164fee3edd2389ed6386678c3a46ac09978b1a"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:936:987",
+                  "sha256": "4bd5116a5a9bf6e34cdec6d5c7231fcd08d716470dc5b0f17ffd04ea96db7dfd"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1379:1425",
+                  "sha256": "a1be15eaa15707e10554fcbf05bd066b3f6a11d9ae5ae06bc35243a16c1e9c5b"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:69:75",
+                  "sha256": "c6e3029bc09dab519a5f4c999616d485ce00be2b8e461414b34a0ab02e6a7be7"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "task": "absent2",
+          "cohort": "absent",
+          "top1_cosine": 0.7457853555679321,
+          "rankings": {
+            "dense": {
+              "rank": null,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1237:1249",
+                  "sha256": "e3556a1d2774d057e74acda49579ff0dd4c5c27bbb046cedb981ac9940870a4b"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2211:2241",
+                  "sha256": "55824c45de750ffef3cc1e53e86585b5bfe208df9a14cb25aecc5ef44d738d53"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:229:236",
+                  "sha256": "ce84f8d132bf88ebaa22b8fd8827b2ad2add10d549650aaae8e9f2fca925b460"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1230:1236",
+                  "sha256": "ec9778a17867cc74683291f8e66d9cd31365eb5af6edae6eae7cc712b59afc58"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:142:180",
+                  "sha256": "c8f671c3bab0f39ee485dc02269254096150b626e04a593b50943db7128d46fd"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:608:611",
+                  "sha256": "932f021c2059a2bb07764291367e3595b3a63fb6f2435792d163ee577418d412"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1479:1498",
+                  "sha256": "4884c98543543934ced0395411d2ee3e1b0e3b37e66f29e9c548eb02f65b5204"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1118:1130",
+                  "sha256": "2798764343f744d79a09afd68576445b13cd13fcf934a118282f290b092cb2c1"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1224:1229",
+                  "sha256": "c0bedf1f5d560b226cfaedeff221e41a8c146e7e63dd696d611af2c1ba0f1a57"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2281:2300",
+                  "sha256": "53fa1d5039c6f252aed7939253b9df34d265ac9dab6438aa2fb331800dfba38c"
+                }
+              ]
+            },
+            "rrf": {
+              "rank": null,
+              "top10": [
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1237:1249",
+                  "sha256": "e3556a1d2774d057e74acda49579ff0dd4c5c27bbb046cedb981ac9940870a4b"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2211:2241",
+                  "sha256": "55824c45de750ffef3cc1e53e86585b5bfe208df9a14cb25aecc5ef44d738d53"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:229:236",
+                  "sha256": "ce84f8d132bf88ebaa22b8fd8827b2ad2add10d549650aaae8e9f2fca925b460"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1230:1236",
+                  "sha256": "ec9778a17867cc74683291f8e66d9cd31365eb5af6edae6eae7cc712b59afc58"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:142:180",
+                  "sha256": "c8f671c3bab0f39ee485dc02269254096150b626e04a593b50943db7128d46fd"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:608:611",
+                  "sha256": "932f021c2059a2bb07764291367e3595b3a63fb6f2435792d163ee577418d412"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1479:1498",
+                  "sha256": "4884c98543543934ced0395411d2ee3e1b0e3b37e66f29e9c548eb02f65b5204"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1118:1130",
+                  "sha256": "2798764343f744d79a09afd68576445b13cd13fcf934a118282f290b092cb2c1"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:1224:1229",
+                  "sha256": "c0bedf1f5d560b226cfaedeff221e41a8c146e7e63dd696d611af2c1ba0f1a57"
+                },
+                {
+                  "source": "theseus-digamma",
+                  "id": "src:TheseusDigamma/Curvature.lean:2281:2300",
+                  "sha256": "53fa1d5039c6f252aed7939253b9df34d265ac9dab6438aa2fb331800dfba38c"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

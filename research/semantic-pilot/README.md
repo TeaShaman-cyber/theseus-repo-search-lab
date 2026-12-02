@@ -20,3 +20,52 @@ The receipt stores public source IDs/hashes and ranking identities, not raw vect
 240 vectors, 368640 bytes, 36 chunks truncated at 512 model tokens. Model load 8.446 s, encoding 43.706 s, peak RSS 605912 KiB. Median local lexical 0.3255 ms; query encoding plus dense/RRF ranking 20.542 ms; no network or full-catalog timing implied. Independent rank audit of saved top-10 IDs and content digests matched all reported hit counts/MRR. Source capture unchanged. No new cloud resources, inference API or MCP changes.
 
 Disposition: informative pilot, no model selection. Keep the current exact/lexical route. Next compare a pinned lightweight English encoder and statement-oriented representation against the same panel, then freeze independent tasks and a wider pool before claiming general benefit. A multilingual diagnostic is not evidence that mandatory translation is needed. No generated informalization, proof certification or graph-equivalence assertion. Graph-assisted reranking and grouping remain separate ablations.
+
+## Pilot 002 — model and source-prefix ablation
+
+Preregistered at 5877fe00acc37147bde0793eea547e5cd9ffa884. Same source roster,
+gold, query text and full-chunk FTS baseline as 001. The prefix experiment
+retains source bytes before a conservative lexical theorem/lemma tactic-body
+boundary and leading documentation; ambiguous or other forms remain full.
+It is NOT a Lean parser, authoritative declaration type or proof checker.
+159/240 rows shortened, 152092 -> 72913 input UTF-8 bytes (52.1% reduction).
+Original source evidence remains unchanged. Model-specific tokenizers differ.
+
+| Encoder / representation | Dense hit@5 / @10 | Dense MRR10 | RRF hit@5 / @10 | RRF MRR10 | Truncated | Encode s |
+|---|---:|---:|---:|---:|---:|---:|
+| USER2 full (001) | 3/7 | .266758 | 6/7 | .358333 | 36 | 43.706 |
+| USER2 prefix | 6/8 | .263126 | 7/8 | .407051 | 1 | 22.930 |
+| BGE-small full | 6/8 | .276374 | 7/8 | .376923 | 19 | 40.618 |
+| BGE-small prefix | 7/8 | .339744 | 6/9 | .386752 | 0 | 20.230 |
+
+All counts are out of 13 authored English known-witness tasks. Both encoders
+benefit from the prefix representation in retrieval at selected k and encoding
+cost, but not every rank improves (USER2 dense top1 3 -> 2, MRR decreases
+slightly; BGE hybrid top5 7 -> 6). No uniform dominance. USER2 prefix restores
+the descent witness to hybrid rank2; BGE prefix retrieves length at rank9,
+which USER2 hybrid misses at top10. Four EN queries still miss with BGE prefix
+hybrid, including both fixed-point definition paraphrases, map_lfp and edit
+symmetry. The two RU tasks are diagnostics only: USER2 prefix 1/2 at top1,
+BGE 0/2 at top10. Absent sentinel top cosine USER2 prefix .7458 and BGE prefix
+.5591; neither is calibrated for rejection. Different model scores cannot be
+compared as a common confidence scale. Exact identifier lookup remains separate.
+
+Existing offline CPU venv reused; BGE public safetensors/config downloaded
+once into disposable scratch (129 MiB), all six identities verified against
+immutable HF revision in 002-plan.json, no new dependencies or remote model
+inference. FP32 CPU, 2 threads, max512. USER2 peak RSS 579684 KiB, BGE 665472
+KiB (two arms in one process); timings are observed, not controlled throughput
+or SLA. All rankings and source digests independently audited. No raw vectors
+stored. No held-out quality, full-catalog or production claim.
+
+Reproduce with the pinned adapter/venv from 001 and separate BGE model directory:
+
+    PYTHONPATH="src:.:$ADAPTER_DIR" "$PYTHON" -B research/semantic-pilot/ablation.py --model bge --model-dir "$BGE_DIR" --fetch-only
+    PYTHONPATH="src:.:$ADAPTER_DIR" "$PYTHON" -B research/semantic-pilot/ablation.py --model bge --model-dir "$BGE_DIR" --receipt /tmp/rs303-bge.json
+    PYTHONPATH="src:.:$ADAPTER_DIR" "$PYTHON" -B research/semantic-pilot/ablation.py --model user2 --model-dir "$MODEL_DIR" --receipt /tmp/rs303-user2.json
+
+The fetch command requires a nonexistent target directory. Inference is offline.
+Next: freeze wider independent tasks and corpus pool before model selection;
+compare strongest existing lexical reformulation and exact name routes. Keep
+structural graph evidence independent; test typed graph-assisted discovery as
+a separate ablation, not a proof or equivalence claim.
