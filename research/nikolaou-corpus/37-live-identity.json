@@ -1,0 +1,162 @@
+{
+  "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+  "catalog_sha256": "75437da779d403e0212e9acbece057655626f47051843a276f53843bf4d4c7cb",
+  "proofs": [
+    {
+      "declaration_id": "lean:PD.Gauss.B",
+      "source_path": "ProofDist/Gauss.lean",
+      "source_row_id": "src:ProofDist/Gauss.lean:97:113",
+      "status": "FOUND",
+      "text_sha256": "c263c810208bbac949e24f8adf123f1f0a80d54f5a8bc2ce2db8beb59c59d1cc"
+    },
+    {
+      "declaration_id": "lean:PD.Gauss.Gp",
+      "source_path": "ProofDist/Gauss.lean",
+      "source_row_id": "src:ProofDist/Gauss.lean:67:80",
+      "status": "FOUND",
+      "text_sha256": "b24233b8d5d157148e7eb6354b8bcbeb672698eecad9d6ad3502ff54837d4bdc"
+    },
+    {
+      "declaration_id": "lean:PD.Gauss.H",
+      "source_path": "ProofDist/Gauss.lean",
+      "source_row_id": "src:ProofDist/Gauss.lean:81:96",
+      "status": "FOUND",
+      "text_sha256": "c02ed512154961bccba34bf44e4b5470b7d39cd86738afa1b18f813251dd4a56"
+    },
+    {
+      "declaration_id": "lean:PD.Gauss.I",
+      "source_path": "ProofDist/Gauss.lean",
+      "source_row_id": "src:ProofDist/Gauss.lean:21:29",
+      "status": "FOUND",
+      "text_sha256": "49ef2a8b1da432a2f1aebaa5a679c8e393a4d46aa90d05c5a5bf4c79c194800e"
+    },
+    {
+      "declaration_id": "lean:PD.Gauss.I'",
+      "source_path": "ProofDist/Gauss.lean",
+      "source_row_id": "src:ProofDist/Gauss.lean:37:44",
+      "status": "FOUND",
+      "text_sha256": "6d2c97514e241fd8acdab64ec56aa427df1e5db14db3a658e2b7022c2d78a11d"
+    },
+    {
+      "declaration_id": "lean:PD.Gauss.Ialpha",
+      "source_path": "ProofDist/Gauss.lean",
+      "source_row_id": "src:ProofDist/Gauss.lean:57:66",
+      "status": "FOUND",
+      "text_sha256": "bd817350e551fccb59b53b3a18d50081b00f164bd50e5ff1c9e7338c8a4f97ea"
+    },
+    {
+      "declaration_id": "lean:PD.Gauss.Iplus",
+      "source_path": "ProofDist/Gauss.lean",
+      "source_row_id": "src:ProofDist/Gauss.lean:45:56",
+      "status": "FOUND",
+      "text_sha256": "428601f9c3a4f5533b1d8e744100da9898a130b3d14c65399c7abeb0a7cba768"
+    },
+    {
+      "declaration_id": "lean:PD.Primes.E",
+      "source_path": "ProofDist/Primes.lean",
+      "source_row_id": "src:ProofDist/Primes.lean:24:36",
+      "status": "FOUND",
+      "text_sha256": "a3451f1bc6def6b70b5eb2265342fa54b83bc7d72cc8e52d40247f783ef33cb6"
+    },
+    {
+      "declaration_id": "lean:PD.Primes.E'",
+      "source_path": "ProofDist/Primes.lean",
+      "source_row_id": "src:ProofDist/Primes.lean:49:53",
+      "status": "FOUND",
+      "text_sha256": "88d452ffb71cafdbd408051d94fc70efcc39c5efc91656c277c2785f21536db4"
+    },
+    {
+      "declaration_id": "lean:PD.Primes.Ealpha",
+      "source_path": "ProofDist/Primes.lean",
+      "source_row_id": "src:ProofDist/Primes.lean:76:89",
+      "status": "FOUND",
+      "text_sha256": "852c0906e5a7ae0e3280c7214f8dfacb2c295471aef186ddeb6b6f935b08d32c"
+    },
+    {
+      "declaration_id": "lean:PD.Primes.Eplus",
+      "source_path": "ProofDist/Primes.lean",
+      "source_row_id": "src:ProofDist/Primes.lean:54:75",
+      "status": "FOUND",
+      "text_sha256": "211ca99cae0e626e6339127bbca03450aa66aab4dc06fd818bb277968e3747f4"
+    },
+    {
+      "declaration_id": "lean:PD.Primes.Eu",
+      "source_path": "ProofDist/Primes.lean",
+      "source_row_id": "src:ProofDist/Primes.lean:213:224",
+      "status": "FOUND",
+      "text_sha256": "1e3723b8438b8db6f23961f048719c504a2e16d83dec6d9423065ff332eeb2eb"
+    },
+    {
+      "declaration_id": "lean:PD.Primes.F",
+      "source_path": "ProofDist/Primes.lean",
+      "source_row_id": "src:ProofDist/Primes.lean:199:212",
+      "status": "FOUND",
+      "text_sha256": "b97c30b392578fa81769d13cb1054e027e0fc8d9f569c1a26047f0700b930164"
+    },
+    {
+      "declaration_id": "lean:PD.Primes.G",
+      "source_path": "ProofDist/Primes.lean",
+      "source_row_id": "src:ProofDist/Primes.lean:98:122",
+      "status": "FOUND",
+      "text_sha256": "8f14c1ccdc95196cc7347bf7aa861a4edf3d9583022886a5beb4a948d2db9e78"
+    },
+    {
+      "declaration_id": "lean:PD.Primes.M",
+      "source_path": "ProofDist/Primes.lean",
+      "source_row_id": "src:ProofDist/Primes.lean:90:97",
+      "status": "FOUND",
+      "text_sha256": "d68c972be8671d7dcbd48a356f3e504fa8da8ff539f6dfa37fafa02ea39dd47f"
+    },
+    {
+      "declaration_id": "lean:PD.Sqrt2.P",
+      "source_path": "ProofDist/Sqrt2.lean",
+      "source_row_id": "src:ProofDist/Sqrt2.lean:20:38",
+      "status": "FOUND",
+      "text_sha256": "7983bece441411cb82472d19e612313f8cc2cd7f69761bbcec11f9be8666a604"
+    },
+    {
+      "declaration_id": "lean:PD.Sqrt2.P'",
+      "source_path": "ProofDist/Sqrt2.lean",
+      "source_row_id": "src:ProofDist/Sqrt2.lean:51:58",
+      "status": "FOUND",
+      "text_sha256": "e9b955c00642ed13fe6a6b9e709ddfc288542163bebb0b4eeb5fa83a45f37dc3"
+    },
+    {
+      "declaration_id": "lean:PD.Sqrt2.Palpha",
+      "source_path": "ProofDist/Sqrt2.lean",
+      "source_row_id": "src:ProofDist/Sqrt2.lean:93:110",
+      "status": "FOUND",
+      "text_sha256": "b2a87339f817c66101b1dc1c60177fb58eb6f8ba549d8d9b14f4caa7922fb729"
+    },
+    {
+      "declaration_id": "lean:PD.Sqrt2.Pplus",
+      "source_path": "ProofDist/Sqrt2.lean",
+      "source_row_id": "src:ProofDist/Sqrt2.lean:72:92",
+      "status": "FOUND",
+      "text_sha256": "46c9a06a710e3ea4e4bb27d56120ea44b0dda3efdc252efd6ab4dc8a4acb93ae"
+    },
+    {
+      "declaration_id": "lean:PD.Sqrt2.R",
+      "source_path": "ProofDist/Sqrt2.lean",
+      "source_row_id": "src:ProofDist/Sqrt2.lean:152:168",
+      "status": "FOUND",
+      "text_sha256": "13a02d8e6f3d20ee4ecbd79ee57f0ec62d44b5227ad6896d7772cc960875fc75"
+    },
+    {
+      "declaration_id": "lean:PD.Sqrt2.T",
+      "source_path": "ProofDist/Sqrt2.lean",
+      "source_row_id": "src:ProofDist/Sqrt2.lean:111:141",
+      "status": "FOUND",
+      "text_sha256": "cca7ad4f6c66ca78022f404f0a0393b938d972d1e04626da11d3bf41e49707af"
+    },
+    {
+      "declaration_id": "lean:PD.Sqrt2.V",
+      "source_path": "ProofDist/Sqrt2.lean",
+      "source_row_id": "src:ProofDist/Sqrt2.lean:142:151",
+      "status": "FOUND",
+      "text_sha256": "4967b8de8c7f8e94e534f86624b87ce702a68f91f4e01fb16df911e3a3d7df31"
+    }
+  ],
+  "schema": "theseus.nikolaou-live-identity-receipt.v1",
+  "source_id": "nikolaou-proof-space"
+}

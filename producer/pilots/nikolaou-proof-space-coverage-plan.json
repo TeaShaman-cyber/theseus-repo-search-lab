@@ -8,7 +8,7 @@
   ],
   "excluded_raw_modules": {},
   "excluded_raw_declarations": {},
-  "lexical_boundary": "All six tracked Lean files; exact graph roots only the three proof modules. Exporter, RunExport and aggregate modules are not graph coverage. Original H1 untyped normalized-term closure remains separate.",
+  "lexical_boundary": "Six tracked Lean files scanned; declaration chunks in the three proof modules and Exporter (lexical-only). Aggregate and RunExport have no indexed chunks. No imported Mathlib graph or original mixed H1 closure is claimed.",
   "witnesses": [
     {
       "declaration": "PD.Primes.E'",

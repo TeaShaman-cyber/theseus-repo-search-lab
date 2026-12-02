@@ -1,0 +1,541 @@
+{
+  "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+  "catalog_sha256": "75437da779d403e0212e9acbece057655626f47051843a276f53843bf4d4c7cb",
+  "fingerprint_sha256": "0806d1ff6020843c66e27b009b17888dbbab261cff9ed05d4a5dbb5bc6e889b5",
+  "plan": {
+    "excluded_raw_declarations": {},
+    "excluded_raw_modules": {},
+    "lexical_boundary": "Six tracked Lean files scanned; declaration chunks in the three proof modules and Exporter (lexical-only). Aggregate and RunExport have no indexed chunks. No imported Mathlib graph or original mixed H1 closure is claimed.",
+    "producer_kind": "lean-dep-viz",
+    "purpose": "Retrieve the alternative formal proofs and explicit auxiliary dependencies in Nikolaou's three theorem families, with exact source binding; not H1 mixed-graph reproduction or proof certification.",
+    "required_modules": [
+      "ProofDist.Primes",
+      "ProofDist.Sqrt2",
+      "ProofDist.Gauss"
+    ],
+    "witnesses": [
+      {
+        "declaration": "PD.Primes.E'",
+        "direction": "forward",
+        "neighbor": "PD.Primes.Aux.missingPrime",
+        "source_path": "ProofDist/Primes.lean"
+      },
+      {
+        "declaration": "PD.Sqrt2.P'",
+        "direction": "forward",
+        "neighbor": "PD.Sqrt2.Aux.descent",
+        "source_path": "ProofDist/Sqrt2.lean"
+      },
+      {
+        "declaration": "PD.Gauss.I'",
+        "direction": "forward",
+        "neighbor": "PD.Gauss.Aux.step",
+        "source_path": "ProofDist/Gauss.lean"
+      }
+    ]
+  },
+  "plan_sha256": "ffb43adf51838f52e9b5c5e992f2ae40f883e089803707deba6541a45837b2fd",
+  "schema": "theseus.corpus-selection-coverage.v1",
+  "source_id": "nikolaou-proof-space",
+  "split_evidence": {
+    "graph": {
+      "edges": 37,
+      "nodes": 35,
+      "status": "CREATED",
+      "tables": [
+        "my_db.main.rs_split_839a3589d6d65859128acf276fcc3bcf_nodes",
+        "my_db.main.rs_split_839a3589d6d65859128acf276fcc3bcf_edges",
+        "my_db.main.rs_split_839a3589d6d65859128acf276fcc3bcf_meta"
+      ]
+    },
+    "search": {
+      "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+      "database": "repo-search-s-nikolaou-proof-space-839a3589d6d65859",
+      "database_id": "01a23543-a401-76df-b79c-ae52dd696d92",
+      "split_projection_sha256": "44a2b7869fe9c6f6c0ad77bb811e85053a71385fda67950779425d1903cad8fb",
+      "sqlite_bytes": 114688,
+      "status": "CREATED"
+    },
+    "split": {
+      "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+      "edges": 37,
+      "files": {
+        "edges.csv": {
+          "bytes": 4875,
+          "sha256": "18c33a1504bd7d8d87658e1c75066dd95e5f2b30a4c02a5fcad3a4d94e46bce2"
+        },
+        "nodes.csv": {
+          "bytes": 898,
+          "sha256": "6ff81e30d19f93babffbd9ce919c6799221cf4a752c71d31b5ff39dffe0d2f47"
+        },
+        "search.sqlite": {
+          "bytes": 114688,
+          "sha256": "d25132e0318e8bc65f6338c7a60ac995376252ca52748e1ea2b7b2e0fe195974"
+        }
+      },
+      "full_projection_fingerprint": "3502c7bfc78502c4f942a4664d2c9c6cfc8fbad988313e4d4751ed0cb2ad1452",
+      "nodes": 35,
+      "profile": "repo-search-split-v1",
+      "search_projection_fingerprint": "04ddcd81499ddba33c3df9bfaedbaac9731add320a178013684303c0b7cb9f67",
+      "sources": 49
+    }
+  },
+  "witnesses": [
+    {
+      "context": {
+        "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+        "catalog_sha256": "75437da779d403e0212e9acbece057655626f47051843a276f53843bf4d4c7cb",
+        "chunks": [
+          {
+            "declaration_hint": "E'",
+            "declaration_id": "lean:PD.Primes.E'",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+            "source_end_line": 53,
+            "source_path": "ProofDist/Primes.lean",
+            "source_start_line": 49
+          },
+          {
+            "declaration_hint": "Claim",
+            "declaration_id": "lean:PD.Primes.Claim",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+            "source_end_line": 23,
+            "source_path": "ProofDist/Primes.lean",
+            "source_start_line": 21
+          },
+          {
+            "declaration_hint": "PD.Primes.Aux.missingPrime",
+            "declaration_id": "lean:PD.Primes.Aux.missingPrime",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+            "source_end_line": 48,
+            "source_path": "ProofDist/Primes.lean",
+            "source_start_line": 37
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 210,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:PD.Primes.E'",
+            "target_id": "lean:PD.Primes.Claim"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:PD.Primes.E'",
+            "target_id": "lean:PD.Primes.Aux.missingPrime"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:PD.Primes.E'",
+        "scope_root_modules": [
+          "ProofDist.Primes",
+          "ProofDist.Sqrt2",
+          "ProofDist.Gauss"
+        ],
+        "source_id": "nikolaou-proof-space",
+        "source_kind": "git",
+        "source_revision": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+        "split_projection_sha256": "44a2b7869fe9c6f6c0ad77bb811e85053a71385fda67950779425d1903cad8fb",
+        "status": "FOUND",
+        "target_id": "lean:PD.Primes.E'",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "75437da779d403e0212e9acbece057655626f47051843a276f53843bf4d4c7cb",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+            "backend": "kusto",
+            "candidate_id": "nikolaou-proof-space::lean:PD.Primes.E'",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:PD.Primes.Aux.missingPrime"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PD.Primes.Claim"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 37,
+            "projection_nodes": 35,
+            "root": "lean:PD.Primes.E'",
+            "scope_root_modules": [
+              "ProofDist.Primes",
+              "ProofDist.Sqrt2",
+              "ProofDist.Gauss"
+            ],
+            "source_authority": null,
+            "source_id": "nikolaou-proof-space",
+            "source_kind": "git",
+            "source_revision": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+            "candidate_id": "nikolaou-proof-space::lean:PD.Primes.E'",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "E'",
+            "declaration_id": "lean:PD.Primes.E'",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+            "source_end_line": 53,
+            "source_id": "nikolaou-proof-space",
+            "source_path": "ProofDist/Primes.lean",
+            "source_row_id": "src:ProofDist/Primes.lean:49:53",
+            "source_start_line": 49
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:PD.Primes.E'",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "nikolaou-proof-space",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+        "catalog_sha256": "75437da779d403e0212e9acbece057655626f47051843a276f53843bf4d4c7cb",
+        "chunks": [
+          {
+            "declaration_hint": "P'",
+            "declaration_id": "lean:PD.Sqrt2.P'",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+            "source_end_line": 58,
+            "source_path": "ProofDist/Sqrt2.lean",
+            "source_start_line": 51
+          },
+          {
+            "declaration_hint": "Claim",
+            "declaration_id": "lean:PD.Sqrt2.Claim",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+            "source_end_line": 19,
+            "source_path": "ProofDist/Sqrt2.lean",
+            "source_start_line": 17
+          },
+          {
+            "declaration_hint": "PD.Sqrt2.Aux.descent",
+            "declaration_id": "lean:PD.Sqrt2.Aux.descent",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+            "source_end_line": 50,
+            "source_path": "ProofDist/Sqrt2.lean",
+            "source_start_line": 44
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 177,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:PD.Sqrt2.P'",
+            "target_id": "lean:PD.Sqrt2.Claim"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:PD.Sqrt2.P'",
+            "target_id": "lean:PD.Sqrt2.Aux.descent"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:PD.Sqrt2.P'",
+        "scope_root_modules": [
+          "ProofDist.Primes",
+          "ProofDist.Sqrt2",
+          "ProofDist.Gauss"
+        ],
+        "source_id": "nikolaou-proof-space",
+        "source_kind": "git",
+        "source_revision": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+        "split_projection_sha256": "44a2b7869fe9c6f6c0ad77bb811e85053a71385fda67950779425d1903cad8fb",
+        "status": "FOUND",
+        "target_id": "lean:PD.Sqrt2.P'",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "75437da779d403e0212e9acbece057655626f47051843a276f53843bf4d4c7cb",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+            "backend": "kusto",
+            "candidate_id": "nikolaou-proof-space::lean:PD.Sqrt2.P'",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:PD.Sqrt2.Aux.descent"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PD.Sqrt2.Claim"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 37,
+            "projection_nodes": 35,
+            "root": "lean:PD.Sqrt2.P'",
+            "scope_root_modules": [
+              "ProofDist.Primes",
+              "ProofDist.Sqrt2",
+              "ProofDist.Gauss"
+            ],
+            "source_authority": null,
+            "source_id": "nikolaou-proof-space",
+            "source_kind": "git",
+            "source_revision": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+            "candidate_id": "nikolaou-proof-space::lean:PD.Sqrt2.P'",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "P'",
+            "declaration_id": "lean:PD.Sqrt2.P'",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+            "source_end_line": 58,
+            "source_id": "nikolaou-proof-space",
+            "source_path": "ProofDist/Sqrt2.lean",
+            "source_row_id": "src:ProofDist/Sqrt2.lean:51:58",
+            "source_start_line": 51
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:PD.Sqrt2.P'",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "nikolaou-proof-space",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+        "catalog_sha256": "75437da779d403e0212e9acbece057655626f47051843a276f53843bf4d4c7cb",
+        "chunks": [
+          {
+            "declaration_hint": "I'",
+            "declaration_id": "lean:PD.Gauss.I'",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+            "source_end_line": 44,
+            "source_path": "ProofDist/Gauss.lean",
+            "source_start_line": 37
+          },
+          {
+            "declaration_hint": "Claim",
+            "declaration_id": "lean:PD.Gauss.Claim",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+            "source_end_line": 20,
+            "source_path": "ProofDist/Gauss.lean",
+            "source_start_line": 18
+          },
+          {
+            "declaration_hint": "PD.Gauss.Aux.step",
+            "declaration_id": "lean:PD.Gauss.Aux.step",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+            "source_end_line": 36,
+            "source_path": "ProofDist/Gauss.lean",
+            "source_start_line": 30
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 132,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:PD.Gauss.I'",
+            "target_id": "lean:PD.Gauss.Claim"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:PD.Gauss.I'",
+            "target_id": "lean:PD.Gauss.Aux.step"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:PD.Gauss.I'",
+        "scope_root_modules": [
+          "ProofDist.Primes",
+          "ProofDist.Sqrt2",
+          "ProofDist.Gauss"
+        ],
+        "source_id": "nikolaou-proof-space",
+        "source_kind": "git",
+        "source_revision": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+        "split_projection_sha256": "44a2b7869fe9c6f6c0ad77bb811e85053a71385fda67950779425d1903cad8fb",
+        "status": "FOUND",
+        "target_id": "lean:PD.Gauss.I'",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "75437da779d403e0212e9acbece057655626f47051843a276f53843bf4d4c7cb",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+            "backend": "kusto",
+            "candidate_id": "nikolaou-proof-space::lean:PD.Gauss.I'",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:PD.Gauss.Aux.step"
+              },
+              {
+                "depth": 1,
+                "id": "lean:PD.Gauss.Claim"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 37,
+            "projection_nodes": 35,
+            "root": "lean:PD.Gauss.I'",
+            "scope_root_modules": [
+              "ProofDist.Primes",
+              "ProofDist.Sqrt2",
+              "ProofDist.Gauss"
+            ],
+            "source_authority": null,
+            "source_id": "nikolaou-proof-space",
+            "source_kind": "git",
+            "source_revision": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+            "candidate_id": "nikolaou-proof-space::lean:PD.Gauss.I'",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "I'",
+            "declaration_id": "lean:PD.Gauss.I'",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+            "source_end_line": 44,
+            "source_id": "nikolaou-proof-space",
+            "source_path": "ProofDist/Gauss.lean",
+            "source_row_id": "src:ProofDist/Gauss.lean:37:44",
+            "source_start_line": 37
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:PD.Gauss.I'",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "nikolaou-proof-space",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    }
+  ]
+}

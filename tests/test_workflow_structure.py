@@ -44,6 +44,18 @@ class WorkflowStructureTests(unittest.TestCase):
         self.assertIn(fetch, branch)
         self.assertLess(branch.index(fetch), branch.index(read))
 
+    def test_nikolaou_worker_checks_resolved_lock_and_proof_inventory_before_checkpoint(self):
+        text = (ROOT / ".github/workflows/lean-native-shard-worker.yml").read_text()
+        lock = text.index("Resolve Nikolaou environment and verify observed H1 lock")
+        extract = text.index("Extract and bind exact graph checkpoint")
+        identities = text.index("Verify all Nikolaou theorem identities and resolved lock")
+        upload = text.index("Preserve completed metadata checkpoint")
+        self.assertLess(lock, extract)
+        self.assertLess(extract, identities)
+        self.assertLess(identities, upload)
+        self.assertIn('cmp producer/locks/nikolaou-proof-space.json "$SOURCE_ROOT/lake-manifest.json"', text[lock:extract])
+        self.assertIn('($required[0].declarations - $observed | length) == 0', text[identities:upload])
+
     def test_native_single_shard_download_keeps_checkpoint_directory(self):
         text = (ROOT / ".github/workflows/lean-native-shard-producer.yml").read_text()
         merge = text.split("  merge:\n", 1)[1]
