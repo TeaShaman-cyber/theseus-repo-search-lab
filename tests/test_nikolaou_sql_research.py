@@ -39,9 +39,12 @@ class NikolaouSQLResearchTests(unittest.TestCase):
                 data["nodes"][1]["name"] = "a"
             else:
                 data["proofs"][0]["closure"] = [0, 0]
-            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as tmp:
-                with self.assertRaises(ValueError):
-                    REPLAY.flatten(data, Path(tmp))
+            with (
+                self.subTest(fault=fault),
+                tempfile.TemporaryDirectory() as tmp,
+                self.assertRaises(ValueError),
+            ):
+                REPLAY.flatten(data, Path(tmp))
 
     @unittest.skipUnless(shutil.which("duckdb"), "native DuckDB CLI required")
     def test_recursive_sql_deduplicates_cycles_and_preserves_edge_counts(self):
