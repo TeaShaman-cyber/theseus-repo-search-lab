@@ -454,3 +454,20 @@ Turso refresh and private ChatGPT/Hermes client acceptance remain open.
 `verify_kusto_preview.py` is the exact-deployment operator witness (with
 `--full` for the second probe). It writes synthetic request summaries,
 not genuine feedback or a recurring health probe.
+
+### Independent trace readback and negative OIDC control (2026-12-02)
+
+Both hosted graph witnesses independently retrieved from Tempo using gcx:
+c48a13d44d4e42d9b28bdca9b285cdd2 and c5b7a7dd73c0478985342c335df4a4ac.
+Each decoded trace ID matched, with exactly three spans and both children
+linked to the single request root. TEMPO_EXPORT_VERIFIED for these witnesses.
+
+The dedicated managed identity's current federation inventory contains one
+exact Preview subject. A genuine same-project Development OIDC assertion
+from the official Vercel CLI was submitted once to the configured Entra
+exchange endpoint. Entra denied HTTP 401 / AADSTS700213 (subject mismatch).
+No access token returned to the caller, no ADX data-plane request, no role
+or configuration change. Positive Preview and negative Development control
+are verified; this is not exhaustive testing of every other issuer or subject.
+The reproducible operator-only witness is verify_kusto_oidc_denial.py.
+Durable Turso authorization and private client acceptance remain open.
