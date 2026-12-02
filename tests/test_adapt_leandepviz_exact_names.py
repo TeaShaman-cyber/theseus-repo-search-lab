@@ -47,3 +47,8 @@ class ExactNameAdapterTests(unittest.TestCase):
     def test_rejects_wrong_upstream_hash(self):
         with self.assertRaises(ValueError):
             adapt_source(LEGACY, expected_sha256="0" * 64)
+
+    def test_rejects_changed_edge_representation(self):
+        changed = LEGACY.replace(b"source := ppName e.source", b"source := other e.source")
+        with self.assertRaisesRegex(ValueError, "unexpected edge identity"):
+            adapt_source(changed, expected_sha256=hashlib.sha256(changed).hexdigest())

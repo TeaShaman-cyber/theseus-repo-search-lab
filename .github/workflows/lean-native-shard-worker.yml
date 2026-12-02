@@ -63,8 +63,16 @@ jobs:
                 adapter=scripts/adapt_leandepviz_exact_names.py
               fi
               git show "$EXTRACTOR_COMMIT:$adapter" > "$RUNNER_TEMP/adapt-extractor.py"
-              cmp "$RUNNER_TEMP/adapt-extractor.py" "$adapter"
+              if [ "$adapter" = scripts/adapt_leandepviz_lean436.py ]; then
+                cmp "$RUNNER_TEMP/adapt-extractor.py" "$adapter"
+              fi
               python3 "$RUNNER_TEMP/adapt-extractor.py" --input "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" --output "$RUNNER_TEMP/LeanDepVizMain.lean"
+              if [ "$adapter" = scripts/adapt_leandepviz_exact_names.py ]; then
+                # Preserve the accepted historical executable pin; the maintained
+                # pure adapter must reproduce its exact output.
+                python3 -c 'import sys; from scripts.adapt_leandepviz_exact_names import adapt_source; sys.stdout.buffer.write(adapt_source(sys.stdin.buffer.read()))' < "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" > "$RUNNER_TEMP/exact-maintained.lean"
+                cmp "$RUNNER_TEMP/LeanDepVizMain.lean" "$RUNNER_TEMP/exact-maintained.lean"
+              fi
               ;;
             *) echo "Unsupported extractor route" >&2; exit 2 ;;
           esac

@@ -122,7 +122,7 @@ For the Mathlib order candidate, use the separately pinned
 `producer/runners/leandepviz-exact-names.json` in the native-shard plan.
 The adapted exporter writes the actual Lean Name for node fullName, exactly
 as it already does for edge endpoints. Module ownership remains separate.
-The legacy adapter and runner remain unchanged for existing accepted artifacts.
+The legacy adapter and runner remain unchanged for existing accepted artifacts. The maintained pure adapter reuses the legacy trimming routine. The worker executes the historical pinned adapter and requires byte equality with the maintained variant before checking the pinned exporter digest.
 Do not reuse old fingerprints for a rebuild with the new exporter.
 
 Hosted comparison 46813271859 reproduced the legacy ambiguous not_iff error
