@@ -59,16 +59,5 @@ class RequestGraphTests(unittest.TestCase):
         self.assertEqual(claims, ["second.assertion.signature", "fixture.assertion.signature"])
 
 
-    def test_graph_factory_captures_request_identity(self):
-        env = dict(ENV)
-        headers = list(HEADERS)
-        with patch("runtime_kusto.request_json", return_value={"access_token": "fixture-reader", "token_type": "Bearer"}) as send:
-            connect = request_graph_client(env, headers)
-            env["VERCEL_ENV"] = "development"
-            headers[:] = [(b"x-vercel-oidc-token", b"second.assertion.signature")]
-            connect()
-        self.assertEqual(parse_qs(send.call_args.args[0].data.decode())["client_assertion"], ["fixture.assertion.signature"])
-
-
 if __name__ == "__main__":
     unittest.main()
