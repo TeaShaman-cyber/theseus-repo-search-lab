@@ -3,14 +3,16 @@ Each HTTP invocation owns its MCP lifespan, including on hosts without
 ASGI startup events. No long-lived sessions or external backend credentials.
 """
 from pathlib import Path
+import os
 import sys
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "canary"))
-from canary import Bundle, create_app
+from canary import Bundle, create_app, preview_security
 
 bundle = Bundle(ROOT / "bundle", ROOT / "bin/duckdb")
+security = preview_security(os.environ.get("VERCEL_URL", ""))
 
 
 async def app(scope, receive, send):
@@ -24,6 +26,6 @@ async def app(scope, receive, send):
                     await send({"type": "lifespan.shutdown.complete"})
                     return
         return
-    server = create_app(bundle)
+    server = create_app(bundle, transport_security=security)
     async with server.router.lifespan_context(server):
         await server(scope, receive, send)

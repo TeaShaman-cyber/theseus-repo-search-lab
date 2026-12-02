@@ -6,6 +6,7 @@ at request time. Only loopback test harness may start this app.
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from contextlib import closing
 from dataclasses import asdict
@@ -13,6 +14,7 @@ from hashlib import file_digest
 from pathlib import Path
 
 from mcp.server import MCPServer
+from mcp.server.transport_security import TransportSecuritySettings
 from theseus_repo_search.accepted_catalog import accepted_catalog_sha256, load_accepted_catalog
 from theseus_repo_search.local_graph_cache import prepare_catalog_graph
 from theseus_repo_search.retrieval import search_connection
@@ -103,7 +105,14 @@ class Bundle:
                 "context": result, **self.scope()}
 
 
-def create_app(bundle):
+def preview_security(host):
+    require(isinstance(host, str) and re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.vercel\.app", host),
+            "missing or invalid deployment hostname")
+    return TransportSecuritySettings(enable_dns_rebinding_protection=True,
+                                     allowed_hosts=[host], allowed_origins=["https://" + host])
+
+
+def create_app(bundle, *, transport_security=None):
     mcp = MCPServer("Repo Search prepared-split research canary")
     @mcp.tool()
     def portable_scope() -> dict:
@@ -120,4 +129,5 @@ def create_app(bundle):
         """Read bounded context from prepared split graph."""
         return bundle.context(source, declaration)
 
-    return mcp.streamable_http_app(stateless_http=True, json_response=True)
+    return mcp.streamable_http_app(stateless_http=True, json_response=True,
+                                   transport_security=transport_security)
