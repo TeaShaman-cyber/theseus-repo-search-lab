@@ -325,3 +325,47 @@ A failed corpus stays explicitly unavailable in the federation result, not a
 zero-hit corpus. Synthetic HTTP boundary regression reproduced both failures
 before the fix; all six reader tests and DEV_CHECK (923 tests) passed.
 This source change does not enroll a credential or update the hosted Preview.
+
+### Live expiry and renewal qualification (2026-12-02)
+
+Operator-only: from repository root run
+`PYTHONPATH=src:. python3 -B research/stateless-serving/probe_turso_expiry.py`.
+Uses the existing governed proxy, one 10s read-only group token and one
+5m read-only group token; no persistent credentials, no writes to corpus,
+no Preview or ACL changes. The first ad-hoc live witness confirmed expiry;
+the checked-in procedure then verified before/after/renewal coverage
+1/0/1, hits 1/0/1, exact restored payload parity, explicit
+UNAVAILABLE_TURSO_AUTH while expired. JWT expiry is used only to schedule
+the bounded test, not to authenticate or infer permissions.
+Initial script invocation omitted the repository root in PYTHONPATH and
+failed before issuance; corrected invocation above passed.
+
+Provider lifecycle boundaries:
+- https://docs.turso.tech/api-reference/authentication distinguishes
+  Platform API scopes from SQL-engine credentials. The read-only preset
+  cannot mint SQL tokens; group:mint-token does not document a restriction
+  to minting read-only SQL tokens. Do not put that authority in the reader.
+- https://docs.turso.tech/api-reference/groups/create-token documents
+  additive issuance without individual revocation. Do not rotate group
+  signing keys for a reader refresh.
+- https://docs.turso.tech/sdk/authorization/jwks documents external
+  providers as Clerk/Auth0 only in beta; direct Vercel federation is not
+  qualified and organization-wide JWKS registration is not authorized.
+- https://vercel.com/docs/environment-variables/rotating-secrets confirms
+  that an updated secret requires a new deployment; an older URL retains
+  its old credential. Secret replacement alone cannot prove recovery.
+  Do not make frequent redeployment the permanent refresh architecture
+  without evaluating its operational cost. An operator-side rotation
+  remains a bounded Preview option, not a durable runtime acceptance.
+
+Kusto workbench: current governed Azure principal type servicePrincipal,
+subscription Enabled, identity inventory empty; fixed ADX database
+responded to print ready=1. This verifies the existing workbench path
+only. Vercel OIDC documentation supports Azure federation, but neither a
+dedicated database Viewer nor a deployed request-scoped exchange has
+been qualified. No new identity or grant. Sources:
+https://vercel.com/docs/oidc/azure and
+https://learn.microsoft.com/en-us/azure/data-explorer/provision-entra-id-app.
+
+Disposition: LIVE_EXPIRY_AND_RENEWAL_PASS on exe.dev; hosted credential
+rotation and private client round trip remain open. No new paid resource.
