@@ -49,6 +49,21 @@ class ReaderTests(unittest.TestCase):
             with self.assertRaises(RepoSearchError):
                 TursoGroupReader(CATALOG, hostname_suffix=suffix, token=token)
 
+    def test_auth_rejection_distinct_from_transport_failure(self):
+        import urllib.error
+        for status, expected in [(401, "UNAVAILABLE_TURSO_AUTH"),
+                                 (403, "UNAVAILABLE_TURSO_AUTH"),
+                                 (429, "TURSO_HTTP_ERROR"),
+                                 (503, "TURSO_HTTP_ERROR")]:
+            with self.subTest(status=status), patch("urllib.request.build_opener") as build:
+                build.return_value.open.side_effect = urllib.error.HTTPError(
+                    "https://" + HOST, status, "fixture", {}, io.BytesIO(b"private response"))
+                with self.assertRaises(RepoSearchError) as caught:
+                    self.reader()(ITEM).execute("SELECT 1")
+                self.assertEqual(caught.exception.code, expected)
+                self.assertNotIn("private response", str(caught.exception))
+                build.return_value.open.assert_called_once()
+
     def test_bounded_json_refuses_oversize(self):
         import urllib.request
         with patch("urllib.request.build_opener") as build:

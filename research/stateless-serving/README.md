@@ -314,3 +314,14 @@ bounded reader expiry, KUSTO_RUNTIME_NOT_CONFIGURED. ChatGPT/Hermes
 private OAuth round trip and durable Turso credential lifecycle remain
 open. No claim of full hosted structural federation. All records from
 these tests are synthetic acceptance evidence, not genuine feedback.
+
+### Reader authorization failure contract
+
+The group reader maps HTTP 401/403 to UNAVAILABLE_TURSO_AUTH, including
+when a bounded credential has expired or been denied. The HTTP status alone
+cannot distinguish expiry from another authorization rejection. HTTP 429/503
+remain TURSO_HTTP_ERROR; no retry, secret refresh or fallback is attempted.
+A failed corpus stays explicitly unavailable in the federation result, not a
+zero-hit corpus. Synthetic HTTP boundary regression reproduced both failures
+before the fix; all six reader tests and DEV_CHECK (923 tests) passed.
+This source change does not enroll a credential or update the hosted Preview.

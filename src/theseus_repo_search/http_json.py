@@ -19,6 +19,7 @@ def request_json(
     transport_code: str, invalid_code: str, service: str,
     allow_not_found: bool = False, allow_empty: bool = False,
     follow_redirects: bool = True, max_bytes: int | None = None,
+    auth_code: str | None = None,
 ) -> object:
     try:
         open_request = (urllib.request.urlopen if follow_redirects else
@@ -30,6 +31,8 @@ def request_json(
         exc.close()
         if allow_not_found and code == 404:
             return None
+        if auth_code is not None and code in (401, 403):
+            raise RepoSearchError(auth_code, f"{service} HTTP {code}") from None
         raise RepoSearchError(transport_code, f"{service} HTTP {code}") from None
     except (OSError, http.client.HTTPException):
         raise RepoSearchError(transport_code, f"{service} transport failure") from None

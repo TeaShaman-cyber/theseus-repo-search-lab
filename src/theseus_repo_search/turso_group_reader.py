@@ -48,5 +48,6 @@ class TursoGroupReader:
             request, timeout=5, transport_code="TURSO_HTTP_ERROR",
             invalid_code="TURSO_API_INVALID_RESPONSE", service="Turso",
             follow_redirects=False, max_bytes=4*1024*1024,
+            auth_code="UNAVAILABLE_TURSO_AUTH",
         )
         return TursoHttpClient._decode_pipeline(payload, 1)[0]
