@@ -81,3 +81,76 @@ verify the existing governed credential boundary; evaluate OTLP export to the ex
 delivery/failure checks and bounded retention; verify actual private
 ChatGPT tool discovery/call and feedback/readback. Keep the existing CLI
 operational and avoid new infrastructure unless evidenced necessary.
+
+## Compact OTLP export (operator-only, #162)
+
+The local detailed trace remains the source of operational evidence. The
+optional export utility selects one completed request by exact request_ref
+from the fixed private journal. It validates the SQLite record and original
+trace identity, keeps the request/CLI spans and up to eight actual failed
+backend spans, preserves original timestamps and parent identities, and
+adds bounded per-stage counts, error counts and measured duration sums.
+Successful backend spans remain local. Durations overlap; the sums are not
+wall-clock totals. It never includes raw queries, SQL/KQL, source text,
+feedback notes, arbitrary span events or raw error messages.
+
+Prepare only (no network, no credentials required):
+
+```sh
+cd gateway
+.venv/bin/python -B otlp_export.py REQUEST_REF
+```
+
+This reports the exact compact protobuf digest, byte count, original trace ID,
+and observed/exported/omitted span counts. The journal is not rotated or
+truncated by this command. Files beyond the 64 MiB snapshot bound require
+operator-managed retention; the utility fails closed. Maximum export:
+10 spans and 32 KiB per invocation.
+
+The explicitly selected `--send` mode is an operator-only one-shot upload
+to the existing Grafana Cloud HTTPS OTLP trace endpoint. It requires separately
+configured REPO_SEARCH_OTLP_ENDPOINT (full /otlp/v1/traces URL),
+REPO_SEARCH_OTLP_INSTANCE_ID and REPO_SEARCH_OTLP_TOKEN with traces:write
+scope. Never paste tokens into chat, Git, shell arguments or logs. Do not duplicate
+Session Search's credential into files or another secret store. Provisioning and runtime injection are separate
+operational acceptance steps. No automatic remote exporter is enabled.
+
+### Existing governed exe.dev keyring route
+
+On the authorized Theseus workbench, the existing shared Grafana Cloud
+stack `tealaphid71` is already configured. Read the
+[cloud-shell provider documentation](https://github.com/TeaShaman-cyber/theseus-cloud-shell/blob/main/providers/exe-dev/README.md)
+and [Session Search #109](https://github.com/TeaShaman-cyber/theseus-session-search-lab/issues/109)
+before diagnosing authentication. The gcx stack OAuth and OTLP ingest
+credential are distinct; absent environment variables or failed Cloud
+platform API authentication do not prove an ingest key is missing.
+
+Verified 2026-12-02 after owner instruction to reuse the existing keyring:
+GNOME Secret Service entry label `Theseus-Session-Search-Grafana-OTLP`,
+selector `app=theseus, credential=session-search-grafana-otlp`. It stores
+the percent-encoded Authorization Basic header assignment, not a raw token.
+The explicit `--send --keyring` route reads that existing entry privately,
+validates unified OTLP instance 1891821, and sends only to the exact documented
+Grafana host `otlp-gateway-prod-eu-west-2.grafana.net`. It creates no key,
+does not alter the existing policy, and does not expose the secret to the
+MCP caller, command arguments, output, or files. The existing policy also
+has metrics:write; this utility uses only the trace endpoint.
+
+```sh
+.venv/bin/python -B otlp_export.py REQUEST_REF --send --keyring
+```
+
+The [live canary receipt #162](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/issues/162#issuecomment-7343828430)
+records a real HTTP 200 and independent gcx exact-trace readback using this
+credential and format. The operator-only route is not an MCP tool.
+Do not reset gcx OAuth, create duplicate credentials or request broad Cloud
+permissions merely because the environment credential route is unconfigured.
+
+One HTTP POST, no redirect, no automatic retry. An OTLP 200 acknowledgement
+is ACCEPTED_NOT_VERIFIED, not proof of Tempo visibility; partial acceptance
+and ambiguous transport failures are distinct. Read back the exact original
+trace ID with the existing governed Grafana CLI (gcx traces get), verify
+identity and retained span inventory before claiming remote acceptance.
+Do not blindly resend an ambiguous attempt. Local state is unchanged.
+The offline tests use an isolated loopback receiver and synthetic credentials;
+they do not prove cloud ingest permissions.
