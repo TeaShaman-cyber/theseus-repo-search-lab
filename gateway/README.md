@@ -111,10 +111,40 @@ The explicitly selected `--send` mode is an operator-only one-shot upload
 to the existing Grafana Cloud HTTPS OTLP trace endpoint. It requires separately
 configured REPO_SEARCH_OTLP_ENDPOINT (full /otlp/v1/traces URL),
 REPO_SEARCH_OTLP_INSTANCE_ID and REPO_SEARCH_OTLP_TOKEN with traces:write
-scope. Never paste tokens into chat, Git, shell arguments or logs. Do not copy
-Session Search's credential. Provisioning and runtime injection are separate
-operational acceptance steps. No credentials have been provisioned and no
-remote exporter is enabled by this change.
+scope. Never paste tokens into chat, Git, shell arguments or logs. Do not duplicate
+Session Search's credential into files or another secret store. Provisioning and runtime injection are separate
+operational acceptance steps. No automatic remote exporter is enabled.
+
+### Existing governed exe.dev keyring route
+
+On the authorized Theseus workbench, the existing shared Grafana Cloud
+stack `tealaphid71` is already configured. Read the
+[cloud-shell provider documentation](https://github.com/TeaShaman-cyber/theseus-cloud-shell/blob/main/providers/exe-dev/README.md)
+and [Session Search #109](https://github.com/TeaShaman-cyber/theseus-session-search-lab/issues/109)
+before diagnosing authentication. The gcx stack OAuth and OTLP ingest
+credential are distinct; absent environment variables or failed Cloud
+platform API authentication do not prove an ingest key is missing.
+
+Verified 2026-12-02 after owner instruction to reuse the existing keyring:
+GNOME Secret Service entry label `Theseus-Session-Search-Grafana-OTLP`,
+selector `app=theseus, credential=session-search-grafana-otlp`. It stores
+the percent-encoded Authorization Basic header assignment, not a raw token.
+The explicit `--send --keyring` route reads that existing entry privately,
+validates unified OTLP instance 1891821, and sends only to the exact documented
+Grafana host `otlp-gateway-prod-eu-west-2.grafana.net`. It creates no key,
+does not alter the existing policy, and does not expose the secret to the
+MCP caller, command arguments, output, or files. The existing policy also
+has metrics:write; this utility uses only the trace endpoint.
+
+```sh
+.venv/bin/python -B otlp_export.py REQUEST_REF --send --keyring
+```
+
+The [live canary receipt #162](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/issues/162#issuecomment-7343828430)
+records a real HTTP 200 and independent gcx exact-trace readback using this
+credential and format. The operator-only route is not an MCP tool.
+Do not reset gcx OAuth, create duplicate credentials or request broad Cloud
+permissions merely because the environment credential route is unconfigured.
 
 One HTTP POST, no redirect, no automatic retry. An OTLP 200 acknowledgement
 is ACCEPTED_NOT_VERIFIED, not proof of Tempo visibility; partial acceptance

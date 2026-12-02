@@ -1,5 +1,8 @@
 """One-shot wire protocol tests against a loopback-only fake receiver."""
 import json
+import base64
+import subprocess
+from urllib.parse import quote
 import sqlite3
 import io
 from contextlib import redirect_stdout
@@ -16,7 +19,7 @@ from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
 )
 
 from compact_trace import build_request
-from otlp_export import deliver, endpoint_host, prepare, send_configured, main
+from otlp_export import deliver, endpoint_host, prepare, send_configured, main, send_keyring
 from adapter import Journal
 from test_compact_trace import REF, fixture
 
@@ -153,3 +156,35 @@ class WireTests(unittest.TestCase):
             path.chmod(0o600)
             payload, _ = prepare(state, REF)
             self.assertNotIn(b"PRIVATE", payload)
+
+    def test_existing_keyring_header_is_decoded_for_exact_stack(self):
+        token = "glc_synthetic+example/=="
+        auth = "Basic " + base64.b64encode(("1891821:"+token).encode()).decode()
+        secret = ("Authorization="+quote(auth,safe="")+"\n").encode()
+        with patch("otlp_export.subprocess.run", return_value=subprocess.CompletedProcess(
+                [],0,stdout=secret,stderr=b"")) as lookup, patch(
+                "otlp_export.http.client.HTTPSConnection") as conn, patch(
+                "otlp_export.deliver",return_value={"delivery":"ACCEPTED_NOT_VERIFIED"}) as send:
+            self.assertEqual(send_keyring(b"data")["delivery"],"ACCEPTED_NOT_VERIFIED")
+            self.assertEqual(lookup.call_args.args[0],["secret-tool","lookup","app","theseus",
+                             "credential","session-search-grafana-otlp"])
+            conn.assert_called_once_with("otlp-gateway-prod-eu-west-2.grafana.net",timeout=5)
+            self.assertEqual(send.call_args.args[2],auth)
+
+    def test_keyring_wrong_instance_or_invalid_header_cannot_send(self):
+        for raw in (b"PRIVATE", b"Authorization=Bearer%20PRIVATE",
+                    b"Authorization=Basic%20"+base64.b64encode(b"123:glc_synthetic_example"),
+                    b"Authorization=Basic%20PRIVATE"):
+            with patch("otlp_export.subprocess.run",return_value=subprocess.CompletedProcess(
+                    [],0,stdout=raw,stderr=b"")), patch(
+                    "otlp_export.http.client.HTTPSConnection") as conn:
+                with self.assertRaises(ValueError):
+                    send_keyring(b"data")
+                conn.assert_not_called()
+
+    def test_dry_run_never_loads_keyring(self):
+        with patch("sys.argv",["otlp_export.py",REF]), patch(
+                "otlp_export.prepare",return_value=(b"data",{"delivery":"NOT_REQUESTED"})), patch(
+                "otlp_export.subprocess.run") as lookup, redirect_stdout(io.StringIO()):
+            self.assertEqual(main(),0)
+            lookup.assert_not_called()

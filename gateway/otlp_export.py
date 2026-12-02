@@ -1,6 +1,6 @@
 """Explicit operator-only compact trace export. Default is dry run, no listener.
 
-No credential retrieval, no redirect, no retry, no automatic export. An
+Explicit keyring or environment credential route; no redirect, retry, or automatic export. An
 HTTP acknowledgement is not proof of visibility in Tempo.
 """
 import argparse
@@ -12,6 +12,8 @@ import os
 import re
 import stat
 import sqlite3
+import subprocess
+from urllib.parse import unquote
 from pathlib import Path
 
 from google.protobuf.message import DecodeError
@@ -23,6 +25,8 @@ from compact_trace import build_request, require, MAX_BYTES
 MAX_JOURNAL_BYTES = 64 * 1024 * 1024
 MAX_LINE = 8 * 1024 * 1024
 PATH = "/otlp/v1/traces"
+KEYRING_HOST = "otlp-gateway-prod-eu-west-2.grafana.net"
+KEYRING_INSTANCE = "1891821"
 
 
 def endpoint_host(endpoint):
@@ -101,13 +105,13 @@ def deliver(connection, payload, authorization):
     return {"delivery": outcome, "http_status": status}
 
 
-def send_configured(payload):
-    host = endpoint_host(os.environ.get("REPO_SEARCH_OTLP_ENDPOINT", ""))
-    instance = os.environ.get("REPO_SEARCH_OTLP_INSTANCE_ID", "")
-    token = os.environ.get("REPO_SEARCH_OTLP_TOKEN", "")
+def basic_auth(instance, token):
     if not re.fullmatch(r"[0-9]{1,20}", instance) or not re.fullmatch(r"[A-Za-z0-9_.+/=-]{16,4096}", token):
         raise ValueError("OTLP_INGEST_CREDENTIAL_REQUIRED")
-    auth = "Basic " + base64.b64encode((instance + ":" + token).encode()).decode("ascii")
+    return "Basic " + base64.b64encode((instance + ":" + token).encode()).decode("ascii")
+
+
+def send_https(host, payload, auth):
     connection = http.client.HTTPSConnection(host, timeout=5)
     try:
         return deliver(connection, payload, auth)
@@ -115,16 +119,51 @@ def send_configured(payload):
         connection.close()
 
 
+def send_configured(payload):
+    host = endpoint_host(os.environ.get("REPO_SEARCH_OTLP_ENDPOINT", ""))
+    auth = basic_auth(os.environ.get("REPO_SEARCH_OTLP_INSTANCE_ID", ""),
+                      os.environ.get("REPO_SEARCH_OTLP_TOKEN", ""))
+    return send_https(host, payload, auth)
+
+
+def keyring_auth():
+    # Existing governed Secret Service entry, not a new token or an OAuth reset.
+    # This route is bound to the exact documented shared stack and instance.
+    try:
+        result = subprocess.run(
+            ["secret-tool", "lookup", "app", "theseus", "credential",
+             "session-search-grafana-otlp"],
+            capture_output=True, check=True, timeout=10)
+        require(0 < len(result.stdout) <= 8192)
+        key, sep, value = result.stdout.decode().strip().partition("=")
+        require(key == "Authorization" and sep)
+        auth = unquote(value)
+        require(auth.startswith("Basic "))
+        instance, sep, token = base64.b64decode(auth[6:], validate=True).decode().partition(":")
+        require(instance == KEYRING_INSTANCE and sep)
+        return basic_auth(instance, token)
+    except (ValueError, UnicodeError, OSError, subprocess.SubprocessError):
+        # Never propagate a diagnostic containing secret material.
+        raise ValueError("KEYRING_OTLP_CREDENTIAL_UNAVAILABLE") from None
+
+
+def send_keyring(payload):
+    return send_https(KEYRING_HOST, payload, keyring_auth())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("request_ref")
     parser.add_argument("--send", action="store_true", help="explicit one-shot upload; never retry automatically")
+    parser.add_argument("--keyring", action="store_true", help="use existing Theseus shared-stack Secret Service entry")
     args = parser.parse_args()
+    if args.keyring and not args.send:
+        parser.error("--keyring requires --send")
     state = Path.home() / ".local/state/theseus-repo-search-mcp"
     try:
         payload, receipt = prepare(state, args.request_ref)
         if args.send:
-            receipt.update(send_configured(payload))
+            receipt.update(send_keyring(payload) if args.keyring else send_configured(payload))
     except (ValueError, KeyError, TypeError, OSError, sqlite3.Error):
         print(json.dumps({"delivery": "BLOCKED", "code": "INVALID_OR_UNAVAILABLE_EXPORT_INPUT"}))
         return 2
