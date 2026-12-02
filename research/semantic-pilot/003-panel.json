@@ -1,0 +1,35 @@
+{
+ "schema":"theseus.semantic-pilot.003",
+ "catalog":"fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349",
+ "scope":{
+  "fixing-the-fixpoint":["DBSP/Convergence/FPProp.lean","DBSP/Convergence/FPDetector.lean"],
+  "provenance-lean":["Provenance/Decorrelate.lean"],
+  "nikolaou-proof-space":["ProofDist/Primes.lean","ProofDist/Gauss.lean"],
+  "theseus-digamma":["TheseusDigamma/Remainder.lean"]
+ },
+ "expected_rows":399,
+ "tasks":[
+  ["later","en","a stream that is constant from a given time stays constant from any later time","fixing-the-fixpoint","lean:DBSP.Convergence.FPProp.FixAfter1_mono"],
+  ["pair","en","stabilization of a product stream is equivalent to stabilization of both components","fixing-the-fixpoint","lean:DBSP.Convergence.FPProp.FixAfter1_sprod"],
+  ["difference","en","subtract two streams which stop changing at different times using the later time","fixing-the-fixpoint","lean:DBSP.Convergence.FPProp.FixAfter1_sub"],
+  ["freeze","en","applying a stream freezing operator twice gives the same output","fixing-the-fixpoint","lean:DBSP.Convergence.FPDetector.let_fixed1_idem"],
+  ["causal","en","freezing the stream at an index cannot depend on future input","fixing-the-fixpoint","lean:DBSP.Convergence.FPDetector.let_fixed1_causal"],
+  ["state","en","internal circuit equilibrium is state equilibrium together with stable input","fixing-the-fixpoint","lean:DBSP.Convergence.FPDetector.IntFP1_StFP1"],
+  ["lift","en","evaluation of a general term is preserved when a context is prepended to the row","provenance-lean","lean:TermGIn.evalPlain_lift"],
+  ["slice","en","filtering parameter tagged rows recovers the original slice when parameter rows are distinct","provenance-lean","lean:Relation.filter_paramsOf_slices"],
+  ["selection","en","adding parameter columns to a selection does not alter which rows are kept","provenance-lean","lean:Selection.keeps_shift"],
+  ["apply","en","eliminate correlated apply from a closed query without changing its plain semantics","provenance-lean","lean:AggQueryIn.exists_applyFree_plainEquiv_sig"],
+  ["prime","en","there exists a prime outside any finite collection of prime numbers","nikolaou-proof-space","lean:PD.Primes.Aux.missingPrime"],
+  ["open","en","every inhabited open subset of integers in the arithmetic progression topology has infinitely many elements","nikolaou-proof-space","lean:PD.Primes.Furst.infinite_of_open"],
+  ["closed","en","integer multiples of a positive integer are closed in the arithmetic progression topology","nikolaou-proof-space","lean:PD.Primes.Furst.isClosed_multiples"],
+  ["gauss","structural","inductive proof of triangular numbers using a separate lemma for the successor step","nikolaou-proof-space","lean:PD.Gauss.I'"],
+  ["euclid","structural","proof of infinitude of primes using a separately named finite set missing prime lemma","nikolaou-proof-space","lean:PD.Primes.E'"],
+  ["kernel","en","the cell weight is nonnegative and at most one eighth on a unit interval","theseus-digamma","lean:H50Remainder.kernel_bounds"],
+  ["centered","en","subtract one sixteenth from the integration kernel to bound its absolute value by one sixteenth","theseus-digamma","lean:H50Remainder.centered_kernel_bound"],
+  ["trapezoid","en","trapezoidal quadrature error equals integral of a kernel times second derivative","theseus-digamma","lean:H50Remainder.trapezoid_cell_identity"],
+  ["square","en","express the cleared denominator gap of the curvature second derivative as a square","theseus-digamma","lean:H50Remainder.curvatureDD_square_identity"],
+  ["absent","absent","quantum chromodynamics baryon lattice gauge confinement","",null],
+  ["sentinel","absent","zxq_nonexistent_303_003_witness","",null]
+ ],
+ "protocol":"Freeze new authored tasks from source statements before any search ranks; disjoint modules from 001/002, not external blind labels. Compare same closed pool lexical OR, BGE prefix, USER2 prefix, each RRF. For graph use first five hybrid candidates as seeds, one-hop in-pool uniquely bound value or type dependencies, forward and reverse separately; rank neighbors by sum of reciprocal seed rank divided by in-pool degree, tie by row index. Fuse graph top20 with original hybrid top20 using same RRF k60. Empty graph leaves base unchanged. Keep final top10 and gold identity constant; no cross-artifact edges, no equivalence claim. Report added/lost hits, structural tasks separately, edge counts and absent noise. No tuning after outcomes."
+}
