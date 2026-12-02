@@ -452,6 +452,17 @@
       "split_projection_sha256": "3bb8897e1e515119752afecc218b7e8e989fdc8cc35c6c1901c00f3368827271"
     },
     {
+      "source_id": "theseus-digamma",
+      "release_tag": "accepted-artifact/theseus-digamma/c49fd3e387128935",
+      "package_asset": "theseus-digamma-accepted.tar.gz",
+      "receipt_asset": "theseus-digamma-release-receipt.json",
+      "source_descriptor": "producer/sources/theseus-digamma.json",
+      "runner_config": "producer/runners/leandepviz-exact-names.json",
+      "artifact_identity": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+      "fingerprint_sha256": "f5ee06a190f20a2bc06cce6734024b406543520a6aa7470f2a2d113675a7c917",
+      "split_projection_sha256": "9b838d6b66ba8e5a47ae07ef9b70a214caf94dad6c3798a0171f1f3803368595"
+    },
+    {
       "source_id": "zeta23",
       "release_tag": "accepted-artifact/zeta23/786b5ab339dd85b7",
       "package_asset": "zeta23-accepted.tar.gz",

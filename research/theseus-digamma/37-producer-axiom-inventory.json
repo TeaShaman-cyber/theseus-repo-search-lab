@@ -1,0 +1,1081 @@
+{
+  "boundary": "Observed build-log inventories, not a new scientific acceptance receipt.",
+  "declarations": {
+    "H50.curvature_cubic_majorant_summable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_cubic_partial_le_nine": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_cubic_shifted_partial_le_three": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_cubic_tail8_partial_le_three_over_49": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_full_q_split8": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_head8_gt_six_over_49": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_q_series_uniform_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_q_tail8_finite_lower": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_q_tail8_summable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_q_tail8_tsum_lower": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_q_two_tail8_lower": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_source_neg_r_hasDerivAt_q": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_source_neg_r_tsum_hasDerivAt_q": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_source_q_abs_le_majorant": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_source_q_abs_summable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_source_q_tail8_abs_majorant": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_source_r_abs_le_majorant": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.curvature_square_majorant_summable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_left_sign64_of_constants": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_left_sign64_of_gamma_only": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_left_sign64_unconditional": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_left_sign_of_finite_bounds": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_right_sign64_of_constants": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_right_sign64_of_gamma_only": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_right_sign64_unconditional": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_right_sign_of_finite_bounds": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_source_finite_tail_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_source_infinite_tail_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_source_prefix_tail_split": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_source_tail_summable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_source_term_hasDerivAt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_source_term_le_majorant": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_source_term_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_source_tsum_hasDerivAt_first": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_term_decompose": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_term_ge_telescoping_base": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_term_le_majorant": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_term_le_telescoping": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.digamma_term_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_eighth_eight_left": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_eighth_eight_right": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_fifth_eight_left": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_fifth_eight_right": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_fourth_eight_left": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_fourth_eight_right": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_prefix_eight_left": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_prefix_eight_right": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_prefix_sixteen_left": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_prefix_sixteen_right": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_prefix_sixtyfour_left": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_prefix_sixtyfour_right": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_prefix_thirtytwo_left": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_prefix_thirtytwo_right": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_second_eight_left": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_second_eight_right": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_seventh_eight_left": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_seventh_eight_right": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_sixth_eight_left": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_sixth_eight_right": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_third_eight_left": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.finite_source_third_eight_right": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.gamma_lower_from_h1024": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.gamma_original_interval": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.gamma_upper_from_h1024": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.harmonic1024_rational_interval": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.hasDerivAt_log_norm_complex_of_nonzero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.log1024_eq_ten_logtwo": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.log_pi_lower_short": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.log_pi_upper_short": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.lowerBound_upper_endpoint_gt_lipschitz_loss": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.lowerBound_upper_endpoint_pos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.middle_first_poly_neg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.mu_twice_ordinate_identity": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.nonnegative_mu_zero_in_corridor": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.nonnegative_mu_zero_in_corridor_of_digamma_signs": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.nonnegative_mu_zero_in_corridor_unconditional": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.q_bin_negative_lower": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.q_bin_positive_lower": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.q_small_lower_one_over_21": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.rational_f_hasDerivAt_r": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.rational_f_second_derivative_eq_neg_q": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.rational_q_abs_le_six_recip_cube": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.rational_r_abs_le_recip_sq": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.rational_r_hasDerivAt_neg_q": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.real_digamma_vertical_hasDerivAt_first": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.real_digamma_vertical_hasSecondDeriv": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.recip_cube_le_telescoping": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.recip_sq_le_telescoping": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.small_second_poly_pos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.sourceDigammaFirst_hasDerivAt_second": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.sourceDigammaFormula_eq_real_digamma": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.sourceDigammaFormula_hasDerivAt_first": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.sourceDigammaFormula_hasSecondDeriv": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.source_finite_block_split": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.source_prefix64_tail_split": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.source_prefix_split_eight_eight": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.source_prefix_split_sixteen_eight_eight": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.source_prefix_split_thirtytwo_four_eights": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.source_tail64_base_lower": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.source_tail64_finite_upper": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.source_tail64_first8_right": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.source_tail64_infinite_right_lower": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.source_tail64_infinite_upper": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.source_tail64_summable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.symmetric_digamma_H50_of_nonnegative_mu_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.symmetric_digamma_height_transfer_of_nonnegative_mu_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.symmetric_real_digamma_deriv_midpoint_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.symmetric_real_digamma_first_hasDerivAt_second": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.symmetric_real_digamma_hasDerivAt_first": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.symmetric_real_digamma_hasSecondDeriv": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.symmetric_real_digamma_midpoint_eq_two_log_pi": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.symmetric_real_digamma_midpoint_minimum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.symmetric_real_digamma_second_derivative_pos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.tail_first_poly_pos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.tiny_first_poly_pos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.wGammaFactor_gamma_regular": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.wGammaFactor_norm_eq": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50.w_horizontal_derivative_expression_nonpos_of_mu_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.axialSum_continuousOn": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.axialSum_strictMono": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.axial_half_pos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.axial_head4_lower": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.axial_large_pos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.axial_quarter_neg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.axial_root_exists": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.axial_tail4_lower": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.axial_term_strictMono": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.centered_cell_error_le": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.centered_cell_identity": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.centered_kernel_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.cos_pi_hasDerivAt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.cube_tail4_partial": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvatureDD_abs_le": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvatureDD_numerator_sq_le": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvatureDD_square_identity": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvatureD_abs_le": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvatureD_hasDerivAt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvatureD_numerator_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvatureD_tendsto_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvaturePrimitive_hasDerivAt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvaturePrimitive_tendsto_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvatureSum_at_root_pos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvatureSum_axis_lower": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvatureSum_axis_neg_below_root": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvatureSum_axis_strict": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvatureSum_duplication": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvatureSum_eq_digamma": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvatureSum_split3": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvature_double": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvature_finite_remainder": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvature_ge_neg_cube": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvature_hasDerivAt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvature_hasSum_real": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvature_head_lower": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvature_leading_lower": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvature_shift_coarse": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvature_shift_lower": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvature_summable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvature_tail_diff_lower": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvature_tail_diff_partial": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvature_tendsto_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvature_tsum_positive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvature_tsum_remainder": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.curvature_v_hasDerivAt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.digamma_analytic_offreal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.digamma_reflection_first": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.digamma_reflection_offreal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.digamma_reflection_second": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.digamma_second_re_pos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.digamma_sharp_threshold": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.finite_error_telescope": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.fourth_tail_partial": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.hasSum_digamma_second": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.horizontal_re_hasDerivAt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.integerComplement_of_offreal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.inv_square_summable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.kernel_bounds": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.majorantPrimitive_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.majorantPrimitive_hasDerivAt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.majorantPrimitive_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.nemes_margin": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.offreal_not_neg_nat": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.offreal_open": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.one_sub_complex_hasDerivAt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.primitive_polynomial_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.re_second_term": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.realDigammaLine_first": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.realDigammaLine_second": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.recip_four_le_telescoping": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.reflected_offreal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.reflectionCotD_hasDerivAt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.reflectionCot_hasDerivAt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.reflection_trig_nonpos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.reflection_trig_numerator": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.reflection_trig_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.sharpMargin_pos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.sharpPoly_certificate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.sharpPoly_pos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.sharp_threshold_exists": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.shifted_curvatureDD_abs_le": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.sin_pi_hasDerivAt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.sin_pi_ne_zero_offreal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.sinh_sq_ge_sq": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.symmetricDigamma_curvature_eq": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.symmetricDigamma_curvature_reduction": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.symmetricDigamma_first": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.symmetricDigamma_second": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.symmetric_curvature_symmetry": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.symmetric_curvature_zero_endpoint": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.symmetric_reflection_nonpos": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.symmetric_strictConvex_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.trapezoid_cell_identity": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.trigamma_term_hasDerivAt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "H50Remainder.unitRatio_hasDerivAt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "job": 143254056617,
+  "log_sha256": "5468d2817603ef3907539a5249bc97ac64a977da3bbf610a17077cc71726c632",
+  "producer_run": 46820880391,
+  "schema": "theseus.digamma-producer-axiom-inventory.v1",
+  "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+  "status": "OBSERVED_ALLOWED_AXIOM_INVENTORIES"
+}

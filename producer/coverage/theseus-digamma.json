@@ -1,0 +1,858 @@
+{
+  "artifact_identity": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+  "catalog_sha256": "fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349",
+  "fingerprint_sha256": "f5ee06a190f20a2bc06cce6734024b406543520a6aa7470f2a2d113675a7c917",
+  "plan": {
+    "excluded_raw_declarations": {},
+    "excluded_raw_modules": {},
+    "lexical_boundary": "Only the two original H50 Lean modules; licensed package subdirectory, not the math lab or imported Zeta23/Mathlib corpus.",
+    "producer_kind": "lean-dep-viz",
+    "purpose": "Retrieve original H50 conditional symmetric minimum and sharp individual/symmetric curvature thresholds with exact project-owned proof dependencies. No claim of scientific novelty, proof acceptance from retrieval, or RH.",
+    "required_modules": [
+      "TheseusDigamma.Curvature",
+      "TheseusDigamma.Remainder"
+    ],
+    "witnesses": [
+      {
+        "declaration": "H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+        "direction": "forward",
+        "neighbor": "H50.symmetric_real_digamma_midpoint_minimum",
+        "source_path": "TheseusDigamma/Curvature.lean"
+      },
+      {
+        "declaration": "H50Remainder.digamma_sharp_threshold",
+        "direction": "forward",
+        "neighbor": "H50Remainder.sharp_threshold_exists",
+        "source_path": "TheseusDigamma/Remainder.lean"
+      },
+      {
+        "declaration": "H50Remainder.symmetric_strictConvex_iff",
+        "direction": "forward",
+        "neighbor": "H50Remainder.sharp_threshold_exists",
+        "source_path": "TheseusDigamma/Remainder.lean"
+      }
+    ]
+  },
+  "plan_sha256": "ed7cc6db80c6850a66787252d218d06b2e56f19060b890a2df37b2d7be44e21a",
+  "schema": "theseus.corpus-selection-coverage.v1",
+  "source_id": "theseus-digamma",
+  "split_evidence": {
+    "graph": {
+      "edges": 520,
+      "nodes": 234,
+      "status": "CREATED",
+      "tables": [
+        "my_db.main.rs_split_2e6f50fa47df74524749cc4b18c15ab0_nodes",
+        "my_db.main.rs_split_2e6f50fa47df74524749cc4b18c15ab0_edges",
+        "my_db.main.rs_split_2e6f50fa47df74524749cc4b18c15ab0_meta"
+      ]
+    },
+    "search": {
+      "artifact_identity": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+      "database": "repo-search-s-theseus-digamma-2e6f50fa47df7452",
+      "database_id": "01a2355c-4801-7f48-8ec4-e40dc77c29eb",
+      "split_projection_sha256": "9b838d6b66ba8e5a47ae07ef9b70a214caf94dad6c3798a0171f1f3803368595",
+      "sqlite_bytes": 516096,
+      "status": "CREATED"
+    },
+    "split": {
+      "artifact_identity": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+      "edges": 520,
+      "files": {
+        "edges.csv": {
+          "bytes": 69226,
+          "sha256": "b805bd465beb0fcd211bdfcc90a1b0a11f986f1ae8e974ae2b9c303ebef455ad"
+        },
+        "nodes.csv": {
+          "bytes": 10321,
+          "sha256": "8de23359e709b9d6812aacdf5790b0b81ddc4986fcea86ffbf666639f90ec0ec"
+        },
+        "search.sqlite": {
+          "bytes": 516096,
+          "sha256": "50514912664dfbc69f5f7ea33de5d7c02a42e706e3320d40f6e104cc53a3ae2e"
+        }
+      },
+      "full_projection_fingerprint": "07323a0a27e104e20b41f7d046bf1bd0206a5b1f1f6142834c539cda29f7639d",
+      "nodes": 234,
+      "profile": "repo-search-split-v1",
+      "search_projection_fingerprint": "423dffba948cb06ea7a4566269e74ad267dbbbdeda12c22c74934333c8d389ed",
+      "sources": 260
+    }
+  },
+  "witnesses": [
+    {
+      "context": {
+        "artifact_identity": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+        "catalog_sha256": "fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349",
+        "chunks": [
+          {
+            "declaration_hint": "symmetric_digamma_H50_of_nonnegative_mu_zero",
+            "declaration_id": "lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 2241,
+            "source_path": "TheseusDigamma/Curvature.lean",
+            "source_start_line": 2211
+          },
+          {
+            "declaration_hint": "nonnegative_mu_zero_in_corridor_unconditional",
+            "declaration_id": "lean:H50.nonnegative_mu_zero_in_corridor_unconditional",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1249,
+            "source_path": "TheseusDigamma/Curvature.lean",
+            "source_start_line": 1237
+          },
+          {
+            "declaration_hint": "sourceRealDigammaVertical",
+            "declaration_id": "lean:H50.sourceRealDigammaVertical",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1692,
+            "source_path": "TheseusDigamma/Curvature.lean",
+            "source_start_line": 1684
+          },
+          {
+            "declaration_hint": "sourceSymmetricRealDigamma",
+            "declaration_id": "lean:H50.sourceSymmetricRealDigamma",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1723,
+            "source_path": "TheseusDigamma/Curvature.lean",
+            "source_start_line": 1714
+          },
+          {
+            "declaration_hint": "symmetric_real_digamma_midpoint_minimum",
+            "declaration_id": "lean:H50.symmetric_real_digamma_midpoint_minimum",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 2189,
+            "source_path": "TheseusDigamma/Curvature.lean",
+            "source_start_line": 2145
+          },
+          {
+            "declaration_hint": "symmetric_real_digamma_midpoint_eq_two_log_pi",
+            "declaration_id": "lean:H50.symmetric_real_digamma_midpoint_eq_two_log_pi",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 2210,
+            "source_path": "TheseusDigamma/Curvature.lean",
+            "source_start_line": 2190
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 1542,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+            "target_id": "lean:H50.nonnegative_mu_zero_in_corridor_unconditional"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+            "target_id": "lean:H50.sourceRealDigammaVertical"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+            "target_id": "lean:H50.sourceSymmetricRealDigamma"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+            "target_id": "lean:H50.symmetric_real_digamma_midpoint_eq_two_log_pi"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+            "target_id": "lean:H50.symmetric_real_digamma_midpoint_minimum"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+        "scope_root_modules": [
+          "TheseusDigamma.Curvature",
+          "TheseusDigamma.Remainder"
+        ],
+        "source_id": "theseus-digamma",
+        "source_kind": "git",
+        "source_revision": "038d0d12d969a41991262ecdb1bf65972884494c",
+        "split_projection_sha256": "9b838d6b66ba8e5a47ae07ef9b70a214caf94dad6c3798a0171f1f3803368595",
+        "status": "FOUND",
+        "target_id": "lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+            "backend": "kusto",
+            "candidate_id": "theseus-digamma::lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:H50.nonnegative_mu_zero_in_corridor_unconditional"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50.sourceRealDigammaVertical"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50.sourceSymmetricRealDigamma"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50.symmetric_real_digamma_midpoint_eq_two_log_pi"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50.symmetric_real_digamma_midpoint_minimum"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 520,
+            "projection_nodes": 234,
+            "root": "lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+            "scope_root_modules": [
+              "TheseusDigamma.Curvature",
+              "TheseusDigamma.Remainder"
+            ],
+            "source_authority": null,
+            "source_id": "theseus-digamma",
+            "source_kind": "git",
+            "source_revision": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+            "candidate_id": "theseus-digamma::lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "symmetric_digamma_H50_of_nonnegative_mu_zero",
+            "declaration_id": "lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 2241,
+            "source_id": "theseus-digamma",
+            "source_path": "TheseusDigamma/Curvature.lean",
+            "source_row_id": "src:TheseusDigamma/Curvature.lean:2211:2241",
+            "source_start_line": 2211
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "theseus-digamma",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+        "catalog_sha256": "fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349",
+        "chunks": [
+          {
+            "declaration_hint": "digamma_sharp_threshold",
+            "declaration_id": "lean:H50Remainder.digamma_sharp_threshold",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1282,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 1254
+          },
+          {
+            "declaration_hint": "curvatureSum",
+            "declaration_id": "lean:H50Remainder.curvatureSum",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 906,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 901
+          },
+          {
+            "declaration_hint": "curvatureSum_eq_digamma",
+            "declaration_id": "lean:H50Remainder.curvatureSum_eq_digamma",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 928,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 924
+          },
+          {
+            "declaration_hint": "sharp_threshold_exists",
+            "declaration_id": "lean:H50Remainder.sharp_threshold_exists",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1253,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 1201
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 859,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50Remainder.digamma_sharp_threshold",
+            "target_id": "lean:H50Remainder.curvatureSum"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50Remainder.digamma_sharp_threshold",
+            "target_id": "lean:H50Remainder.curvatureSum_eq_digamma"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50Remainder.digamma_sharp_threshold",
+            "target_id": "lean:H50Remainder.sharp_threshold_exists"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:H50Remainder.digamma_sharp_threshold",
+        "scope_root_modules": [
+          "TheseusDigamma.Curvature",
+          "TheseusDigamma.Remainder"
+        ],
+        "source_id": "theseus-digamma",
+        "source_kind": "git",
+        "source_revision": "038d0d12d969a41991262ecdb1bf65972884494c",
+        "split_projection_sha256": "9b838d6b66ba8e5a47ae07ef9b70a214caf94dad6c3798a0171f1f3803368595",
+        "status": "FOUND",
+        "target_id": "lean:H50Remainder.digamma_sharp_threshold",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+            "backend": "kusto",
+            "candidate_id": "theseus-digamma::lean:H50Remainder.digamma_sharp_threshold",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:H50Remainder.curvatureSum"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50Remainder.curvatureSum_eq_digamma"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50Remainder.sharp_threshold_exists"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 520,
+            "projection_nodes": 234,
+            "root": "lean:H50Remainder.digamma_sharp_threshold",
+            "scope_root_modules": [
+              "TheseusDigamma.Curvature",
+              "TheseusDigamma.Remainder"
+            ],
+            "source_authority": null,
+            "source_id": "theseus-digamma",
+            "source_kind": "git",
+            "source_revision": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+            "candidate_id": "theseus-digamma::lean:H50Remainder.digamma_sharp_threshold",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "digamma_sharp_threshold",
+            "declaration_id": "lean:H50Remainder.digamma_sharp_threshold",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1282,
+            "source_id": "theseus-digamma",
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_row_id": "src:TheseusDigamma/Remainder.lean:1254:1282",
+            "source_start_line": 1254
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:H50Remainder.digamma_sharp_threshold",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "theseus-digamma",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+        "catalog_sha256": "fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349",
+        "chunks": [
+          {
+            "declaration_hint": "symmetric_strictConvex_iff",
+            "declaration_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1871,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 1713
+          },
+          {
+            "declaration_hint": "curvatureSum",
+            "declaration_id": "lean:H50Remainder.curvatureSum",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 906,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 901
+          },
+          {
+            "declaration_hint": "sharp_threshold_exists",
+            "declaration_id": "lean:H50Remainder.sharp_threshold_exists",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1253,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 1201
+          },
+          {
+            "declaration_hint": "curvatureSum_at_root_pos",
+            "declaration_id": "lean:H50Remainder.curvatureSum_at_root_pos",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1324,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 1319
+          },
+          {
+            "declaration_hint": "curvatureSum_axis_neg_below_root",
+            "declaration_id": "lean:H50Remainder.curvatureSum_axis_neg_below_root",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1332,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 1325
+          },
+          {
+            "declaration_hint": "realDigammaLine",
+            "declaration_id": "lean:H50Remainder.realDigammaLine",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1354,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 1352
+          },
+          {
+            "declaration_hint": "symmetricDigamma",
+            "declaration_id": "lean:H50Remainder.symmetricDigamma",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1357,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 1355
+          },
+          {
+            "declaration_hint": "symmetricDigamma_first",
+            "declaration_id": "lean:H50Remainder.symmetricDigamma_first",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1394,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 1381
+          },
+          {
+            "declaration_hint": "symmetricDigamma_second",
+            "declaration_id": "lean:H50Remainder.symmetricDigamma_second",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1409,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 1395
+          },
+          {
+            "declaration_hint": "symmetricDigamma_curvature_reduction",
+            "declaration_id": "lean:H50Remainder.symmetricDigamma_curvature_reduction",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1607,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 1569
+          },
+          {
+            "declaration_hint": "symmetric_reflection_nonpos",
+            "declaration_id": "lean:H50Remainder.symmetric_reflection_nonpos",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1695,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 1671
+          },
+          {
+            "declaration_hint": "symmetric_curvature_zero_endpoint",
+            "declaration_id": "lean:H50Remainder.symmetric_curvature_zero_endpoint",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1703,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 1696
+          },
+          {
+            "declaration_hint": "symmetric_curvature_symmetry",
+            "declaration_id": "lean:H50Remainder.symmetric_curvature_symmetry",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1712,
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_start_line": 1704
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 3873,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "target_id": "lean:H50Remainder.curvatureSum"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "target_id": "lean:H50Remainder.symmetricDigamma"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "target_id": "lean:H50Remainder.curvatureSum"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "target_id": "lean:H50Remainder.curvatureSum_at_root_pos"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "target_id": "lean:H50Remainder.curvatureSum_axis_neg_below_root"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "target_id": "lean:H50Remainder.realDigammaLine"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "target_id": "lean:H50Remainder.sharp_threshold_exists"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "target_id": "lean:H50Remainder.symmetricDigamma"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "target_id": "lean:H50Remainder.symmetricDigamma_curvature_reduction"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "target_id": "lean:H50Remainder.symmetricDigamma_first"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "target_id": "lean:H50Remainder.symmetricDigamma_second"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "target_id": "lean:H50Remainder.symmetric_curvature_symmetry"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "target_id": "lean:H50Remainder.symmetric_curvature_zero_endpoint"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "target_id": "lean:H50Remainder.symmetric_reflection_nonpos"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:H50Remainder.symmetric_strictConvex_iff",
+        "scope_root_modules": [
+          "TheseusDigamma.Curvature",
+          "TheseusDigamma.Remainder"
+        ],
+        "source_id": "theseus-digamma",
+        "source_kind": "git",
+        "source_revision": "038d0d12d969a41991262ecdb1bf65972884494c",
+        "split_projection_sha256": "9b838d6b66ba8e5a47ae07ef9b70a214caf94dad6c3798a0171f1f3803368595",
+        "status": "FOUND",
+        "target_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+            "backend": "kusto",
+            "candidate_id": "theseus-digamma::lean:H50Remainder.symmetric_strictConvex_iff",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:H50Remainder.curvatureSum"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50Remainder.curvatureSum_at_root_pos"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50Remainder.curvatureSum_axis_neg_below_root"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50Remainder.realDigammaLine"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50Remainder.sharp_threshold_exists"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50Remainder.symmetricDigamma"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50Remainder.symmetricDigamma_curvature_reduction"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50Remainder.symmetricDigamma_first"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50Remainder.symmetricDigamma_second"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50Remainder.symmetric_curvature_symmetry"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50Remainder.symmetric_curvature_zero_endpoint"
+              },
+              {
+                "depth": 1,
+                "id": "lean:H50Remainder.symmetric_reflection_nonpos"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 520,
+            "projection_nodes": 234,
+            "root": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "scope_root_modules": [
+              "TheseusDigamma.Curvature",
+              "TheseusDigamma.Remainder"
+            ],
+            "source_authority": null,
+            "source_id": "theseus-digamma",
+            "source_kind": "git",
+            "source_revision": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+            "candidate_id": "theseus-digamma::lean:H50Remainder.symmetric_strictConvex_iff",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "symmetric_strictConvex_iff",
+            "declaration_id": "lean:H50Remainder.symmetric_strictConvex_iff",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+            "source_end_line": 1871,
+            "source_id": "theseus-digamma",
+            "source_path": "TheseusDigamma/Remainder.lean",
+            "source_row_id": "src:TheseusDigamma/Remainder.lean:1713:1871",
+            "source_start_line": 1713
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:H50Remainder.symmetric_strictConvex_iff",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "theseus-digamma",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    }
+  ]
+}
