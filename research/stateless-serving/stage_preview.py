@@ -14,6 +14,7 @@ def main():
     parser.add_argument("--prepared", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--journal", action="store_true")
+    parser.add_argument("--graphs-cache", type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     prepared = args.prepared.resolve()
@@ -52,10 +53,17 @@ def main():
             for chunk in chunks:
                 if chunk.startswith(("psycopg==","psycopg[binary]==","psycopg-binary==","certifi==")):
                     stream.write(chunk)
+    if args.graphs_cache is not None:
+        from graph_bundle import pack_graphs
+        from theseus_repo_search.accepted_catalog import load_accepted_catalog
+        catalog_path = root / "producer/accepted-corpora.json"
+        catalog = load_accepted_catalog(catalog_path)
+        pack_graphs(catalog,args.graphs_cache.resolve(),out/"graphs")
+        shutil.copyfile(catalog_path,out/"graphs/accepted-corpora.json")
     (out / ".python-version").write_text("3.12\n")
     (out / "vercel.json").write_text(json.dumps({
         "framework": "python",
-        "functions": {"app.py": {"maxDuration": 30, "includeFiles": "{bundle,bin,src,scripts,canary,journal}/**"}},
+        "functions": {"app.py": {"maxDuration": 30, "includeFiles": "{bundle,bin,src,scripts,canary,journal,graphs}/**"}},
         "regions": ["fra1"],
     }, separators=(",", ":")) + "\n")
     print(json.dumps({"status": "STAGED_NOT_DEPLOYED", "files": sum(f.is_file() for f in out.rglob("*")),

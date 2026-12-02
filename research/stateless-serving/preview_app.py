@@ -12,6 +12,8 @@ sys.path.insert(0, str(ROOT / "canary"))
 from canary import Bundle, create_app, preview_security
 
 bundle = Bundle(ROOT / "bundle", ROOT / "bin/duckdb")
+from runtime_federation import configured_federation
+federation = configured_federation(ROOT, os.environ)
 security = preview_security(os.environ.get("VERCEL_URL", ""))
 journal = None
 revision = None
@@ -36,6 +38,6 @@ async def app(scope, receive, send):
                     await send({"type": "lifespan.shutdown.complete"})
                     return
         return
-    server = create_app(bundle, transport_security=security, journal=journal, revision=revision, sender=sender)
+    server = create_app(bundle, transport_security=security, journal=journal, revision=revision, sender=sender, federation=federation)
     async with server.router.lifespan_context(server):
         await server(scope, receive, send)
