@@ -36,6 +36,14 @@ REQUIRED = (
 
 
 class WorkflowStructureTests(unittest.TestCase):
+    def test_native_worker_fetches_missing_pinned_adapter(self):
+        text = (ROOT / ".github/workflows/lean-native-shard-worker.yml").read_text()
+        branch = text.split("TeaShaman-cyber/theseus-repo-search-lab)", 1)[1]
+        fetch = 'git fetch --no-tags origin "$EXTRACTOR_COMMIT"'
+        read = 'git show "$EXTRACTOR_COMMIT:$adapter"'
+        self.assertIn(fetch, branch)
+        self.assertLess(branch.index(fetch), branch.index(read))
+
     def test_native_single_shard_download_keeps_checkpoint_directory(self):
         text = (ROOT / ".github/workflows/lean-native-shard-producer.yml").read_text()
         merge = text.split("  merge:\n", 1)[1]

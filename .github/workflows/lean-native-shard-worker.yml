@@ -62,6 +62,11 @@ jobs:
               if [ "$(cat _out/runner.txt)" = producer/runners/leandepviz-exact-names.json ]; then
                 adapter=scripts/adapt_leandepviz_exact_names.py
               fi
+              # A checkout of the current branch need not contain historical
+              # producer commits, especially after squash or branch retirement.
+              if ! git cat-file -e "$EXTRACTOR_COMMIT^{commit}" 2>/dev/null; then
+                git fetch --no-tags origin "$EXTRACTOR_COMMIT"
+              fi
               git show "$EXTRACTOR_COMMIT:$adapter" > "$RUNNER_TEMP/adapt-extractor.py"
               if [ "$adapter" = scripts/adapt_leandepviz_lean436.py ]; then
                 cmp "$RUNNER_TEMP/adapt-extractor.py" "$adapter"
