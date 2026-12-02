@@ -205,6 +205,12 @@ printf '%s\n' '== python syntax =='
 python3 -m compileall -q src scripts tests
 
 printf '%s\n' '== JSON lint =='
+biome_cache=${XDG_CACHE_HOME:-$HOME/.cache}/biome/2.6.6
+if [ -f biome.json ] && { [ -e "$biome_cache/biome" ] || [ -L "$biome_cache/biome" ]; }; then
+    ./tools/dev/install-biome --verify
+    PATH="$biome_cache:$PATH"
+    export PATH
+fi
 if [ -f biome.json ] && command -v biome >/dev/null 2>&1; then
     tools/ci/json-lint
 else
