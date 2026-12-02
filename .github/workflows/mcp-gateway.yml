@@ -26,5 +26,5 @@ jobs:
         run: |
           set -euo pipefail
           uv export --locked --format requirements-txt --no-dev --no-emit-project --no-header | cmp - requirements.lock
-          uv sync --locked --python 3.12
+          uv sync --locked --no-build --python 3.12
           .venv/bin/python -B -m unittest discover -s . -p 'test_*.py' -v

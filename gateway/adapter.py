@@ -130,11 +130,14 @@ class Journal:
 
     def __init__(self, path):
         self.path = Path(path)
+        require(self.path.is_absolute() and self.path.name == "events.sqlite",
+                "FIXED_ABSOLUTE_JOURNAL_FILENAME_REQUIRED")
         root = self.path.parent
+        require(root.resolve() == root, "CANONICAL_JOURNAL_DIRECTORY_REQUIRED")
         require(root.is_dir() and not root.is_symlink() and root.stat().st_uid == os.getuid()
                 and stat.S_IMODE(root.stat().st_mode) & 0o077 == 0, "PRIVATE_JOURNAL_DIRECTORY_REQUIRED")
         if not self.path.exists():
-            fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
             os.close(fd)
         require(not self.path.is_symlink() and self.path.is_file()
                 and self.path.stat().st_uid == os.getuid()

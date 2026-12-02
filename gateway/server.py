@@ -3,6 +3,8 @@ import argparse
 import re
 import os
 import sqlite3
+import stat
+import subprocess
 from pathlib import Path
 from typing import Any, Literal
 from pydantic import StrictInt
@@ -120,30 +122,38 @@ def create_server(gateway):
     return mcp
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cli", type=Path, required=True)
-    parser.add_argument("--journal", type=Path, required=True)
-    parser.add_argument("--revision", required=True)
-    args = parser.parse_args()
-    if not args.cli.is_absolute() or not re.fullmatch(r"[0-9a-f]{40}", args.revision):
-        parser.error("absolute trusted CLI path and exact source revision required")
-    journal = Journal(args.journal)
+def serve(cli: Path, journal_path: Path, revision: str):
+    """Trusted local Python entry point, also used by disposable test harnesses."""
+    if not cli.is_absolute() or not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("absolute trusted CLI path and exact source revision required")
+    journal = Journal(journal_path)
     # Local private trace sink, same owner directory as journal. No HTTP or remote export.
-    span_file = args.journal.parent / "spans.jsonl"
-    fd = os.open(span_file, os.O_APPEND | os.O_CREAT | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+    span_file = journal.path.parent / "spans.jsonl"
+    fd = os.open(span_file, os.O_APPEND | os.O_CREAT | os.O_WRONLY | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
     with os.fdopen(fd, "a", encoding="utf-8") as stream:
         info = os.fstat(stream.fileno())
-        if info.st_uid != os.getuid() or info.st_mode & 0o077:
-            parser.error("private trace file required")
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+            raise ValueError("private regular trace file required")
         provider = TracerProvider(resource=Resource.create({"service.name": "theseus-repo-search-mcp-local"}))
         provider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter(
             out=stream, formatter=lambda span: span.to_json(indent=None) + "\n")))
         try:
-            create_server(Gateway(journal, args.cli, args.revision,
+            create_server(Gateway(journal, cli, revision,
                                   provider.get_tracer("theseus.repo-search.gateway"))).run(transport="stdio")
         finally:
             provider.shutdown()
+
+
+def main():
+    # The MCP host cannot supply arbitrary paths or launcher arguments.
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    home = Path.home()
+    state = home / ".local/state/theseus-repo-search-mcp"
+    state.mkdir(mode=0o700, parents=True, exist_ok=True)
+    revision = subprocess.check_output(
+        ["git", "-C", str(home / "work/repo-search-cli"), "rev-parse", "HEAD"],
+        text=True, timeout=10).strip()
+    serve(home / ".local/bin/repo-search", state / "events.sqlite", revision)
 
 
 if __name__ == "__main__":

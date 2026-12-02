@@ -144,6 +144,20 @@ class GatewayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.journal.review(101)
 
+    def test_journal_requires_canonical_fixed_filename_in_private_directory(self):
+        for path in (self.root / "other.sqlite", Path("events.sqlite"),
+                     self.root / ".." / self.root.name / "events.sqlite"):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                Journal(path)
+        public = self.root / "public"
+        public.mkdir(mode=0o755)
+        with self.assertRaises(ValueError):
+            Journal(public / "events.sqlite")
+        alias = self.root / "alias"
+        alias.symlink_to(self.root, target_is_directory=True)
+        with self.assertRaises(ValueError):
+            Journal(alias / "events.sqlite")
+
 
 if __name__ == "__main__":
     unittest.main()

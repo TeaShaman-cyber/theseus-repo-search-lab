@@ -47,7 +47,7 @@ profile (do not copy credentials into config):
 
 ```sh
 cd gateway
-uv sync --locked --python 3.12
+uv sync --locked --no-build --python 3.12
 .venv/bin/python -B -m unittest discover -s . -p 'test_*.py'
 .venv/bin/python -B live_smoke.py --cli "$HOME/.local/bin/repo-search" --revision "$(git -C "$HOME/work/repo-search-cli" rev-parse HEAD)"
 ```
@@ -59,11 +59,14 @@ is a sanitized canary summary, not a live journal or reusable request ref.
 The deterministic transport test also covers legacy/auto negotiation, restart,
 invalid input, feedback replay, and local span correlation.
 
-For a separate **local** client test, the trusted operator creates a private
-directory (mode 0700) outside Git, selects the existing governed CLI and its
-observed revision, and configures the MCP stdio launch command
-`gateway/.venv/bin/python gateway/server.py --cli ABSOLUTE_CLI --journal PRIVATE_DIRECTORY/events.sqlite --revision EXACT_SHA`.
-No server is installed or running persistently by this change.
+For a **local** client the governed workbench launch is
+`gateway/.venv/bin/python gateway/server.py` with no path or command
+arguments. It uses the installed CLI and observes the current installed
+checkout revision at startup. The fixed owner-only state directory is
+~/.local/state/theseus-repo-search-mcp (events.sqlite, spans.jsonl).
+The trusted Python test entry point uses isolated disposable directories;
+it is not exposed as an MCP operation. No server is installed or running
+persistently by this change.
 
 ## Next acceptance boundary
 

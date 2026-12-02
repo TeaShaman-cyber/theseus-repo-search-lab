@@ -22,8 +22,10 @@ async def run(cli, revision):
         journal = Path(tmp) / "events.sqlite"
         server = StdioServerParameters(
             command=sys.executable,
-            args=[str(Path(__file__).with_name("server.py").resolve()),
-                  "--cli", str(cli), "--journal", str(journal), "--revision", revision],
+            args=["-c", "from server import serve; from pathlib import Path; import sys; "
+                  "serve(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])",
+                  str(cli), str(journal), revision],
+            cwd=str(Path(__file__).resolve().parent),
         )
         async with Client(server, read_timeout_seconds=150, mode="legacy") as client:
             tools = await client.list_tools()

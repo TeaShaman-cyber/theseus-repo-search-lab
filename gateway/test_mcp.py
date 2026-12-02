@@ -22,9 +22,10 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             cli.chmod(0o700)
             server = StdioServerParameters(
                 command=sys.executable,
-                args=[str(Path(__file__).with_name("server.py").resolve()),
-                      "--cli", str(cli), "--journal", str(root / "events.sqlite"),
-                      "--revision", "a" * 40])
+                args=["-c", "from server import serve; from pathlib import Path; import sys; "
+                      "serve(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])",
+                      str(cli), str(root / "events.sqlite"), "a" * 40],
+                cwd=str(Path(__file__).resolve().parent))
             async with Client(server, mode="legacy") as client:
                 tools = {t.name for t in (await client.list_tools()).tools}
                 self.assertEqual(len(tools), 9)
