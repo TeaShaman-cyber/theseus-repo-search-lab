@@ -264,3 +264,53 @@ Preview remains at its last verified two-corpus Tempo deployment.
 Need deployment-time full graph package and provider-scoped Turso/Kusto
 runtime authorization (no administrative workbench identity transfer),
 then private ChatGPT/Hermes round trip. No new cloud resources or grants.
+
+## Full catalog protected Preview acceptance (2026-12-02)
+
+Stage with the existing replay plus stage_preview.py --journal
+--graphs-cache pointing to the verified graph-serving cache. All 46
+archives and the exact accepted catalog are included. Source 71935ecca23183d8cf6ffd3a58bd2cd0df1272ce,
+172 files / 72,498,927 bytes in Vercel dry upload; actual Preview
+dpl_5iMYZv5JwT1FWwfGBmPgwGper8TL READY. No platform credentials,
+private source journal, production target or bypass. Existing Neon and
+Tempo settings unchanged. Newly issued group repo-search read-only token
+with 2h expiry enrolled using normal Vercel CLI Secret / Preview only.
+No token output, persistent management key or indefinite group token.
+Group tokens cannot be revoked individually; do not invalidate the
+group. This is a bounded acceptance credential, not permanent enrollment.
+
+Six authenticated MCP HTTP200 calls: full lexical search 46/46, zero
+unavailable, exact Digamma witness found, HTTP5793ms; non-canary Marton
+context FOUND with two chunks, HTTP1589ms. Kusto unconfigured explicitly
+DEGRADED / lexical FOUND / graph UNAVAILABLE, HTTP378ms.
+Independent Neon readback verified all three request refs and source;
+Tempo readback verified search and context trace IDs
+777c25011a4e4aba8fff85a27cc1b381 and f53a4b985aa54f028447bbd8eb609dfc.
+Full lexical request d83fad4061eb442aaca02b934589e91c, measured query
+3445303513ns, root 5011761717ns, journal 1565899079ns.
+Third trace 0ede2c8d4c2b4641bb6d5f9f43073372 was absent from Tempo:
+compact trace operation allowlist lacked graph-search. RED regression
+then GREEN; no transport or credential change.
+
+Fixed source ba9339a968eaaa2397ee87b4faa44be567870710; 24 Preview and
+39 gateway tests PASS, independent CI46929597868 all three jobs SUCCESS.
+172 files / 72,499,900 bytes, Preview dpl_ASZzbfck9cfiCY4VBT1ehoEekJ1q
+READY. Four HTTP200 calls, graph-search DEGRADED and lexical FOUND,
+journal RECORDED, telemetry acknowledged. Independent Tempo readback
+d6aa20069cf94d73badba0d49c41e29b all three spans; independent Neon
+record b23d1988a98f42dea61eddd301a80539 exact revision, same trace.
+Historical verifiers verify_full_preview.py and verify_graph_trace_preview.py
+are synthetic write-bearing procedures, not recurring health probes.
+The full lexical and non-canary context witnesses were on the preceding
+source; the sole fix changes the trace allowlist, not retrieval.
+
+Azure Entra app list through governed az-owner returned insufficient
+privileges. Subscription identity list empty; existing resource groups
+belong to Session Search. Vercel Team OIDC enabled. A dedicated
+Azure federated workload identity with database Viewer only remains
+a candidate; no directory permission escalation or identity creation.
+Current disposition HOSTED_FULL_LEXICAL_AND_CONTEXT_VERIFIED with
+bounded reader expiry, KUSTO_RUNTIME_NOT_CONFIGURED. ChatGPT/Hermes
+private OAuth round trip and durable Turso credential lifecycle remain
+open. No claim of full hosted structural federation. All records from
+these tests are synthetic acceptance evidence, not genuine feedback.
