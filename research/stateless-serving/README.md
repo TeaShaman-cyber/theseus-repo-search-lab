@@ -401,3 +401,18 @@ deployment latency and token isolation. Existing ADX query client still
 uses its workbench timeout; hosted latency budget is not yet qualified.
 Synthetic tests verify configuration and request isolation, not cloud
 identity or provider header behavior. Current Preview unchanged.
+
+### Dedicated Preview reader role readback
+
+The owner created the database Viewer assignment through the official Kusto
+query interface. The governed workbench independently verified the assigned
+role using the read-only, repository-native witness:
+
+`PYTHONPATH=src:. python3 -B research/stateless-serving/verify_kusto_viewer.py`
+
+Observed result: VERIFIED; exactly Database repository_search Viewer in the
+database principal inventory for the managed identity. Five synthetic tests
+cover positive, absent, excess-role, FQN and malformed-inventory cases.
+No role mutation is performed by this witness. The earlier ChatGPT tool
+rejection did not establish its cause; using a versioned witness avoids
+repeated ad-hoc scripts. Hosted identity exchange remains unverified.
