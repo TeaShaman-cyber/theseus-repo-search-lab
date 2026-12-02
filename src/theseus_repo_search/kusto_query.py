@@ -12,9 +12,11 @@ from .accepted_catalog import AcceptedCatalog, AcceptedCorpus, accepted_catalog_
 from .errors import RepoSearchError
 from .http_json import request_json
 from .multicorpus import MultiCorpusHit, ordered_fanout
+from .query_stage_events import measured
 
 
 class KustoClient:
+    @measured("kusto.connect")
     def __init__(self, cluster: str, database: str, *, az: str = "/home/exedev/.local/bin/az-owner"):
         if not re.fullmatch(r"https://[a-z0-9-]+\.[a-z0-9-]+\.kusto\.windows\.net", cluster):
             raise RepoSearchError("BLOCKED_QUERY_PROFILE", "invalid ADX cluster URL")
@@ -30,6 +32,7 @@ class KustoClient:
         except (OSError, subprocess.SubprocessError) as exc:
             raise RepoSearchError("UNAVAILABLE_KUSTO_AUTH", "governed ADX token acquisition failed") from exc
 
+    @measured("kusto.query")
     def query(self, kql: str) -> list[list[object]]:
         req = urllib.request.Request(
             self.cluster + "/v2/rest/query",

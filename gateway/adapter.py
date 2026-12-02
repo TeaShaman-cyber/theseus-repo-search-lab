@@ -19,6 +19,8 @@ from contextlib import closing, nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 
+from stage_bridge import collect_events, stage_summary
+
 OPERATIONS = ("startup", "corpora", "search", "discover", "context")
 STATUSES = ("FOUND", "CANDIDATE", "UNKNOWN", "DEGRADED", "BLOCKED", "UNAVAILABLE",
             "ERROR", "NOT_RUN", "VALIDATED", "BLOCKED_IDENTITY")
@@ -202,6 +204,33 @@ class Journal:
         return {"feedback_ref": ref, "status": status}
 
 
+def decode_cli(completed, operation, diagnostic):
+    if completed.returncode:
+        # Preserve a typed failure, never raw messages/stderr.
+        try:
+            require(len(diagnostic) <= 64_000, "ERROR_OUTPUT_LIMIT")
+            error = json.loads(diagnostic)
+            status, code = error["status"], error["code"]
+            require(status in ("UNAVAILABLE", "BLOCKED", "DEGRADED", "ERROR")
+                    and isinstance(code, str)
+                    and re.fullmatch(r"[A-Z][A-Z0-9_]{0,79}", code), "INVALID_ERROR")
+        except (ValueError, KeyError, TypeError):
+            return {"status": "ERROR", "code": "CLI_FAILED"}, "CLI_ERROR"
+        return {"status": status, "code": code}, "CLI_ERROR"
+    try:
+        if len(completed.stdout) > 2_000_000:
+            raise ValueError("OUTPUT_LIMIT")
+        payload = json.loads(completed.stdout)
+        require(isinstance(payload, dict), "INVALID_CLI_RESULT")
+        observed = payload.get("catalog", {}).get("status") if operation == "startup" else payload.get("status")
+        allowed = STARTUP_STATUSES if operation == "startup" else STATUSES
+        require(isinstance(observed, str) and observed in allowed, "INVALID_CLI_STATUS")
+    except (ValueError, UnicodeError, AttributeError):
+        return {"status": "ERROR", "code": "INVALID_CLI_RESULT"}, "CLI_RESULT"
+    return payload, "none"
+
+
+
 class Gateway:
     def __init__(self, journal, cli, revision, tracer=None):
         self.journal, self.cli, self.revision = journal, cli, revision
@@ -214,36 +243,37 @@ class Gateway:
                                                 record_exception=False, set_status_on_exception=False)
 
     def _execute(self, args):
+        enabled = args[0] in ("search", "discover", "context")
+        env = dict(os.environ)
+        env.pop("REPO_SEARCH_STAGE_EVENTS", None)
+        if enabled:
+            env["REPO_SEARCH_STAGE_EVENTS"] = "1"
+        lower = time.time_ns()
         try:
             completed = subprocess.run([str(self.cli), "query", *args], capture_output=True,
-                                       timeout=120, check=False)
-        except subprocess.TimeoutExpired:
-            return {"status": "UNAVAILABLE", "code": "CLI_TIMEOUT"}, "TIMEOUT"
+                                       timeout=120, check=False, env=env)
+        except subprocess.TimeoutExpired as exc:
+            events, status, _ = collect_events(exc.stderr or b"", lower, time.time_ns(), interrupted=True) if enabled else ([], "NOT_REQUESTED", b"")
+            return {"status": "UNAVAILABLE", "code": "CLI_TIMEOUT"}, "TIMEOUT", events, status
         except OSError:
-            return {"status": "UNAVAILABLE", "code": "CLI_EXECUTION_ERROR"}, "EXECUTION_ERROR"
-        if completed.returncode:
-            # Preserve a typed failure, never raw messages/stderr.
-            try:
-                require(len(completed.stderr) <= 64_000, "ERROR_OUTPUT_LIMIT")
-                error = json.loads(completed.stderr)
-                status, code = error["status"], error["code"]
-                require(status in ("UNAVAILABLE", "BLOCKED", "DEGRADED", "ERROR")
-                        and isinstance(code, str)
-                        and re.fullmatch(r"[A-Z][A-Z0-9_]{0,79}", code), "INVALID_ERROR")
-            except (ValueError, KeyError, TypeError):
-                return {"status": "ERROR", "code": "CLI_FAILED"}, "CLI_ERROR"
-            return {"status": status, "code": code}, "CLI_ERROR"
-        try:
-            if len(completed.stdout) > 2_000_000:
-                raise ValueError("OUTPUT_LIMIT")
-            payload = json.loads(completed.stdout)
-            require(isinstance(payload, dict), "INVALID_CLI_RESULT")
-            observed = payload.get("catalog", {}).get("status") if args[0] == "startup" else payload.get("status")
-            allowed = STARTUP_STATUSES if args[0] == "startup" else STATUSES
-            require(isinstance(observed, str) and observed in allowed, "INVALID_CLI_STATUS")
-        except (ValueError, UnicodeError, AttributeError):
-            return {"status": "ERROR", "code": "INVALID_CLI_RESULT"}, "CLI_RESULT"
-        return payload, "none"
+            status = "NOT_OBSERVED" if enabled else "NOT_REQUESTED"
+            return {"status": "UNAVAILABLE", "code": "CLI_EXECUTION_ERROR"}, "EXECUTION_ERROR", [], status
+        events, status, diagnostic = collect_events(completed.stderr, lower, time.time_ns()) if enabled else ([], "NOT_REQUESTED", completed.stderr)
+        result, failure = decode_cli(completed, args[0], diagnostic)
+        return result, failure, events, status
+
+    def export_stages(self, events, attrs):
+        if self.tracer is None:
+            return
+        from opentelemetry.trace import Status, StatusCode
+        for event in events:
+            span = self.tracer.start_span(
+                "repo_search.backend." + event["stage"],
+                attributes={**attrs, "repo_search.outcome": event["outcome"]},
+                start_time=event["start_unix_ns"])
+            if event["outcome"] == "ERROR":
+                span.set_status(Status(StatusCode.ERROR))
+            span.end(end_time=event["start_unix_ns"] + event["duration_ns"])
 
     def query(self, operation, query=None, source=None, **options):
         args = query_args(operation, query, source, **options)
@@ -253,13 +283,15 @@ class Gateway:
                  "repo_search.cli_revision": self.revision}
         with self.span("repo_search.request", attrs) as root:
             with self.span("repo_search.cli", attrs) as child:
-                result, failure = self._execute(args)
+                result, failure, events, stage_status = self._execute(args)
+                self.export_stages(events, attrs)
                 if child is not None:
                     child.set_attribute("repo_search.failure_layer", failure)
             record = {"schema": "theseus.repo-search.request-summary.v0", "request_ref": ref,
                       "received_at": now(), "cli_revision": self.revision,
                       "elapsed_ms": round((time.monotonic() - started)*1000),
-                      "failure_layer": failure, **summarize(operation, result)}
+                      "failure_layer": failure, "stage_status": stage_status,
+                      "stage_summary": stage_summary(events), **summarize(operation, result)}
             if root is not None:
                 record["trace_id"] = format(root.get_span_context().trace_id, "032x")
                 for key, value in record.items():
@@ -268,6 +300,7 @@ class Gateway:
                 for key in ("lexical_failures", "graph_failures"):
                     root.set_attribute("repo_search." + key, encode(record[key]))
                 root.set_attribute("repo_search.context_statuses", encode(record["context_statuses"]))
+                root.set_attribute("repo_search.stage_summary", encode(record["stage_summary"]))
             try:
                 self.journal.put("requests", ref, record)
             except (sqlite3.Error, OSError, ValueError):

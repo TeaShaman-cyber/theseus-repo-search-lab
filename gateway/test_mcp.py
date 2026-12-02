@@ -15,7 +15,10 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             root = Path(tmp)
             cli = root / "fixture-cli"
             cli.write_text("#!" + sys.executable + "\n"
-                           "import json,sys\n"
+                           "import json,sys,time,os\n"
+                           "assert os.environ['REPO_SEARCH_STAGE_EVENTS'] == '1'\n"
+                           "print('REPO_SEARCH_STAGE_V1 '+json.dumps({'stage':'turso.query',"
+                           "'start_unix_ns':time.time_ns(),'duration_ns':0,'outcome':'OK'}),file=sys.stderr)\n"
                            "assert sys.argv[1:3] == ['query','search']\n"
                            "print(json.dumps({'status':'UNKNOWN','hits':[],"
                            "'searched_corpora':1,'unavailable_corpora':0}))\n")
@@ -56,6 +59,15 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             roots = [s for s in spans if s["name"] == "repo_search.request"]
             self.assertEqual(len(roots), 1)
             self.assertEqual(roots[0]["attributes"]["repo_search.request_ref"], ref)
+            backend = [s for s in spans if s["name"] == "repo_search.backend.turso.query"]
+            cli_spans = [s for s in spans if s["name"] == "repo_search.cli"]
+            self.assertEqual(len(backend), 1)
+            self.assertEqual(len(cli_spans), 1)
+            self.assertEqual(backend[0]["parent_id"], cli_spans[0]["context"]["span_id"])
+            self.assertEqual(backend[0]["context"]["trace_id"], roots[0]["context"]["trace_id"])
+            self.assertEqual(backend[0]["attributes"]["repo_search.request_ref"], ref)
+            self.assertEqual(review.structured_content["problem_requests"][0]["stage_status"], "OBSERVED")
+            self.assertEqual(review.structured_content["problem_requests"][0]["stage_summary"]["turso.query"]["calls"], 1)
             feedback_spans = [s for s in spans if s["name"] == "repo_search.feedback"]
             self.assertEqual(len(feedback_spans), 2)
             self.assertTrue(all(s["attributes"]["repo_search.baseline_request_ref"] == ref

@@ -13,6 +13,7 @@ from .errors import RepoSearchError
 from .graph import GraphResult, path_connection, traverse_connection
 from .multicorpus import MultiCorpusResult, federate_search
 from .projection import QueryConnection
+from .query_stage_events import measured
 from .retrieval import SearchHit, SearchMode, context_connection, search_connection
 from .split_projection import PROFILE
 from .split_turso import split_database_name
@@ -41,10 +42,12 @@ class ReadConnection:
     def __init__(self, client: TursoHttpClient, hostname: str, token: str):
         self._client, self._hostname, self._token = client, hostname, token
 
+    @measured("turso.query")
     def execute(self, sql: str, parameters: tuple[object, ...] = (), /) -> ReadCursor:
         return ReadCursor(self._client.query_rows(self._hostname, self._token, sql, parameters))
 
 
+@measured("turso.connect")
 def connect_corpus(item: AcceptedCorpus, client: TursoHttpClient) -> ReadConnection:
     name = split_database_name(item) if item.split_projection_sha256 is not None else derive_database_name(item.source_id, item.artifact_identity)
     db = client.get_database(name)

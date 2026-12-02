@@ -38,7 +38,7 @@ class GatewayTests(unittest.TestCase):
             "graph_unavailable": [{"source_id": "openai-edit-distance", "code": "NO_DECLARATION_ID",
                                    "message": "PRIVATE_ERROR"}]},
             "contexts": [{"status": "UNKNOWN"}], "unbound_hits": 1, "omitted_exact": []}
-        with patch.object(self.gateway, "_execute", return_value=(result, "none")):
+        with patch.object(self.gateway, "_execute", return_value=(result, "none", [], "NOT_OBSERVED")):
             reply = self.gateway.query("discover", "PRIVATE_QUERY")
         self.assertEqual(reply["result"], result)
         ref = reply["request_ref"]
@@ -55,7 +55,7 @@ class GatewayTests(unittest.TestCase):
     def test_found_does_not_prejudge_relevance_and_feedback_is_idempotent(self):
         with patch.object(self.gateway, "_execute", return_value=(
                 {"status": "FOUND", "hits": [], "searched_corpora": 46,
-                 "unavailable_corpora": 0}, "none")):
+                 "unavailable_corpora": 0}, "none", [], "NOT_OBSERVED")):
             ref = self.gateway.query("search", "dominator")["request_ref"]
         first = self.journal.feedback(ref, None, "OFF_TARGET", "UNKNOWN", "private note")
         second = self.journal.feedback(ref, None, "OFF_TARGET", "UNKNOWN", "private note")
@@ -76,7 +76,7 @@ class GatewayTests(unittest.TestCase):
 
     def test_telemetry_failure_does_not_change_successful_result(self):
         with (
-            patch.object(self.gateway, "_execute", return_value=({"status": "FOUND"}, "none")),
+            patch.object(self.gateway, "_execute", return_value=({"status": "FOUND"}, "none", [], "NOT_OBSERVED")),
             patch.object(self.journal, "put", side_effect=sqlite3.OperationalError("private")),
         ):
             reply = self.gateway.query("search", "x")
@@ -119,7 +119,7 @@ class GatewayTests(unittest.TestCase):
         provider.add_span_processor(SimpleSpanProcessor(exporter))
         self.gateway.tracer = provider.get_tracer("test")
         with patch.object(self.gateway, "_execute", return_value=(
-                {"status": "UNKNOWN", "hits": []}, "none")):
+                {"status": "UNKNOWN", "hits": []}, "none", [], "NOT_OBSERVED")):
             reply = self.gateway.query("search", "PRIVATE_QUERY")
         child, root = exporter.get_finished_spans()
         self.assertEqual(root.name, "repo_search.request")
@@ -131,9 +131,9 @@ class GatewayTests(unittest.TestCase):
         self.assertNotIn("PRIVATE_QUERY", root.to_json() + child.to_json())
 
     def test_review_includes_failed_queries_and_off_target_feedback_without_notes(self):
-        with patch.object(self.gateway, "_execute", return_value=({"status": "UNKNOWN"}, "none")):
+        with patch.object(self.gateway, "_execute", return_value=({"status": "UNKNOWN"}, "none", [], "NOT_OBSERVED")):
             miss = self.gateway.query("search", "x")["request_ref"]
-        with patch.object(self.gateway, "_execute", return_value=({"status": "FOUND"}, "none")):
+        with patch.object(self.gateway, "_execute", return_value=({"status": "FOUND"}, "none", [], "NOT_OBSERVED")):
             found = self.gateway.query("search", "y")["request_ref"]
         feedback = self.journal.feedback(found, None, "OFF_TARGET", "UNKNOWN", "PRIVATE_NOTE")
         review = self.journal.review(10)

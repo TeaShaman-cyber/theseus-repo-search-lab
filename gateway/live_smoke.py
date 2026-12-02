@@ -61,6 +61,9 @@ async def retrieval_cases(client, cli):
         "recovery": ("repo_context", {"source": "openai-edit-distance", "declaration": "lean:OAI.EditDistortion.cost_triangle"},
                      ["context", "openai-edit-distance", "lean:OAI.EditDistortion.cost_triangle", "--depth", "1",
                       "--max-edges", "50", "--token-budget", "4000"], "FOUND"),
+        "structural": ("repo_discover", {"query": "cost_triangle", "source": "openai-edit-distance"},
+                       ["discover", "cost_triangle", "--source", "openai-edit-distance", "--mode", "discovery",
+                        "--context-limit", "2"], "FOUND"),
         "discovery": ("repo_discover", {"query": "Levenshtein", "source": "openai-edit-distance"},
                       ["discover", "Levenshtein", "--source", "openai-edit-distance", "--mode", "discovery",
                        "--context-limit", "2"], "UNKNOWN"),
@@ -126,16 +129,32 @@ def verify_persisted(journal, traces, first, read):
     if b"Levenshtein" in journal.read_bytes():
         raise ValueError("raw query persisted")
     spans = [json.loads(line) for line in (journal.parent / "spans.jsonl").read_text().splitlines()]
-    for key in ("miss", "recovery", "discovery", "partial", "off_target_found"):
+    for key in ("miss", "recovery", "discovery", "partial", "off_target_found", "structural"):
         trace = traces[key]
         matching = [s for s in spans if s["attributes"].get("repo_search.request_ref") == trace["request_ref"]]
         root = next(s for s in matching if s["name"] == "repo_search.request")
         child = next(s for s in matching if s["name"] == "repo_search.cli")
         if root["context"]["trace_id"] != "0x" + trace["trace_id"] or child["parent_id"] != root["context"]["span_id"]:
             raise ValueError("span correlation mismatch")
+    verify_backend_spans(spans, traces["structural"])
     if any(word in json.dumps(spans) for word in ("Levenshtein", "Synthetic canary intent", "dominator")):
         raise ValueError("raw query in telemetry")
     return len(spans)
+
+
+def verify_backend_spans(spans, trace):
+    matching = [s for s in spans if s["attributes"].get("repo_search.request_ref") == trace["request_ref"]]
+    parent = next(s for s in matching if s["name"] == "repo_search.cli")
+    stages = [s for s in matching if s["name"].startswith("repo_search.backend.")]
+    summary = trace["stage_summary"]
+    required = {"turso.connect", "turso.query", "kusto.connect", "kusto.query", "graph.cache", "duckdb.query"}
+    if trace["stage_status"] != "OBSERVED" or not required <= set(summary):
+        raise ValueError("real backend observations missing")
+    if len(stages) != sum(r["calls"] for r in summary.values()):
+        raise ValueError("stage count mismatch")
+    for span in stages:
+        if span["parent_id"] != parent["context"]["span_id"] or span["context"]["trace_id"] != parent["context"]["trace_id"]:
+            raise ValueError("backend span correlation mismatch")
 
 
 async def run(cli, revision):
@@ -162,9 +181,9 @@ async def run(cli, revision):
         return {"status": "PASS", "transport": "stdio", "protocol_mode": "legacy", "tools": names,
                 "otel_spans": span_count, "otel_correlation_verified": True,
                 "catalog_sha256": traces["startup"]["catalog_sha256"], "cli_revision": revision,
-                **{key: traces[key] for key in ("miss", "recovery", "discovery", "partial", "off_target_found")},
+                **{key: traces[key] for key in ("miss", "recovery", "discovery", "partial", "off_target_found", "structural")},
                 "feedback": {"first": first["status"], "replay": second["status"],
-                             "exact_readback": True, "off_target": off["status"]}, "direct_parity": 6,
+                             "exact_readback": True, "off_target": off["status"]}, "direct_parity": 7, "backend_correlation_verified": True,
                 "invalid_input_rejected": True, "review_verified": True, "raw_query_persisted": False}
 
 

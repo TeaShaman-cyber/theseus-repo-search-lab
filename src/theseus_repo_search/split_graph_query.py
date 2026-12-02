@@ -20,6 +20,7 @@ from .errors import RepoSearchError
 from .json_contract import strict_json_loads
 from .local_graph_cache import _LIMITS, _native, prepare_catalog_graph
 from .projection import QueryConnection, QueryCursor
+from .query_stage_events import measured, observe
 from .split_turso import split_projection_sha256
 from .turso_query import ReadCursor
 
@@ -57,6 +58,7 @@ def _serving_root(item: AcceptedCorpus, cache_root: Path) -> Path:
     return cache_root / "graph-serving-v1" / item.artifact_identity / pin
 
 
+@measured("graph.cache")
 def ensure_serving_graph(catalog: AcceptedCatalog, item: AcceptedCorpus, *,
                          repository_root: Path, cache_root: Path, executable: str = "duckdb") -> Path:
     root = _serving_root(item, cache_root)
@@ -115,6 +117,7 @@ class NativeGraphSession:
             self.home.cleanup()
             raise RepoSearchError("UNAVAILABLE_LOCAL_GRAPH", "native graph executable unavailable") from exc
 
+    @measured("duckdb.query")
     def query(self, sql: str) -> list[tuple[object, ...]]:
         p = self.process
         assert p.stdin is not None
@@ -202,7 +205,8 @@ class SplitGraphConnection:
                 self._session = NativeGraphSession(self.executable, self.graph)
             return ReadCursor(self._session.query(rendered))
         with tempfile.TemporaryFile(mode="w+t", encoding="utf-8", newline="") as output:
-            _native(self.executable, self.graph, rendered + ";", read_only=True, output=output)
+            with observe("duckdb.query"):
+                _native(self.executable, self.graph, rendered + ";", read_only=True, output=output)
             output.seek(0)
             rows: list[tuple[object, ...]] = [tuple(row) for row in csv.reader(output)]
         return ReadCursor(rows)
