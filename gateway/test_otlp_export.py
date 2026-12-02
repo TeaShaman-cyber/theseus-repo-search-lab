@@ -1,5 +1,8 @@
 """One-shot wire protocol tests against a loopback-only fake receiver."""
 import json
+import sqlite3
+import io
+from contextlib import redirect_stdout
 import threading
 import unittest
 from http.client import HTTPConnection
@@ -13,13 +16,13 @@ from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
 )
 
 from compact_trace import build_request
-from otlp_export import deliver, endpoint_host, prepare, send_configured
+from otlp_export import deliver, endpoint_host, prepare, send_configured, main
 from adapter import Journal
 from test_compact_trace import REF, fixture
 
 
 class WireTests(unittest.TestCase):
-    def exchange(self, status, response):
+    def exchange(self, status, response, mime='application/x-protobuf'):
         observed = []
 
         class Receiver(BaseHTTPRequestHandler):
@@ -30,7 +33,7 @@ class WireTests(unittest.TestCase):
                 observed.append((self.path, self.headers["Content-Type"],
                                  self.rfile.read(int(self.headers["Content-Length"]))))
                 self.send_response(status)
-                self.send_header("Content-Type", "application/x-protobuf")
+                self.send_header("Content-Type", mime)
                 self.end_headers()
                 self.wfile.write(response)
 
@@ -111,3 +114,42 @@ class WireTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 send_configured(b"data")
             conn.assert_not_called()
+
+    def test_generic_success_is_not_otlp_acknowledgement(self):
+        self.assertEqual(self.exchange(200, b"", "text/html")["delivery"], "UNKNOWN")
+
+    def test_standard_base64_token_characters(self):
+        with patch.dict("os.environ", {"REPO_SEARCH_OTLP_ENDPOINT":
+                "https://otlp-gateway-test.grafana.net/otlp/v1/traces",
+                "REPO_SEARCH_OTLP_INSTANCE_ID": "123",
+                "REPO_SEARCH_OTLP_TOKEN": "glc_synthetic+example/=="}, clear=True):
+            with patch("otlp_export.http.client.HTTPSConnection"), patch("otlp_export.deliver",
+                    return_value={"delivery": "ACCEPTED_NOT_VERIFIED"}) as send:
+                self.assertEqual(send_configured(b"data")["delivery"], "ACCEPTED_NOT_VERIFIED")
+                self.assertTrue(send.called)
+
+    def test_sqlite_error_returns_sanitized_blocked_receipt(self):
+        with patch("sys.argv", ["otlp_export.py", REF]), patch(
+                "otlp_export.prepare", side_effect=sqlite3.DatabaseError("PRIVATE")):
+            with redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(main(), 2)
+            self.assertEqual(json.loads(out.getvalue())["delivery"], "BLOCKED")
+            self.assertNotIn("PRIVATE", out.getvalue())
+
+    def test_large_valid_local_span_line_can_be_compacted(self):
+        with TemporaryDirectory() as tmp:
+            state = Path(tmp)
+            rows = fixture()
+            attrs = rows[-1]["attributes"]
+            attrs["repo_search.journal_status"] = "RECORDED"
+            attrs["repo_search.cli_revision"] = "a" * 40
+            attrs["repo_search.graph_failures"] = "PRIVATE" * 20000
+            Journal(state / "events.sqlite").put("requests", REF, {
+                "trace_id": rows[-1]["context"]["trace_id"][2:],
+                "status": "DEGRADED", "cli_revision": "a" * 40,
+                "stage_summary": json.loads(attrs["repo_search.stage_summary"])})
+            path = state / "spans.jsonl"
+            path.write_text("".join(json.dumps(r)+"\n" for r in rows))
+            path.chmod(0o600)
+            payload, _ = prepare(state, REF)
+            self.assertNotIn(b"PRIVATE", payload)
