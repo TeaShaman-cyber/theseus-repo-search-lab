@@ -1,0 +1,85 @@
+"""Private MCP retrieval backed by existing federation and graph semantics."""
+from argparse import Namespace
+import sqlite3
+from typing import Literal
+from pydantic import StrictInt
+from mcp.types import ToolAnnotations
+from theseus_repo_search.cli import agent_search_payload, _error_payload, _turso_graph_payload
+from theseus_repo_search.errors import RepoSearchError
+from theseus_repo_search.turso_query import search_reader_catalog, verify_corpus_connection, query_graph
+from theseus_repo_search.split_graph_query import SplitGraphConnection
+from theseus_repo_search.helper_discovery import (compose_discovery, validate_discovery_limit,
+    CONTEXT_DEPTH, CONTEXT_MAX_EDGES, CONTEXT_TOKEN_BUDGET)
+
+READ = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
+
+
+def graph_unconfigured():
+    raise RepoSearchError("UNAVAILABLE_KUSTO_AUTH", "graph reader not configured")
+
+
+class Federation:
+    def __init__(self, catalog, reader, graph_client=graph_unconfigured, *, graphs=None, executable="duckdb"):
+        self.catalog = catalog
+        self.reader = reader
+        self.graph_client = graph_client
+        self.graphs, self.executable = graphs, executable
+
+    def query(self, operation, query, source_id, limit, mode, grouped, depth, graph_limit, reverse):
+        args = Namespace(operation=operation, query=query, source_id=source_id,
+                         limit=limit, mode=mode, grouped=grouped, depth=depth,
+                         graph_limit=graph_limit, reverse=reverse)
+        return agent_search_payload(args, self.catalog,
+            search_catalog=lambda c, **kwargs: search_reader_catalog(c,self.reader,workers=8,**kwargs),
+            graph_client=self.graph_client)
+
+    def context(self, source_id, declaration):
+        try:
+            item = next((x for x in self.catalog.corpora if x.source_id==source_id),None)
+            if item is None:
+                raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG","source not in accepted catalog")
+            if self.graphs is None:
+                raise RepoSearchError("UNAVAILABLE_LOCAL_GRAPH","prepared graph bundle not configured")
+            with self.graphs.open_graph(item) as graph:
+                reader = verify_corpus_connection(item,self.reader(item))
+                with SplitGraphConnection(reader,graph,executable=self.executable) as conn:
+                    result = query_graph(conn,"context",declaration,depth=CONTEXT_DEPTH,
+                        max_edges=CONTEXT_MAX_EDGES,token_budget=CONTEXT_TOKEN_BUDGET)
+                    return _turso_graph_payload(result,conn,item,self.catalog)
+        except RepoSearchError as exc:
+            return _error_payload(exc)
+        except TimeoutError:
+            return _error_payload(RepoSearchError("UNAVAILABLE_LOCAL_GRAPH","context timed out"))
+        except (OSError,sqlite3.Error):
+            return _error_payload(RepoSearchError("UNAVAILABLE_LOCAL_GRAPH","prepared graph unavailable"))
+
+    def discover(self,query,source_id,mode,context_limit):
+        validate_discovery_limit(context_limit)
+        result = self.query("discover",query,source_id,5,mode,False,2,30,False)
+        return compose_discovery(self.catalog,result,self.context,context_limit=context_limit)
+
+
+def register_federation(mcp, federation, invoke):
+    @mcp.tool(annotations=READ)
+    def repo_search(query: str, source_id: str | None=None, limit: StrictInt=10,
+                    mode: Literal["evidence","discovery"]="discovery", grouped: bool=False) -> dict:
+        """Search accepted corpora, preserving explicit unavailable coverage."""
+        return invoke("search",federation.query,"search",query,source_id,limit,mode,grouped,2,30,False)
+
+    @mcp.tool(annotations=READ)
+    def repo_graph_search(query: str, source_id: str | None=None, limit: StrictInt=5,
+                          mode: Literal["evidence","discovery"]="discovery", grouped: bool=False,
+                          depth: StrictInt=2, graph_limit: StrictInt=30, reverse: bool=False) -> dict:
+        """Expand bounded lexical declaration seeds with existing Kusto reachability."""
+        return invoke("graph-search",federation.query,"graph-search",query,source_id,limit,mode,grouped,depth,graph_limit,reverse)
+
+    @mcp.tool(annotations=READ)
+    def repo_discover(query: str, source_id: str | None=None,
+                      mode: Literal["evidence","discovery"]="discovery", context_limit: StrictInt=2) -> dict:
+        """Bounded structural discovery and exact source context; explicit omissions."""
+        return invoke("discover",federation.discover,query,source_id,mode,context_limit)
+
+    @mcp.tool(annotations=READ)
+    def repo_context(source_id: str, declaration: str) -> dict:
+        """Exact bounded context from verified lexical and graph projections."""
+        return invoke("context",federation.context,source_id,declaration)

@@ -23,8 +23,7 @@ SOURCE = "theseus-digamma"
 QUERY = "lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero"
 
 
-def main():
-    catalog = load_accepted_catalog(Path("producer/accepted-corpora.json"))
+def group_reader(catalog):
     url = f"{PROXY}/v1/organizations/{ORG}/groups/{GROUP}/auth/tokens?expiration=5m&authorization=read-only"
     response = request_json(urllib.request.Request(url,method="POST"),
                             timeout=15, transport_code="GROUP_AUTH_UNAVAILABLE",
@@ -34,7 +33,12 @@ def main():
         raise ValueError("GROUP_AUTH_INVALID")
     reader = TursoGroupReader(catalog,hostname_suffix="-saymondzen.aws-eu-central-1.turso.io",
                               token=response["jwt"])
-    del response
+    return reader
+
+
+def main():
+    catalog = load_accepted_catalog(Path("producer/accepted-corpora.json"))
+    reader = group_reader(catalog)
     started=time.monotonic()
     result=search_reader_catalog(catalog,reader,query=QUERY,limit=5,mode="evidence",workers=8)
     elapsed=round((time.monotonic()-started)*1000)

@@ -27,7 +27,9 @@ class PreviewTrace:
         put_attribute(resource.resource,"service.name",SERVICE)
         put_attribute(resource.resource,"deployment.environment.name","research-preview")
         scope=resource.scope_spans.add()
-        scope.scope.name="theseus.repo-search.prepared.v1"
+        runtime=record["runtime"]
+        prepared=runtime=="prepared-split-preview"
+        scope.scope.name="theseus.repo-search.prepared.v1" if prepared else "theseus.repo-search.federated.v1"
         root_id=os.urandom(8)
         attributes={ATTR+key:record[key] for key in
             ("operation","status","cli_revision","catalog_sha256","artifact_identity","elapsed_ms","hits")
@@ -37,11 +39,11 @@ class PreviewTrace:
         attributes=safe_attributes({"attributes":attributes},ref)
         attributes[ATTR+"export.observed_spans"]=3
         attributes[ATTR+"export.omitted_spans"]=0
-        attributes[ATTR+"runtime"]="prepared-split-preview"
+        attributes[ATTR+"runtime"]=runtime
         end=self.stamp()
         for name,sid,parent,start,finish,error,attrs in (
             ("repo_search.request",root_id,b"",self.start_ns,end,False,attributes),
-            ("repo_search.prepared_query",os.urandom(8),root_id,self.start_ns,query_end,False,{ATTR+"request_ref":ref}),
+            ("repo_search.prepared_query" if prepared else "repo_search.federated_query",os.urandom(8),root_id,self.start_ns,query_end,False,{ATTR+"request_ref":ref}),
             ("repo_search.journal",os.urandom(8),root_id,journal_start,journal_end,journal_status!="RECORDED",{ATTR+"request_ref":ref,ATTR+"journal_status":journal_status}),
         ):
             if not self.start_ns<=start<=finish<=end:

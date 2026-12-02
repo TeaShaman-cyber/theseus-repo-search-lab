@@ -1100,11 +1100,12 @@ def _agent_kusto_client() -> KustoClient:
     return KustoClient(cluster, database)
 
 
-def _agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog) -> dict[str, object]:
+def agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog, *, search_catalog, graph_client) -> dict[str, object]:
+    """Shared bounded lexical/structural retrieval and result contract."""
     structural = args.operation in ("graph-search", "discover")
     if structural and (not 1 <= args.limit <= 10 or not 1 <= args.depth <= 3 or not 1 <= args.graph_limit <= 50):
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "graph-search: limit 1..10, depth 1..3, graph-limit 1..50")
-    result = search_turso_catalog(catalog, _turso_client(args), query=args.query,
+    result = search_catalog(catalog, query=args.query,
                                   limit=args.limit, mode=args.mode, source_id=args.source_id,
                                   grouped=args.grouped, prefer_graph=structural)
     if structural:
@@ -1115,7 +1116,7 @@ def _agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog) ->
                      "graph_unavailable": []}
         else:
             try:
-                graph = expand_search_hits(catalog, _agent_kusto_client(), result.hits,
+                graph = expand_search_hits(catalog, graph_client(), result.hits,
                                            depth=args.depth, limit=args.graph_limit, reverse=args.reverse)
             except RepoSearchError as exc:
                 graph = {"graph_status": "UNAVAILABLE", "graphs": [],
@@ -1129,6 +1130,12 @@ def _agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog) ->
         return {**payload, **graph, "lexical_status": lexical_status, "backend": "turso+kusto"}
     return _multicorpus_payload(args, result, catalog=catalog)
 
+
+
+def _agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog) -> dict[str, object]:
+    return agent_search_payload(args, catalog,
+        search_catalog=lambda c, **kwargs: search_turso_catalog(c, _turso_client(args), **kwargs),
+        graph_client=_agent_kusto_client)
 
 def _cmd_agent_query(args: argparse.Namespace) -> int:
     if args.operation == "capabilities":

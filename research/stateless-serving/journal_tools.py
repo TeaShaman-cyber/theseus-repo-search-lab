@@ -13,13 +13,13 @@ WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent
                         open_world_hint=False)
 
 
-def record_query(journal, revision, operation, call, *args, sender=None):
+def record_query(journal, revision, operation, call, *args, sender=None, runtime="prepared-split-preview"):
     from preview_trace import PreviewTrace
     trace = PreviewTrace()
     started = time.monotonic()
     result = call(*args)
     query_end = trace.stamp()
-    payload = result if operation != "context" else {
+    payload = result if operation != "context" or runtime != "prepared-split-preview" else {
         **result, "status": result["context"].get("status", "UNKNOWN")}
     ref = uuid.uuid4().hex
     record = {"schema": "theseus.repo-search.request-summary.v0", "request_ref":ref,
@@ -28,8 +28,11 @@ def record_query(journal, revision, operation, call, *args, sender=None):
               "failure_layer":"none", "stage_status":"NOT_REQUESTED",
               "stage_summary":{}, **summarize(operation,payload)}
     record["trace_id"] = trace.trace_id
-    record["prepared_query_ns"] = query_end - trace.start_ns
-    record["runtime"] = "prepared-split-preview"
+    if runtime not in ("prepared-split-preview","federated-preview"):
+        raise ValueError("INVALID_RESEARCH_RUNTIME")
+    stage = "prepared_query" if runtime == "prepared-split-preview" else "federated_query"
+    record[stage+"_ns"] = query_end - trace.start_ns
+    record["runtime"] = runtime
     record["research_subset"] = True
     journal_start = trace.stamp()
     try:

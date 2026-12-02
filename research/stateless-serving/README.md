@@ -217,3 +217,50 @@ Persistent Vercel data-plane authorization, remote full-catalog MCP,
 Kusto reader and prepared graph resolver remain separate acceptance items.
 The live Preview is unchanged; do not equate group data-plane proof with
 hosted full federation.
+
+## Federated MCP and prepared full-catalog graph bundle
+
+MCP repo_search, repo_graph_search, repo_discover and repo_context reuse
+the CLI's federation payload and structural expansion, canonical discovery
+composition, exact Turso identity checks and SplitGraphConnection. The
+prepared two-corpus tools remain explicit separate research operations.
+No silent fallback to them. Missing graph provider preserves lexical hits
+and returns DEGRADED; missing graph bundle is explicit UNAVAILABLE.
+Federated request journals/spans identify federated-preview, not
+prepared-split-preview. All new operations are bounded reads of the
+retrieval plane; no arbitrary SQL, host, or credentials from MCP callers.
+
+The graph bundle packs only existing identity-verified graph-serving-v1
+files. All 46 cache receipts checked against the accepted catalog;
+52,469,760 bytes raw, 7,386,609 bytes packaged including manifest.
+Native DuckDB executable 61,936,648 bytes. The measured graph+binary
+subtotal 69,323,257 bytes is below the prior 100MB CLI source-upload
+ceiling; full staged deployment and provider acceptance remain to be tested.
+Each graph is at most 16MiB, decompressed one at a time to private request
+scratch, size and digest verified, removed after use. No Lean build or
+network recovery in the reader. Pack requires all accepted graphs; it
+fails rather than silently packaging incomplete coverage.
+
+Operator-only probe, no private journal writes or telemetry exports:
+PYTHONPATH=src:. gateway/.venv/bin/python -B research/stateless-serving/probe_federation_mcp.py
+uses the existing short-lived Turso read-only group authorization and
+governed Kusto workbench client. Real ASGI MCP (no public listener);
+all 46 graphs unpacked and digest checked, all 46 lexical corpora queried,
+zero unavailable; graph search FOUND, one seed, five dependency nodes.
+First live structural federation 11283ms, repeated 6189/5342ms.
+Selected corpus exact graph payload SHA256
+0e8d12ad46aa022a295faab6bf494801b2e546b37fa44bd2684b6b1d009cb9ee
+matched CLI (811ms then 749ms MCP). Discovery exact payload SHA256
+ed6aa92f1d6fc6980d43a04b6a8bfd0850c1e782c3ba571680345b777a369c13
+matched CLI at 2531ms: one context, four chunks, two omitted for
+TOKEN_BUDGET, graph FOUND and overall DEGRADED. An initial assertion
+incorrectly required context FOUND despite exact parity; corrected only
+the acceptance assertion, not retrieval or budget. Verify all graphs'
+bytes, not graph-query coverage across every corpus: the live structural
+witness is one selected declaration.
+
+Disposition FEDERATED_MCP_WORKBENCH_VERIFIED, not hosted federation.
+Preview remains at its last verified two-corpus Tempo deployment.
+Need deployment-time full graph package and provider-scoped Turso/Kusto
+runtime authorization (no administrative workbench identity transfer),
+then private ChatGPT/Hermes round trip. No new cloud resources or grants.

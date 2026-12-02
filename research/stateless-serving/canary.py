@@ -112,7 +112,7 @@ def preview_security(host):
                                      allowed_hosts=[host], allowed_origins=["https://" + host])
 
 
-def create_app(bundle, *, transport_security=None, journal=None, revision=None, sender=None):
+def create_app(bundle, *, transport_security=None, journal=None, revision=None, sender=None, federation=None):
     mcp = MCPServer("Repo Search prepared-split research canary")
     if journal is not None:
         from journal_tools import record_query, register
@@ -139,6 +139,15 @@ def create_app(bundle, *, transport_security=None, journal=None, revision=None, 
     def portable_context(source: str, declaration: str) -> dict:
         """Read bounded context from prepared split graph."""
         return invoke('context',bundle.context,source,declaration)
+
+    if federation is not None:
+        from federation_tools import register_federation
+        def invoke_federated(operation, call, *args):
+            if journal is None:
+                return call(*args)
+            return record_query(journal,revision,operation,call,*args,
+                                sender=sender,runtime="federated-preview")
+        register_federation(mcp, federation, invoke_federated)
 
     return mcp.streamable_http_app(stateless_http=True, json_response=True,
                                    transport_security=transport_security)
