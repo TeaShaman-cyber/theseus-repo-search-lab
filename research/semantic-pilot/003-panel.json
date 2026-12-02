@@ -7,7 +7,7 @@
   "nikolaou-proof-space":["ProofDist/Primes.lean","ProofDist/Gauss.lean"],
   "theseus-digamma":["TheseusDigamma/Remainder.lean"]
  },
- "expected_rows":399,
+ "expected_rows":423,
  "tasks":[
   ["later","en","a stream that is constant from a given time stays constant from any later time","fixing-the-fixpoint","lean:DBSP.Convergence.FPProp.FixAfter1_mono"],
   ["pair","en","stabilization of a product stream is equivalent to stabilization of both components","fixing-the-fixpoint","lean:DBSP.Convergence.FPProp.FixAfter1_sprod"],
