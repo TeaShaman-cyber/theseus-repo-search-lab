@@ -2,6 +2,11 @@ name: Lean source repository lens producer smoke
 
 on:
   workflow_dispatch:
+    inputs:
+      recover_digamma:
+        description: Recover exact Digamma checkpoint (issue 37)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -12,6 +17,7 @@ concurrency:
 
 jobs:
   produce-and-replay:
+    if: ${{ !inputs.recover_digamma }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -554,3 +560,124 @@ jobs:
           name: ${{ matrix.artifact_name }}-research-smoke-receipt
           path: _smoke/*-research-smoke-receipt.json
           if-no-files-found: error
+
+  recover-theseus-digamma:
+    if: ${{ inputs.recover_digamma && github.ref == 'refs/heads/corpus/theseus-digamma-acceptance-37' }}
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      SOURCE_DESCRIPTOR: producer/sources/theseus-digamma.json
+      RUNNER_CONFIG: producer/runners/leandepviz-exact-names.json
+      PLAN_PATH: producer/pilots/theseus-digamma-native.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify extraction inputs and download exact raw checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46820880391" | jq -e '.head_sha=="30d4790a567f0b4373176570e9013749f065e87f" and .conclusion=="success"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15575297416" | jq -e '.name=="merged-native-graph" and .workflow_run.id==46820880391 and .digest=="sha256:b0dee43cbdd64130ede5a700cd414db4ed1b0fcd472a142df86c87c5ef30702b" and .expired==false' >/dev/null
+          git diff --exit-code 30d4790a567f0b4373176570e9013749f065e87f HEAD -- "$SOURCE_DESCRIPTOR" "$RUNNER_CONFIG" "$PLAN_PATH" scripts/producer_guard.py scripts/load_producer_env.py src/theseus_repo_search scripts/adapt_leandepviz_exact_names.py
+          mkdir -p _merged
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15575297416/zip" > _merged/merged.zip
+          echo "b0dee43cbdd64130ede5a700cd414db4ed1b0fcd472a142df86c87c5ef30702b  _merged/merged.zip" | sha256sum -c
+          python3 - <<'PYTHON'
+          from zipfile import ZipFile
+          with ZipFile("_merged/merged.zip") as z:
+              if set(z.namelist()) != {"raw-depgraph.json", "raw-depgraph-receipt.json"} or any(i.file_size >= 100_000_000 for i in z.infolist()):
+                  raise ValueError("unexpected checkpoint inventory")
+              z.extractall("_merged")
+          PYTHON
+          echo "ce6a9e724131ae0521858b08f9e670909c986f9a912318b61c529cf7ea3e27b9  _merged/raw-depgraph.json" | sha256sum -c
+      - name: Checkout pinned Git source and normalize without Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/producer_guard.py checkout --repo-url https://github.com/TeaShaman-cyber/theseus-math-research-lab.git --commit 038d0d12d969a41991262ecdb1bf65972884494c --dest _target/source
+          python3 scripts/producer_guard.py verify --repo-dir _target/source --expected 038d0d12d969a41991262ecdb1bf65972884494c
+          ./tools/repo-search build-source-artifact --source "$SOURCE_DESCRIPTOR" --source-root _target/source/lean-calculator/probes/digamma --source-container _target/source --raw-depgraph _merged/raw-depgraph.json --raw-depgraph-receipt _merged/raw-depgraph-receipt.json --producer-kind lean-dep-viz --producer-tool-repo "$(jq -r .extractor_repo "$RUNNER_CONFIG")" --producer-tool-commit "$(jq -r .extractor_commit "$RUNNER_CONFIG")" --producer-tool-hash "$(jq -r .extractor_main_sha256 "$RUNNER_CONFIG")" --out _out/theseus-digamma-artifact
+          ./tools/repo-search verify-artifact --artifact _out/theseus-digamma-artifact | jq -e '.status=="VERIFIED" and .nodes==234 and .edges==520 and .sources==260 and .artifact_identity=="c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9"'
+          python3 scripts/replay_queued_intake.py --db _out/replay.sqlite --artifact _out/theseus-digamma-artifact --descriptor "$SOURCE_DESCRIPTOR" --runner "$RUNNER_CONFIG" --out _out/replay.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: theseus-digamma-repo-index-v1
+          path: |
+            _out/theseus-digamma-artifact/
+            _out/replay.json
+          if-no-files-found: error
+          retention-days: 7
+  consume-theseus-digamma-recovery:
+    needs: recover-theseus-digamma
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      SOURCE_DESCRIPTOR: producer/sources/theseus-digamma.json
+      RUNNER_CONFIG: producer/runners/leandepviz-exact-names.json
+      ARTIFACT_NAME: theseus-digamma-repo-index-v1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: theseus-digamma-repo-index-v1
+          path: _consumer/download
+      - name: Independent source-free replay and required edge controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e _target/source
+          artifact=_consumer/download/theseus-digamma-artifact
+          db=_consumer/fresh.sqlite
+          ./tools/repo-search verify-artifact --artifact "$artifact" | jq -e '.status=="VERIFIED" and .nodes==234 and .edges==520 and .sources==260 and .artifact_identity=="c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9"'
+          python3 scripts/replay_queued_intake.py --db "$db" --artifact "$artifact" --descriptor "$SOURCE_DESCRIPTOR" --runner "$RUNNER_CONFIG" --out _consumer/replay.json
+          cmp _consumer/download/replay.json _consumer/replay.json
+          python3 - "$db" <<'PY'
+          import sys
+          from pathlib import Path
+          from theseus_repo_search.graph import dependencies
+          from theseus_repo_search.retrieval import search, context
+          db = Path(sys.argv[1])
+          import json
+          plan = json.loads(Path("producer/pilots/theseus-digamma-coverage-plan.json").read_text())
+          required = json.loads(Path("producer/pilots/theseus-digamma-required-declarations.json").read_text())["declarations"]
+          if len(set(required)) != 214:
+              raise ValueError("unexpected proof inventory")
+          for target in required:
+              hits = search(db, "lean:" + target, limit=1)
+              if len(hits) != 1 or hits[0].declaration_id != "lean:" + target or not hits[0].source_path or not hits[0].text:
+                  raise ValueError("required proof/source binding missing: " + target)
+          print("ALL_214_EXACT_AUDITED_DECLARATIONS_PASS")
+          for witness in plan["witnesses"]:
+              target = witness["declaration"]
+              edges = dependencies(db, target, depth=1).edges
+              if not any(e["target_id"] == "lean:" + witness["neighbor"] and e["evidence_grade"] == "ELABORATED_VALUE_DEPENDENCY" for e in edges):
+                  raise ValueError("required edge missing: " + target)
+              hits = search(db, "lean:" + target, limit=1)
+              if len(hits) != 1 or hits[0].declaration_id != "lean:" + target or hits[0].source_path != witness["source_path"]:
+                  raise ValueError("required exact source binding missing: " + target)
+              result = context(db, target, depth=1, token_budget=8000)
+              if not any(c["source_path"] == hits[0].source_path for c in result["chunks"]):
+                  raise ValueError("required context missing: " + target)
+              print("EXACT_EDGE_AND_CONTEXT_PASS", target)
+          PY
+          python3 scripts/write_consumer_receipt.py --artifact "$artifact" --db "$db" --replay _consumer/replay.json --source-descriptor "$SOURCE_DESCRIPTOR" --source-descriptor-path "$SOURCE_DESCRIPTOR" --runner-config "$RUNNER_CONFIG" --runner-config-path "$RUNNER_CONFIG" --artifact-name "$ARTIFACT_NAME" --repository-head "$GITHUB_SHA" --workflow-run-id "$GITHUB_RUN_ID" --workflow-run-attempt "$GITHUB_RUN_ATTEMPT" --workflow-ref "$GITHUB_WORKFLOW_REF" --workflow-sha "$GITHUB_WORKFLOW_SHA" --out _consumer/consumer-receipt.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: theseus-digamma-repo-index-v1-consumer-receipt
+          path: |
+            _consumer/consumer-receipt.json
+            _consumer/replay.json
+          if-no-files-found: error
+          retention-days: 7

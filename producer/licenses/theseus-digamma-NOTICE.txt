@@ -1,0 +1,5 @@
+Theseus Digamma
+Copyright 2026 Semyon Poklad
+Original project-owned Lean formalizations and package metadata in this directory
+are licensed under the Apache License, Version 2.0. See LICENSE and README.md.
+Third-party dependencies retain their respective licenses and attribution.
