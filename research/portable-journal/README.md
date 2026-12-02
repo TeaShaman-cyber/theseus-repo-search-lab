@@ -32,3 +32,38 @@ Vercel Preview. No real feedback was exported. Next deployment acceptance
 requires explicit dedicated database/role provisioning, TLS verification,
 private MCP authorization and a genuine write/readback from the deployed
 runtime. No shared production DB, global auth token or automatic migration.
+
+## Dedicated hosted database (2026-12-02)
+
+Owner authorized an isolated Neon project. Account-native Neon MCP was
+used instead of the guest's Session Search-scoped proxy. Personal
+organization `org-plain-river-00452194` is Free and had two projects
+before provisioning. Session Search organization and databases are not
+in this project's mutation scope.
+
+- Project: `theseus-rs-feedback-issue162` / `patient-pond-99811769`
+- Region: `aws-eu-central-1` (Frankfurt)
+- Branch: `main` / `br-weathered-mountain-bg7anvb6`
+- Compute: `ep-red-mountain-bg4gbfcy`, fixed 0.25 CU, PostgreSQL 17
+- Database: `repo_search_feedback_issue162`
+- Owner: `repo_search_journal_owner`
+- Authorization role: `repo_search_journal_writer`, currently NOLOGIN
+
+The first create request specified suspend_timeout_seconds=300 and was
+rejected HTTP412 because changing that setting is not permitted on Free.
+Independent inventory showed no project. The accepted create omitted
+that setting; the returned suspend setting is provider default (0), not
+a verified custom idle timeout. No plan change.
+
+Versioned schema/grant statements were applied through the native SQL
+transaction action, preceded by exact database and owner identity
+verification. The role was created with the properties in create_writer.sql.
+Independent PostgreSQL readback: role is NOLOGIN, NOSUPERUSER, NOCREATEDB,
+NOCREATEROLE, NOINHERIT, zero memberships; schema USAGE true, CREATE false;
+SELECT/INSERT true, UPDATE/DELETE/TRUNCATE false on both tables; zero
+requests and feedback rows. The role has not been given login credentials
+and the database is not yet attached to Vercel. No real records migrated.
+
+Disposition: HOSTED_SCHEMA_AND_GRANTS_VERIFIED / HOSTED_RUNTIME_UNVERIFIED.
+Next: scoped runtime authentication and genuine application-level
+write/readback; retain the existing SQLite journal unchanged.
