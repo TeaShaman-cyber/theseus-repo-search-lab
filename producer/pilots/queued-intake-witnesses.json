@@ -158,5 +158,11 @@
     "path": "OAI/Combinatorics/EditDistance/Metric.lean",
     "corpus_class": "PARTIAL_PROOF_CORPUS",
     "issue": 37
+  },
+  "mathlib-order": {
+    "declaration": "OrderHom.map_lfp",
+    "path": "Mathlib/Order/FixedPoints.lean",
+    "corpus_class": "PARTIAL_PROOF_CORPUS",
+    "issue": 37
   }
 }
