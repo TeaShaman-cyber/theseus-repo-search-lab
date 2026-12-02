@@ -112,8 +112,19 @@ def preview_security(host):
                                      allowed_hosts=[host], allowed_origins=["https://" + host])
 
 
-def create_app(bundle, *, transport_security=None):
+def create_app(bundle, *, transport_security=None, journal=None, revision=None):
     mcp = MCPServer("Repo Search prepared-split research canary")
+    if journal is not None:
+        from journal_tools import record_query, register
+        require(isinstance(revision,str) and re.fullmatch(r"[0-9a-f]{40}",revision),
+                "exact revision required")
+        register(mcp,journal)
+
+    def invoke(operation, call, *args):
+        if journal is None:
+            return call(*args)
+        return record_query(journal,revision,operation,call,*args)
+
     @mcp.tool()
     def portable_scope() -> dict:
         """Explicit two-corpus research scope, not full federation."""
@@ -122,12 +133,12 @@ def create_app(bundle, *, transport_security=None):
     @mcp.tool()
     def portable_search(source: str, query: str) -> dict:
         """Read only one prepared corpus; no network or silent fallback."""
-        return bundle.search(source, query)
+        return invoke('search',bundle.search,source,query)
 
     @mcp.tool()
     def portable_context(source: str, declaration: str) -> dict:
         """Read bounded context from prepared split graph."""
-        return bundle.context(source, declaration)
+        return invoke('context',bundle.context,source,declaration)
 
     return mcp.streamable_http_app(stateless_http=True, json_response=True,
                                    transport_security=transport_security)

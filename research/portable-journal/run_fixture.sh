@@ -26,7 +26,9 @@ done
 port=$(docker port "$cid" 5432/tcp | cut -d: -f2)
 RS_TEST_DSN="host=127.0.0.1 port=$port dbname=repo_search_feedback_issue162 user=repo_search_journal_writer" PYTHONPATH="$root/gateway:$root/research/portable-journal" "$stage/venv/bin/python" -B -m unittest discover -s research/portable-journal -p 'test_*.py' -v
 docker exec "$cid" psql -X -U postgres -d repo_search_feedback_issue162 -Atc "SELECT 'requests',count(*) FROM repo_search_journal.requests UNION ALL SELECT 'feedback',count(*) FROM repo_search_journal.feedback;"
-docker stop --time 5 "$cid" >/dev/null
+if ! docker stop --time 5 "$cid" >/dev/null 2>&1; then
+  test -z "$(docker ps -a --filter id="$cid" --format '{{.ID}}')"
+fi
 test -z "$(docker ps -a --filter id="$cid" --format '{{.ID}}')"
 cid=""
 echo PORTABLE_JOURNAL_FIXTURE_PASS_AND_REMOVED

@@ -13,6 +13,13 @@ from canary import Bundle, create_app, preview_security
 
 bundle = Bundle(ROOT / "bundle", ROOT / "bin/duckdb")
 security = preview_security(os.environ.get("VERCEL_URL", ""))
+journal = None
+revision = None
+if (ROOT / "journal").is_dir():
+    sys.path.insert(0, str(ROOT / "journal"))
+    from runtime_journal import configured_journal
+    journal = configured_journal()
+    revision = (ROOT / "journal/revision.txt").read_text().strip()
 
 
 async def app(scope, receive, send):
@@ -26,6 +33,6 @@ async def app(scope, receive, send):
                     await send({"type": "lifespan.shutdown.complete"})
                     return
         return
-    server = create_app(bundle, transport_security=security)
+    server = create_app(bundle, transport_security=security, journal=journal, revision=revision)
     async with server.router.lifespan_context(server):
         await server(scope, receive, send)

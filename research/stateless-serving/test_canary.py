@@ -43,3 +43,43 @@ class PreviewHostTests(unittest.IsolatedAsyncioTestCase):
         for host in ("", "*.vercel.app", "https://example.vercel.app", "example.invalid"):
             with self.subTest(host=host), self.assertRaises(ValueError):
                 preview_security(host)
+
+
+class JournalToolsTests(unittest.IsolatedAsyncioTestCase):
+    async def test_search_reference_and_feedback_survive_fresh_app(self):
+        import sys
+        from unittest.mock import Mock
+        import httpx2 as httpx
+        from canary import create_app
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gateway"))
+        from adapter import Journal
+        bundle = Mock()
+        bundle.search.return_value = {"status":"UNKNOWN", "hits":[], "source_id":"theseus-digamma",
+                                      "artifact_identity":"a"*64, "catalog_sha256":"b"*64}
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Journal(Path(tmp)/"events.sqlite")
+            async def call(name, args):
+                app = create_app(bundle, journal=journal, revision="a"*40)
+                async with app.router.lifespan_context(app):
+                    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                        base_url="http://127.0.0.1:8000",headers={"Accept":"application/json, text/event-stream"}) as client:
+                        r = await client.post("/mcp",json={"jsonrpc":"2.0","id":1,"method":"tools/call",
+                             "params":{"name":name,"arguments":args}})
+                        r.raise_for_status()
+                        result = r.json()["result"]
+                        self.assertFalse(result.get("isError"), name)
+                        return result.get("structuredContent") or __import__("json").loads(result["content"][0]["text"])
+            result = await call("portable_search", {"source":"theseus-digamma","query":"SYNTHETIC_QUERY"})
+            self.assertEqual(result["journal_status"], "RECORDED")
+            ref = result["request_ref"]
+            row = await call("repo_request_get", {"request_ref":ref})
+            self.assertEqual(row["record"]["status"], "UNKNOWN")
+            self.assertNotIn("SYNTHETIC_QUERY",str(row))
+            args = {"baseline_request_ref":ref,"failure_class":"NO_HIT","outcome":"UNKNOWN","notes":"SYNTHETIC_NOTE"}
+            first = await call("repo_feedback",args)
+            second = await call("repo_feedback",args)
+            self.assertEqual(first["status"],"RECORDED")
+            self.assertEqual(second,{"status":"UNCHANGED","feedback_ref":first["feedback_ref"]})
+            read = await call("repo_feedback_get", {"feedback_ref":first["feedback_ref"]})
+            self.assertEqual(read["record"]["notes"],"SYNTHETIC_NOTE")
+            self.assertNotIn("SYNTHETIC_NOTE",str(await call("repo_review",{})))

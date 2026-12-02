@@ -107,6 +107,26 @@ class PortableJournalTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "^JOURNAL_DATABASE_MISMATCH$"):
                 PostgresJournal(connect).get("requests", "f"*32)
 
+class RuntimeConfigurationTests(unittest.TestCase):
+    def test_absent_configuration_does_not_connect(self):
+        from runtime_journal import configured_journal
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertIsNone(configured_journal())
+
+    def test_fixed_target_and_verified_tls(self):
+        from runtime_journal import configured_journal
+        with patch.dict(os.environ, {"REPO_SEARCH_JOURNAL_PASSWORD":"synthetic"},clear=True), \
+             patch("runtime_journal.psycopg.connect") as connect:
+            journal = configured_journal()
+            journal._connect()
+            kwargs = connect.call_args.kwargs
+            self.assertEqual(kwargs["host"], "ep-red-mountain-bg4gbfcy.c-9.eu-central-1.aws.neon.tech")
+            self.assertEqual(kwargs["dbname"], DB)
+            self.assertEqual(kwargs["user"], ROLE)
+            self.assertEqual(kwargs["sslmode"], "verify-full")
+            self.assertEqual(kwargs["sslrootcert"], "system")
+            self.assertEqual(kwargs["channel_binding"], "require")
+
 
 if __name__ == "__main__":
     unittest.main()

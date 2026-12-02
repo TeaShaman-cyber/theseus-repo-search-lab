@@ -5,6 +5,7 @@ This prepares files only. It never authenticates, deploys or changes a project.
 import argparse
 import json
 import shutil
+import subprocess
 from pathlib import Path
 
 
@@ -12,6 +13,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prepared", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--journal", action="store_true")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     prepared = args.prepared.resolve()
@@ -25,10 +27,35 @@ def main():
                         ignore=shutil.ignore_patterns("__pycache__", ".env*", ".vercel", ".git"))
     shutil.copyfile(Path(__file__).with_name("preview_app.py"), out / "app.py")
     shutil.copyfile(root / "gateway/requirements.lock", out / "requirements.txt")
+    if args.journal:
+        target = out / "journal"
+        target.mkdir()
+        for name in ("postgres_journal.py", "runtime_journal.py"):
+            shutil.copyfile(root / "research/portable-journal" / name, target / name)
+        for name in ("adapter.py", "server.py", "stage_bridge.py"):
+            shutil.copyfile(root / "gateway" / name, target / name)
+        revision = subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()
+        (target / "revision.txt").write_text(revision + "\n")
+        # Use the exact independently locked driver wheels; shared typing_extensions
+        # is already pinned in the gateway lock. Export with hashes intact.
+        requirements = subprocess.check_output(["uv","export","--project",
+            str(root / "research/portable-journal"),"--locked","--format",
+            "requirements-txt","--no-dev","--no-emit-project","--no-header"],text=True)
+        sections = requirements.splitlines(keepends=True)
+        chunks = []
+        for line in sections:
+            if line and not line.startswith((" ","#","\n")):
+                chunks.append(line)
+            elif chunks:
+                chunks[-1] += line
+        with (out / "requirements.txt").open("a") as stream:
+            for chunk in chunks:
+                if chunk.startswith(("psycopg==","psycopg[binary]==","psycopg-binary==")):
+                    stream.write(chunk)
     (out / ".python-version").write_text("3.12\n")
     (out / "vercel.json").write_text(json.dumps({
         "framework": "python",
-        "functions": {"app.py": {"maxDuration": 30, "includeFiles": "{bundle,bin,src,scripts,canary}/**"}},
+        "functions": {"app.py": {"maxDuration": 30, "includeFiles": "{bundle,bin,src,scripts,canary,journal}/**"}},
         "regions": ["fra1"],
     }, separators=(",", ":")) + "\n")
     print(json.dumps({"status": "STAGED_NOT_DEPLOYED", "files": sum(f.is_file() for f in out.rglob("*")),
