@@ -130,3 +130,44 @@ VERCEL_RUNTIME_VERIFIED for the two-corpus subset, not PRIVATE_MCP_VERIFIED
 for ChatGPT or full federation. The OIDC operator test is not a proposed
 end-user MCP authorization design. No additional backend credentials or
 private journal data were deployed.
+
+## Preview trace correlation (#162)
+
+Source 2a44e716c17ee30206ad6fe37c1ff47cd69fcacb; protected Preview
+dpl_64zgzCFwymn64zEa5CSNFnLTX8JH. Unlike the local CLI instrumentation,
+the prepared runtime has no CLI subprocess stage. It measures the actual
+prepared search/context operation and journal attempt with monotonic time
+anchored to a wall-clock start. Three bounded protobuf spans: root request,
+prepared_query, journal. Existing compact attribute allowlist and one-shot
+OTLP delivery semantics reused. No raw query, source text, feedback notes,
+raw errors or arbitrary metadata in the OTLP payload. No fake backend or
+CLI spans. This is not yet instrumentation of every failed/raised query or
+feedback action. Root duration excludes export itself; query elapsed_ms is
+not end-to-end HTTP latency.
+
+Preview response includes trace_id, request_ref, journal_status and
+telemetry_status; append-only Neon record contains matching trace_id and
+prepared_query_ns. The journal write duration is measured in the trace,
+not patched into the immutable request record. Failed journal or export is
+independent from successful search. No redirect/retry or external send when
+not configured. Existing Grafana host/instance and protobuf acknowledgment
+contract retained; explicit optional Preview runtime setting
+REPO_SEARCH_PREVIEW_OTLP_TOKEN is not yet installed. A separate restricted
+traces:write credential is required for autonomous export; do not copy the
+Session Search keyring entry into another runtime without separate authority.
+A successful send acknowledgement will still require independent Tempo
+readback. Existing local CLI operator exporter remains unchanged.
+
+Live operator acceptance: initialize 1901ms, synthetic missing declaration
+query 748ms, exact request_get 347ms, all HTTP200. Neon independently
+confirmed ref 8fed69afbd1b4c0da52cb2b0609a7241, trace
+8de1ab0edb844e9f972e1c73ed974db6, exact source revision and measured
+prepared_query_ns 5698754. Vercel logs independently contained the same
+trace/ref and delivery NOT_CONFIGURED. This is research-only synthetic
+evidence, not ranking feedback. Existing research journal entries are not
+migrated into production. No Grafana write was attempted in this canary.
+The checked verifier is write-bearing (one request journal record), not
+a health probe. All deployments remain authenticated; no persistent bypass.
+Local 8 Preview tests, 39 original MCP tests, six exact result comparisons
+and restart parity PASS. Hosted QA run46913225396. No change to production.
+Disposition: PREVIEW_TRACE_CORRELATION_VERIFIED / TEMPO_EXPORT_NOT_CONFIGURED.
