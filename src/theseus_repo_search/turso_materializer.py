@@ -319,6 +319,20 @@ class TursoMaterializer:
         )
 
 
+def query_pipeline(sql: str, parameters: tuple[object, ...]) -> dict[str, object]:
+    # Only repository-owned read queries use this internal method. Bind all
+    # user values as Hrana arguments, never as SQL fragments.
+    args: list[dict[str, object]] = []
+    for value in parameters:
+        if isinstance(value, str):
+            args.append({"type": "text", "value": value})
+        elif isinstance(value, int) and not isinstance(value, bool):
+            args.append({"type": "integer", "value": str(value)})
+        else:
+            raise TypeError("unsupported query parameter type")
+    return {"requests": [{"type": "execute", "stmt": {"sql": sql, "args": args}}, {"type": "close"}]}
+
+
 class TursoHttpClient:
     def __init__(
         self,
@@ -552,19 +566,9 @@ class TursoHttpClient:
         self, hostname: str, token: str, sql: str, parameters: tuple[object, ...] = (),
         *, verification: bool = False,
     ) -> list[tuple[object, ...]]:
-        # Only repository-owned read queries use this internal method. Bind all
-        # user values as Hrana arguments, never as SQL fragments.
-        args: list[dict[str, object]] = []
-        for value in parameters:
-            if isinstance(value, str):
-                args.append({"type": "text", "value": value})
-            elif isinstance(value, int) and not isinstance(value, bool):
-                args.append({"type": "integer", "value": str(value)})
-            else:
-                raise TypeError("unsupported query parameter type")
         payload = self._json_request(
             "POST", f"https://{hostname}/v2/pipeline",
-            payload={"requests": [{"type": "execute", "stmt": {"sql": sql, "args": args}}, {"type": "close"}]},
+            payload=query_pipeline(sql, parameters),
             token=token,
             timeout_seconds=self.verification_timeout_seconds if verification else None,
         )

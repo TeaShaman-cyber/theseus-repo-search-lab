@@ -1,23 +1,22 @@
 """Private, local stdio MCP research adapter. No network listener."""
 import argparse
-import re
 import os
+import re
 import sqlite3
 import stat
 import subprocess
 from pathlib import Path
 from typing import Any, Literal
-from pydantic import StrictInt
-from typing_extensions import TypedDict
 
+from adapter import Gateway, Journal
 from mcp.server import MCPServer
-from mcp.types import ToolAnnotations
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import ToolAnnotations
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import ConsoleSpanExporter, SimpleSpanProcessor
-
-from adapter import Gateway, Journal
+from pydantic import StrictInt
+from typing_extensions import TypedDict
 
 
 def guarded(call, *args, **kwargs):
@@ -99,7 +98,14 @@ def create_server(gateway):
     @mcp.tool(annotations=WRITE, structured_output=True)
     def repo_feedback(baseline_request_ref: str, failure_class: Failure, outcome: Outcome,
                       result_request_ref: str | None = None, notes: str | None = None) -> FeedbackReply:
-        """Explicit private retrieval assessment; does not change ranking or corpus."""
+        """Append a retrieval assessment to the Repo Search operational journal.
+
+        Stores the baseline request reference, failure class, outcome, optional
+        follow-up request reference and optional notes (1..4000 characters).
+        Identical assessments reuse their existing record. Returns a feedback
+        reference and write status. Existing records, search ranking and corpus
+        data are unchanged.
+        """
         with gateway.span("repo_search.feedback", {
                 "repo_search.baseline_request_ref": baseline_request_ref
                 if re.fullmatch(r"[0-9a-f]{32}", baseline_request_ref) else "INVALID",

@@ -10,10 +10,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+from adapter import Journal
 from mcp import Client
 from mcp.client.stdio import StdioServerParameters
-
-from adapter import Journal
 
 
 async def call(client, name, args):
@@ -162,8 +161,8 @@ async def run(cli, revision):
         journal = Path(tmp) / "events.sqlite"
         server = StdioServerParameters(
             command=sys.executable,
-            args=["-c", "from server import serve; from pathlib import Path; import sys; "
-                  "serve(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])",
+            args=["-c", ("from server import serve; from pathlib import Path; import sys; "
+                  "serve(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])"),
                   str(cli), str(journal), revision],
             cwd=str(Path(__file__).resolve().parent),
         )

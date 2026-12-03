@@ -4,6 +4,16 @@ from report import read_lcov, score
 
 
 class ReportTests(unittest.TestCase):
+    def test_scope_includes_live_serving_but_not_tests_or_unrelated_research(self):
+        from report import source_scope
+
+        paths = ["src/pkg/runtime.py", "scripts/producer.py", "gateway/server.py",
+                 "research/stateless-serving/preview_app.py",
+                 "research/portable-journal/postgres_journal.py",
+                 "gateway/test_mcp.py", "research/portable-journal/test_journal.py",
+                 "research/other/prototype.py", "archive/old.py"]
+        self.assertEqual(source_scope(paths), sorted(paths[:5]))
+
     def test_formula_and_unknown(self):
         for hits, expected in [((0, 0), 6), ((1, 0), 2.5), ((1, 1), 2)]:
             with self.subTest(hits=hits):

@@ -26,7 +26,7 @@ class SearchPagesTests(unittest.TestCase):
         ]) as search:
             result = search_turso_catalog(catalog(), Mock(), query="alpha beta", limit=1,
                                           workers=1, grouped=grouped, ranking="coverage", snapshot_budget=2)
-        self.assertEqual([c.args[3] for c in search.call_args_list], [2,2])
+        self.assertEqual([c.kwargs["limit"] for c in search.call_args_list], [2,2])
         args = cli.build_parser().parse_args(["query", "search", "alpha beta", "--limit", "1"])
         return cli._multicorpus_payload(args, result, catalog=catalog())
 
@@ -124,7 +124,7 @@ class SearchPagesTests(unittest.TestCase):
             with patch.object(cli,"load_accepted_catalog",return_value=catalog()), patch.object(cli,"_turso_client"), patch.object(cli,"_emit") as emit, patch("theseus_repo_search.turso_query._search_one",return_value=[hit("a","alpha beta")]) as search:
                 rc=cli.main(["query","--catalog","fixture.json","--organization","fixture","search","alpha beta","--ranking","coverage","--limit","1","--snapshot",str(p),"--candidate-budget","7"])
                 self.assertEqual(rc,0)
-                self.assertEqual([c.args[3] for c in search.call_args_list],[7,7])
+                self.assertEqual([c.kwargs["limit"] for c in search.call_args_list],[7,7])
                 page=emit.call_args.args[0]
                 self.assertEqual(page["pagination"]["total"],2)
                 self.assertEqual(page["ranking"]["candidate_limit_per_corpus"],7)

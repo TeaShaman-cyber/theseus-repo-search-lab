@@ -1,10 +1,10 @@
 """Bounded subprocess observation bridge, including untrusted diagnostic input."""
 import json
 import runpy
-from pathlib import Path
 import unittest
+from pathlib import Path
 
-from stage_bridge import PREFIX, STAGES, MAX_EVENTS, collect_events, stage_summary
+from stage_bridge import MAX_EVENTS, PREFIX, STAGES, collect_events, stage_summary
 
 
 def row(stage="turso.query", start=100, duration=20, outcome="OK", **extra):

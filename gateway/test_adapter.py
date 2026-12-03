@@ -112,7 +112,9 @@ class GatewayTests(unittest.TestCase):
     def test_actual_otel_parent_child_and_correlation_without_text(self):
         from opentelemetry.sdk.trace import TracerProvider
         from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-        from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+        from opentelemetry.sdk.trace.export.in_memory_span_exporter import (
+            InMemorySpanExporter,
+        )
         provider = TracerProvider()
         self.addCleanup(provider.shutdown)
         exporter = InMemorySpanExporter()

@@ -1,26 +1,33 @@
 """One-shot wire protocol tests against a loopback-only fake receiver."""
-import json
 import base64
-import subprocess
-from urllib.parse import quote
-import sqlite3
 import io
-from contextlib import redirect_stdout
+import json
+import sqlite3
+import subprocess
 import threading
 import unittest
+from contextlib import redirect_stdout
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from urllib.parse import quote
 
-from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
-    ExportTraceServiceRequest, ExportTraceServiceResponse,
-)
-
-from compact_trace import build_request
-from otlp_export import deliver, endpoint_host, prepare, send_configured, main, send_keyring
 from adapter import Journal
+from compact_trace import build_request
+from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
+    ExportTraceServiceRequest,
+    ExportTraceServiceResponse,
+)
+from otlp_export import (
+    deliver,
+    endpoint_host,
+    main,
+    prepare,
+    send_configured,
+    send_keyring,
+)
 from test_compact_trace import REF, fixture
 
 
@@ -122,14 +129,13 @@ class WireTests(unittest.TestCase):
         self.assertEqual(self.exchange(200, b"", "text/html")["delivery"], "UNKNOWN")
 
     def test_standard_base64_token_characters(self):
-        with patch.dict("os.environ", {"REPO_SEARCH_OTLP_ENDPOINT":
-                "https://otlp-gateway-test.grafana.net/otlp/v1/traces",
-                "REPO_SEARCH_OTLP_INSTANCE_ID": "123",
-                "REPO_SEARCH_OTLP_TOKEN": "glc_synthetic+example/=="}, clear=True):
-            with patch("otlp_export.http.client.HTTPSConnection"), patch("otlp_export.deliver",
-                    return_value={"delivery": "ACCEPTED_NOT_VERIFIED"}) as send:
-                self.assertEqual(send_configured(b"data")["delivery"], "ACCEPTED_NOT_VERIFIED")
-                self.assertTrue(send.called)
+        with (
+            patch.dict('os.environ', {'REPO_SEARCH_OTLP_ENDPOINT': 'https://otlp-gateway-test.grafana.net/otlp/v1/traces', 'REPO_SEARCH_OTLP_INSTANCE_ID': '123', 'REPO_SEARCH_OTLP_TOKEN': 'glc_synthetic+example/=='}, clear=True),
+            patch('otlp_export.http.client.HTTPSConnection'),
+            patch('otlp_export.deliver', return_value={'delivery': 'ACCEPTED_NOT_VERIFIED'}) as send,
+        ):
+            self.assertEqual(send_configured(b"data")["delivery"], "ACCEPTED_NOT_VERIFIED")
+            self.assertTrue(send.called)
 
     def test_sqlite_error_returns_sanitized_blocked_receipt(self):
         with patch("sys.argv", ["otlp_export.py", REF]), patch(
