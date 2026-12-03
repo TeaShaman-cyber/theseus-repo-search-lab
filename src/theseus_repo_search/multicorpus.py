@@ -146,7 +146,8 @@ def _coverage_order(hits: list[MultiCorpusHit], query: str) -> list[MultiCorpusH
     with closing(sqlite3.connect(":memory:")) as conn:
         conn.execute("CREATE VIRTUAL TABLE candidates USING fts5(hint,text,tokenize='unicode61')")
         conn.executemany("INSERT INTO candidates VALUES (?,?)",
-                         [(h.hit.declaration_hint, h.hit.text) for h in lexical])
+                         [((h.hit.declaration_hint or "").casefold(), (h.hit.text or "").casefold())
+                          for h in lexical])
         for term in terms:
             for (rowid,) in conn.execute(
                 "SELECT rowid FROM candidates WHERE candidates MATCH ?", (f'"{term}"',)

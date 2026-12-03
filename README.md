@@ -584,7 +584,7 @@ operations retain their existing contract. The candidate budget per corpus is
 at least 20, at most 50, and never smaller than the existing flat or grouped
 budget. The response reports the actual configured budget and ranking method.
 Distinct case-folded query words are matched as literal FTS5 terms or phrases
-against each returned candidate's original hint and text using a disposable
+against each returned candidate's equally case-folded hint and text using a disposable
 in-memory index. Higher coverage wins; ties retain the existing order.
 No raw BM25 comparisons across shards, persistent index, semantic inference
 or change to source identities. Coverage is bounded by the retrieved candidates,

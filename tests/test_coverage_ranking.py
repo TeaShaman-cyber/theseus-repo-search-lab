@@ -63,6 +63,14 @@ class CoverageRankingTests(unittest.TestCase):
         self.assertEqual(coverage, baseline)
         self.assertEqual([x.hit for x in coverage.hits], [a, b])
 
+    def test_unicode_casefold_applies_to_hint_and_text_symmetrically(self):
+        a = hit("a", "straße", declaration_hint="groß")
+        b = hit("b", "strasse")
+        result = federate_search((("b", lambda: [b]), ("a", lambda: [a])), (),
+                                 catalog_sha256="d"*64, limit=2,
+                                 coverage_query="STRASSE GROSS")
+        self.assertEqual([x.hit for x in result.hits], [a, b])
+
     def test_opt_in_budget_and_payload(self):
         catalog=AcceptedCatalog("theseus.repo-search.accepted-catalog.v1","example/repo",tuple(
             AcceptedCorpus(s,"tag","a","r","descriptor","a"*64,"b"*64) for s in ("a","b")))
