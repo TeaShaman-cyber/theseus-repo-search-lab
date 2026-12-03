@@ -1,0 +1,33 @@
+{
+ "schema":"theseus.semantic-pilot.006",
+ "catalog":"fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349",
+ "scope":{"decreasing-diagrams-complete":["Regular.lean","Singular.lean"],"openai-long-gaps":["Challenge.lean","LongGapsBetweenPrimes.lean"]},
+ "expected_rows":551,
+ "rewrite_sha256":"80a68ab6c82c00e13cecda2d0fbe5d3aa425255dbdcb36e32e1a12527cb64fad",
+ "tasks":[
+ ["length","en","Reachability by finitely many rewrite steps is equivalent to existence of a natural number specifying the length.","decreasing-diagrams-complete","lean:DCR.star_iff_rpow"],
+ ["normal","en","A terminal element cannot reach anything distinct from itself.","decreasing-diagrams-complete","lean:DCR.star_eq_of_nf"],
+ ["normal-cofinal","en","A connected confluent rewrite system with a terminal element has cofinality at most one.","decreasing-diagrams-complete","lean:DCR.cfc_le_one_of_nf"],
+ ["trap-cofinal","en","When every object admits a successor, the minimal size of a universal trap equals the cofinality cardinal.","decreasing-diagrams-complete","lean:DCR.trapDeg_univ_eq_cfc"],
+ ["trap-upper","en","The minimum cardinality of a trap for a subset is bounded above by the cofinality of the entire rewriting system.","decreasing-diagrams-complete","lean:DCR.trapDeg_le_cfc"],
+ ["regular","en","In the regular uncountable case each element can reach an element whose trap degree equals the universal trap degree.","decreasing-diagrams-complete","lean:DCR.exists_high_trap_regular"],
+ ["normalizer","en","The weighted sum over nontrivial divisors is strictly positive for an integer greater than one.","openai-long-gaps","lean:LongGapsBetweenPrimes.normalizer_pos"],
+ ["coefficient-sign","en","The coefficient attached to a nonunit divisor is negative when the modulus exceeds one.","openai-long-gaps","lean:LongGapsBetweenPrimes.coefficient_neg"],
+ ["cancellation","en","Summing all coefficients divided by Euler totient gives exactly zero.","openai-long-gaps","lean:LongGapsBetweenPrimes.coefficient_cancellation"],
+ ["partial","en","The weighted coefficient sum over a subset of divisors containing the unit is nonnegative.","openai-long-gaps","lean:LongGapsBetweenPrimes.partial_cancellation_nonneg"],
+ ["mean","en","The sum of the local residue weights over all classes vanishes.","openai-long-gaps","lean:LongGapsBetweenPrimes.sum_residueFactor"],
+ ["square","en","The squared local residue weights sum to the modulus divided by one less than the modulus.","openai-long-gaps","lean:LongGapsBetweenPrimes.sum_residueFactor_sq"],
+ ["covariance","en","Different roots give a negative covariance equal to minus the modulus over the square of its predecessor.","openai-long-gaps","lean:LongGapsBetweenPrimes.sum_residueFactor_mul"],
+ ["totient","en","The Euler phi function of a squarefree integer factors into the product of each prime divisor minus one.","openai-long-gaps","lean:LongGapsBetweenPrimes.totient_eq_prod_sub_one_of_squarefree"],
+ ["moment","en","For a nonzero modulus the squared coefficient moment is bounded below by one.","openai-long-gaps","lean:LongGapsBetweenPrimes.coefficientMoment_ge_one"],
+ ["tuple","en","The total mass over divisor tuples factors into the power of the zero exponent coefficient moment.","openai-long-gaps","lean:LongGapsBetweenPrimes.sum_tupleMass"],
+ ["tail","en","The diagonal tuple mass above a product cutoff is bounded by an inverse power of the cutoff times a power of the tilted moment.","openai-long-gaps","lean:LongGapsBetweenPrimes.diagonal_tail_le"],
+ ["rankin","en","A finite sum of nonnegative weights over values above a positive cutoff is bounded by a weighted power moment.","openai-long-gaps","lean:LongGapsBetweenPrimes.moment_tail_le"],
+ ["power","en","The increment of a positive real number raised to a real exponent is bounded by the exponent times the power times its logarithm.","openai-long-gaps","lean:LongGapsBetweenPrimes.rpow_sub_one_le"],
+ ["absent","absent","zxq_006_unrelated_fvpw",null,null],
+ ["absent2","absent","mitochondrial ribosomal protein synthesis",null,null],
+ ["absent3","absent","symplectic Floer homology of Lagrangian intersections",null,null]
+ ],
+ "anchors":[["normal-cofinal","star_eq_of_nf","reverse"],["trap-cofinal","trapDeg_le_cfc","reverse"],["tail","moment_tail_le","reverse"],["normalizer","coefficient_neg","forward"],["mean","sum_residueFactor_mul","forward"]],
+ "protocol":"Freeze disjoint complete corpora, authored known-witness tasks and explicit anchor metadata before inference. Reuse 005 exact code hash for cleanup, rewrite, identifier_words, index; same lexical top20, BGE prefix FP32 and fixed RRF k60. Encode four bounded batches, exact artifact/representation identity, verify source before/after. Compare 8 arms same as 005; separate explicit anchored ranking by full cosine on direct typed graph neighbors (extra anchor input). No tuning or new service. Known witnesses, not exhaustive relevance; out-of-scope controls not certified absence. Author knew source; no independent labels."
+}
