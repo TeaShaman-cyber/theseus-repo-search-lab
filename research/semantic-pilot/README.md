@@ -554,3 +554,35 @@ Reproduce with pinned ce298b29 checkout and verified projection cache:
     PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/transfer_015.py /tmp/015-transfer.json
     PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/diagnose_015.py /tmp/015-diagnostic.json
 Diagnostic reads committed primary receipt, not the /tmp replay.
+
+## 016 — full-projection identifier normalization and pooling (#303)
+
+Frozen diagnostic code 16b59b1; same 015 panel (24 known witnesses,
+two designed-absent queries), not independent or prospective. All 16,610
+source rows of the seven accepted projections, including unbound fragments;
+original row and content hashes validated. Reuse 005 cleanup, rewrite and
+identifier_words unchanged. Raw pooled FTS5 (hint/text), normalized pooled
+FTS5 (adds segmented hint aliases), normalized per-shard FTS5 with common
+literal coverage across 50 candidates per corpus. Pooled cap350; this is
+an oracle for common corpus statistics, not a deployed backend. Stable
+row order by source/path/line/id. Row retrieval rank, not graph-bound seed
+recall: known target source row linked by an exact accepted declaration
+lookup. Correct-corpus first5 counts include unbound rows.
+At raw/clean/expanded query modes all arms find0/24 at30.
+Full capped pooled raw:1/4/3; normalized pooled:2/5/5;
+normalized shard coverage:2/3/3. Correct-corpus first5 for normalized
+coverage:8/14/15 (row-level, cannot compare directly with 015 bound-seed
+metric). Scoped normalized per-shard50 target count2/3/3.
+One designed-absent query has candidates in each arm. Not relevance
+judgments, no certified absence. Build and verification25.06s, evaluation
+2.46s, peak RSS160004KiB. SQLite logical page bytes19,111,936 raw pooled
+and19,243,008 normalized pooled (+131,072, +0.69%); normalized shards
+19,566,592. No actual provider storage or query billing estimate.
+Three focused tests and independent rank/count audit PASS.
+Name segmentation and pooled statistics alone do not bridge the
+natural language to Lean terminology gap. No serving changes.
+
+Reproduce with pinned ce298b29 and existing verified projection cache:
+    PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/normalized_transfer.py /tmp/016-replay.json
+
+Receipt: 016-normalized-receipt.json.
