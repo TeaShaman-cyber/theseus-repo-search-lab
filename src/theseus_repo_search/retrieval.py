@@ -112,6 +112,19 @@ def _required_node_id(conn: QueryConnection, query: str) -> str:
     raise RepoSearchError("UNKNOWN", f"declaration not found: {query}")
 
 
+def _unique_source_row(conn: QueryConnection, revision_column: str, predicate: str,
+                       parameters: tuple[object, ...]):
+    # Resolve uniqueness using only IDs; transfer text only for the selected row.
+    # Predicates and revision column come from trusted projection/query code.
+    return conn.execute(
+        f"SELECT id, {revision_column}, source_path, source_start_line, source_end_line, "
+        "declaration_hint, text FROM sources WHERE id = "
+        "(SELECT CASE WHEN count(*) = 1 THEN min(id) END FROM "
+        f"(SELECT id FROM sources WHERE {predicate} LIMIT 2))",
+        parameters,
+    ).fetchone()
+
+
 def _source_row_for_node(
     conn: QueryConnection, node_row, *, revision_column: str, require_bound_location: bool = False,
     allow_qualified_hint: bool = False,
@@ -120,41 +133,32 @@ def _source_row_for_node(
     if require_bound_location:
         if source_path is None or source_start_line is None or source_end_line is None:
             return None
-        rows = conn.execute(
-            f"SELECT id, {revision_column}, source_path, source_start_line, source_end_line, "
-            "declaration_hint, text FROM sources WHERE source_path = ? AND source_start_line = ? "
-            "AND source_end_line = ? AND declaration_hint IN (?, ?)",
-            (source_path, source_start_line, source_end_line, name, str(node_row[0]).removeprefix("lean:") if allow_qualified_hint else name),
-        ).fetchall()
-        return rows[0] if len(rows) == 1 else None
+        return _unique_source_row(
+            conn, revision_column,
+            "source_path = ? AND source_start_line = ? AND source_end_line = ? AND declaration_hint IN (?, ?)",
+            (source_path, source_start_line, source_end_line, name,
+             str(node_row[0]).removeprefix("lean:") if allow_qualified_hint else name),
+        )
     if source_path is not None:
-        rows = conn.execute(
-            f"SELECT id, {revision_column}, source_path, source_start_line, source_end_line, "
-            "declaration_hint, text FROM sources WHERE source_path = ? "
-            "ORDER BY source_start_line, id",
-            (source_path,),
-        ).fetchall()
         if source_start_line is not None:
-            containing = [
-                row
-                for row in rows
-                if row[3] <= source_start_line <= row[4]
-            ]
-            if len(containing) == 1:
-                return containing[0]
-        if len(rows) == 1:
-            return rows[0]
+            containing = _unique_source_row(
+                conn, revision_column,
+                "source_path = ? AND source_start_line <= ? AND source_end_line >= ?",
+                (source_path, source_start_line, source_start_line),
+            )
+            if containing is not None:
+                return containing
+        singleton = _unique_source_row(conn, revision_column, "source_path = ?", (source_path,))
+        if singleton is not None:
+            return singleton
 
     fallback_path = (
         source_path if source_path is not None else lean_module_source_path(str(module))
     )
-    rows = conn.execute(
-        f"SELECT id, {revision_column}, source_path, source_start_line, source_end_line, "
-        "declaration_hint, text FROM sources WHERE source_path = ? AND declaration_hint = ? "
-        "ORDER BY source_start_line, id",
+    return _unique_source_row(
+        conn, revision_column, "source_path = ? AND declaration_hint = ?",
         (fallback_path, name),
-    ).fetchall()
-    return rows[0] if len(rows) == 1 else None
+    )
 
 
 def _exact_hit(
