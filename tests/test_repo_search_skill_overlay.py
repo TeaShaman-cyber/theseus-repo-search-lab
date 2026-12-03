@@ -1,6 +1,6 @@
 import importlib.util
+import io
 import json
-import tempfile
 import unittest
 import zipfile
 from pathlib import Path
@@ -16,24 +16,18 @@ class RepoSearchSkillOverlayTest(unittest.TestCase):
         manifest = {"apps": "./.app.json", "name": "dev-existing-app",
                     "version": "1.0.0", "description": "Existing App",
                     "interface": {"displayName": "Existing App"}}
-        with tempfile.TemporaryDirectory() as d:
-            base = Path(d)/"manifest.json"
-            base.write_text(json.dumps(manifest))
-            a, b = Path(d)/"a.zip", Path(d)/"b.zip"
-            for p in (a,b):
-                overlay.build_overlay(ROOT,base,p,"1.0.1")
-            self.assertEqual(a.read_bytes(),b.read_bytes())
-            with zipfile.ZipFile(a) as z:
-                self.assertEqual(set(z.namelist()),{".codex-plugin/plugin.json","skills/repo-search-usage/SKILL.md"})
-                self.assertEqual(json.loads(z.read(".codex-plugin/plugin.json")),
-                                 {**manifest,"version":"1.0.1","skills":"./skills"})
-                self.assertEqual(z.read("skills/repo-search-usage/SKILL.md"),
-                                 (ROOT/"skills/repo-search-usage/SKILL.md").read_bytes())
-            with self.assertRaises(ValueError):
-                overlay.build_overlay(ROOT,base,b,"1.0.0")
-            base.write_text(json.dumps({**manifest,"apps":"other.json"}))
-            with self.assertRaises(ValueError):
-                overlay.build_overlay(ROOT,base,b,"1.0.1")
+        skill = (ROOT/"skills/repo-search-usage/SKILL.md").read_bytes()
+        a = overlay.build_overlay(manifest, skill, "1.0.1")
+        self.assertEqual(a, overlay.build_overlay(manifest, skill, "1.0.1"))
+        with zipfile.ZipFile(io.BytesIO(a)) as z:
+            self.assertEqual(set(z.namelist()),{".codex-plugin/plugin.json","skills/repo-search-usage/SKILL.md"})
+            self.assertEqual(json.loads(z.read(".codex-plugin/plugin.json")),
+                             {**manifest,"version":"1.0.1","skills":"./skills"})
+            self.assertEqual(z.read("skills/repo-search-usage/SKILL.md"),skill)
+        with self.assertRaises(ValueError):
+            overlay.build_overlay(manifest,skill,"1.0.0")
+        with self.assertRaises(ValueError):
+            overlay.build_overlay({**manifest,"apps":"other.json"},skill,"1.0.1")
 
     def test_frozen_trigger_panel_and_tool_names(self):
         cases = json.loads((ROOT/"routing-cases.json").read_text())
@@ -42,6 +36,9 @@ class RepoSearchSkillOverlayTest(unittest.TestCase):
         self.assertGreaterEqual(sum(not case["activate"] for case in cases), 6)
         skill = (ROOT/"skills/repo-search-usage/SKILL.md").read_text()
         self.assertTrue(skill.startswith("---\nname: repo-search-usage\ndescription: "))
+        description = json.loads(skill.splitlines()[2].removeprefix("description: "))
+        self.assertIsInstance(description, str)
+        self.assertIn("mathematical research",description)
         self.assertIn("REPO_SEARCH_SKILL_PROBE",skill)
         for case in cases:
             if case["activate"]:

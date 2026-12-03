@@ -1,6 +1,6 @@
 ---
 name: repo-search-usage
-description: Use for substantive mathematical research or engineering mathematical-model development, including finding existing theorems, Lean/Mathlib formalizations, proof dependencies, invariants, bounds, reductions, mathematical analogies and structural correspondences, even when Repo Search is not named. Also use for explicit Repo Search requests and retrieval diagnosis. Не только Lean: математическое исследование, формализация инженерных задач, поиск инвариантов и изоморфизмов. Not for routine arithmetic, elementary explanations, ordinary coding, generic software dependency graphs or unrelated conversation.
+description: "Use for substantive mathematical research or engineering mathematical-model development, including finding existing theorems, Lean/Mathlib formalizations, proof dependencies, invariants, bounds, reductions, mathematical analogies and structural correspondences, even when Repo Search is not named. Also use for explicit Repo Search requests and retrieval diagnosis. Не только Lean: математическое исследование, формализация инженерных задач, поиск инвариантов и изоморфизмов. Not for routine arithmetic, elementary explanations, ordinary coding, generic software dependency graphs or unrelated conversation."
 ---
 
 # Repo Search: research routing
