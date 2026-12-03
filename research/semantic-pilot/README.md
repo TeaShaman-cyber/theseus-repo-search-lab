@@ -716,3 +716,31 @@ Reproduce with pinned ce298b29 and verified local projections:
     PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/cross_domain_dual.py /tmp/019-replay.json
 
 Receipt: 019-dual-receipt.json.
+
+## 020 — additive structural continuation from verified dual-route seeds (#303)
+
+Post-hoc diagnostic on the frozen 019 panel, not a new held-out test.
+Runner frozen b73df88 before scoring. Reuse 015 graph features and
+011 direct/closure Jaccard ranking, exact accepted graph and source
+bindings. Use previously verified bound seeds in first5 raw or
+alternating dual350 rows. Generate up to20 ranked graph candidates;
+verify each source identity and text SHA256 by exact retrieval. Append
+up to10 previously unseen source rows after the entire 019 raw-first
+lexical+formal union, preserving all prior rows and order. The union
+finds17/18 known targets; raw direct, raw closure, dual direct and
+dual closure each remain17/18, no losses and no extra known target.
+Novel candidate counts across known queries149/161/154/146; queries
+with additions17/18/16/16 respectively. These new candidates have no
+independent relevance labels. The remaining digamma-01 target is not
+recovered. Exact source binding is not evidence that a seed is
+mathematically relevant. Setup26.48s, evaluation4.06s locally, including
+source verification; no provider cost measurement. Independent audit
+of prefix preservation, seed identity, ranks and added rows passed.
+All source receipts unchanged. No production changes, no H1-H3 scoring.
+Keep separate continuation routes, and investigate better query-specific
+seed selection before promoting graph reranking.
+
+Reproduce with pinned ce298b29 and verified local projections:
+    PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/graph_continuation_020.py /tmp/020-replay.json
+
+Receipt: 020-graph-continuation-receipt.json.
