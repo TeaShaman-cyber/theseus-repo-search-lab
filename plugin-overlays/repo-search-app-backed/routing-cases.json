@@ -1,0 +1,15 @@
+[
+  {"prompt":"Найди математическое основание для монотонного контроллера с ограниченной скоростью изменения.","activate":true,"route":"repo_search"},
+  {"prompt":"Изучи, какие леммы помогают доказать сходимость итераций неподвижной точки.","activate":true,"route":"repo_discover"},
+  {"prompt":"Как устроены зависимости доказательства теоремы H50?","activate":true,"route":"repo_graph_search"},
+  {"prompt":"Find formal results about Lipschitz monotone interpolation.","activate":true,"route":"repo_search"},
+  {"prompt":"Compare proof dependency neighborhoods and possible reductions between formalizations.","activate":true,"route":"repo_discover"},
+  {"prompt":"Find lean:PD.Primes.E' in the accepted corpora.","activate":true,"route":"repo_search"},
+  {"prompt":"Продолжим искать инварианты для той же математической модели.","activate":true,"route":"repo_discover"},
+  {"prompt":"Сколько будет 17*23?","activate":false,"route":null},
+  {"prompt":"Объясни школьнику, что такое производная.","activate":false,"route":null},
+  {"prompt":"Нарисуй граф зависимостей микросервисов нашего приложения.","activate":false,"route":null},
+  {"prompt":"Refactor this Python function without changing behavior.","activate":false,"route":null},
+  {"prompt":"Привет, как дела?","activate":false,"route":null},
+  {"prompt":"Discuss the given proof using only the supplied text; do not search.","activate":false,"route":null}
+]
