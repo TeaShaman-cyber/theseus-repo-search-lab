@@ -500,3 +500,55 @@ Reproduce with pinned production checkout ce298b29 as in 011:
     PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/dominator_retrieval.py /tmp/013-replay.json
 
 Receipt: 013-dominator-receipt.json.
+
+## 014 — prospective task-disjoint structural continuation (#263)
+
+Panel frozen at 6d571e8369e0079556412edaf905ef52b3e66954;
+runner frozen at 02777b0f214a1a58de332bdb8be127862774fd6b before retrieval.
+Same five verified projections and pinned ce298b29 lexical implementation
+as 013. New gold IDs disjoint from prior panels (74 excluded); six
+uniquely source-bound theorem/lemma declarations per corpus, selected
+by SHA256("014:"+source+":"+ID) ordering after statement length 60..650
+and uniqueness filters. Source-informed English prompts, not blind or
+expert-adjudicated; three designed-absent queries. No proof-space corpus
+or H1–H3 scoring. No tuning after outcomes.
+Coverage per-corpus20 and50, full bounded rosters. Primary lexical20
+vs first10 lexical + up to10 novel graph-only candidates; secondary
+lexical30 vs first20 lexical + up to10 graph-only candidates from
+unchanged 013 structural top20 ranking. Same seed and similarity rules.
+All gold identities and source hashes validated by exact retrieval.
+All newly introduced graph IDs outside complete budget20 roster validated
+by exact retrieval and hash. Independent roster, prefix and metric audit
+PASS; original 013 default replay identical except timing.
+Known targets found (30): lexical20=15; separate direct11, closure13,
+containment11, IDF12, dominator12. Lexical30=17; append direct16,
+closure18, containment16, IDF18, dominator17. Receipt historical hits20
+field means count within that arm's display cap (20 or 30).
+Returned slots vary: lexical20 600 vs structural 518..565; lexical30
+900 vs append816..865. Not identical actual display counts.
+Complete bounded lexical rosters find18 at both per-corpus20 and50.
+Closure and IDF append recover two targets absent in both bounded
+lexical rosters: AggQueryIn.card_le_one_of_thin and
+AggQueryIn.hasDecorrelation_of_usesOnly_gen. Both append arms miss
+root_mem_rstageNodes, which lexical30 retrieves at28. All five
+replacement arms displace five old lexical20 targets. Two of three
+designed-absent tasks return candidates in all arms. No certified
+absence or general relevance judgments.
+Native exact contexts for two graph-added witnesses returned DEGRADED
+(d6dfb3cf1b65489c92bc2e12c254b30f,401844b1f9c54f8fb69435f6aae5fa10);
+thin theorem chunk present, decorrelation root chunk omitted.
+Exact scoped repo_search recovered decorrelation source lines3196..3297
+(0c600ef8ff574fe0b612aa2c80cc1fb2 FOUND). Context completeness is
+separate from retrieval. No change to serving code.
+63 real-root removal-oracle checks pass; 4916 bound roots, 3177 nonempty
+profiles, 283874 pairs; 22/30 tasks have nonempty dominator seed profile.
+Setup27.88s (includes verification/oracle), evaluation8.06s
+(includes fresh retrieval and exact checks), local only.
+Conclusion: do not replace lexical pages; optional related continuation
+is promising but its modest gain is not a universal metric improvement.
+Full lexical depth remains independently important.
+
+Reproduce with pinned production checkout ce298b29:
+    PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/dominator_retrieval.py /tmp/014-replay.json research/semantic-pilot/014-panel.json
+
+Receipt: 014-receipt.json.
