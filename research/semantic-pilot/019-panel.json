@@ -1,0 +1,27 @@
+{
+  "schema":"theseus.semantic-pilot.019",
+  "catalog":"fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349",
+  "protocol":"Freeze existing glossary and alternating merge before selecting targets. Six uniquely bound theorem/lemma targets per digamma, decreasing-diagrams and long-gaps, selected by SHA256('019:'+source+':'+ID), excluding prior panels including 014 at 4d69ac2. Source-informed English prompts before scoring. Seven full projections; actual raw coverage and normalized glossary coverage at per-shard50. Compare alternating merged roster cap350 at equal display limits, full union separately. Count verified graph-bound seeds in first5, without inferring graph binding from hints. No target IDs or source hints as retrieval input.",
+  "tasks":[
+    ["digamma-01","theseus-digamma","lean:H50Remainder.curvatureD_hasDerivAt","For a positive fixed vertical parameter, the derivative of the first curvature derivative with respect to the horizontal coordinate is the second curvature derivative."],
+    ["digamma-02","theseus-digamma","lean:H50Remainder.reflectionCotD_hasDerivAt","Away from the real axis the derivative of the derivative of the cotangent reflection term is twice pi cubed times cosine divided by sine cubed, with arguments scaled by pi."],
+    ["digamma-03","theseus-digamma","lean:H50Remainder.axial_head4_lower","For a positive vertical coordinate the curvature sum on the axis is bounded below by the sum of the curvature at the first three positive integer coordinates minus one ninth."],
+    ["digamma-04","theseus-digamma","lean:H50Remainder.digamma_analytic_offreal","The complex logarithmic derivative of the gamma function is analytic on a neighborhood of the set of points with nonzero imaginary part."],
+    ["digamma-05","theseus-digamma","lean:H50.wGammaFactor_norm_eq","The modulus of the gamma reflection factor is pi raised to the real coordinate minus one half times the ratio of gamma moduli at the two complementary half arguments with the same imaginary ordinate."],
+    ["digamma-06","theseus-digamma","lean:H50Remainder.curvatureD_tendsto_zero","For a fixed positive vertical parameter the first curvature derivative converges to zero as the horizontal coordinate tends to positive infinity."],
+    ["diagram-01","decreasing-diagrams-complete","lean:DCR.MTree.encode_prefix","The list encoding of merge trees is prefix free: equality after appending arbitrary suffixes implies equality of both trees and suffixes."],
+    ["diagram-02","decreasing-diagrams-complete","lean:DCR.rstageNodes_finite","The nodes contributed by one stage of the construction form a finite set if its optional junction relation has finitely many pairs."],
+    ["diagram-03","decreasing-diagrams-complete","lean:DCR.mem_accRegS_of_mem","A pair registered at an earlier ordinal stage belongs to the accumulated registry at every strictly later stage."],
+    ["diagram-04","decreasing-diagrams-complete","lean:DCR.MTree.mk_le","If an infinite cardinal bounds the cardinality of the branch index type then it also bounds the cardinality of merge trees."],
+    ["diagram-05","decreasing-diagrams-complete","lean:DCR.relNodes_countable","A binary relation having countably many ordered pairs has a countable set of endpoints."],
+    ["diagram-06","decreasing-diagrams-complete","lean:DCR.legS_to_Leg","A path consisting of a reflexive transitive closure of zero labeled steps followed by a designated hop gives a leg of the labeled relation for a peak with labels one and one."],
+    ["gaps-01","openai-long-gaps","lean:LongGapsBetweenPrimes.basisWeight_eq_tupleSum","Under the normalization that the unused coordinate function equals one, a basis weight expands as a sum over admissible divisor tuples of products of coordinate basis values times coefficients."],
+    ["gaps-02","openai-long-gaps","lean:LongGapsBetweenPrimes.coefficient_sq_mul_log","For integer parameters greater than one the squared sieve coefficient multiplied by the natural logarithm of its divisor equals its absolute value divided by the normalizing constant."],
+    ["gaps-03","openai-long-gaps","lean:LongGapsBetweenPrimes.integerAverage_weight_error","If all pairwise product averages differ by at most an error and all weights have modulus at most one, the discrepancy between averages of the squared weighted sum is bounded by the square of the number of indices times that error."],
+    ["gaps-04","openai-long-gaps","lean:LongGapsBetweenPrimes.tupleRegion_insertNth","Inserting a divisor into a tuple preserves admissible truncated region membership exactly when the original tuple is admissible and the inserted divisor is coprime to its product and does not exceed the truncation bound divided by that product."],
+    ["gaps-05","openai-long-gaps","lean:LongGapsBetweenPrimes.pow_le_mul_exp","For real A at least one, nonnegative B and t with B no greater than A plus t, the kth power of B is bounded by the kth power of A times the exponential of k times t."],
+    ["gaps-06","openai-long-gaps","lean:LongGapsBetweenPrimes.smoothEulerConstant_pos","The smooth Euler constant is strictly positive."],
+    ["absent-01",null,null,"zxq_019_unrelated_witness_b17"],
+    ["absent-02",null,null,"mitochondrial ribosomal RNA assembly"]
+  ]
+}
