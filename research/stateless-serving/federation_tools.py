@@ -6,6 +6,9 @@ from pydantic import StrictInt
 from mcp.types import ToolAnnotations
 from theseus_repo_search.cli import agent_search_payload, _error_payload, _turso_graph_payload
 from theseus_repo_search.errors import RepoSearchError
+from theseus_repo_search.helper_graph_ranking import rank_branches, validate_ranking_request
+from theseus_repo_search.helper_evidence_packet import assemble_packet, validate_packet_bounds
+from theseus_repo_search.helper_evidence_selection import select_evidence, validate_selection
 from theseus_repo_search.turso_query import search_reader_catalog, verify_corpus_connection, query_graph
 from theseus_repo_search.split_graph_query import SplitGraphConnection
 from theseus_repo_search.helper_discovery import (compose_discovery, validate_discovery_limit,
@@ -53,6 +56,41 @@ class Federation:
         except (OSError,sqlite3.Error):
             return _error_payload(RepoSearchError("UNAVAILABLE_LOCAL_GRAPH","prepared graph unavailable"))
 
+    def structural_evidence(self, source_id, target, candidates, operation, depth, max_edges,
+                            token_budget, max_bytes, objective, algorithm):
+        try:
+            validate_ranking_request(target,candidates,depth,max_edges)
+            validate_packet_bounds(token_budget,max_bytes)
+            if operation not in ("rank","packet","select"):
+                raise RepoSearchError("BLOCKED_QUERY_BOUNDS","unknown structural evidence operation")
+            if operation == "select":
+                validate_selection(objective,algorithm,len(candidates),token_budget,max_bytes)
+            item = next((x for x in self.catalog.corpora if x.source_id == source_id),None)
+            if item is None:
+                raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG","source not in accepted catalog")
+            if self.graphs is None:
+                raise RepoSearchError("UNAVAILABLE_LOCAL_GRAPH","prepared graph bundle not configured")
+            with self.graphs.open_graph(item) as graph:
+                reader = verify_corpus_connection(item,self.reader(item))
+                with SplitGraphConnection(reader,graph,executable=self.executable) as conn:
+                    reverse = query_graph(conn,"rdeps",target,depth=depth,max_edges=max_edges)
+                    ranking = rank_branches(self.catalog,source_id,target,candidates,
+                        _turso_graph_payload(reverse,conn,item,self.catalog),depth=depth,max_edges=max_edges)
+                    if operation == "rank":
+                        return ranking
+                    context = query_graph(conn,"context",target,depth=0,token_budget=token_budget)
+                    source = _turso_graph_payload(context,conn,item,self.catalog)
+                    if operation == "packet":
+                        return assemble_packet(ranking,source,source_token_budget=token_budget,max_bytes=max_bytes)
+                    return select_evidence(ranking,source,objective=objective,algorithm=algorithm,
+                        source_token_budget=token_budget,max_bytes=max_bytes)
+        except RepoSearchError as exc:
+            return _error_payload(exc)
+        except TimeoutError:
+            return _error_payload(RepoSearchError("UNAVAILABLE_LOCAL_GRAPH","structural evidence timed out"))
+        except (OSError,sqlite3.Error):
+            return _error_payload(RepoSearchError("UNAVAILABLE_LOCAL_GRAPH","prepared graph unavailable"))
+
     def discover(self,query,source_id,mode,context_limit):
         validate_discovery_limit(context_limit)
         result = self.query("discover",query,source_id,5,mode,False,2,30,False)
@@ -84,3 +122,15 @@ def register_federation(mcp, federation, invoke):
     def repo_context(source_id: str, declaration: str) -> dict:
         """Exact bounded context from verified lexical and graph projections."""
         return invoke("context",federation.context,source_id,declaration)
+
+
+    @mcp.tool(annotations=READ)
+    def repo_structural_evidence(source_id: str, target: str, candidates: list[str],
+                                 operation: Literal["rank","packet","select"]="rank",
+                                 depth: StrictInt=2, max_edges: StrictInt=100,
+                                 token_budget: StrictInt=2000, max_bytes: StrictInt=32768,
+                                 objective: Literal["edges","paths","entrances"]="edges",
+                                 algorithm: Literal["exact","greedy"]="greedy") -> dict:
+        """Analyze observed exact Lean IDs in one accepted corpus. Rank witnessed reverse value-dependency paths to target, assemble reversible evidence packets, or select whole paths under an explicit structural budget. Not proof search or semantic similarity. 1..32 distinct candidates (exact selection <=12), depth 0..5, edges 1..500. Unwitnessed is not global absence."""
+        return invoke("structural-evidence",federation.structural_evidence,source_id,target,candidates,
+                      operation,depth,max_edges,token_budget,max_bytes,objective,algorithm)

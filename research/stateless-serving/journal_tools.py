@@ -21,6 +21,12 @@ def record_query(journal, revision, operation, call, *args, sender=None, runtime
     query_end = trace.stamp()
     payload = result if operation != "context" or runtime != "prepared-split-preview" else {
         **result, "status": result["context"].get("status", "UNKNOWN")}
+    if operation == "structural-evidence":
+        packet = result.get("packet", result)
+        shared = packet.get("shared", {}) if isinstance(packet, dict) else {}
+        if isinstance(shared, dict):
+            payload = {**result, **{key: shared[key] for key in
+                ("source_id", "artifact_identity", "catalog_sha256") if key in shared}}
     ref = uuid.uuid4().hex
     record = {"schema": "theseus.repo-search.request-summary.v0", "request_ref":ref,
               "received_at":now(), "cli_revision":revision,

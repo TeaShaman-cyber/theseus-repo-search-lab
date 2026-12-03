@@ -1,7 +1,7 @@
 """MCP boundary shares CLI federation semantics, never substitutes prepared search."""
 import argparse
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 from canary import create_app
 from federation_tools import Federation
 from theseus_repo_search.accepted_catalog import AcceptedCatalog
@@ -110,3 +110,78 @@ class FederationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(search.call_args.kwargs["ranking"], "coverage")
         self.assertEqual(payload["ranking"]["candidate_limit_per_corpus"], 20)
         self.assertEqual(payload["status"], "DEGRADED")
+
+    async def test_structural_tool_routes_exact_inputs(self):
+        service = Federation(CATALOG,Mock())
+        with patch.object(service,"structural_evidence",create=True,return_value={"status":"FOUND"}) as helper:
+            result = await self.call(service,"repo_structural_evidence",{
+                "source_id":"fixture","target":"lean:T","candidates":["lean:A"],
+                "operation":"rank"})
+        self.assertEqual(result["status"],"FOUND")
+        helper.assert_called_once_with("fixture","lean:T",["lean:A"],"rank",2,100,2000,32768,"edges","greedy")
+
+    def test_structural_bounds_before_any_reader(self):
+        reader=Mock()
+        graphs=Mock()
+        service=Federation(CATALOG,reader,graphs=graphs)
+        for target,candidates,operation,depth,max_edges,token_budget,max_bytes,objective,algorithm in (
+            ("T",["lean:A"],"rank",2,100,2000,32768,"edges","greedy"),
+            ("lean:T",["lean:A","lean:A"],"rank",2,100,2000,32768,"edges","greedy"),
+            ("lean:T",["lean:A"],"rank",6,100,2000,32768,"edges","greedy"),
+            ("lean:T",["lean:A"],"other",2,100,2000,32768,"edges","greedy"),
+            ("lean:T",[f"lean:X{i}" for i in range(13)],"select",2,100,2000,32768,"edges","exact"),
+            ("lean:T",["lean:A"],"packet",2,100,2000,262145,"edges","greedy"),
+        ):
+            result=service.structural_evidence("fixture",target,candidates,operation,depth,max_edges,
+                                             token_budget,max_bytes,objective,algorithm)
+            self.assertEqual(result["code"],"BLOCKED_QUERY_BOUNDS")
+        reader.assert_not_called()
+        graphs.open_graph.assert_not_called()
+
+    def test_structural_modes_use_same_verified_connection_and_preserve_paths(self):
+        from tests.test_helper_graph_ranking import GraphRankingTests
+        from theseus_repo_search.helper_graph_ranking import rank_branches
+        from theseus_repo_search.helper_evidence_packet import assemble_packet, expand_packet
+        from theseus_repo_search.helper_evidence_selection import select_evidence
+        fixture=GraphRankingTests()
+        fixture.setUp()
+        catalog,item=fixture.catalog,fixture.item
+        context={**{k:fixture.graph[k] for k in ("source_id","artifact_identity","split_projection_sha256",
+                    "catalog_sha256","source_revision","scope_root_modules","dependency_boundary","evidence_boundary")},
+                    "target_id":"lean:T","status":"FOUND","estimated_tokens":1,
+                    "chunks":[{"declaration_id":"lean:T","text":"True"}],"graph_edges":[]}
+        expected_rank=rank_branches(catalog,item.source_id,"lean:T",fixture.candidates,fixture.graph,depth=3,max_edges=20)
+        graphs=MagicMock()
+        service=Federation(catalog,Mock(),graphs=graphs)
+        for operation,expected in (
+            ("rank",expected_rank),
+            ("packet",assemble_packet(expected_rank,context,source_token_budget=100,max_bytes=32768)),
+            ("select",select_evidence(expected_rank,context,objective="edges",algorithm="exact",
+                                    source_token_budget=100,max_bytes=32768)),
+        ):
+            with self.subTest(operation=operation), patch("federation_tools.verify_corpus_connection") as verify, patch("federation_tools.SplitGraphConnection") as conn, patch("federation_tools.query_graph",side_effect=[fixture.graph,context]) as query, patch("federation_tools._turso_graph_payload",side_effect=lambda result,*args:result):
+                actual=service.structural_evidence(item.source_id,"lean:T",fixture.candidates,operation,3,20,100,32768,"edges","exact")
+                self.assertEqual(actual,expected)
+                verify.assert_called_once()
+                self.assertEqual(query.call_count,1 if operation=="rank" else 2)
+                self.assertEqual(query.call_args_list[0].args[1:3],("rdeps","lean:T"))
+                if operation!="rank":
+                    self.assertIs(query.call_args_list[0].args[0],query.call_args_list[1].args[0])
+                    packet=actual if operation=="packet" else actual["packet"]
+                    self.assertEqual(expand_packet(packet)[1],context)
+
+    def test_structural_packet_journal_keeps_identity_without_raw_source(self):
+        from adapter import Journal
+        from journal_tools import record_query
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            journal=Journal(Path(d)/"events.sqlite")
+            result=record_query(journal,"a"*40,"structural-evidence",lambda:{
+                "status":"FOUND","packet":{"shared":{"source_id":"fixture","artifact_identity":"b"*64,
+                "catalog_sha256":"c"*64},"context":{"chunks":[{"text":"private fixture"}]}}},
+                runtime="federated-preview")
+            row=journal.get("requests",result["request_ref"])
+            self.assertEqual(row["source_id"],"fixture")
+            self.assertEqual(row["catalog_sha256"],"c"*64)
+            self.assertNotIn("private fixture",str(row))

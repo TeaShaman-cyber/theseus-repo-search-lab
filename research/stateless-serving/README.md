@@ -548,3 +548,57 @@ bearer denial, wrong token type, public/unknown authorization origin denial,
 unknown paths, fail-closed config and real MCP initialize/tools/list.
 They do not establish provider-level login enforcement or ChatGPT linking.
 Live alias and client acceptance remain separate.
+
+### Structural evidence helper (#265)
+
+The private federation exposes one read-only operation,
+`repo_structural_evidence(source_id,target,candidates,operation,...)`.
+Use observed exact Lean IDs in one accepted artifact. `rank` ranks
+witnessed reverse value-dependency paths to the target, `packet` adds
+the target source in a reversible packet, and `select` chooses whole
+witnessed paths under explicit byte/source budgets and an edges, paths,
+or entrances objective. This is a deterministic reuse of accepted CLI
+primitives, not a PyBot model, semantic similarity, dominators or theorem
+proving. Unwitnessed candidates do not prove global absence.
+Bounds: 1..32 distinct candidates (exact selection <=12), depth0..5,
+edges1..500, source budget1..4000 estimated tokens, bytes1..262144.
+The existing prepared graph, verified read-only source connection and
+summary journal are reused. No new database or authorization is needed.
+
+Local native-protocol witness on the accepted Nikolaou graph:
+target lean:PD.Primes.Aux.missingPrime, candidate lean:PD.Primes.E',
+depth2, max_edges100, source budget2000, byte budget32768, exact
+selection objective edges. All three MCP calls FOUND. Rank distance1,
+one ELABORATED_VALUE_DEPENDENCY edge; packet expansion exactly equals
+the rank result; selected packet restores both rank and context exactly.
+Canonical bytes 1166 / 2489 / 2768, elapsed 1.223 / 1.640 / 1.149s.
+These are in-process MCP calls on real scoped workbench Turso and the
+verified prepared DuckDB graph, not deployed ChatGPT acceptance or
+controlled latency measurements. No collaboration correspondence used.
+
+### Structural evidence helper (#265)
+
+The private federation exposes one read-only operation,
+`repo_structural_evidence(source_id,target,candidates,operation,...)`.
+Use observed exact Lean IDs in one accepted artifact. `rank` ranks
+witnessed reverse value-dependency paths to the target, `packet` adds
+the target source in a reversible packet, and `select` chooses whole
+witnessed paths under explicit byte/source budgets and an edges, paths,
+or entrances objective. This is a deterministic reuse of accepted CLI
+primitives, not a PyBot model, semantic similarity, dominators or theorem
+proving. Unwitnessed candidates do not prove global absence.
+Bounds: 1..32 distinct candidates (exact selection <=12), depth0..5,
+edges1..500, source budget1..4000 estimated tokens, bytes1..262144.
+The existing prepared graph, verified read-only source connection and
+summary journal are reused. No new database or authorization is needed.
+
+Local native-protocol witness on the accepted Nikolaou graph:
+target lean:PD.Primes.Aux.missingPrime, candidate lean:PD.Primes.E',
+depth2, max_edges100, source budget2000, byte budget32768, exact
+selection objective edges. All three MCP calls FOUND. Rank distance1,
+one ELABORATED_VALUE_DEPENDENCY edge; packet expansion exactly equals
+the rank result; selected packet restores both rank and context exactly.
+Canonical bytes 1166 / 2489 / 2768, elapsed 1.223 / 1.640 / 1.149s.
+These are in-process MCP calls on real scoped workbench Turso and the
+verified prepared DuckDB graph, not deployed ChatGPT acceptance or
+controlled latency measurements. No collaboration correspondence used.
