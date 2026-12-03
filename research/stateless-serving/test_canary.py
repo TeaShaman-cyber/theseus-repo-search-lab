@@ -83,3 +83,31 @@ class JournalToolsTests(unittest.IsolatedAsyncioTestCase):
             read = await call("repo_feedback_get", {"feedback_ref":first["feedback_ref"]})
             self.assertEqual(read["record"]["notes"],"SYNTHETIC_NOTE")
             self.assertNotIn("SYNTHETIC_NOTE",str(await call("repo_review",{})))
+
+    async def test_feedback_descriptor_describes_actual_journal_write(self):
+        from unittest.mock import Mock
+        import httpx2 as httpx
+        from canary import create_app
+        app = create_app(Mock(), journal=Mock(), revision="a"*40)
+        async with app.router.lifespan_context(app):
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                base_url="http://127.0.0.1:8000",
+                headers={"Accept":"application/json, text/event-stream"}) as client:
+                response=await client.post("/mcp",json={"jsonrpc":"2.0","id":1,
+                    "method":"tools/list","params":{}})
+                response.raise_for_status()
+                tools={tool["name"]:tool for tool in response.json()["result"]["tools"]}
+        tool=tools["repo_feedback"]
+        self.assertIn("Append a retrieval assessment",tool["description"])
+        self.assertIn("operational journal",tool["description"])
+        self.assertIn("optional notes",tool["description"])
+        self.assertIn("write status",tool["description"])
+        self.assertFalse(tool["annotations"]["readOnlyHint"])
+        self.assertTrue(tool["annotations"]["idempotentHint"])
+        self.assertFalse(tool["annotations"]["destructiveHint"])
+        self.assertFalse(tool["annotations"]["openWorldHint"])
+        self.assertEqual(set(tool["inputSchema"]["properties"]),{
+            "baseline_request_ref","failure_class","outcome","result_request_ref","notes"})
+        self.assertEqual(set(tool["inputSchema"]["required"]),{
+            "baseline_request_ref","failure_class","outcome"})
+        self.assertTrue(tools["repo_feedback_get"]["annotations"]["readOnlyHint"])

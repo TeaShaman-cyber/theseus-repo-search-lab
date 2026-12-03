@@ -99,7 +99,14 @@ def create_server(gateway):
     @mcp.tool(annotations=WRITE, structured_output=True)
     def repo_feedback(baseline_request_ref: str, failure_class: Failure, outcome: Outcome,
                       result_request_ref: str | None = None, notes: str | None = None) -> FeedbackReply:
-        """Explicit private retrieval assessment; does not change ranking or corpus."""
+        """Append a retrieval assessment to the Repo Search operational journal.
+
+        Stores the baseline request reference, failure class, outcome, optional
+        follow-up request reference and optional notes (1..4000 characters).
+        Identical assessments reuse their existing record. Returns a feedback
+        reference and write status. Existing records, search ranking and corpus
+        data are unchanged.
+        """
         with gateway.span("repo_search.feedback", {
                 "repo_search.baseline_request_ref": baseline_request_ref
                 if re.fullmatch(r"[0-9a-f]{32}", baseline_request_ref) else "INVALID",

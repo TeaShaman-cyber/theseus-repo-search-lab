@@ -65,7 +65,14 @@ def register(mcp,journal):
                       failure_class: Literal["OFF_TARGET","NO_HIT","QUERY_FAILED","PARTIAL","WRONG_ROUTE","OTHER"],
                       outcome: Literal["IMPROVED","REGRESSED","SAME","MIXED","UNKNOWN"],
                       result_request_ref: str | None=None, notes: str | None=None) -> dict:
-        """Record explicit private feedback; no ranking changes."""
+        """Append a retrieval assessment to the Repo Search operational journal.
+
+        Stores the baseline request reference, failure class, outcome, optional
+        follow-up request reference and optional notes (1..4000 characters).
+        Identical assessments reuse their existing record. Returns a feedback
+        reference and write status. Existing records, search ranking and corpus
+        data are unchanged.
+        """
         return guarded(journal.feedback,baseline_request_ref,result_request_ref,failure_class,outcome,notes)
 
     @mcp.tool(annotations=READ)
