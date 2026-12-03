@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 
 from tests.test_multicorpus import _search_hit
 from theseus_repo_search.accepted_catalog import AcceptedCatalog, AcceptedCorpus
-from theseus_repo_search.cli import build_parser, _multicorpus_payload
+from theseus_repo_search.cli import _multicorpus_payload, build_parser
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.multicorpus import federate_search
 from theseus_repo_search.turso_query import search_turso_catalog
