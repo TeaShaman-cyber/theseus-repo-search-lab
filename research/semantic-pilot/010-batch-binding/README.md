@@ -30,3 +30,24 @@ whole-federation claim. No source text, tokens or response bodies retained.
     PYTHONPATH=src:. python3 -B /path/to/010-batch-binding/measure.py
 
 Run live comparison only with appropriate existing read budget.
+
+## Full catalog follow-up
+
+After scoped savings were established, one full coverage query was
+repeated on ce298b29: Monotone LipschitzWith, final limit5, per-corpus
+budget20, all 46 available. Server rows_read862438, SQL456, rows_written0.
+Compare the historical 009 receipt (coverage rows_read5808110, SQL1060,
+local-rank rows_read1972745, SQL605). Reduction vs coverage 85.15%,
+vs historical ordinary mode 56.28%. Not a fresh paired latency or
+account-billing measurement. All five serialized hit objects exactly
+equal the saved earlier live coverage CLI output; SHA256
+7a924baebf162196adae28ac19555f3490687bb1ee9156a01ed1a5acc4725f97.
+The old hit receipt came from the initial coverage implementation;
+the later Unicode correction does not change this ASCII-query witness.
+No raw response bodies persisted. Reproduce the full replay using the
+earlier saved CLI JSON as the argument:
+
+    PYTHONPATH=src:. python3 -B /path/to/010-batch-binding/full-replay.py /path/to/old-coverage.json
+
+Fresh reconstruction of the old response requires the pinned old
+checkout and another live query; do not repeat it solely for this receipt.

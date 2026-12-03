@@ -178,5 +178,36 @@
         }
       }
     ]
+  },
+  "full_replay": {
+    "catalog_sha256": "fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349",
+    "searched": 46,
+    "unavailable": 0,
+    "elapsed_s": 11.205,
+    "hits": 5,
+    "old_hits_sha256": "7a924baebf162196adae28ac19555f3490687bb1ee9156a01ed1a5acc4725f97",
+    "new_hits_sha256": "7a924baebf162196adae28ac19555f3490687bb1ee9156a01ed1a5acc4725f97",
+    "hits_equal": true,
+    "counters": {
+      "http_requests": 548,
+      "sql_http_requests": 456,
+      "sql_statements": 456,
+      "returned_rows": 2155,
+      "rows_read": 862438,
+      "rows_written": 0
+    },
+    "server_metric_coverage": {
+      "rows_read": 456,
+      "rows_written": 456
+    }
+  },
+  "historical_comparison": {
+    "source": "009-read-cost/receipt.json",
+    "old_coverage_rows_read": 5808110,
+    "old_local_rank_rows_read": 1972745,
+    "old_coverage_sql_statements": 1060,
+    "old_local_rank_sql_statements": 605,
+    "old_top5_receipt_head": "5981b524357885518509a36cce9a92e2e0f98700",
+    "note": "Historical baseline, same query/catalog/budget; not simultaneous. Top5 compared against earlier actual coverage CLI response, hash preserved without source text."
   }
 }
