@@ -591,6 +591,30 @@ or change to source identities. Coverage is bounded by the retrieved candidates,
 not a relevance or completeness guarantee. This may read more rows than the
 default; use the default mode to avoid the extra work.
 
+### Read a fixed search result in pages (#159)
+
+Capture an explicit bounded snapshot once, then read pages locally:
+
+```sh
+repo-search query search 'Monotone LipschitzWith' --ranking coverage --candidate-budget 50 --limit 10 --snapshot snapshot.json
+repo-search query search-page snapshot.json
+repo-search query search-page snapshot.json --cursor NEXT_CURSOR
+```
+
+Replace NEXT_CURSOR with the exact returned pagination.next_cursor.
+The search budget is per corpus (1..50); limit is the fixed page size (1..50).
+Exact-text grouping, if requested, occurs across the entire captured roster
+before pagination. Every occurrence stays with its group. The snapshot
+contains the original full source evidence and query, catalog, ranking and
+coverage metadata. It is an explicit local file, mode 0600, max 32 MiB and
+10000 candidate slots; never overwrites a file. Delete it when no longer
+needed. Continuation reads the fixed roster, not the live catalog or Turso.
+Cursor includes the snapshot digest and offset, not authorization or a
+signature. It is intended for a trusted local file, not a shared service.
+A later page never claims freshly checked corpus availability. Exhausted
+means only the captured roster ended, not that every matching theorem has
+been found. The ordinary search, graph and MCP contracts are unchanged.
+
 ### Experimental grouped research results (#159)
 
 `repo-search query graph-search 'entropy' --limit 5 --grouped` (also available

@@ -77,6 +77,7 @@ from .raw_receipt import ReceiptMismatch, verify_graph_receipt
 from .retrieval import SearchHit
 from .retrieval import context as build_context
 from .retrieval import search as search_repo
+from .search_pages import create_snapshot, read_page
 from .sources import (
     bind_manifest_backed_node_sources,
     bind_node_sources,
@@ -1111,7 +1112,8 @@ def _agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog) ->
     result = search_turso_catalog(catalog, _turso_client(args), query=args.query,
                                   limit=args.limit, mode=args.mode, source_id=args.source_id,
                                   grouped=args.grouped, prefer_graph=structural,
-                                  **({"ranking": args.ranking} if getattr(args, "ranking", "local-rank") != "local-rank" else {}))
+                                  **({"ranking": args.ranking} if getattr(args, "ranking", "local-rank") != "local-rank" else {}),
+                                  **({"snapshot_budget": args.candidate_budget} if getattr(args, "candidate_budget", None) is not None else {}))
     if structural:
         payload = _multicorpus_payload(args, result, catalog=catalog)
         # Preserve lexical evidence even when the graph route is unavailable.
@@ -1139,6 +1141,14 @@ def _cmd_agent_query(args: argparse.Namespace) -> int:
     if args.operation == "capabilities":
         _emit(query_capabilities())
         return 0
+    if args.operation == "search-page":
+        _emit(read_page(args.snapshot, args.cursor))
+        return 0
+    if args.operation == "search":
+        if (args.snapshot is None) != (args.candidate_budget is None):
+            raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "--snapshot and --candidate-budget must be supplied together")
+        if args.snapshot is not None and (args.snapshot.exists() or args.snapshot.is_symlink()):
+            raise RepoSearchError("BLOCKED_SEARCH_SNAPSHOT", "snapshot already exists")
     catalog_path = args.catalog or os.environ.get("REPO_SEARCH_CATALOG")
     if not catalog_path:
         if args.operation == "startup":
@@ -1202,6 +1212,8 @@ def _cmd_agent_query(args: argparse.Namespace) -> int:
                     return _error_payload(RepoSearchError("UNAVAILABLE_PROJECTION", f"SQLite projection unavailable: {exc}"))
 
             payload = compose_discovery(catalog, payload, read_context, context_limit=args.context_limit)
+        if args.operation == "search" and args.snapshot is not None:
+            payload = create_snapshot(args.snapshot, payload, args.limit)
         _emit(payload)
         return 0
     return _cmd_turso_graph(args, catalog=catalog)
@@ -1220,6 +1232,9 @@ def _add_agent_query(subparsers) -> None:
     ops.add_parser("startup", help=operation_help("startup"), description=operation_help("startup"))
     ops.add_parser("capabilities", help=operation_help("capabilities"), description=operation_help("capabilities"))
     ops.add_parser("corpora", help=operation_help("corpora"), description=operation_help("corpora"))
+    page = ops.add_parser("search-page", help=operation_help("search-page"), description=operation_help("search-page"))
+    page.add_argument("snapshot", type=Path)
+    page.add_argument("--cursor", help="exact next_cursor from the previous page; omit to replay first page")
     overlap = ops.add_parser("overlap", help=operation_help("overlap"), description=operation_help("overlap"))
     overlap.add_argument("--limit", type=int, default=20)
     overlap.add_argument("--occurrences", type=int, default=10)
@@ -1232,6 +1247,8 @@ def _add_agent_query(subparsers) -> None:
         search.add_argument("--mode", choices=("discovery", "evidence"), default="discovery")
         search.add_argument("--grouped", action="store_true", help="group exact lexical text before final limit; retain occurrence provenance")
         if operation == "search":
+            search.add_argument("--snapshot", type=Path, help="explicit new local file for the fixed result roster")
+            search.add_argument("--candidate-budget", type=int, help="per-corpus snapshot candidate budget 1..50; limit is page size")
             search.add_argument("--ranking", choices=("local-rank", "coverage"), default="local-rank",
                                 help="experimental common term coverage (discovery only)")
         if operation == "graph-search":
