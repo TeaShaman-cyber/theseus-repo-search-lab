@@ -317,3 +317,61 @@ arms contribute complementary evidence. Do not select automatic fusion or
 abstention yet. Next use real research request feedback or independently
 authored questions, preserve per-route candidates, and qualify a bounded
 opt-in lexical prototype before considering new serving infrastructure.
+
+## Pilot 008 — federated ranking on a common candidate pool
+
+Prerecorded in #303 comment 7368301404; harness frozen at 8119dd3 before
+measurement. Reuse verified 003 and 006 captures: six distinct corpus
+slices, 974 source rows, 36 English known-witness statement queries,
+two structural controls, five designed absent controls. Panels and 005
+rewriter hash pinned; no inference or new service. Existing authored
+tasks, not independent gold or full federation. In-memory FTS5 hint/text
+indexes use unicode61, same indexed fields as existing production FTS;
+ties in local/pooled indexes use row index rather than production source
+path/line. This is a matched-pool simulation, not production replay.
+Raw OR and unchanged 005 expansion use identical query for each arm.
+Normalized-name field is not included in this comparison.
+
+Each shard supplies at most 5 or 20 lexical candidates. Baseline orders
+by local rank then source identity. Coverage counts distinct matching
+query terms (FTS phrase matching); weighted coverage sums shared
+log((N+1)/(df+1)) over those terms; both retain baseline tie order.
+Pooled restricted orders exactly the same candidates by BM25 in one
+in-memory union index; pooled oracle ignores local truncation. No raw
+cross-shard BM25 score comparison. Exact identifier lookup and grouping
+are not exercised in this lexical-only simulation; production routes
+unchanged. Candidate membership equality checked for every restricted
+arm before measurement.
+
+| Query / per-shard budget | Baseline @1/5/10 | Coverage | IDF coverage | Pooled restricted | Pooled oracle |
+|---|---:|---:|---:|---:|---:|
+| Raw / 5 | 2/5/10 | 3/10/13 | 7/13/14 | 5/14/15 | 5/16/18 |
+| Raw / 20 | 2/5/10 | 3/11/16 | 7/14/16 | 5/16/18 | 5/16/18 |
+| Expanded / 5 | 1/5/13 | 5/15/19 | 6/18/19 | 4/17/20 | 4/19/23 |
+| Expanded / 20 | 1/5/13 | 4/16/22 | 6/18/20 | 4/19/23 | 4/19/23 |
+
+Counts out of 36. Local candidate recall raw 16/36 at budget5 and
+26/36 at budget20; expanded 20/36 and 27/36. Even unrestricted pooled
+BM25 misses 13 of 36 expanded queries at k10. At budget20 expanded
+coverage gains ten and loses one k10 witness versus expanded baseline;
+IDF gains nine and loses two; pooled gains eleven and loses one.
+The trap-cofinal witness is lost by every reranker in both query modes.
+No uniform dominance. Both structural controls miss top10 throughout.
+Raw lexical emits candidates for one of five designed absent controls;
+expanded emits zero for all five. Not absence certification. All
+172 task/mode/budget combinations scored, identity-based independent
+metric audit PASS; source and graph capture unchanged before/after.
+Measured ranking loop 0.4971s excludes capture and index construction
+and does not establish network latency or full catalog cost.
+
+Reproduce with existing verified split cache:
+
+    PYTHONPATH=src:. python3 -B research/semantic-pilot/federation_pilot.py --receipt /tmp/rs303-008.json
+
+Disposition: global ordering is a high-priority improvement; shared
+statistics would need catalog/version binding, real cost measurement
+and independent labels before promotion. Coverage is a simpler
+statistics-free candidate worth testing in a bounded opt-in path;
+do not introduce a central full-text service merely to copy the oracle.
+Test exact/grouped/unavailable semantics, candidate recall and real
+research feedback before changing the deployed default.
