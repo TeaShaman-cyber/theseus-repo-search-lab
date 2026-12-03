@@ -428,3 +428,36 @@ lexical seed: request 28b4db9f756c426ba3ab4f92cf24b6d1 and
 4eefec25cf9f4547b0dc5ce8490a036d, both FOUND at source revision
 038d0d12d969a41991262ecdb1bf65972884494c. No deployment, private
 correspondence or joint-study outcomes published.
+
+## 012 — candidate depth versus display pagination (#159/#263)
+
+Frozen probe 1d2b272ac6d79ddf63dfe19250918bded7d1bb98.
+Same accepted catalog, five full local projections, 33 previously authored
+known-witness queries and five designed-absent controls as 011.
+Uses actual accepted coverage ranking code at ce298b29, with fixed
+per-corpus candidate budgets 20 and 50 and global limits sufficient to
+return the entire bounded federation roster. Deduplicates by source-scoped
+candidate identity for this measurement, not exact-text grouping.
+Slices the fixed roster into pages of ten in memory; checks concatenation
+and uniqueness. No implemented server cursor or persistence mechanism.
+Coverage @10/20/50/100/all: budget20 9/10/17/19/19;
+budget50 8/10/14/17/21. Total distinct candidate slots across 33 known
+queries: 3300 and 8249, respectively. Prefix20 changes in 32 of 33 when
+budget increases: raising limit is not stable continuation. Source
+receipts unchanged. Evaluation 1.93s locally, excludes verification,
+not production latency or cost. No new cloud calls.
+Independent audit recomputes ranks from complete rosters, checks page
+counts, unique identities and equality of old baseline top10 to 011.
+Design implication: separate candidate budget from page size; bind
+continuation to the same query, ranking and verified roster identity.
+Session Search's generation-bound browse contract is a donor for
+continuation semantics, not an already implemented ranked search cursor.
+Full bounded roster exhaustion is not corpus/theorem completeness.
+Preserve partial/unavailable corpus status and exact-text occurrences
+when designing production pages; do not silently repeat federation
+for every page. No serving changes or H1–H3 computation.
+
+Reproduce with the pinned production checkout as in 011:
+    PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/paging_probe.py /tmp/012-replay.json
+
+Receipt: 012-paging-receipt.json.
