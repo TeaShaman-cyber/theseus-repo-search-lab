@@ -252,3 +252,68 @@ unchanged. Next: use a distinct module/corpus pool and externally authored
 or source-independent task panel, with explicit anchor-aware graph
 retrieval as a separate arm; compare raw, normalized and expanded lexical
 before accepting an embedding-backed serving design.
+
+## Pilot 006 — disjoint-corpus transfer
+
+Frozen panel eb48ef3, harness 0484d81. Two complete accepted artifacts
+not used in 001-005: decreasing-diagrams-complete (229 rows) and
+openai-long-gaps (322 rows), 551 total, 517 uniquely graph-bound rows,
+3062 distinct typed edges. CLRS recovery timed out (exit124), leaving
+an incomplete staging index; substituted the smaller long-gaps artifact
+before freezing tasks or running inference. Both selected artifacts
+restored via the existing accepted-release route, verified against catalog
+pins. No upstream or cloud projection changes. Research capture corrected
+to support exactly one of source_revision/source_commit (two regression
+tests); original 005 rewrite code SHA256 unchanged.
+
+19 new known-witness queries, three designed out-of-scope controls,
+five explicitly anchored subcases. Tasks authored with source knowledge;
+not an independent blind benchmark. Frozen 005 query-only dictionary,
+cleanup, identifier normalization and BGE prefix/RRF unchanged.
+Four bounded offline encoding batches, total encode/query time 89.98s,
+excluding model loading/capture. Same top20 retrieval and final top10.
+
+| Method | @1/@5/@10 (19) | MRR10 |
+|---|---:|---:|
+| Raw lexical OR | 2/10/10 | .258772 |
+| Cleanup | 4/8/10 | .320175 |
+| Expansion | 3/10/13 | .341374 |
+| Normalized cleanup | 4/10/13 | .336466 |
+| Normalized expansion | 3/12/13 | .350439 |
+| BGE prefix | 4/11/13 | .383041 |
+| Raw RRF | 7/12/13 | .478571 |
+| Expanded normalized RRF | 8/12/13 | .510526 |
+
+Both hybrids recover the same 13 known witnesses at k10 and same 12 at
+k5; expanded hybrid gains two top1 tasks (mean, square), loses totient.
+Per-corpus k10 raw/normalized-expanded/dense/raw-RRF/expanded-RRF:
+decreasing diagrams 2/3/3/4/4 of 6; long gaps 8/10/10/9/9 of 13.
+No uniform dominance. Normalized expanded lexical matches hybrid count
+but differs in witness identities. Three designed absent controls: raw
+lexical emits candidates for one, all other lexical arms zero; dense and
+both hybrids emit candidates for all three. No absence certification.
+
+Explicit anchored arm finds 5/5 rank1 vs expanded hybrid 1/5 rank1,
+3/5 k10. Typed value edges verified; in-pool degrees 1,2,2,3,2
+(one singleton). Extra anchor/direction input was specified in the panel,
+not inferred by the algorithm. This is constrained neighborhood retrieval,
+not evidence that unanchored queries automatically find the correct anchor.
+All scores independently recalculated from saved identities; source
+capture unchanged.
+
+Reproduce with prior pinned venv, adapter and BGE public model, restore
+the two selected accepted split artifacts using docs/split-projection.md,
+then use a fresh scratch directory PART_DIR. For parts 0 through 3:
+
+    PYTHONPATH="src:.:$ADAPTER_DIR" "$PYTHON" -B research/semantic-pilot/transfer_pilot.py --model-dir "$BGE_DIR" --cache "$PART_DIR" --part 0
+
+Substitute each part index. Evaluate only after all four validated parts:
+
+    PYTHONPATH="src:.:$ADAPTER_DIR" "$PYTHON" -B research/semantic-pilot/transfer_pilot.py --model-dir "$BGE_DIR" --cache "$PART_DIR" --receipt /tmp/rs303-006-bge.json
+
+No new model or service. Disposition: deterministic lexical expansion is
+a promising inexpensive retrieval candidate; dense and constrained graph
+arms contribute complementary evidence. Do not select automatic fusion or
+abstention yet. Next use real research request feedback or independently
+authored questions, preserve per-route candidates, and qualify a bounded
+opt-in lexical prototype before considering new serving infrastructure.
