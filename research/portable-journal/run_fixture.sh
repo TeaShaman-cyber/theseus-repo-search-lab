@@ -38,7 +38,7 @@ docker exec "$cid" psql -X -U postgres -d repo_search_feedback_issue162 -Atc "SE
 # Docker --rm removal can lag stop or report an already removed container.
 # Require a successful inventory read and bounded observed absence.
 docker stop --time 5 "$cid" >/dev/null 2>&1 || true
-for i in $(seq 1 10); do
+for _ in $(seq 1 10); do
   remaining=$(docker ps -a --filter id="$cid" --format '{{.ID}}')
   if [ -z "$remaining" ]; then
     cid=""
