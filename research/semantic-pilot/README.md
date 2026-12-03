@@ -461,3 +461,42 @@ Reproduce with the pinned production checkout as in 011:
     PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/paging_probe.py /tmp/012-replay.json
 
 Receipt: 012-paging-receipt.json.
+
+## 013 — proper internal dominators as a retrieval feature (#263)
+
+Algorithm frozen at d3d080688f619ee52fcf440c183a0cda910632cc.
+Same five verified full scoped value-dependency projections, frozen 011/012
+task panel and budget20 lexical roster. No proof-space corpus, new H1–H3
+scores, or private correspondence. Reused source-informed witnesses are
+exploratory, not held out. Compute immediate dominators via iterative reverse
+postorder over each source-bound root's reachable graph. Represent each
+profile by (target, proper dominator) pairs excluding root and target;
+unreachable targets and empty profiles do not establish similarity.
+Jaccard over pairs uses the existing local per-seed rank aggregation;
+this is an applied feature, not the joint-study fixed target-domain metric.
+Independent vertex-removal oracle agrees on 600 deterministic random
+graphs and 63 deterministic sampled real roots, including nonempty profiles.
+4916 source-bound roots, 3177 nonempty profiles, 283874 pairs in aggregate;
+27/33 known-witness queries have at least one nonempty seed profile.
+Preserve the first10 lexical results; append up to10 distinct related
+results from the top20 graph-only roster, skipping already shown IDs.
+This is an at-most20 display comparison, not an equal number of returned
+slots: lexical660, direct/closure/containment/IDF640 each, dominator600.
+Known targets found: lexical10/33, direct12, closure11, containment11,
+IDF11, dominator10. Direct gains trapezoid, cancellation, tail; all
+structural policies lose the lexical power target (rank11..20). Dominator
+gains tail alone. Trapezoid lexical rank23/29 at per-corpus20/50;
+cancellation absent/178; tail absent from both complete bounded lexical
+rosters. Tail ranks12/12/16/11/19 in direct/closure/containment/IDF/dominator
+separate pages respectively. All graph-added identities and text digests
+checked with exact retrieval. Three of five designed-absent queries
+return candidates in every arm; no relevance claim for unjudged hits.
+Source receipts unchanged. Setup18.71s, evaluation7.52s, local only.
+Independent roster/rank audit PASS. No default ranking change warranted.
+Prefer testing complementary continuation without displacing existing
+lexical pages; independent task panel still required for generalization.
+
+Reproduce with pinned production checkout ce298b29 as in 011:
+    PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/dominator_retrieval.py /tmp/013-replay.json
+
+Receipt: 013-dominator-receipt.json.

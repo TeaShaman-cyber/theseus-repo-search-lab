@@ -13,3 +13,14 @@ class DominatorTests(unittest.TestCase):
         self.assertEqual(dominator_pairs("d",g),set())
     def test_no_duplicate_pages(self):
         self.assertEqual(separate_page(["a","b","c"],["a","d","b","e"],2),["a","b","d","e"])
+
+    def test_seeded_random_graphs_against_removal_oracle(self):
+        import random
+        rng = random.Random(263013)
+        for n in range(1, 13):
+            for trial in range(50):
+                adj = {i: {j for j in range(n) if rng.random() < 0.25}
+                       for i in range(n)}
+                root = rng.randrange(n)
+                with self.subTest(n=n, trial=trial):
+                    self.assertEqual(dominator_pairs(root, adj), removal_oracle(root, adj))
