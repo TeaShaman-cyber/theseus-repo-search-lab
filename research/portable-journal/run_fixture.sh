@@ -35,9 +35,16 @@ if [ "${RS_MEASURE_COVERAGE:-0}" = 1 ]; then
 fi
 RS_TEST_DSN="host=127.0.0.1 port=$port dbname=repo_search_feedback_issue162 user=repo_search_journal_writer" PYTHONPATH="$root/gateway:$root/research/portable-journal" "${runner[@]}" -m unittest discover -s research/portable-journal -p 'test_*.py' -v
 docker exec "$cid" psql -X -U postgres -d repo_search_feedback_issue162 -Atc "SELECT 'requests',count(*) FROM repo_search_journal.requests UNION ALL SELECT 'feedback',count(*) FROM repo_search_journal.feedback;"
-if ! docker stop --time 5 "$cid" >/dev/null 2>&1; then
-  test -z "$(docker ps -a --filter id="$cid" --format '{{.ID}}')"
-fi
-test -z "$(docker ps -a --filter id="$cid" --format '{{.ID}}')"
-cid=""
+# Docker --rm removal can lag stop or report an already removed container.
+# Require a successful inventory read and bounded observed absence.
+docker stop --time 5 "$cid" >/dev/null 2>&1 || true
+for i in $(seq 1 10); do
+  remaining=$(docker ps -a --filter id="$cid" --format '{{.ID}}')
+  if [ -z "$remaining" ]; then
+    cid=""
+    break
+  fi
+  sleep 1
+done
+test -z "$cid"
 echo PORTABLE_JOURNAL_FIXTURE_PASS_AND_REMOVED
