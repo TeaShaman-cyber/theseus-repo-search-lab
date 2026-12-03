@@ -4,7 +4,7 @@ import sqlite3
 from typing import Literal
 from pydantic import StrictInt
 from mcp.types import ToolAnnotations
-from theseus_repo_search.cli import agent_search_payload, _error_payload, _turso_graph_payload
+from theseus_repo_search.cli import agent_search_payload, _error_payload, _turso_graph_payload, _multicorpus_payload
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.helper_graph_ranking import rank_branches, validate_ranking_request
 from theseus_repo_search.helper_evidence_packet import assemble_packet, validate_packet_bounds
@@ -22,11 +22,12 @@ def graph_unconfigured():
 
 
 class Federation:
-    def __init__(self, catalog, reader, graph_client=graph_unconfigured, *, graphs=None, executable="duckdb"):
+    def __init__(self, catalog, reader, graph_client=graph_unconfigured, *, graphs=None, executable="duckdb", pages=None):
         self.catalog = catalog
         self.reader = reader
         self.graph_client = graph_client
         self.graphs, self.executable = graphs, executable
+        self.pages = pages
 
     def query(self, operation, query, source_id, limit, mode, grouped, depth, graph_limit, reverse, ranking="local-rank"):
         args = Namespace(operation=operation, query=query, source_id=source_id,
@@ -35,6 +36,26 @@ class Federation:
         return agent_search_payload(args, self.catalog,
             search_catalog=lambda c, **kwargs: search_reader_catalog(c,self.reader,workers=8,**kwargs),
             graph_client=self.graph_client)
+
+    def capture(self, query, source_id, candidate_budget, page_size, mode, grouped, ranking):
+        args = Namespace(query=query, source_id=source_id, limit=page_size, mode=mode)
+        result = search_reader_catalog(self.catalog,self.reader,query=query,source_id=source_id,
+            limit=page_size,mode=mode,grouped=grouped,ranking=ranking,workers=8,snapshot_budget=candidate_budget)
+        return _multicorpus_payload(args,result,catalog=self.catalog)
+
+    def search_start(self, query, source_id, candidate_budget, page_size, mode, grouped, ranking, route):
+        try:
+            if type(candidate_budget) is not int or not 1<=candidate_budget<=50 or not 1<=len(query)<=512:
+                raise RepoSearchError("BLOCKED_QUERY_BOUNDS","query length 1..512 and candidate budget 1..50 required")
+            if ranking not in ("local-rank","coverage") or (ranking=="coverage" and mode!="discovery"):
+                raise RepoSearchError("BLOCKED_QUERY_BOUNDS","coverage ranking requires discovery mode")
+            self.pages.admission(page_size,route)
+            payload=self.capture(query,source_id,candidate_budget,page_size,mode,grouped,ranking)
+            return self.pages.start(payload,page_size,route)
+        except RepoSearchError as exc:
+            return _error_payload(exc)
+        except (OSError,sqlite3.Error):
+            return _error_payload(RepoSearchError("UNAVAILABLE_SEARCH_SNAPSHOT","snapshot store unavailable"))
 
     def context(self, source_id, declaration):
         try:
@@ -134,3 +155,19 @@ def register_federation(mcp, federation, invoke):
         """Analyze observed exact Lean IDs in one accepted corpus. Rank witnessed reverse value-dependency paths to target, assemble reversible evidence packets, or select whole paths under an explicit structural budget. Not proof search or semantic similarity. 1..32 distinct candidates (exact selection <=12), depth 0..5, edges 1..500. Unwitnessed is not global absence."""
         return invoke("structural-evidence",federation.structural_evidence,source_id,target,candidates,
                       operation,depth,max_edges,token_budget,max_bytes,objective,algorithm)
+
+
+    if federation.pages is not None:
+        @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=False))
+        def repo_search_start(query: str, source_id: str | None=None,
+                              candidate_budget: StrictInt=20, page_size: StrictInt=5,
+                              mode: Literal["evidence","discovery"]="discovery", grouped: bool=False,
+                              ranking: Literal["local-rank","coverage"]="coverage",
+                              route: Literal["raw","formal"]="raw") -> dict:
+            """Search once and retain the bounded result roster for 15 minutes. Returns the first page and continuation cursor. Candidate budget 1..50 per corpus, page size 1..10, at most eight live snapshots per owner. The route label records whether the supplied query is original or caller-reformulated; it does not rewrite it. Grouping preserves occurrence provenance. Stores query and result data in the configured temporary snapshot store."""
+            return federation.search_start(query,source_id,candidate_budget,page_size,mode,grouped,ranking,route)
+
+        @mcp.tool(annotations=READ)
+        def repo_search_page(cursor: str) -> dict:
+            """Read the next page of a retained result roster. Does not repeat corpus search or renew expiration. Exhaustion means the bounded snapshot ended, not corpus completeness."""
+            return federation.pages.read(cursor)

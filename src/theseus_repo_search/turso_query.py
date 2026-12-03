@@ -82,16 +82,16 @@ def _search_one(item: AcceptedCorpus, client: TursoHttpClient, query: str, limit
     return search_connection(connect_corpus(item, client), query, limit=limit, mode=mode)
 
 
-def search_turso_catalog(catalog: AcceptedCatalog, client: TursoHttpClient, *, query: str, limit: int = 20, mode: SearchMode = "discovery", source_id: str | None = None, workers: int = 4, grouped: bool = False, prefer_graph: bool = False, ranking: str = "local-rank") -> MultiCorpusResult:
+def search_turso_catalog(catalog: AcceptedCatalog, client: TursoHttpClient, *, query: str, limit: int = 20, mode: SearchMode = "discovery", source_id: str | None = None, workers: int = 4, grouped: bool = False, prefer_graph: bool = False, ranking: str = "local-rank", snapshot_budget: int | None = None) -> MultiCorpusResult:
     return _search_catalog(catalog, partial(_search_one, client=client), query=query, limit=limit,
                            mode=mode, source_id=source_id, workers=workers, grouped=grouped,
-                           prefer_graph=prefer_graph, ranking=ranking)
+                           prefer_graph=prefer_graph, ranking=ranking, snapshot_budget=snapshot_budget)
 
 
 def search_reader_catalog(catalog: AcceptedCatalog, reader: Callable[[AcceptedCorpus], ReadConnection], *,
                           query: str, limit: int = 20, mode: SearchMode = "discovery",
                           source_id: str | None = None, workers: int = 4,
-                          grouped: bool = False, prefer_graph: bool = False, ranking: str = "local-rank") -> MultiCorpusResult:
+                          grouped: bool = False, prefer_graph: bool = False, ranking: str = "local-rank", snapshot_budget: int | None = None) -> MultiCorpusResult:
     """Research entry point with caller-supplied data-plane-only reader.
 
     The provider must enforce actual read permissions; this does not issue
@@ -107,26 +107,34 @@ def search_reader_catalog(catalog: AcceptedCatalog, reader: Callable[[AcceptedCo
 
     return _search_catalog(catalog, search_one, query=query, limit=limit, mode=mode,
                            source_id=source_id, workers=workers, grouped=grouped,
-                           prefer_graph=prefer_graph, ranking=ranking)
+                           prefer_graph=prefer_graph, ranking=ranking, snapshot_budget=snapshot_budget)
 
 
-def _search_catalog(catalog, search_one, *, query, limit, mode, source_id, workers, grouped, prefer_graph, ranking):
+def _search_catalog(catalog, search_one, *, query, limit, mode, source_id, workers, grouped, prefer_graph, ranking, snapshot_budget=None):
     if not 1 <= limit <= 50 or not 1 <= len(query) <= 512:
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "query length 1..512 and limit 1..50 required")
     if ranking not in ("local-rank", "coverage") or (ranking == "coverage" and mode != "discovery"):
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "coverage ranking requires discovery mode")
+    if snapshot_budget is not None and (type(snapshot_budget) is not int or not 1 <= snapshot_budget <= 50):
+        raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "snapshot candidate budget must be 1..50")
     selected = tuple(item for item in catalog.corpora if source_id is None or item.source_id == source_id)
     if not selected:
         raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG", "source not in accepted catalog")
     candidate_limit = min(50, 3 * limit) if grouped else limit
     if ranking == "coverage":
         candidate_limit = max(candidate_limit, 20)
+    roster_limit = limit
+    if snapshot_budget is not None:
+        candidate_limit = snapshot_budget
+        roster_limit = candidate_limit * len(selected)
+        if roster_limit > 10000:
+            raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "snapshot exceeds 10000 candidate slots")
     result = federate_search(
         tuple((item.source_id, partial(search_one, item, query=query, limit=candidate_limit, mode=mode)) for item in selected),
-        (), catalog_sha256=accepted_catalog_sha256(catalog), limit=limit, workers=workers, grouped=grouped, prefer_graph=prefer_graph,
+        (), catalog_sha256=accepted_catalog_sha256(catalog), limit=roster_limit, workers=workers, grouped=grouped, prefer_graph=prefer_graph,
         coverage_query=query if ranking == "coverage" else None,
     )
-    return replace(result, ranking=ranking, candidate_limit_per_corpus=candidate_limit) if ranking == "coverage" else result
+    return replace(result, ranking=ranking, candidate_limit_per_corpus=candidate_limit) if ranking == "coverage" or snapshot_budget is not None else result
 
 
 def query_graph(conn: QueryConnection, operation: str, name: str, *, target: str | None = None,

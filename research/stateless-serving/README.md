@@ -602,3 +602,50 @@ Canonical bytes 1166 / 2489 / 2768, elapsed 1.223 / 1.640 / 1.149s.
 These are in-process MCP calls on real scoped workbench Turso and the
 verified prepared DuckDB graph, not deployed ChatGPT acceptance or
 controlled latency measurements. No collaboration correspondence used.
+
+### Opt-in snapshot pagination qualification (#159)
+
+Separate `repo_search_start` (write) and `repo_search_page` (read) are
+registered only when the host injects a Pages service. No changes to the
+ordinary repo_search or the deployed runtime configuration. The caller
+provides the raw or formal query explicitly; route is descriptive, not
+an implementation of the experimental glossary/normalized index.
+Candidate budget1..50 per selected corpus; fixed page size1..10.
+Reuse the accepted CLI snapshot grouping and page semantics, including
+the complete captured unavailable-corpus evidence. Eight live snapshots
+per trusted owner, max8 MiB each, max256 KiB serialized page, TTL900s.
+No continuation if a full capture or any page exceeds the bounds.
+A completed first page needs no retained snapshot. Atomic quota admission
+at store insertion, preliminary admission before search. No renewal,
+replacement or live-corpus availability claim on a later page. Expired
+or missing snapshot is UNKNOWN, malformed cursor BLOCKED. Cursor binds
+random snapshot identity, digest and aligned position. Owner is injected
+by the host, never accepted from the tool input. This is not a new auth
+mechanism or an authorization credential.
+
+SQLiteSnapshotStore is a disposable local qualification donor only,
+with logical expiration on read and expired-row cleanup on insertion.
+Not a production serverless store; no physical automatic erasure promise.
+A distributed store must implement atomic quota/expiry and authenticated
+owner scope with actual retention limits before deployment. The existing
+summary-only request journal is not used to store snapshot data; these
+prototype tools do not append request summaries. No provider grant or
+secret added; existing preview still has no page store.
+
+Nine focused tests cover separate app instances, exact grouped roster
+and occurrence reconstruction, partial coverage, expiry without renewal,
+owner isolation, bad/corrupt cursor, bounds, quota, unavailable storage
+and absence of tools without an injected store. Actual scoped Turso
+MCP qualification on poincare-proof-endpoints: two independent raw
+("monotone map Lipschitz bound") and formal ("Monotone LipschitzWith")
+queries, budget50/page5/grouped, both CANDIDATE, 50 hits and occurrences
+each. Two corpus reader calls, capture10.822s total. After terminating
+capture process, separate process with no provider settings uses new
+MCP app per call and a reader that fails if invoked. Both ten-page
+rosters and occurrence lists exactly reconstruct captured bytes.
+Remaining18 pages plus18 replays0.913s aggregate, zero corpus reader
+calls. Snapshot bodies132854/98748 bytes; first response JSON
+20768/13710 bytes (noncanonical encoding). Disposable store and
+first-page files removed after parity. Single scoped measurement, not
+production latency or an all-corpus capacity test. Initial harness
+import failure corrected by adding repository root to PYTHONPATH.
