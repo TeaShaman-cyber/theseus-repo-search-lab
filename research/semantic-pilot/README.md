@@ -585,7 +585,11 @@ natural language to Lean terminology gap. No serving changes.
 Reproduce with pinned ce298b29 and existing verified projection cache:
     PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/normalized_transfer.py /tmp/016-replay.json
 
-Receipt: 016-normalized-receipt.json.
+Receipt: 016-normalized-compact-receipt.json. Losslessly packed into a
+shared row-reference table to respect existing 4 MiB QA limit;
+original verbose JSON remains in commit 001bafe. Use
+`python3 research/semantic-pilot/compact_receipt.py unpack research/semantic-pilot/016-normalized-compact-receipt.json /tmp/016-unpacked.json`
+to reconstruct the complete result and verify its canonical SHA256.
 
 ## 017 — mathematical vocabulary development probe (#303)
 
@@ -615,3 +619,45 @@ Reproduce with pinned ce298b29 and verified projections:
     PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/formal_vocabulary.py /tmp/017-replay.json
 
 Receipt: 017-glossary-receipt.json.
+
+## 018 — prospective vocabulary transfer (#303)
+
+Glossary frozen in 017 at f4c9f6d before selecting new targets;
+SHA256 ff4880d136bcdb966c528fbd1834960c8d6c6a0672d6038085d67c24a6aec35e.
+Panel cfd2817, runner e0b1498, both before scoring. Twenty new
+source-informed English queries, ten each in order and edit distance,
+deterministically selected by hash from uniquely bound source rows
+excluding earlier panel IDs; two designed-absent controls. Same 16,610
+rows and seven verified complete accepted projections as 016/017.
+No corpus hints, full target IDs or changes to glossary during scoring.
+Not independently blinded or expert-adjudicated. Compare actual pinned
+ce298b29 raw production coverage, normalized cleaned coverage,
+normalized glossary literal and distinct-concept coverage (50 per
+corpus), and glossary pooled BM25 (350 cap). Exact source-row
+identity is the known target, not a claim of graph binding for all
+retrieved candidates. All 20 exact lookups and all source hashes verified.
+17/20 match at least one glossary group; others fall back to cleanup.
+Results @10/30/50/100/full:
+raw 0/0/0/1/7;
+clean 1/2/2/4/8;
+formal coverage 3/6/6/7/8;
+formal concept coverage 2/4/4/8/8;
+formal pooled 5/8/8/10/14.
+Correct-corpus source row in first5: raw7, clean12, all formal20.
+At30 by source (order/edit): formal coverage2/4, concepts2/2,
+pooled2/6. Full-roster comparison vs raw: formal shard coverage
+gains4 loses3, pooled gains8 loses1. Thus keep raw retrieval as
+complementary route; synonym-group counting is not uniformly better
+than literal coverage. One of two designed-absent queries returns
+candidates in each variant. Setup23.10s, evaluation1.73s local,
+not production latency or billed storage. Independent receipt audit
+PASS. Source receipts unchanged. This establishes some transfer within
+the same two mathematical domains, not broad semantic generalization.
+No serving or default ranking change. Next evaluate bounded union
+of original and formal candidates, with exact binding coverage and
+new tasks outside these two domains before production promotion.
+
+Reproduce with pinned ce298b29 and verified projection cache:
+    PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/prospective_vocabulary.py /tmp/018-replay.json
+
+Receipt: 018-prospective-receipt.json.
