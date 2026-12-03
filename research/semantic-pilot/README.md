@@ -500,3 +500,57 @@ Reproduce with pinned production checkout ce298b29 as in 011:
     PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/dominator_retrieval.py /tmp/013-replay.json
 
 Receipt: 013-dominator-receipt.json.
+
+## 015 — transfer to order theory and edit distance (#263)
+
+Independent branch research/263-transfer-015 from accepted 013 research
+head. Parallel 014 work on research/303-semantic-pilot is separate;
+accidental overlapping panel edit was reverted (581dc54 restores 014
+file exactly to 6d571e8). This experiment's frozen panel is 090f315,
+algorithm b06e53f; negative primary result and post-hoc diagnostic code
+committed at 39d8dcd before diagnostic scoring.
+
+24 previously unused source-informed witnesses, 12 each from mathlib-order
+and openai-edit-distance, deterministically chosen from unique bound
+theorem/lemma rows using SHA256('014:'+ID) order. Two designed-absent
+controls. Paraphrases authored from source before scores, not independent
+human judgments. Seven full verified accepted projections; five previous
+corpora remain competitors. No Nikolaou proof corpus or H1–H3 scoring.
+Actual production lexical and coverage code pinned ce298b29.
+Same graph-ranking algorithms as 011/013, first five bound lexical seeds,
+top20 graph roster. Compare lexical first30 vs lexical first20 plus up to
+10 distinct graph results, backfill from lexical continuation. Also
+compare entire bounded lexical roster plus up to10 new graph results
+without displacement. Exact witness lookup and newly added text hashes
+checked; projection digests reverified. At both per-corpus20 and50,
+all arms find 0/24 targets among first30 (720 displayed slots each).
+Full lexical roster finds 1/24 at budget20 and 2/24 at budget50; no
+structural arm adds a target. Correct-corpus graph seed in only 2/24
+queries at either budget, one query lacks bound seeds entirely. All
+24 exact witness lookups succeed. Scoped raw retrieval at50 contains
+2/24 target source rows, both bound; no observed gold row present
+unbound in full roster. Structural feature computation and retrieval
+setup22.96s, evaluation12.76s locally. Not production latency.
+The failure is at seed retrieval on this test, not evidence that
+graph similarity is intrinsically useless.
+
+Separate post-hoc diagnostic reuses existing 005 cleanup/rewrite
+functions unchanged and applies actual coverage retrieval at budget50,
+same graph direct expansion. Cleanup raises correct-corpus seed queries
+from2 to8; rewrite to4. Each finds3/24 in full bounded roster; still
+0/24 at30; direct expansion adds no gold. Do not tune from this result.
+No new model or index, server or deployment change.
+Native example outside benchmark: scoped evidence query "indel edit"
+returns indel_le_two_edit first (c4ada8540d74497ba499f6571fd84b7e).
+Context confirms exact statement (2b87bffbc9b947968fbde2482c9690dc).
+Reverse lookup of Script.indel_simulation (7f59f0cd313447b0a88bfd96c70afe70)
+and structural packet (389a654ef7cb4fbfbba9b5ca6619576b, journal revision
+1ac72e91ddbc0e17fcbf5991c344d17c443ff2c2, FOUND,790ms) confirm the
+direct value-dependency witness. This scoped, source-informed probe
+is not a blind retrieval result and does not change benchmark scores.
+
+Receipts: 015-transfer-receipt.json, 015-diagnostic-receipt.json.
+Reproduce with pinned ce298b29 checkout and verified projection cache:
+    PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/transfer_015.py /tmp/015-transfer.json
+    PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/diagnose_015.py /tmp/015-diagnostic.json
+Diagnostic reads committed primary receipt, not the /tmp replay.
