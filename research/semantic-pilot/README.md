@@ -586,3 +586,32 @@ Reproduce with pinned ce298b29 and existing verified projection cache:
     PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/normalized_transfer.py /tmp/016-replay.json
 
 Receipt: 016-normalized-receipt.json.
+
+## 017 — mathematical vocabulary development probe (#303)
+
+Frozen glossary and algorithm at f4c9f6d. Same 015 known-witness
+panel and seven complete projections as 016. Post-hoc development,
+NOT a held-out evaluation: glossary was authored after inspecting 015
+tasks and failures. Forty-five fixed phrase groups translate common
+English mathematical vocabulary into short formal retrieval terms,
+no full target declaration or source ID injected. These are search
+hints, not meaning-preserving logical transformations. Match whole
+words/phrases; no-match uses existing cleanup. Reuse 016 segmented
+hint indexes. Pooled BM25 cap350, per-shard50 normalized coverage,
+and per-shard50 distinct concept coverage (one vote for any matching
+synonym in each group). Exact accepted source-row identity is gold.
+All 24 known queries match glossary groups; scoped candidate recall
+22/24. At10/30/50/100/full capped roster: pooled15/20/21/23/24,
+literal coverage14/18/20/22/22, concept coverage13/20/22/22/22.
+Correct-corpus source row in first5 for all24 in each variant,
+not necessarily graph bound. One of two designed-absent queries
+returns candidates. Setup34.48s includes projection verification
+and index construction, evaluation0.90s local. No production changes.
+Independent receipt rank/count audit and three focused tests PASS.
+Freeze the vocabulary before selecting new prospective tasks;
+do not generalize the post-hoc gain or promote to production yet.
+
+Reproduce with pinned ce298b29 and verified projections:
+    PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/formal_vocabulary.py /tmp/017-replay.json
+
+Receipt: 017-glossary-receipt.json.
