@@ -1,0 +1,18 @@
+{
+  "artifact_id": 15572508705,
+  "artifact_sha256": "fa0f747ad041709652da7980d62e132c5b91f1c5d5947ef395d4211d1f1ad335",
+  "fork_head": "31e22a6bf9bc01205c44c473639eb0a965b0dd84",
+  "fork_repo": "TeaShaman-cyber/Proof-space-similarity",
+  "fresh_export_sha256": "b04282abee424ba567f8af3433330df5ac79763a5a297550f89c4759a82f4435",
+  "members": {
+    "comparison.json": "c491319a8ed6fbf4db0dbd43c02a911090ef35d135408973065e0fb7b9b3411e",
+    "environment.json": "fc239bb4da5b03f4d8740adb229bf94377639482165c7cc6c4f0e68b3442886c",
+    "lake-manifest.json": "d19f48c6b2aeea9d2369c634d1f18dc26119207325569052a48f861ff8790d06",
+    "lean-version.txt": "91cb3661433be8a70db28be8ac1889777bc65ed26eafa0e835f229b4e0e4baae"
+  },
+  "run_id": 46814682538,
+  "schema": "theseus.nikolaou-h1-receipt.v1",
+  "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+  "source_repo": "nnikolaou/Proof-space-similarity",
+  "status": "VERIFIED_BYTE_IDENTICAL"
+}

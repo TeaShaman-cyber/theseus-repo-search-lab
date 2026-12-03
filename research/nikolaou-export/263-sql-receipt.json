@@ -1,0 +1,17 @@
+{
+  "closure_entries": 132869,
+  "dependency_semantics": "combined untyped exported dependencies, dependent-to-dependency",
+  "distinct_edges": 322005,
+  "duckdb": "v1.5.5 (Variegata) d8cdaa33fd",
+  "edge_entries": 446780,
+  "extra": 0,
+  "missing": 0,
+  "nodes": 19291,
+  "pair_counts_verified": 231,
+  "proofs": 22,
+  "schema": "theseus.nikolaou-sql-replay.v1",
+  "source": "nnikolaou/Proof-space-similarity",
+  "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+  "source_sha256": "b04282abee424ba567f8af3433330df5ac79763a5a297550f89c4759a82f4435",
+  "status": "PASS"
+}

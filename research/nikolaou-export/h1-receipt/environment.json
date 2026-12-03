@@ -1,0 +1,18 @@
+{
+  "original_transitive_manifest": "UNAVAILABLE",
+  "resolved_packages": {
+    "Cli": "c830de39b67d5d447d854a4e390fff9bb0a9c897",
+    "LeanSearchClient": "146200e1ecbf7397e361475b5c0905adc5fe0670",
+    "Qq": "ad0c9f87cfe7b41b93446472004724a1646a22f4",
+    "aesop": "637fdbb8689a3387a82568b07355231f892144d7",
+    "batteries": "1804c8a02e64fdd55b24db6de5738ffa128d1ec1",
+    "importGraph": "cf947504529b8e2ee114e852133d13e4ac923e9b",
+    "mathlib": "7dde1da6462d490beca415534c082b4f0435c9a9",
+    "plausible": "0d8633efc105d6b15b59a8103614ae0291ee8827",
+    "proofwidgets": "197b8bdfd8bbfea6dff6ac04170a710b231c3aaa"
+  },
+  "run_attempt": "1",
+  "run_id": "46814682538",
+  "runner_head": "31e22a6bf9bc01205c44c473639eb0a965b0dd84",
+  "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737"
+}
