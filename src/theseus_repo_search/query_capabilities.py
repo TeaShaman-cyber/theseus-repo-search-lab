@@ -9,6 +9,7 @@ _OPERATIONS = (
     ("capabilities", "Describe research operations without connecting to any backend", (), "query capabilities"),
     ("corpora", "List accepted corpus identities (not live availability)", (), "query corpora"),
     ("search", "Find declarations or source text without graph expansion", ("turso",), "query search 'spectral measure' --limit 5"),
+    ("search-page", "Read a fixed local search snapshot page without backend calls", (), "query search-page snapshot.json"),
     ("graph-search", "Discover mathematical structure: search and expand dependency neighborhoods", ("turso", "kusto"), "query graph-search 'spectral measure' --limit 5 --depth 2"),
     ("discover", "Combine bounded structural discovery and up to two exact source contexts", ("turso", "kusto", "local-duckdb"), "query discover 'spectral measure' --context-limit 2"),
     ("reach", "Explore reachable declarations from a known root in one corpus", ("kusto",), "query reach zeta23 Zeta23.XiPrime.coeffMoments_atV --depth 3"),
@@ -58,7 +59,7 @@ def query_capabilities() -> dict[str, object]:
             "find_overlap_candidates": ["overlap", "context"],
         },
         "routing": {
-            "search": "Experimental --ranking coverage (discovery only) reranks bounded hint/text candidates by common literal query coverage before final Top-K/grouping. Per-corpus budget 20..50; default local-rank unchanged.",
+            "search": "Experimental --ranking coverage (discovery only) reranks bounded hint/text candidates by common literal query coverage before final Top-K/grouping. Default local-rank unchanged. Optional --snapshot PATH --candidate-budget 1..50 separates captured candidate depth from page size (--limit); creates a private local file, not a backend write.",
             "graph-search": "Turso lexical Top-K followed by native Kusto reachability, at most 10 seeds, depth 1..3, graph-limit 1..50 per seed. Optional --grouped factors exact lexical text before global Top-K; graph expansion is representative-only. Group occurrences inherit hits[i] except text, remove omit keys, then apply overrides.",
             "discover": "Fixed graph-search limit 5, depth 2, graph-limit 30; up to 2 distinct exact contexts in hit order, each depth 1, max-edges 30, 1000 estimated source tokens. Preserves omitted roots, unbound hits and independent statuses.",
             "reach": "Native Kusto reachability, depth 1..3, limit 1..500.",
