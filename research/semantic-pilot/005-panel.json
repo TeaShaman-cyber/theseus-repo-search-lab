@@ -1,0 +1,32 @@
+{
+ "schema":"theseus.semantic-pilot.005",
+ "base_panel_sha256":"a98a127a86ff78aea586da5c5a8015ea69f46a89d76cad91767a3076382a3bf2",
+ "scope":"Fresh source-informed authored tasks on same 423-row pool. No gold identifiers, corpus IDs or previous manual rewrites passed to reformulator. Not independently blinded.",
+ "tasks":[
+  ["constant","positive","A constant stream is stable at every time index.","fixing-the-fixpoint","FixAfter1_const"],
+  ["forall","positive","Stabilization at one index is equivalent to stabilization at all subsequent indices.","fixing-the-fixpoint","FixAfter1_iff_forall"],
+  ["lift","positive","Pointwise lifting of an arbitrary function preserves stream stabilization.","fixing-the-fixpoint","FixAfter1_lifting"],
+  ["integral","positive","The cumulative sum stream stabilizes if and only if the original stream vanishes after the next index.","fixing-the-fixpoint","ZeroAfter_succ_I_FixAfter1"],
+  ["agree","positive","A frozen stream agrees with the original on the initial segment.","fixing-the-fixpoint","agree_let_fixed1"],
+  ["delay-zero","positive","Freezing a delayed stream at the initial index gives zero.","fixing-the-fixpoint","let_fixed1_delay_0"],
+  ["delay-commute","positive","Freezing at a successor index commutes with the unit delay.","fixing-the-fixpoint","let_fixed1_delay_succ"],
+  ["freeze-state","positive","Replacing circuit input by its frozen version leaves the state equilibrium predicate equivalent.","fixing-the-fixpoint","StFP1_let_fixed1_eq"],
+  ["order-prefix","positive","A common prefix on two rows does not alter their ordering comparison.","provenance-lean","OrderSpec.readLe_append"],
+  ["frame","positive","A value window frame in the decorrelated relation is restricted to the same parameter slice.","provenance-lean","ValueFrame.frameOf_slices"],
+  ["swap","positive","Exchange the two blocks of a tuple representing a parameter and row.","provenance-lean","Relation.swapBlocks"],
+  ["reg","positive","Predicate that every parameter leaf in an aggregate query has regular column kinds.","provenance-lean","AggQueryIn.paramsReg"],
+  ["kernel","positive","The quadratic cell kernel has the explicitly defined derivative at any real point.","theseus-digamma","kernel_hasDerivAt"],
+  ["curvature","positive","The rational curvature function is differentiable with its first derivative when the parameter is positive.","theseus-digamma","curvature_hasDerivAt"],
+  ["curvature2","positive","The first derivative of curvature has the specified second derivative for a positive parameter.","theseus-digamma","curvatureD_hasDerivAt"],
+  ["numerator","positive","Bound the absolute quartic numerator of the first curvature derivative by the square of the sum of squares parameter.","theseus-digamma","curvatureD_numerator_bound"],
+  ["ratio","positive","Differentiate the normalized ratio t divided by the square root of t squared plus a positive parameter.","theseus-digamma","unitRatio_hasDerivAt"],
+  ["primitive","positive","The antiderivative of the reciprocal fifth power of a square root has the prescribed derivative.","theseus-digamma","majorantPrimitive_hasDerivAt"],
+  ["zero","positive","The majorizing primitive vanishes at the origin.","theseus-digamma","majorantPrimitive_zero"],
+  ["abs-1","absent","zxq_005_unrelated_902","",null],
+  ["abs-2","absent","protein folding chaperone ATP hydrolysis","",null],
+  ["abs-3","absent","spectral sequence differentials for complex cobordism","",null],
+  ["near-1","unjudged","freezing a delayed stream at the initial index gives one","",null],
+  ["near-2","unjudged","the derivative of curvature exists without any restriction on the denominator","",null]
+ ],
+ "protocol":"Freeze tasks and algorithm before scoring. Compare raw OR (003 recipe), generic query cleanup (stopwords only), generic English math synonym expansion (fixed query-only dictionary, no learned corpus-specific names), same expansion against index with additional identifier words from camelCase and underscore splitting (corpus-aware index not query labels), name-normalized index with cleanup alone, and RRF of strongest predeclared expanded-normalized lexical arm with raw BGE-prefix cosine. Reuse 003 verified model vectors, fresh queries; equal top20 per arm and final top10; no post-score tuning. Report known-witness ranks, absent candidate counts and near misses without claiming precision or absence. Algorithm is query-label-blind, author is not. No automatic production changes."
+}
