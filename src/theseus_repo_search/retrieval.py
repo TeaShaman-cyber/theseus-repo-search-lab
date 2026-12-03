@@ -204,23 +204,41 @@ def _exact_hit(
     )
 
 
+# Bound SQL variables even for local callers with limits above hosted limits.
+_BINDING_BATCH_SIZE = 50
+
+
+def _binding_rows(conn: QueryConnection, hints: list[str], *,
+                  allow_qualified_hint: bool) -> dict[str, list[tuple]]:
+    """Read each distinct hint once, retaining every ambiguous node."""
+    grouped: dict[str, list[tuple]] = {hint: [] for hint in hints}
+    names = list(grouped)
+    for start in range(0, len(names), _BINDING_BATCH_SIZE):
+        batch = names[start:start + _BINDING_BATCH_SIZE]
+        members = set(batch)
+        placeholders = ",".join("?" for _ in batch)
+        sql = f"SELECT id, name, source_path, source_start_line, source_end_line FROM nodes WHERE name IN ({placeholders})"
+        args = tuple(batch)
+        if allow_qualified_hint:
+            sql += f" OR id IN ({placeholders})"
+            args += tuple(f"lean:{hint}" for hint in batch)
+        for node_id, name, path, lo, hi in conn.execute(sql + " ORDER BY id", args):
+            keys = {name}
+            if allow_qualified_hint and node_id.startswith("lean:"):
+                keys.add(node_id.removeprefix("lean:"))
+            for key in keys & members:
+                grouped[key].append((node_id, path, lo, hi))
+    return grouped
+
+
 def _declaration_id_for_hit(
-    conn: QueryConnection,
-    hint: str | None,
+    rows: list[tuple],
     *,
     source_path: str,
     source_start_line: int,
     source_end_line: int,
     require_exact_binding: bool = False,
-    allow_qualified_hint: bool = False,
 ) -> str | None:
-    if hint is None:
-        return None
-    rows = conn.execute(
-        "SELECT id, source_path, source_start_line, source_end_line "
-        "FROM nodes WHERE name = ? OR (? AND id = ?) ORDER BY id",
-        (hint, int(allow_qualified_hint), f"lean:{hint}"),
-    ).fetchall()
     if not rows:
         return None
 
@@ -299,16 +317,16 @@ def search_connection(
         "ORDER BY rank, s.source_path, s.source_start_line LIMIT ?",
         (fts_query, limit),
     ).fetchall()
+    bindings = _binding_rows(conn, [str(row[5]) for row in rows if row[5] is not None],
+                             allow_qualified_hint=provenance.source_binding_policy is not None)
     return [
         SearchHit(
             declaration_id=_declaration_id_for_hit(
-                conn,
-                row[5],
+                bindings.get(row[5], []),
                 source_path=str(row[2]),
                 source_start_line=int(row[3]),
                 source_end_line=int(row[4]),
                 require_exact_binding=provenance.requires_exact_source_binding,
-                allow_qualified_hint=provenance.source_binding_policy is not None,
             ),
             declaration_hint=None if row[5] is None else str(row[5]),
             source_kind=provenance.source_kind,
