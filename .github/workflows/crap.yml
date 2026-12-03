@@ -31,8 +31,13 @@ jobs:
           git init "$RUNNER_TEMP/crapper"
           git -C "$RUNNER_TEMP/crapper" fetch --depth=1 https://github.com/unclebob/crapper.git fdd0c01387e4211c74b23c2cdd11c06d90883838
           git -C "$RUNNER_TEMP/crapper" checkout --detach FETCH_HEAD
+      - name: Install same pinned DuckDB as prepared serving CI
+        run: tools/ci/install-duckdb "$RUNNER_TEMP/rs-duckdb"
       - name: Measure native tests and report change risk
+        env:
+          RS_PREPARED_TOKEN: ${{ github.token }}
         run: |
+          export RS_PREPARED_DUCKDB="$RUNNER_TEMP/rs-duckdb/duckdb"
           export CRAPPER_SOURCE="$RUNNER_TEMP/crapper"
           sh qa/crap/run.sh "$RUNNER_TEMP/crap"
           cat "$RUNNER_TEMP/crap/summary.txt" >> "$GITHUB_STEP_SUMMARY"
@@ -49,6 +54,7 @@ jobs:
             ${{ runner.temp }}/crap/gateway-tests.log
             ${{ runner.temp }}/crap/serving-tests.log
             ${{ runner.temp }}/crap/journal-tests.log
+            ${{ runner.temp }}/crap/prepared-tests.log
           if-no-files-found: error
           retention-days: 14
   sonar-advisory:

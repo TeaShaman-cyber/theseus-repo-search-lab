@@ -55,11 +55,7 @@ jobs:
         run: |
           set -euo pipefail
           (cd gateway; uv sync --locked --no-build --python 3.12)
-          mkdir _canary_bin
-          curl --fail --silent --show-error --location --max-time 120 --proto =https --proto-redir =https https://github.com/duckdb/duckdb/releases/download/v1.5.5/duckdb_cli-linux-amd64.zip -o _canary_bin/duckdb.zip
-          echo '08c0ca117111fcede14239d0093792352befdc174218c344d232c13279643d05  _canary_bin/duckdb.zip' | sha256sum -c
-          unzip -q _canary_bin/duckdb.zip -d _canary_bin
-          _canary_bin/duckdb --version
+          tools/ci/install-duckdb _canary_bin
       - name: Prepare accepted split projections and replay without cloud credentials
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}

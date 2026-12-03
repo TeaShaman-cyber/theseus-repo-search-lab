@@ -16,7 +16,11 @@ research/portable-journal, excluding test files and unrelated research/archive;
 core tests run on Python 3.11, serving and disposable journal tests on 3.12.
 Live operator probes can have zero native coverage; not Lean corpora, SQL
 coverage, live cloud calls, or mutation executions. Subprocess
-coverage is enabled; exact relative source inventory must match. A zero means
+coverage is enabled; exact relative source inventory must match. Hosted
+measurement also runs the actual prepared replay, replays its verified fixture
+through canonical source, and stages the exact revision under coverage. The
+isolated consumer subprocess remains free of coverage injection. The ordinary
+MCP canary stays independent until CI consolidation is separately qualified. A zero means
 the measured suite did not exercise those opportunities, not that production
 code is unused or untested by separate hosted integration runs.
 
@@ -30,7 +34,12 @@ Local reproduction: Python 3.11 in an isolated venv plus uv 0.13.7, Python
 qa/crap/requirements.txt, clone the crapper analyzer at exact commit
 fdd0c01387e4211c74b23c2cdd11c06d90883838, set CRAPPER_SOURCE to that clean
 checkout. Run sh qa/crap/run.sh with a fresh absolute output directory from
-a clean tracked checkout. Do not reuse an existing coverage directory.
+a clean tracked checkout. Do not reuse an existing coverage directory. For
+prepared integration coverage, use `tools/ci/install-duckdb` and set
+`RS_PREPARED_DUCKDB` to its executable; optional `RS_PREPARED_TOKEN` is a
+read-only GitHub token for accepted artifact retrieval only. Without that
+executable the local run measures only the native suites, not full hosted
+coverage. No exclusions or thresholds change.
 
 ## Initial baseline
 
