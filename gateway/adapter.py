@@ -14,6 +14,7 @@ import stat
 import subprocess
 import time
 import uuid
+from abc import ABC, abstractmethod
 from collections import Counter
 from contextlib import closing, nullcontext
 from datetime import UTC, datetime
@@ -129,8 +130,16 @@ def summarize(operation, result):
             "omitted_chunks": list_count(result.get("omitted_chunks"))}
 
 
-class FeedbackJournal:
+class FeedbackJournal(ABC):
     """Shared immutable feedback record and reference contract."""
+
+    @abstractmethod
+    def get(self, table, ref):
+        """Read an exact record or return None."""
+
+    @abstractmethod
+    def put(self, table, ref, record):
+        """Insert or independently verify an identical existing record."""
 
     def feedback(self, baseline, followup, failure, outcome, notes):
         require(failure in FAILURES and outcome in OUTCOMES, "INVALID_FEEDBACK_CLASS")

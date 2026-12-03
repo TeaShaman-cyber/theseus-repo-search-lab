@@ -21,6 +21,8 @@ def main():
                            invalid_code="GROUP_AUTH_INVALID", service="Turso group authorization",
                            follow_redirects=False, max_bytes=8192)
     try:
+        if not isinstance(payload, dict):
+            raise TypeError("invalid authorization response")
         token = payload["jwt"]
         part = token.split(".")[1]
         expiry = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))["exp"]

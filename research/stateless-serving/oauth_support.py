@@ -11,6 +11,7 @@ import secrets
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import TypedDict
 
 ACCESS_TOKEN_TTL_SECONDS = 3600
 REFRESH_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60
@@ -68,7 +69,17 @@ def www_authenticate_challenge(config: OAuthConfig, scope: str = REQUIRED_RESOUR
     return f'Bearer resource_metadata="{metadata}", scope="{scope}"'
 
 
-def validate_authorization_request(params: Mapping[str, str], config: OAuthConfig) -> dict:
+class NormalizedAuthorizationRequest(TypedDict):
+    client_id: str
+    redirect_uri: str
+    resource: str
+    scopes: tuple[str, ...]
+    state: str
+    code_challenge: str
+    code_challenge_method: str
+
+
+def validate_authorization_request(params: Mapping[str, str], config: OAuthConfig) -> NormalizedAuthorizationRequest:
     if params.get("response_type") != "code":
         raise ValueError("response_type must be code")
     if params.get("client_id") != config.client_id:
@@ -105,7 +116,7 @@ def validate_authorization_request(params: Mapping[str, str], config: OAuthConfi
     }
 
 
-def issue_authorization_code(request: Mapping[str, object], config: OAuthConfig, *, subject: str, now: int | None = None) -> str:
+def issue_authorization_code(request: NormalizedAuthorizationRequest, config: OAuthConfig, *, subject: str, now: int | None = None) -> str:
     issued = _now(now)
     claims = {
         "typ": "authorization_code",

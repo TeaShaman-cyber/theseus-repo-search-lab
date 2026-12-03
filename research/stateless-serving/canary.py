@@ -52,14 +52,17 @@ def prepare(root, cache, out, executable):
         item = next(x for x in catalog.corpora if x.source_id == source)
         prepared = prepare_catalog_graph(catalog, source, repository_root=root,
                                          cache_root=cache, executable=str(executable))
-        receipt = prepared["split"]
+        receipt = prepared.get("split")
+        directory = prepared.get("directory")
+        if not isinstance(receipt, dict) or not isinstance(directory, str):
+            raise ValueError("invalid prepared graph receipt")  # noqa: TRY004 - malformed artifact receipt, not caller type
         require(receipt["artifact_identity"] == item.artifact_identity and
                 split_projection_sha256(receipt) == item.split_projection_sha256,
                 "accepted split mismatch")
         dest = out / source
         dest.mkdir()
         for name in FILES:
-            shutil.copyfile(Path(prepared["directory"]) / name, dest / name)
+            shutil.copyfile(Path(directory) / name, dest / name)
         rows[source] = {"artifact_identity": item.artifact_identity,
                         "split_projection_sha256": item.split_projection_sha256,
                         "files": {n: digest(dest / n) for n in FILES}}

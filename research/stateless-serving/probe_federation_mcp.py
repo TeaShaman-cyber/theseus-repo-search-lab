@@ -98,6 +98,9 @@ async def replay(service):
 
 
 def main():
+    duckdb = shutil.which("duckdb")
+    if duckdb is None:
+        raise RuntimeError("native DuckDB required")
     catalog=load_accepted_catalog(Path("producer/accepted-corpora.json"))
     reader=group_reader(catalog)
     graph=KustoClient(CLUSTER,DATABASE)
@@ -111,7 +114,7 @@ def main():
         print(json.dumps({"phase":"graph_bundle","graphs":len(manifest["graphs"]),
             "uncompressed_bytes":sum(row["bytes"] for row in manifest["graphs"].values()),
             "packaged_bytes":sum(p.stat().st_size for p in root.iterdir()),
-            "native_duckdb_bytes":Path(shutil.which("duckdb")).stat().st_size}),flush=True)
+            "native_duckdb_bytes":Path(duckdb).stat().st_size}),flush=True)
         asyncio.run(replay(Federation(catalog,reader,lambda:graph,graphs=bundle)))
 
 

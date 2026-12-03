@@ -36,7 +36,8 @@ def hex_id(value, size):
 
 def unix_ns(value):
     match = re.fullmatch(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,9}))?Z", value)
-    require(match is not None)
+    if match is None:
+        raise ValueError("INVALID_COMPACT_TRACE")
     seconds = calendar.timegm(datetime.fromisoformat(match[1]).timetuple())
     return seconds * 1_000_000_000 + int((match[2] or "").ljust(9, "0"))
 

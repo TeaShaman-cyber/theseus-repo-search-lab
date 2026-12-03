@@ -50,6 +50,9 @@ def request_graph_client(env, headers):
         )
         if not isinstance(result, dict) or result.get("token_type") != "Bearer":
             raise RepoSearchError("UNAVAILABLE_KUSTO_AUTH", "invalid workload exchange response")
-        return KustoQueryClient(CLUSTER, DATABASE, token=result.get("access_token"))
+        token = result.get("access_token")
+        if not isinstance(token, str):
+            raise RepoSearchError("UNAVAILABLE_KUSTO_AUTH", "missing or invalid reader authorization")
+        return KustoQueryClient(CLUSTER, DATABASE, token=token)
 
     return connect
