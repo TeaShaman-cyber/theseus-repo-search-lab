@@ -196,3 +196,59 @@ capture. No new cloud resources, inference services or model downloads.
 Next: evaluate a source-blind reformulator against fresh tasks, not the
 source-informed ceiling, and use explicit graph intent/anchor metadata in
 a bounded opt-in experiment before any production change.
+
+## Pilot 005 — deterministic query-only reformulation
+
+Fresh tasks frozen at 5a9dbee, algorithm frozen at
+65d8223b8fb23fec7780e7ec33d671367d06526c before ranking. Same verified
+423-row pool and BGE prefix vectors as 003, 19 new known source-row
+witness tasks, three designed out-of-scope controls and two unjudged
+near-misses. The task author knew the source; the deterministic query
+rewriter receives only the natural-language query, no gold labels,
+source IDs, previous source-informed rewrites or retrieved examples.
+This is a query-label-blind algorithm, not an independently blind
+benchmark or a corpus-independent generalization test.
+
+The fixed stopword list preserves explicit negation. Generic mathematical
+word groups add lexical alternatives (not logically equivalent terms),
+without generating declaration identifiers. An independent index arm
+adds the split camelCase/underscore declaration-name words as an FTS
+column, keeping original path, hint and full source. Same top20 per
+lexical/dense arm and final top10; RRF k60. The normalized index changes
+BM25 field contents and lengths; this is a retrieval ablation, not an
+exact production parity claim. No learned ranking, paid API, new weights,
+new infrastructure or automatic production change.
+
+| Method | @1/@5/@10 (19) | MRR10 |
+|---|---:|---:|
+| Raw lexical OR | 3/5/7 | .197368 |
+| Cleanup only | 3/5/8 | .209211 |
+| Generic synonym expansion | 3/8/12 | .245301 |
+| Normalized names + cleanup | 3/7/8 | .254386 |
+| Normalized names + expansion | 5/11/13 | .366291 |
+| BGE prefix | 3/11/15 | .341437 |
+| Raw lexical + dense RRF | 3/8/12 | .287051 |
+| Normalized expanded lexical + dense RRF | 5/11/17 | .407957 |
+
+Normalized expansion plus dense improves k10 by five known witnesses
+over original RRF (12 -> 17). Both still miss the constant-stream
+and initial-segment agreement witnesses at k10; the latter was at dense
+rank8 and is demoted to hybrid rank20. No arm uniformly dominates.
+Inflection and domain-specific terminology remain gaps; do not tune the
+frozen dictionary against these misses and call the result held out.
+Three absent controls: every lexical arm emits candidates for one of
+three; dense and both RRF variants emit candidates for all three.
+Both unjudged near-misses get candidates in every arm. No evidence that
+the expansion verifies hypotheses, determines truth, or solves abstention.
+
+Reproduce with prior pinned venv, adapter, public BGE model and 003 parts:
+
+    PYTHONPATH="src:.:$ADAPTER_DIR" "$PYTHON" -B research/semantic-pilot/rewrite_pilot.py --model-dir "$BGE_DIR" --cache "$PART_DIR" --receipt /tmp/rs303-005-bge.json
+
+Receipt holds panel and algorithm hashes, exact source-row identities
+and top10, raw/cleaned/expanded query, and aggregate counts. Independent
+identity-based score audit matched all k and MRR values. Source roster
+unchanged. Next: use a distinct module/corpus pool and externally authored
+or source-independent task panel, with explicit anchor-aware graph
+retrieval as a separate arm; compare raw, normalized and expanded lexical
+before accepting an embedding-backed serving design.
