@@ -15,7 +15,7 @@ UV_PROJECT_ENVIRONMENT="$stage/venv" uv sync --project research/portable-journal
 image=postgres@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
 # Trust is fixture-only: no real data, ephemeral server, bound to loopback.
 cid=$(docker run --rm -d --label theseus.issue=162 --label theseus.data=synthetic --memory=256m --cpus=1 --publish 127.0.0.1::5432 -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=repo_search_feedback_issue162 "$image")
-for i in $(seq 1 30); do
+for _ in $(seq 1 30); do
   if docker exec "$cid" pg_isready -h 127.0.0.1 -U postgres -d repo_search_feedback_issue162 >/dev/null 2>&1; then break; fi
   sleep 1
 done
