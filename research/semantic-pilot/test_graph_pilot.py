@@ -19,3 +19,19 @@ class GraphPilotTest(unittest.TestCase):
         edges=[(None,1,"value_dependency","ELABORATED_VALUE_DEPENDENCY"),
                (0,0,"type_dependency","ELABORATED_TYPE_DEPENDENCY")]
         self.assertEqual(typed_adjacency(edges),({},{}))
+
+class RevisionColumnTest(unittest.TestCase):
+    def test_supported_revision_schemas(self):
+        import sqlite3
+        from graph_pilot import revision_column
+        for column in ("source_revision","source_commit"):
+            with sqlite3.connect(":memory:") as db:
+                db.execute("CREATE TABLE sources ("+column+" TEXT)")
+                self.assertEqual(revision_column(db),column)
+    def test_reject_ambiguous_revision(self):
+        import sqlite3
+        from graph_pilot import revision_column
+        with sqlite3.connect(":memory:") as db:
+            db.execute("CREATE TABLE sources (source_revision TEXT, source_commit TEXT)")
+            with self.assertRaises(ValueError):
+                revision_column(db)

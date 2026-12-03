@@ -44,6 +44,14 @@ def expand(base,adj):
     return fuse(base,candidates) if candidates else base[:20]
 
 
+def revision_column(conn):
+    columns={r[1] for r in conn.execute("PRAGMA table_info(sources)")}
+    allowed=columns & {"source_commit","source_revision"}
+    if len(allowed)!=1:
+        raise ValueError("ambiguous or missing source revision column")
+    return allowed.pop()
+
+
 def capture(panel):
     catalog=load_accepted_catalog(Path("producer/accepted-corpora.json"))
     if accepted_catalog_sha256(catalog)!=panel["catalog"]:
@@ -62,9 +70,10 @@ def capture(panel):
         start=len(rows)
         binding=defaultdict(list)
         with closing(sqlite3.connect((root/"search.sqlite").as_uri()+"?mode=ro",uri=True)) as conn:
+            revision=revision_column(conn)
             for path in paths:
                 for rid,rev,hint,body,digest,lo,hi in conn.execute(
-                    "SELECT id,source_commit,declaration_hint,text,content_sha256,source_start_line,source_end_line FROM sources WHERE source_path=? ORDER BY id",(path,)):
+                    f"SELECT id,{revision},declaration_hint,text,content_sha256,source_start_line,source_end_line FROM sources WHERE source_path=? ORDER BY id",(path,)):
                     if hashlib.sha256(body.encode()).hexdigest()!=digest:
                         raise ValueError("source digest mismatch")
                     idx=len(rows)
