@@ -1,0 +1,63 @@
+{
+  "live_source_head": "f76fc4c3ffa23840e4050c99fa2f356e6a4aa509",
+  "local_source_head": "21fb4c591e293144194606bca6ca44c5ee094d4e",
+  "catalog_sha256": "fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349",
+  "query": "Monotone LipschitzWith",
+  "live": [
+    {
+      "ranking": "local-rank",
+      "elapsed_s": 12.753,
+      "searched": 46,
+      "unavailable": 0,
+      "hits": 5,
+      "candidate_limit_per_corpus": 5,
+      "counters": {
+        "http_requests": 697,
+        "sql_http_requests": 605,
+        "sql_response_reencoded_bytes": 724226,
+        "sql_statements": 605,
+        "returned_rows": 1583,
+        "rows_read": 1972745,
+        "rows_written": 0,
+        "query_duration_ms": 14093.241999999987
+      },
+      "server_metric_coverage": {
+        "rows_read": 605,
+        "rows_written": 605,
+        "query_duration_ms": 605
+      }
+    },
+    {
+      "ranking": "coverage",
+      "elapsed_s": 14.076,
+      "searched": 46,
+      "unavailable": 0,
+      "hits": 5,
+      "candidate_limit_per_corpus": 20,
+      "counters": {
+        "http_requests": 1152,
+        "sql_http_requests": 1060,
+        "sql_response_reencoded_bytes": 1483035,
+        "sql_statements": 1060,
+        "returned_rows": 2219,
+        "rows_read": 5808110,
+        "rows_written": 0,
+        "query_duration_ms": 13561.480999999992
+      },
+      "server_metric_coverage": {
+        "rows_read": 1060,
+        "rows_written": 1060,
+        "query_duration_ms": 1060
+      }
+    }
+  ],
+  "local": {
+    "cases": 27,
+    "hints": 436,
+    "original_sql": 436,
+    "batched_sql": 27,
+    "original_vm_step_samples": 39999,
+    "batched_vm_step_samples": 3922,
+    "projections": 8
+  }
+}
