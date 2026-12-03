@@ -6,6 +6,7 @@ must use separately provisioned least-privilege credentials, not platform admin.
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import replace
 from functools import partial
 
 from .accepted_catalog import AcceptedCatalog, AcceptedCorpus, accepted_catalog_sha256
@@ -71,17 +72,23 @@ def _search_one(item: AcceptedCorpus, client: TursoHttpClient, query: str, limit
     return search_connection(connect_corpus(item, client), query, limit=limit, mode=mode)
 
 
-def search_turso_catalog(catalog: AcceptedCatalog, client: TursoHttpClient, *, query: str, limit: int = 20, mode: SearchMode = "discovery", source_id: str | None = None, workers: int = 4, grouped: bool = False, prefer_graph: bool = False) -> MultiCorpusResult:
+def search_turso_catalog(catalog: AcceptedCatalog, client: TursoHttpClient, *, query: str, limit: int = 20, mode: SearchMode = "discovery", source_id: str | None = None, workers: int = 4, grouped: bool = False, prefer_graph: bool = False, ranking: str = "local-rank") -> MultiCorpusResult:
     if not 1 <= limit <= 50 or not 1 <= len(query) <= 512:
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "query length 1..512 and limit 1..50 required")
+    if ranking not in ("local-rank", "coverage") or (ranking == "coverage" and mode != "discovery"):
+        raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "coverage ranking requires discovery mode")
     selected = tuple(item for item in catalog.corpora if source_id is None or item.source_id == source_id)
     if not selected:
         raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG", "source not in accepted catalog")
     candidate_limit = min(50, 3 * limit) if grouped else limit
-    return federate_search(
+    if ranking == "coverage":
+        candidate_limit = max(candidate_limit, 20)
+    result = federate_search(
         tuple((item.source_id, partial(_search_one, item, client, query, candidate_limit, mode)) for item in selected),
         (), catalog_sha256=accepted_catalog_sha256(catalog), limit=limit, workers=workers, grouped=grouped, prefer_graph=prefer_graph,
+        coverage_query=query if ranking == "coverage" else None,
     )
+    return replace(result, ranking=ranking, candidate_limit_per_corpus=candidate_limit) if ranking == "coverage" else result
 
 
 def query_graph(conn: QueryConnection, operation: str, name: str, *, target: str | None = None,
