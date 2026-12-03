@@ -113,9 +113,8 @@ class SearchPagesTests(unittest.TestCase):
     def test_snapshot_size_limit_does_not_leave_partial_file(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"snapshot"
-            with patch("theseus_repo_search.search_pages.MAX_BYTES",100):
-                with self.assertRaises(RepoSearchError):
-                    create_snapshot(p,self.payload(),1)
+            with patch("theseus_repo_search.search_pages.MAX_BYTES",100), self.assertRaises(RepoSearchError):
+                create_snapshot(p,self.payload(),1)
             self.assertFalse(p.exists())
             self.assertEqual(list(Path(d).iterdir()),[])
 
