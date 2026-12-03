@@ -1,0 +1,33 @@
+#!/bin/sh
+# Explicit bootstrap for the same standalone Linux x64 binary pinned in CI.
+set -eu
+version=2.6.6
+sha=69ca8e9ff548091b2bfbd178d6f73142b483a5257b07854de702c68fb7f8c06b
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/biome/$version
+binary=$cache/biome
+verify() {
+    test -f "$1" && test -x "$1" &&
+        printf '%s  %s\n' "$sha" "$1" | sha256sum -c - &&
+        test "$("$1" --version)" = "Version: $version"
+}
+if [ "$(uname -s)" != Linux ] || [ "$(uname -m)" != x86_64 ]; then
+    echo 'Biome cache bootstrap supports Linux x86_64; use the pinned version on PATH elsewhere' >&2
+    exit 1
+fi
+case "${1:-}" in
+    --verify) ;;
+    '')
+        if [ ! -e "$binary" ] && [ ! -L "$binary" ]; then
+            mkdir -p "$cache"
+            staged=$(mktemp "$cache/.biome.XXXXXX")
+            trap 'rm -f "$staged"' EXIT
+            curl -fsSL --retry 2 -o "$staged" "https://github.com/biomejs/biome/releases/download/@biomejs/biome@$version/biome-linux-x64"
+            chmod 0755 "$staged"
+            verify "$staged" || { echo 'Biome download verification failed' >&2; exit 1; }
+            mv -f "$staged" "$binary"
+        fi
+        ;;
+    *) echo 'Usage: tools/dev/install-biome [--verify]' >&2; exit 2 ;;
+esac
+verify "$binary" || { echo 'Biome cache verification failed' >&2; exit 1; }
+printf '%s\n' "Biome shared cache: $binary"

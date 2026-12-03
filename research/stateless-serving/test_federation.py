@@ -100,3 +100,13 @@ class FederationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(output["status"],"UNAVAILABLE")
         self.assertEqual(output["code"],"UNAVAILABLE_LOCAL_GRAPH")
         reader.assert_not_called()
+
+    async def test_optional_coverage_reaches_reader(self):
+        from dataclasses import replace
+        result = replace(RESULT, ranking="coverage", candidate_limit_per_corpus=20)
+        with patch("federation_tools.search_reader_catalog", return_value=result) as search:
+            payload = await self.call(Federation(CATALOG, Mock()), "repo_search",
+                                      {"query": "monotone LipschitzWith", "limit": 5, "ranking": "coverage"})
+        self.assertEqual(search.call_args.kwargs["ranking"], "coverage")
+        self.assertEqual(payload["ranking"]["candidate_limit_per_corpus"], 20)
+        self.assertEqual(payload["status"], "DEGRADED")

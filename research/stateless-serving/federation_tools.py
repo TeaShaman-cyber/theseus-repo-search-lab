@@ -25,10 +25,10 @@ class Federation:
         self.graph_client = graph_client
         self.graphs, self.executable = graphs, executable
 
-    def query(self, operation, query, source_id, limit, mode, grouped, depth, graph_limit, reverse):
+    def query(self, operation, query, source_id, limit, mode, grouped, depth, graph_limit, reverse, ranking="local-rank"):
         args = Namespace(operation=operation, query=query, source_id=source_id,
                          limit=limit, mode=mode, grouped=grouped, depth=depth,
-                         graph_limit=graph_limit, reverse=reverse)
+                         graph_limit=graph_limit, reverse=reverse, ranking=ranking)
         return agent_search_payload(args, self.catalog,
             search_catalog=lambda c, **kwargs: search_reader_catalog(c,self.reader,workers=8,**kwargs),
             graph_client=self.graph_client)
@@ -62,9 +62,10 @@ class Federation:
 def register_federation(mcp, federation, invoke):
     @mcp.tool(annotations=READ)
     def repo_search(query: str, source_id: str | None=None, limit: StrictInt=10,
-                    mode: Literal["evidence","discovery"]="discovery", grouped: bool=False) -> dict:
-        """Search accepted corpora, preserving explicit unavailable coverage."""
-        return invoke("search",federation.query,"search",query,source_id,limit,mode,grouped,2,30,False)
+                    mode: Literal["evidence","discovery"]="discovery", grouped: bool=False,
+                    ranking: Literal["local-rank","coverage"]="local-rank") -> dict:
+        """Search accepted corpora with explicit unavailable coverage. Opt into ranking=coverage for discovery queries; default local-rank unchanged."""
+        return invoke("search",federation.query,"search",query,source_id,limit,mode,grouped,2,30,False,ranking)
 
     @mcp.tool(annotations=READ)
     def repo_graph_search(query: str, source_id: str | None=None, limit: StrictInt=5,
