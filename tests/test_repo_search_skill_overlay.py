@@ -1,0 +1,51 @@
+import importlib.util
+import io
+import json
+import unittest
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1] / "plugin-overlays/repo-search-app-backed"
+spec = importlib.util.spec_from_file_location("build_repo_search_overlay", ROOT/"build_overlay.py")
+overlay = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(overlay)
+
+
+class RepoSearchSkillOverlayTest(unittest.TestCase):
+    def test_existing_app_manifest_and_skill_only_overlay(self):
+        manifest = {"apps": "./.app.json", "name": "dev-existing-app",
+                    "version": "1.0.0", "description": "Existing App",
+                    "interface": {"displayName": "Existing App"}}
+        skill = (ROOT/"skills/repo-search-usage/SKILL.md").read_bytes()
+        a = overlay.build_overlay(manifest, skill, "1.0.1")
+        self.assertEqual(a, overlay.build_overlay(manifest, skill, "1.0.1"))
+        with zipfile.ZipFile(io.BytesIO(a)) as z:
+            self.assertEqual(set(z.namelist()),{".codex-plugin/plugin.json","skills/repo-search-usage/SKILL.md"})
+            self.assertEqual(json.loads(z.read(".codex-plugin/plugin.json")),
+                             {**manifest,"version":"1.0.1","skills":"./skills"})
+            self.assertEqual(z.read("skills/repo-search-usage/SKILL.md"),skill)
+        with self.assertRaises(ValueError):
+            overlay.build_overlay(manifest,skill,"1.0.0")
+        with self.assertRaises(ValueError):
+            overlay.build_overlay({**manifest,"apps":"other.json"},skill,"1.0.1")
+
+    def test_frozen_trigger_panel_and_tool_names(self):
+        cases = json.loads((ROOT/"routing-cases.json").read_text())
+        self.assertEqual(len({case["prompt"] for case in cases}), len(cases))
+        self.assertGreaterEqual(sum(case["activate"] for case in cases), 6)
+        self.assertGreaterEqual(sum(not case["activate"] for case in cases), 6)
+        skill = (ROOT/"skills/repo-search-usage/SKILL.md").read_text()
+        self.assertTrue(skill.startswith("---\nname: repo-search-usage\ndescription: "))
+        description = json.loads(skill.splitlines()[2].removeprefix("description: "))
+        self.assertIsInstance(description, str)
+        self.assertIn("mathematical research",description)
+        self.assertIn("REPO_SEARCH_SKILL_PROBE",skill)
+        for case in cases:
+            if case["activate"]:
+                self.assertIn(case["route"],skill)
+            else:
+                self.assertIsNone(case["route"])
+        for name in ("repo_search","repo_graph_search","repo_discover","repo_context",
+                     "repo_request_get","repo_review","repo_feedback","repo_feedback_get",
+                     "portable_scope","portable_search","portable_context"):
+            self.assertIn(name,skill)
