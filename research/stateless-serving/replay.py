@@ -14,6 +14,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from canary import CASES, Bundle, create_app, prepare
+from runtime_identity import copy_runtime_code, source_identity
 
 from theseus_repo_search.accepted_catalog import load_accepted_catalog
 from theseus_repo_search.multicorpus import ensure_local_corpus
@@ -101,6 +102,7 @@ def main():
         print(json.dumps(consume(stage), sort_keys=True))
         return
     root = Path.cwd()
+    identity = source_identity(root)
     stage.mkdir()
     runtime = stage / "runtime"
     runtime.mkdir()
@@ -108,9 +110,7 @@ def main():
     executable = args.duckdb.resolve()
     prepare(root, cache, runtime / "bundle", executable)
     (runtime / "expected.json").write_text(json.dumps(reference(root, cache), sort_keys=True))
-    shutil.copytree(root / "src", runtime / "src", ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copytree(root / "scripts", runtime / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copytree(Path(__file__).parent, runtime / "canary", ignore=shutil.ignore_patterns("__pycache__"))
+    copy_runtime_code(root, runtime, identity)
     (runtime / "bin").mkdir()
     shutil.copy2(executable, runtime / "bin/duckdb")
     env = {"PATH": "/usr/bin:/bin", "PYTHONPATH": str(runtime / "src") + os.pathsep + str(runtime),
@@ -122,7 +122,7 @@ def main():
     if p.returncode:
         raise RuntimeError(p.stderr.decode()[-4000:])
     receipt = json.loads(p.stdout)
-    receipt.update({"runtime_bytes": sum(f.stat().st_size for f in runtime.rglob("*") if f.is_file()),
+    receipt.update({"code_identity": identity, "runtime_bytes": sum(f.stat().st_size for f in runtime.rglob("*") if f.is_file()),
                     "elapsed_ms": round((time.monotonic()-started)*1000),
                     "duckdb_bytes": (runtime / "bin/duckdb").stat().st_size})
     (stage / "receipt.json").write_text(json.dumps(receipt, sort_keys=True, indent=2)+"\n")

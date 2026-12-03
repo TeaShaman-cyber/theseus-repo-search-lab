@@ -8,6 +8,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from runtime_identity import verify_prepared_code
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -21,11 +23,13 @@ def main():
     receipt = json.loads((prepared / "receipt.json").read_text())
     if receipt["status"] != "PASS" or receipt["exact_parity"] != 6 or not receipt["restart_parity"]:
         raise ValueError("portable verification required")
+    revision = verify_prepared_code(root, prepared / "runtime", receipt.get("code_identity"))
     out = args.out.resolve()
     out.mkdir()
     for name in ("src", "scripts", "canary", "bundle", "bin"):
         shutil.copytree(prepared / "runtime" / name, out / name,
                         ignore=shutil.ignore_patterns("__pycache__", ".env*", ".vercel", ".git"))
+    verify_prepared_code(root, out, receipt.get("code_identity"))
     shutil.copyfile(Path(__file__).with_name("preview_app.py"), out / "app.py")
     shutil.copyfile(root / "gateway/requirements.lock", out / "requirements.txt")
     if args.journal:
@@ -35,7 +39,6 @@ def main():
             shutil.copyfile(root / "research/portable-journal" / name, target / name)
         for name in ("adapter.py", "server.py", "stage_bridge.py", "compact_trace.py", "otlp_export.py"):
             shutil.copyfile(root / "gateway" / name, target / name)
-        revision = subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()
         (target / "revision.txt").write_text(revision + "\n")
         # Use the exact independently locked driver wheels; shared typing_extensions
         # is already pinned in the gateway lock. Export with hashes intact.

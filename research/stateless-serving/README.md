@@ -56,7 +56,11 @@ Dedicated Hobby project `theseus-repo-search-preview`, Vercel Authentication
 All Deployments. Source revision 5fe0982f0f265d2652a2b74f762e8d04d6754bfe
 for the initial uploaded entrypoint. The stage_preview.py recipe records
 the otherwise manual upload preparation. Run the existing replay first,
-then stage into a new disposable directory. This is not a production server.
+then stage into a new disposable directory. Replay records the exact clean
+Git revision and SHA-256 inventory of tracked runtime code. Staging requires
+that revision and matching receipt, source and prepared code bytes; older
+receipts must be regenerated, not relabeled. Hosted CI stages the reviewed
+head and verifies the journal revision without deployment.
 
 ```sh
 gateway/.venv/bin/python -B research/stateless-serving/stage_preview.py --prepared /absolute/prepared --out /absolute/upload

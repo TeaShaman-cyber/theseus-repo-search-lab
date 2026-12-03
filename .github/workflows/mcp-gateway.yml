@@ -71,7 +71,9 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
           gateway/.venv/bin/python -B -m unittest discover -s research/stateless-serving -p 'test_*.py' -v
           gateway/.venv/bin/python -B research/stateless-serving/replay.py --stage _canary_stage --duckdb _canary_bin/duckdb
-          jq -e '.status=="PASS" and .exact_parity==6 and .restart_parity' _canary_stage/receipt.json
+          jq -e --arg sha "$EXPECTED_SHA" '.status=="PASS" and .exact_parity==6 and .restart_parity and .code_identity.revision==$sha and (.code_identity.files | length > 0)' _canary_stage/receipt.json
+          gateway/.venv/bin/python -B research/stateless-serving/stage_preview.py --prepared _canary_stage --out _canary_upload --journal
+          test "$(cat _canary_upload/journal/revision.txt)" = "$EXPECTED_SHA"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: prepared-split-serving-receipt
