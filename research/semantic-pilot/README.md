@@ -375,3 +375,56 @@ statistics-free candidate worth testing in a bounded opt-in path;
 do not introduce a central full-text service merely to copy the oracle.
 Test exact/grouped/unavailable semantics, candidate recall and real
 research feedback before changing the deployed default.
+
+## 011 — dependency-based candidate expansion on full local projections (#263/#303)
+
+Separate applied retrieval experiment, not the proof-distance H1–H3 study.
+Frozen harness 6017b78f179d714c3ffbb7dbaa1a24d0ff1c1801.
+Uses existing 003/006 source-informed statement witnesses (33 known, five
+designed-absent controls), excluding the proof-space corpus; reused tasks,
+not a new blind benchmark. Five full accepted local projections, 8143 nodes,
+56591 distinct non-self elaborated value edges, 4916 uniquely source-bound
+graph candidates. These are scoped graphs, not full Mathlib environments.
+Production lexical and coverage federation implementation from ce298b29
+(PR308; retrieval/multicorpus/turso_query identical to main 901d57a2).
+Top20 per corpus, global coverage, distinct source-scoped candidate IDs,
+first20 baseline. No live cloud reads in the benchmark. Graph expansion
+uses only bound first-five lexical seeds (missing bindings skipped),
+same-artifact direct/closure Jaccard, directed seed containment,
+smoothed IDF-weighted closure Jaccard, and reverse direct edges.
+IDF document population is every uniquely source-bound node of each
+local projection, including empty cones; not the joint-study sample.
+Root excluded from transitive closure even in cycles. Empty feature
+sets do not score, self-match excluded per seed. Within-seed scores
+ranked locally; rank fusion k60 with reciprocal seed rank and baseline,
+not raw scores compared across artifacts. No proof-equivalence claim.
+Exact source lookup and content digest checked for every graph-added
+top10 result, projection receipts reverified after run.
+
+Results: coverage @1/5/10 = 2/6/9; direct = 1/4/10;
+closure = 0/5/9; containment = 2/5/7; IDF = 0/6/9;
+reverse = 1/5/7. Every hybrid reduces MRR@10 relative to baseline.
+Direct rescues 3 known targets into top10 from outside lexical top20,
+loses 2 old top10 hits. Closure and IDF rescue two into top10, lose two.
+Three of five designed-absent queries return candidates in all arms.
+No evidence to make a global reranker default. Graph expansion adds
+new relevant candidates, so a separate related-results channel merits
+a fresh bounded test. A retrospective union of lexical top10 and
+hybrid top10 is descriptive only, with at most20 results, not a
+predeclared production policy. Dominators not implemented in 011.
+Setup17.70s (includes verification and feature calculation),
+evaluation7.05s (38 queries with six arms and exact checks), not
+production service latency or billed resource usage.
+
+Reproduce from research checkout with pinned production worktree
+and existing verified accepted cache:
+
+    PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/structural_retrieval.py /tmp/011-replay.json
+
+Use a checkout of ce298b29 instead of the named worktree if needed;
+verify source identity first. Receipt: 011-structural-receipt.json.
+Native MCP cross-check for the rescued trapezoid identity and its
+lexical seed: request 28b4db9f756c426ba3ab4f92cf24b6d1 and
+4eefec25cf9f4547b0dc5ce8490a036d, both FOUND at source revision
+038d0d12d969a41991262ecdb1bf65972884494c. No deployment, private
+correspondence or joint-study outcomes published.
