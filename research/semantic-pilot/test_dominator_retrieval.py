@@ -24,3 +24,9 @@ class DominatorTests(unittest.TestCase):
                 root = rng.randrange(n)
                 with self.subTest(n=n, trial=trial):
                     self.assertEqual(dominator_pairs(root, adj), removal_oracle(root, adj))
+
+    def test_append_keeps_first_twenty_and_avoids_duplicates(self):
+        from dominator_retrieval import append_page
+        base = list(range(100))
+        self.assertEqual(append_page(base, list(range(15,35))), list(range(30)))
+        self.assertEqual(append_page(base, [0,20,20,21]), list(range(22)))

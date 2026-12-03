@@ -98,7 +98,63 @@ def separate_page(base, extra, size=10):
     return page + related
 
 
-def run():
+def append_page(base, extra):
+    """Keep lexical top20, append at most ten distinct structural candidates."""
+    page = list(dict.fromkeys(base))[:20]
+    seen = set(page)
+    for key in extra:
+        if key not in seen:
+            page.append(key)
+            seen.add(key)
+            if len(page) == 30:
+                break
+    return page
+
+
+def fresh_rows(panel, dbs, refs, digest):
+    from functools import partial
+    from theseus_repo_search.multicorpus import federate_search
+    from structural_retrieval import unique
+    raw = panel.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == "41c67061f1d55b5ee80e993d93c736bdf33888842f69870913302ce6c973f349"
+    document = json.loads(raw)
+    assert document["catalog"] == digest
+    old_ids = set()
+    for path in ROOT.glob("*panel.json"):
+        if path.name == panel.name:
+            continue
+        for task in json.loads(path.read_text()).get("tasks", []):
+            if isinstance(task,list) and len(task)>=5 and isinstance(task[4],str):
+                old_ids.add(task[4])
+            elif isinstance(task,dict):
+                old_ids.update(v for v in task.values() if isinstance(v,str) and v.startswith("lean:"))
+    tasks=document["tasks"]
+    assert len(tasks)==33
+    assert Counter(t[3] for t in tasks if t[1]=="en")==Counter({src:6 for src in SOURCES})
+    assert len({t[4] for t in tasks if t[1]=="en"})==30
+    rows, prior = [], {}
+    for tid,cohort,q,src,decl in tasks:
+        gold=(src,decl) if cohort=="en" else None
+        if gold:
+            assert decl not in old_ids and gold in refs
+            hit=search_connection(dbs[src],decl,limit=1,mode="evidence")
+            assert len(hit)==1 and hit[0].declaration_id==decl and hit[0].source_row_id==refs[gold][0]
+            assert hashlib.sha256(hit[0].text.encode()).hexdigest()==refs[gold][2]
+        rosters={}
+        for budget in (20,50):
+            fed=federate_search(tuple((s,partial(search_connection,db,q,limit=budget,mode="discovery")) for s,db in dbs.items()),(),catalog_sha256=digest,limit=budget*len(dbs),coverage_query=q)
+            assert fed.searched_corpora==5 and not fed.unavailable_corpora
+            rosters[str(budget)]=unique((h.source_id,h.hit.declaration_id or h.hit.source_row_id) for h in fed.hits)
+        base=rosters["20"]
+        rows.append(dict(task=tid,gold=gold,arms={"20":{"full_roster":base}},
+            full_ranks={k:v.index(gold)+1 if gold in v else None for k,v in rosters.items()},
+            full_counts={k:len(v) for k,v in rosters.items()}))
+        prior[tid]=dict(task=tid,cohort=cohort,gold=gold,seeds=[k for k in base[:5] if k in refs],
+            ranks={"coverage":{"top10":base[:10]}})
+    return rows,prior
+
+
+def run(fresh=None):
     old = json.loads((ROOT/"011-structural-receipt.json").read_text())
     pages = json.loads((ROOT/"012-paging-receipt.json").read_text())
     catalog = load_accepted_catalog(Path("producer/accepted-corpora.json"))
@@ -158,7 +214,11 @@ def run():
         prior = {r["task"]:r for r in old["results"]}
         arms = ("direct","closure","containment","idf","dominator")
         start = time.monotonic()
-        for row in pages["results"]:
+        if fresh is None:
+            rows = pages["results"]
+        else:
+            rows, prior = fresh_rows(fresh, dbs, refs, digest)
+        for row in rows:
             r=prior[row["task"]]
             assert r["gold"]==row["gold"]
             gold=tuple(r["gold"]) if r["gold"] else None
@@ -173,31 +233,38 @@ def run():
                 extra=graph_rank(seeds,features,"closure" if arm=="dominator" else arm,ws)
                 extras[arm]=extra
                 ranks[arm]=separate_page(base,extra)
-            for key in set(k for ranking in ranks.values() for k in ranking)-set(base[:20]):
+            if fresh is not None:
+                ranks["lexical30"] = base[:30]
+                for arm in arms:
+                    ranks["append_"+arm] = append_page(base,extras[arm])
+            for key in set(k for ranking in ranks.values() for k in ranking)-set(base if fresh is not None else base[:20]):
                 hit=search_connection(dbs[key[0]],key[1],mode="evidence",limit=1)
                 assert len(hit)==1 and hit[0].declaration_id==key[1] and hit[0].source_row_id==refs[key][0]
                 assert hashlib.sha256(hit[0].text.encode()).hexdigest()==refs[key][2]
             results.append(dict(task=r["task"],cohort=r["cohort"],gold=gold,seeds=seeds,
                 ranks={a:{"rank":v.index(gold)+1 if gold in v else None,"roster":v} for a,v in ranks.items()},
                 graph_candidates={a:len(v) for a,v in extras.items()},
-                nonempty_dominator_seeds=sum(bool(dom[k]) for k in seeds)))
+                nonempty_dominator_seeds=sum(bool(dom[k]) for k in seeds),
+                **({"lexical_full_ranks":row["full_ranks"],
+                    "lexical_full_counts":row["full_counts"]} if fresh is not None else {})))
         elapsed=time.monotonic()-start
         for w in witnesses:
             root=Path.home()/".cache/theseus-repo-search/split-v1"/w["artifact"]/w["fingerprint"]
             assert split_projection_sha256(verify_split_projection(root,root.name))==w["projection"]
     known=[r for r in results if r["cohort"]=="en"]
     totals={}
-    for a in ("lexical",*arms):
+    for a in ("lexical",*arms) if fresh is None else ("lexical",*arms,"lexical30",*("append_"+a for a in arms)):
+        baseline="lexical30" if a.startswith("append_") else "lexical"
         totals[a]=dict(hits20=sum(r["ranks"][a]["rank"] is not None for r in known),
-            gained=[r["task"] for r in known if r["ranks"][a]["rank"] and not r["ranks"]["lexical"]["rank"]],
-            lost=[r["task"] for r in known if not r["ranks"][a]["rank"] and r["ranks"]["lexical"]["rank"]],
+            gained=[r["task"] for r in known if r["ranks"][a]["rank"] and not r["ranks"][baseline]["rank"]],
+            lost=[r["task"] for r in known if not r["ranks"][a]["rank"] and r["ranks"][baseline]["rank"]],
             slots=sum(len(r["ranks"][a]["roster"]) for r in known))
-    return dict(status="PASS",catalog=digest,pins=old["pins"],witnesses=witnesses,summary=totals,
+    return dict(status="PASS",catalog=digest,pins=old["pins"] if fresh is None else {"014-panel.json":hashlib.sha256(fresh.read_bytes()).hexdigest()},witnesses=witnesses,summary=totals,
         known=len(known),nonempty_seed_queries=sum(bool(r["nonempty_dominator_seeds"]) for r in known),
         setup_seconds=setup,evaluation_seconds=elapsed,results=results)
 
 if __name__=="__main__":
     import sys
-    d=run()
+    d=run(Path(sys.argv[2]) if len(sys.argv)>2 else None)
     Path(sys.argv[1]).write_text(json.dumps(d,indent=2,ensure_ascii=False)+"\n")
     print(json.dumps({k:v for k,v in d.items() if k!="results"},ensure_ascii=False))
