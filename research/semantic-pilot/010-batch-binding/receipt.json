@@ -1,0 +1,182 @@
+{
+  "base": "086d3aa7e2f03c35874ff60660242a9f60549356",
+  "live_old_head": "f76fc4c3ffa23840e4050c99fa2f356e6a4aa509",
+  "candidate": "ce298b29d9b6c06a2a279eb8788b6e4a1a55d096",
+  "catalog_sha256": "fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349",
+  "local": {
+    "status": "PASS",
+    "old_source_sha256": "3529baec7c59f11b332fd448f709039db9fd7632906b0c8b6c582417464be8b7",
+    "totals": {
+      "projections": 8,
+      "cases": 352,
+      "hits": 3298,
+      "exact": 32,
+      "unbound": 1255,
+      "empty": 172,
+      "old_sql": 28664,
+      "new_sql": 25543
+    },
+    "witnesses": [
+      {
+        "source": "fixing-the-fixpoint",
+        "artifact": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+        "projection": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20"
+      },
+      {
+        "source": "nikolaou-proof-space",
+        "artifact": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+        "projection": "44a2b7869fe9c6f6c0ad77bb811e85053a71385fda67950779425d1903cad8fb"
+      },
+      {
+        "source": "mathlib-order",
+        "artifact": "53a4fd233b552f7c3236efb4e7e597ba59d0fd9ab95762f057b6444ce89b4042",
+        "projection": "60dd568bc052ed201bdeb3a208844160e9ced5e6567ed1d4504111638689d7d7"
+      },
+      {
+        "source": "openai-long-gaps",
+        "artifact": "9c062327474441f85bbb3cbbf6a7b9cc5ec4d79af45af9ac524ce27c93272b5d",
+        "projection": "f1b460b5088a12c4e51774016e8a5e03e41d8093e700ed2393c5037d3b0a8736"
+      },
+      {
+        "source": "decreasing-diagrams-complete",
+        "artifact": "abd7c1b4e2586c8c7641a459f07a6c0026682796a6e4222fe7bc0a0307d5a0bb",
+        "projection": "e5db6b6803834a3025a9a62d6f7245f79e97db7ccc2e2752226560ed2a8b22e4"
+      },
+      {
+        "source": "theseus-digamma",
+        "artifact": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+        "projection": "9b838d6b66ba8e5a47ae07ef9b70a214caf94dad6c3798a0171f1f3803368595"
+      },
+      {
+        "source": "openai-edit-distance",
+        "artifact": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+        "projection": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61"
+      },
+      {
+        "source": "provenance-lean",
+        "artifact": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+        "projection": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827"
+      }
+    ]
+  },
+  "live": {
+    "old": [
+      {
+        "source": "mathlib-order",
+        "query": "map bound",
+        "elapsed_s": 1.23,
+        "hits": 20,
+        "result_sha256": "e1d11523ba090cd089581b345c343b80b908e0da8c3e559358f839b25de297c3",
+        "counters": {
+          "http_requests": 31,
+          "sql_http_requests": 29,
+          "sql_statements": 29,
+          "returned_rows": 52,
+          "rows_read": 27237,
+          "rows_written": 0
+        },
+        "server_metric_coverage": {
+          "rows_read": 29,
+          "rows_written": 29
+        }
+      },
+      {
+        "source": "openai-long-gaps",
+        "query": "sum product",
+        "elapsed_s": 0.981,
+        "hits": 20,
+        "result_sha256": "074fb922ffafc641eedf11a221759a20ec889aff7cd203ca5d479c8954ef2568",
+        "counters": {
+          "http_requests": 31,
+          "sql_http_requests": 29,
+          "sql_statements": 29,
+          "returned_rows": 67,
+          "rows_read": 7654,
+          "rows_written": 0
+        },
+        "server_metric_coverage": {
+          "rows_read": 29,
+          "rows_written": 29
+        }
+      },
+      {
+        "source": "poincare-proof-endpoints",
+        "query": "Monotone LipschitzWith",
+        "elapsed_s": 3.755,
+        "hits": 20,
+        "result_sha256": "5394caf9266723cbaf390d9b84fba28bba2331234a1c4dfc871338a44b2c0854",
+        "counters": {
+          "http_requests": 31,
+          "sql_http_requests": 29,
+          "sql_statements": 29,
+          "returned_rows": 47,
+          "rows_read": 6749,
+          "rows_written": 0
+        },
+        "server_metric_coverage": {
+          "rows_read": 29,
+          "rows_written": 29
+        }
+      }
+    ],
+    "new": [
+      {
+        "source": "mathlib-order",
+        "query": "map bound",
+        "elapsed_s": 0.688,
+        "hits": 20,
+        "result_sha256": "e1d11523ba090cd089581b345c343b80b908e0da8c3e559358f839b25de297c3",
+        "counters": {
+          "http_requests": 12,
+          "sql_http_requests": 10,
+          "sql_statements": 10,
+          "returned_rows": 51,
+          "rows_read": 5216,
+          "rows_written": 0
+        },
+        "server_metric_coverage": {
+          "rows_read": 10,
+          "rows_written": 10
+        }
+      },
+      {
+        "source": "openai-long-gaps",
+        "query": "sum product",
+        "elapsed_s": 0.615,
+        "hits": 20,
+        "result_sha256": "074fb922ffafc641eedf11a221759a20ec889aff7cd203ca5d479c8954ef2568",
+        "counters": {
+          "http_requests": 12,
+          "sql_http_requests": 10,
+          "sql_statements": 10,
+          "returned_rows": 67,
+          "rows_read": 1384,
+          "rows_written": 0
+        },
+        "server_metric_coverage": {
+          "rows_read": 10,
+          "rows_written": 10
+        }
+      },
+      {
+        "source": "poincare-proof-endpoints",
+        "query": "Monotone LipschitzWith",
+        "elapsed_s": 2.842,
+        "hits": 20,
+        "result_sha256": "5394caf9266723cbaf390d9b84fba28bba2331234a1c4dfc871338a44b2c0854",
+        "counters": {
+          "http_requests": 12,
+          "sql_http_requests": 10,
+          "sql_statements": 10,
+          "returned_rows": 47,
+          "rows_read": 4621,
+          "rows_written": 0
+        },
+        "server_metric_coverage": {
+          "rows_read": 10,
+          "rows_written": 10
+        }
+      }
+    ]
+  }
+}
