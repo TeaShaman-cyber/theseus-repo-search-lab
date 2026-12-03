@@ -575,11 +575,27 @@ provider fallback are introduced. This is a per-operation bound, not an
 account-wide rate limiter; a future shared serving frontend must govern
 aggregate concurrency independently. Local SQLite federation remains serial.
 
+### Experimental federated coverage ranking (#303)
+
+`repo-search query search 'Monotone LipschitzWith' --limit 5 --ranking coverage`
+opts into common query-term coverage before global Top-K and optional grouping.
+Discovery only; the default `local-rank`, evidence mode, exact matches and graph
+operations retain their existing contract. The candidate budget per corpus is
+at least 20, at most 50, and never smaller than the existing flat or grouped
+budget. The response reports the actual configured budget and ranking method.
+Distinct case-folded query words are matched as literal FTS5 terms or phrases
+against each returned candidate's original hint and text using a disposable
+in-memory index. Higher coverage wins; ties retain the existing order.
+No raw BM25 comparisons across shards, persistent index, semantic inference
+or change to source identities. Coverage is bounded by the retrieved candidates,
+not a relevance or completeness guarantee. This may read more rows than the
+default; use the default mode to avoid the extra work.
+
 ### Experimental grouped research results (#159)
 
 `repo-search query graph-search 'entropy' --limit 5 --grouped` (also available
 for `query search`) groups identical nonempty lexical text before global Top-K.
-It considers up to `min(50, 3 * limit)` ranked candidates per corpus; this is
+By default it considers up to `min(50, 3 * limit)` ranked candidates per corpus (the opt-in coverage ranking uses its reported larger budget); this is
 not exhaustive occurrence recall. Group order is the first ranked occurrence;
 for graph discovery a graph-bound occurrence is preferred as representative
 within each group. Exact declaration hits and textless hits stay separate.

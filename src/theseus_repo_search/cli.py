@@ -1060,7 +1060,7 @@ def _grouped_payload(result, identities: dict[str, str], limit: int) -> dict[str
         "grouping": {
             "contract": "exact-lexical-text-v1",
             "occurrence_encoding": "representative_delta_v1",
-            "candidate_limit_per_corpus": min(50, 3 * limit),
+            "candidate_limit_per_corpus": result.candidate_limit_per_corpus or min(50, 3 * limit),
             "candidate_count": result.candidate_count,
             "group_count": result.group_count,
             "returned_group_count": len(result.groups),
@@ -1083,6 +1083,10 @@ def _multicorpus_payload(args: argparse.Namespace, result, *, catalog: AcceptedC
         "unavailable_corpora": len(result.unavailable_corpora),
         "unavailable": [asdict(item) for item in result.unavailable_corpora],
         **(_grouped_payload(result, identities, args.limit) if catalog is not None else {}),
+        **({"ranking": {"method": result.ranking,
+                        "candidate_limit_per_corpus": result.candidate_limit_per_corpus,
+                        "coverage": "bounded_candidates_only"}}
+           if result.ranking is not None else {}),
         "hits": [_federated_hit_payload(item, identities) for item in result.hits],
     }
 
@@ -1106,7 +1110,8 @@ def _agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog) ->
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "graph-search: limit 1..10, depth 1..3, graph-limit 1..50")
     result = search_turso_catalog(catalog, _turso_client(args), query=args.query,
                                   limit=args.limit, mode=args.mode, source_id=args.source_id,
-                                  grouped=args.grouped, prefer_graph=structural)
+                                  grouped=args.grouped, prefer_graph=structural,
+                                  **({"ranking": args.ranking} if getattr(args, "ranking", "local-rank") != "local-rank" else {}))
     if structural:
         payload = _multicorpus_payload(args, result, catalog=catalog)
         # Preserve lexical evidence even when the graph route is unavailable.
@@ -1226,6 +1231,9 @@ def _add_agent_query(subparsers) -> None:
         search.add_argument("--limit", type=int, default=10 if operation == "search" else 5)
         search.add_argument("--mode", choices=("discovery", "evidence"), default="discovery")
         search.add_argument("--grouped", action="store_true", help="group exact lexical text before final limit; retain occurrence provenance")
+        if operation == "search":
+            search.add_argument("--ranking", choices=("local-rank", "coverage"), default="local-rank",
+                                help="experimental common term coverage (discovery only)")
         if operation == "graph-search":
             search.add_argument("--depth", type=int, default=2)
             search.add_argument("--graph-limit", type=int, default=30)

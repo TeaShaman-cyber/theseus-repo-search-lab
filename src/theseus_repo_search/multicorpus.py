@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -10,7 +11,7 @@ import tempfile
 import uuid
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
@@ -89,6 +90,8 @@ class MultiCorpusResult:
     groups: tuple[tuple[MultiCorpusHit, ...], ...] | None = None
     candidate_count: int = 0
     group_count: int = 0
+    ranking: str | None = None
+    candidate_limit_per_corpus: int | None = None
 
 
 def _candidate_id(source_id: str, hit: SearchHit) -> str:
@@ -132,10 +135,31 @@ def ordered_fanout(items: tuple[_T, ...], work: Callable[[_T], _R], workers: int
         return tuple(pool.map(work, items))
 
 
+def _coverage_order(hits: list[MultiCorpusHit], query: str) -> list[MultiCorpusHit]:
+    """Rank the bounded candidates using common literal FTS match counts."""
+    terms = tuple(dict.fromkeys(t.casefold() for t in re.findall(r"\w+", query)))
+    lexical = [h for h in hits if h.hit.match_mode != "exact"]
+    exact = [h for h in hits if h.hit.match_mode == "exact"]
+    if not terms or not lexical:
+        return hits
+    counts = [0] * len(lexical)
+    with closing(sqlite3.connect(":memory:")) as conn:
+        conn.execute("CREATE VIRTUAL TABLE candidates USING fts5(hint,text,tokenize='unicode61')")
+        conn.executemany("INSERT INTO candidates VALUES (?,?)",
+                         [(h.hit.declaration_hint, h.hit.text) for h in lexical])
+        for term in terms:
+            for (rowid,) in conn.execute(
+                "SELECT rowid FROM candidates WHERE candidates MATCH ?", (f'"{term}"',)
+            ):
+                counts[rowid - 1] += 1
+    return exact + [lexical[i] for i in sorted(range(len(lexical)), key=lambda i: -counts[i])]
+
+
 def federate_search(
     queries: tuple[tuple[str, Callable[[], list[SearchHit]]], ...],
     unavailable_corpora: tuple[UnavailableCorpus, ...], *, catalog_sha256: str, limit: int,
     workers: int = 1, grouped: bool = False, prefer_graph: bool = False,
+    coverage_query: str | None = None,
 ) -> MultiCorpusResult:
     searched = 0
     unavailable = list(unavailable_corpora)
@@ -175,6 +199,8 @@ def federate_search(
             item.candidate_id,
         )
     )
+    if coverage_query is not None:
+        federated = _coverage_order(federated, coverage_query)
     if grouped:
         # Exact displayed lexical text, not declaration/proof identity.
         groups = _group_lexical_hits(federated)

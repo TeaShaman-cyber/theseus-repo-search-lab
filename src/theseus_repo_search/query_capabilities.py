@@ -58,6 +58,7 @@ def query_capabilities() -> dict[str, object]:
             "find_overlap_candidates": ["overlap", "context"],
         },
         "routing": {
+            "search": "Experimental --ranking coverage (discovery only) reranks bounded hint/text candidates by common literal query coverage before final Top-K/grouping. Per-corpus budget 20..50; default local-rank unchanged.",
             "graph-search": "Turso lexical Top-K followed by native Kusto reachability, at most 10 seeds, depth 1..3, graph-limit 1..50 per seed. Optional --grouped factors exact lexical text before global Top-K; graph expansion is representative-only. Group occurrences inherit hits[i] except text, remove omit keys, then apply overrides.",
             "discover": "Fixed graph-search limit 5, depth 2, graph-limit 30; up to 2 distinct exact contexts in hit order, each depth 1, max-edges 30, 1000 estimated source tokens. Preserves omitted roots, unbound hits and independent statuses.",
             "reach": "Native Kusto reachability, depth 1..3, limit 1..500.",
