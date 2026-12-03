@@ -661,3 +661,58 @@ Reproduce with pinned ce298b29 and verified projection cache:
     PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/prospective_vocabulary.py /tmp/018-replay.json
 
 Receipt: 018-prospective-receipt.json.
+
+## 019 — fixed dual-route retrieval across three further domains (#303)
+
+Alternating unique merge frozen b096807 before target selection; panel
+2a6cb4b, runner 46625a5 before scoring. Glossary and normalization
+unchanged from 017/018 (SHA256 pins in runner). Eighteen source-informed
+queries (six each digamma, decreasing diagrams, long gaps) selected
+deterministically from uniquely location/hint-bound theorem/lemma rows,
+excluding previous panels including parallel 014; two designed-absent
+controls. Same seven verified projections and 16,610 original rows.
+Production raw coverage at ce298b29 and normalized literal glossary
+coverage, each at most50 candidates per corpus. No corpus hints or full
+gold IDs in retrieval queries. Compare alternate unique cap350, a
+simulated25+25 per-corpus extraction-slot allocation (prefixes of the
+already retrieved per-route50 local lists, reranked separately), and
+raw-full plus novel formal-full continuation. The equal output cap is
+not an equal number of returned rows or backend reads: the 50+50
+routes can retrieve twice as many candidates before merging. The
+25+25 replay measures candidate allocation only, not reduced provider
+cost. Full union has up to700 rows and preserves the entire raw roster.
+
+Known targets @5/10/30/50/100/full:
+raw 6/9/10/10/12/16;
+formal 3/3/4/4/7/10;
+dual350 7/7/9/10/11/16;
+dual25x2 7/8/10/10/14/16;
+uncapped raw-first union 6/9/10/10/12/17.
+Total known-query returned slots 6267/5694/6300/5542/10598.
+Both dual policies recover digamma-06 but lose digamma-02 compared
+with complete raw roster. Full union recovers digamma-06 (rank432)
+without loss; digamma-01 absent from both routes. Verified exact-bound
+seed from correct corpus among first5: raw15, formal14, both dual16,
+raw-first union15 of18. Exact source binding requires a unique
+location/hint match and accepted exact retrieval with matching source
+row/hash; no claim all remaining rows are unbindable. 14/18 queries
+match glossary groups; no-match uses cleanup. One designed-absent
+query returns candidates in every variant. Setup30.62s and evaluation
+2.47s locally, including verification and multiple replay arms, not
+production latency or cost. No cloud requests or source mutations.
+
+Retrospective replay of frozen 018 rosters (20 targets, no new
+retrieval): raw/formal/dual350/union @30 = 0/6/4/0, complete
+roster counts 7/8/11/11. Union preserves raw, and dual350 gains four
+without losses in this panel. These are different source-informed
+domains, not a population-wide generalization. Cross-domain evidence
+does not justify replacing raw retrieval or default ordering.
+Independent rank/roster/union/seed-count audit passed for both panels.
+Receipt contains all candidate rosters in lossless reference-table
+encoding (compact_receipt.py); nested retrospective stays explicit.
+No production changes or H1-H3 scoring.
+
+Reproduce with pinned ce298b29 and verified local projections:
+    PYTHONPATH="$HOME/worktrees/rs-307-batch-binding/src:$HOME/worktrees/rs-307-batch-binding:research/semantic-pilot" python3 -B research/semantic-pilot/cross_domain_dual.py /tmp/019-replay.json
+
+Receipt: 019-dual-receipt.json.
