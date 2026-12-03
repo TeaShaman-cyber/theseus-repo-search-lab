@@ -44,6 +44,9 @@ class DevCheckContractTest(unittest.TestCase):
             (root / "tools/specd/check-graph.py").write_text("pass\n", encoding="utf-8")
             copied = root / "tools/dev/check"
             shutil.copy2(CHECK, copied)
+            installer = ROOT / "tools/dev/install-biome"
+            if installer.is_file():
+                shutil.copy2(installer, root / "tools/dev/install-biome")
             shutil.copy2(ROOT / "scripts/check_json_contract.py", root / "scripts/check_json_contract.py")
             package = root / "src/theseus_repo_search"
             package.mkdir()
@@ -60,6 +63,7 @@ class DevCheckContractTest(unittest.TestCase):
                 target.write_text(content, encoding="utf-8")
             subprocess.run(["git", "add", "."], cwd=root, check=True)
             env = os.environ.copy()
+            env["XDG_CACHE_HOME"] = str(root / "test-cache")
             if clean_python:
                 env.pop("PYTHONPATH", None)
                 env["PYTHONNOUSERSITE"] = "1"
@@ -101,6 +105,17 @@ class DevCheckContractTest(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+
+    def test_dev_check_rejects_corrupt_cached_biome_without_executing_it(self):
+        result = self._run_copied_check_with_plan(
+            "# Cache corruption",
+            repo_files={
+                "biome.json": "{}",
+                "test-cache/biome/2.6.6/biome": "not the pinned binary",
+            },
+        )
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Biome cache verification failed", result.stderr)
 
     def test_dev_check_rejects_tracked_escaped_duplicate_without_biome(self):
         result = self._run_copied_check_with_plan(
