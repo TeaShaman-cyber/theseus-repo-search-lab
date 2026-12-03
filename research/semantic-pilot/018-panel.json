@@ -1,0 +1,30 @@
+{
+  "schema":"theseus.semantic-pilot.018",
+  "catalog":"fdf796c6bb7c8870f82d45a576ff19de6cba267c4981d6e0c4d3d27b2dcc5349",
+  "glossary_sha256":"ff4880d136bcdb966c528fbd1834960c8d6c6a0672d6038085d67c24a6aec35e",
+  "protocol":"Freeze glossary before selecting targets. Ten uniquely bound theorem/lemma targets per source, sorted by SHA256('018:'+source+':'+ID), excluding prior panel IDs. Source-informed English paraphrases before scoring. Compare actual raw coverage, normalized cleaned coverage, normalized formal literal and concept coverage, and pooled formal BM25. Per-shard50, pooled350, row-level witness retrieval. No target IDs or source filters passed to search; no tuning.",
+  "tasks":[
+    ["order-01","mathlib-order","lean:OrderEmbedding.acc","For an order embedding, accessibility of the image with respect to the strict order implies accessibility of the original element."],
+    ["order-02","mathlib-order","lean:Monotone.iterate","Every finite iterate of an order preserving self map is also order preserving."],
+    ["order-03","mathlib-order","lean:GaloisConnection.u_eq","The upper adjoint sends an element to a specified value exactly when lying below that value is equivalent to the lower adjoint image lying below the given element."],
+    ["order-04","mathlib-order","lean:OrderIso.toRelIsoLT_symm","Converting the inverse of an order isomorphism into an isomorphism for the strict order commutes with taking the inverse."],
+    ["order-05","mathlib-order","lean:Monotone.strictMono_of_injective","An injective order preserving function is strictly increasing."],
+    ["order-06","mathlib-order","lean:OrderEmbedding.wellFounded","An order embedding into a type whose strict order is well founded transfers well foundedness to the original type."],
+    ["order-07","mathlib-order","lean:StrictAnti.strictAntiOn","A strictly decreasing function remains strictly decreasing when restricted to a subset of its domain."],
+    ["order-08","mathlib-order","lean:OrderIso.map_inf","An order isomorphism of meet semilattices preserves the binary infimum."],
+    ["order-09","mathlib-order","lean:iSup_apply","Evaluation at an argument commutes with the supremum of an indexed family of dependent functions."],
+    ["order-10","mathlib-order","lean:OrderHom.fst_comp_prod","Composing the paired map of two order preserving functions with the first projection recovers the first function."],
+    ["edit-01","openai-edit-distance","lean:OAI.EditDistortion.Script.map","Applying the same elementwise function to both lists preserves an editing sequence with the same operation count."],
+    ["edit-02","openai-edit-distance","lean:OAI.EditDistortion.cost_append_le","The edit cost between concatenated lists is bounded above by the sum of the two individual edit costs."],
+    ["edit-03","openai-edit-distance","lean:OAI.EditDistortion.indel_matching","There exists a common subsequence for which insertion deletion distance equals the sum of the two lengths minus twice the shared length."],
+    ["edit-04","openai-edit-distance","lean:OAI.EditDistortion.Step.append_right","Appending the same suffix to both lists preserves a single editing step."],
+    ["edit-05","openai-edit-distance","lean:OAI.EditDistortion.Script.max_length","When substitutions are allowed there exists an editing sequence with operation count equal to the maximum of the two list lengths."],
+    ["edit-06","openai-edit-distance","lean:OAI.EditDistortion.Script.single","A single permitted edit step induces an edit sequence consisting of exactly one operation."],
+    ["edit-07","openai-edit-distance","lean:OAI.EditDistortion.cost_map_le","Mapping an elementwise function over both lists cannot increase their editing cost."],
+    ["edit-08","openai-edit-distance","lean:OAI.EditDistortion.cost_refl","The cost of editing a list into itself is zero."],
+    ["edit-09","openai-edit-distance","lean:OAI.EditDistortion.cost_spec","The minimal editing cost is attained by an editing sequence between the two lists."],
+    ["edit-10","openai-edit-distance","lean:OAI.EditDistortion.Step.length_bounds","One editing operation changes the length of a list by at most one in either direction."],
+    ["absent-01",null,null,"zxq_018_unrelated_witness_f9d"],
+    ["absent-02",null,null,"photosynthesis chloroplast thylakoid membrane transport"]
+  ]
+}
