@@ -22,6 +22,7 @@ from theseus_repo_search.model import (
 )
 from theseus_repo_search.producer_config import load_lean_git_source, load_runner_pins
 from theseus_repo_search.projection import build_projection
+from theseus_repo_search.sources import bind_node_sources
 
 DESCRIPTOR = Path("producer/sources/openai-ten-proofs-multicolor.json")
 RUNNER = load_runner_pins(Path("producer/runner.json"))
@@ -42,7 +43,7 @@ def chunk(hint: str, text: str, line: int, commit: str) -> SourceChunk:
     return SourceChunk(id=f"src:MulticolorTriangleRamsey.lean:{line}:{end}", source_commit=commit, source_path="MulticolorTriangleRamsey.lean", source_start_line=line, source_end_line=end, declaration_hint=hint, text=text, content_sha256=sha256(text.encode()).hexdigest())
 
 
-def write_fixture(root: Path, *, authoritative=True, producer=None, deps=(DEP,)) -> Path:
+def write_fixture(root: Path, *, authoritative=True, producer=None, deps=(DEP,), bound=False) -> Path:
     source = load_lean_git_source(DESCRIPTOR)
     producer = producer or ProducerPin(kind="lean-dep-viz", tool_repo=RUNNER.extractor_repo, tool_commit=RUNNER.extractor_commit, tool_hash=RUNNER.extractor_main_sha256)
     producer_ref = f"{producer.tool_repo}@{producer.tool_commit}"
@@ -50,14 +51,17 @@ def write_fixture(root: Path, *, authoritative=True, producer=None, deps=(DEP,))
     edges = [edge(TARGET, d, producer_ref) for d in deps]
     raw = raw_depgraph_bytes(nodes, edges)
     artifact = root / "artifact"
+    sources = [
+        chunk("erdos_183", "theorem erdos_183 : True := by\n  exact divergentRamseyRoot\n", 3035, source.source_commit),
+        chunk("divergentRamseyRoot", "theorem divergentRamseyRoot : True := by trivial\n", 2999, source.source_commit),
+    ]
+    if bound:
+        nodes = bind_node_sources(nodes, sources)
     write_artifact(
         artifact,
         nodes=nodes,
         edges=edges,
-        sources=[
-            chunk("erdos_183", "theorem erdos_183 : True := by\n  exact divergentRamseyRoot\n", 3035, source.source_commit),
-            chunk("divergentRamseyRoot", "theorem divergentRamseyRoot : True := by trivial\n", 2999, source.source_commit),
-        ],
+        sources=sources,
         source_repo=source.source_repo,
         source_commit=source.source_commit,
         source_subdir=source.source_subdir,
