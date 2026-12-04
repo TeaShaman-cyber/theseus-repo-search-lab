@@ -110,6 +110,20 @@ def search_reader_catalog(catalog: AcceptedCatalog, reader: Callable[[AcceptedCo
                            prefer_graph=prefer_graph, ranking=ranking, snapshot_budget=snapshot_budget)
 
 
+def _search_budgets(limit: int, grouped: bool, ranking: str,
+                    snapshot_budget: int | None, corpus_count: int) -> tuple[int, int]:
+    candidate_limit = min(50, 3 * limit) if grouped else limit
+    if ranking == "coverage":
+        candidate_limit = max(candidate_limit, 20)
+    roster_limit = limit
+    if snapshot_budget is not None:
+        candidate_limit = snapshot_budget
+        roster_limit = candidate_limit * corpus_count
+        if roster_limit > 10000:
+            raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "snapshot exceeds 10000 candidate slots")
+    return candidate_limit, roster_limit
+
+
 def _search_catalog(catalog, search_one, *, query, limit, mode, source_id, workers, grouped, prefer_graph, ranking, snapshot_budget):
     if not 1 <= limit <= 50 or not 1 <= len(query) <= 512:
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "query length 1..512 and limit 1..50 required")
@@ -120,15 +134,9 @@ def _search_catalog(catalog, search_one, *, query, limit, mode, source_id, worke
     selected = tuple(item for item in catalog.corpora if source_id is None or item.source_id == source_id)
     if not selected:
         raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG", "source not in accepted catalog")
-    candidate_limit = min(50, 3 * limit) if grouped else limit
-    if ranking == "coverage":
-        candidate_limit = max(candidate_limit, 20)
-    roster_limit = limit
-    if snapshot_budget is not None:
-        candidate_limit = snapshot_budget
-        roster_limit = candidate_limit * len(selected)
-        if roster_limit > 10000:
-            raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "snapshot exceeds 10000 candidate slots")
+    candidate_limit, roster_limit = _search_budgets(
+        limit, grouped, ranking, snapshot_budget, len(selected),
+    )
     result = federate_search(
         tuple((item.source_id, partial(search_one, item, query=query, limit=candidate_limit, mode=mode)) for item in selected),
         (), catalog_sha256=accepted_catalog_sha256(catalog), limit=roster_limit, workers=workers, grouped=grouped, prefer_graph=prefer_graph,
