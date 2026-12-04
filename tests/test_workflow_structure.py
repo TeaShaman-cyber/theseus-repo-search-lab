@@ -65,6 +65,19 @@ class WorkflowStructureTests(unittest.TestCase):
         self.assertIn("cache_required=true", decision)
         self.assertIn("if: steps.mathlib-cache-key.outputs.cache_required == 'true'", restore)
 
+    def test_checkpoint_consumer_is_independent_and_source_free(self):
+        text = (ROOT / ".github/workflows/lean-native-checkpoint-consumer.yml").read_text()
+        producer, consumer = text.split("  consume:\n", 1)
+        self.assertIn("workflow_dispatch:", producer)
+        self.assertIn("needs: normalize", consumer)
+        self.assertIn("actions: read", producer)
+        self.assertNotIn("GH_TOKEN", consumer)
+        self.assertNotIn("producer_guard.py checkout", consumer)
+        self.assertNotIn("lake build", text)
+        self.assertIn("test ! -e _target/source", consumer)
+        self.assertIn("cmp _consumer/download/coverage.json _consumer/coverage.json", consumer)
+        self.assertIn("write_consumer_receipt.py", consumer)
+
     def test_native_single_shard_download_keeps_checkpoint_directory(self):
         text = (ROOT / ".github/workflows/lean-native-shard-producer.yml").read_text()
         merge = text.split("  merge:\n", 1)[1]
