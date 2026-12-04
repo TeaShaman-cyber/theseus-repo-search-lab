@@ -53,3 +53,17 @@ class LexicalRefreshPilotWorkflowTests(unittest.TestCase):
             self.assertIn(f"""'.status=="PASS" and .artifact_identity==$identity' {directory}/coverage.json""", job)
             self.assertIn("timeout-minutes: 10", job)
             self.assertIn("retention-days: 7", job)
+
+    def test_independent_runner_emits_canonical_bound_receipt(self):
+        prepare, consume = WORKFLOW.read_text().split("  consume:\n", 1)
+        self.assertNotIn("write_consumer_receipt.py", prepare)
+        self.assertIn("write_consumer_receipt.py", consume)
+        self.assertIn('--db _consumer/fresh.sqlite', consume)
+        self.assertIn('--workflow-run-id "$GITHUB_RUN_ID"', consume)
+        self.assertIn('--workflow-run-attempt "$GITHUB_RUN_ATTEMPT"', consume)
+        self.assertIn('--workflow-ref "$GITHUB_WORKFLOW_REF"', consume)
+        self.assertIn('--workflow-sha "$GITHUB_WORKFLOW_SHA"', consume)
+        self.assertIn('_consumer/consumer-receipt.json', consume)
+        for name in ("consumer-receipt", "parity", "coverage", "replay"):
+            self.assertIn(f"sha256sum _consumer/{name}.json", consume)
+        self.assertIn('release_authority:"NONE"', consume)
