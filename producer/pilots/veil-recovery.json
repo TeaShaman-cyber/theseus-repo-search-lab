@@ -1,0 +1,11 @@
+{
+  "schema": "theseus.native-checkpoint-recovery.v1",
+  "plan": "producer/pilots/veil-full-native.json",
+  "producer_head": "53f42558a194f0fa9c95106fdc7357ad5855830a",
+  "run_id": 47386415721,
+  "artifact_id": 15869885213,
+  "archive_sha256": "2e12474b02b2a405cb6e35af5ab9e1056b73784ebd1052e0820d19f04c5ff944",
+  "raw_sha256": "9880489dfa03cb658685a959f81cf39d74dd9a7376277beb45fb7ff328fb2273",
+  "receipt_sha256": "3fea4d0806be3351a70060aec1934f869547d96af4536dab99769f66f1c1c406",
+  "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec"
+}

@@ -182,5 +182,11 @@
     "path": "Lentil/MetaTheory/Safety.lean",
     "corpus_class": "PARTIAL_PROOF_CORPUS",
     "issue": 320
+  },
+  "veil": {
+    "declaration": "Veil.Liveness.enabled_bridging",
+    "path": "Veil/Liveness/LentilBridge.lean",
+    "corpus_class": "PARTIAL_PROOF_CORPUS",
+    "issue": 336
   }
 }
