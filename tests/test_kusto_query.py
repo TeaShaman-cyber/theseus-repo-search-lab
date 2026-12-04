@@ -58,6 +58,39 @@ class KustoReachTests(unittest.TestCase):
         with self.assertRaises(RepoSearchError):
             reach(self.item, self.client, "A")
 
+    def test_invalid_ready_metadata_blocks_before_counts(self):
+        for index, value in ((0, "wrong"), (1, None), (2, 1),
+                             (3, True), (4, -1), (5, "[1]"),
+                             (5, "{"), (6, "unknown"), (7, "{}"),
+                             (7, "{"), (8, 1), (9, "")):
+            with self.subTest(index=index, value=value):
+                row = self.ready.copy()
+                row[index] = value
+                client = Mock()
+                client.query.return_value = [row]
+                with self.assertRaises(RepoSearchError) as caught:
+                    reach(self.item, client, "A")
+                self.assertEqual(caught.exception.code, "BLOCKED_KUSTO_IDENTITY")
+                client.query.assert_called_once()
+
+    def test_archive_authority_is_preserved(self):
+        self.ready[6] = "archive"
+        self.ready[7] = '{"fixture":"archive"}'
+        self.client.query.side_effect = [[self.ready], [[3, 2]], [[1]], []]
+        result = reach(self.item, self.client, "A")
+        self.assertEqual(result["source_kind"], "archive")
+        self.assertEqual(result["source_authority"], {"fixture": "archive"})
+        self.assertEqual(result["source_revision"], "revision")
+        self.assertTrue(result["created_from_authoritative_source"])
+
+    def test_lexical_only_projection_stops_before_counts(self):
+        self.ready[9] = "lexical_only"
+        self.client.query.return_value = [self.ready]
+        with self.assertRaises(RepoSearchError) as caught:
+            reach(self.item, self.client, "A")
+        self.assertEqual(caught.exception.code, "UNAVAILABLE_KUSTO_GRAPH")
+        self.client.query.assert_called_once()
+
     def test_zero_edges_are_valid_for_isolated_root(self):
         self.ready[4] = 0
         self.client.query.side_effect = [[self.ready], [[3, 0]], [[1]]]
