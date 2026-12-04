@@ -1,0 +1,21 @@
+{
+  "schema": "theseus.lexical-refresh-evidence-pins.v1",
+  "source_id": "lentil",
+  "baseline_release_tag": "accepted-artifact/lentil/e218b5a47666e6e0",
+  "baseline_fingerprint_sha256": "d08daf4fec9ba6d5caf0082b583c8243730f64a8d948d4deedaf1fc386481fed",
+  "baseline_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+  "candidate_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
+  "repository_head": "535831ac96866eaa6fb62a0f52a3c00bf5841a33",
+  "run_id": "47449586961",
+  "run_attempt": "1",
+  "qualification_sha256": "ef511631646e483ca49e08b1f77e3a1903e42e2b0cbf3f02833fa0174b31b730",
+  "candidate_archive": {
+    "artifact_id": 15902245791,
+    "sha256": "e29b4347bc0c62c80d1ca53e61c4f6f9e8a4fa93ce134d59b203cde6248d4892"
+  },
+  "qualification_archive": {
+    "artifact_id": 15901444903,
+    "sha256": "982dba151e02c1d4b1733eed6d501a34c378aa333e797bbb3d4343a5a8b7027e"
+  },
+  "release_authority": "NONE"
+}

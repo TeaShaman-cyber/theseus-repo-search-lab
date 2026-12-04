@@ -1,0 +1,38 @@
+{
+  "artifact": {
+    "identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
+    "name": "lentil-lexical-refresh-candidate",
+    "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+    "source_repo": "verse-lab/Lentil",
+    "source_subdir": ""
+  },
+  "producer_config": {
+    "runner_config": {
+      "path": "producer/runners/leandepviz-exact-names.json",
+      "sha256": "a00239f12dc30ca8f279c4686fe05adff5753c57c5a82282e3f37ea76eb6241b"
+    },
+    "source_descriptor": {
+      "path": "producer/sources/lentil.json",
+      "sha256": "03e7c44fb771b768539e0da053fcf7b2b219378ff46fbf4d5915d0d844db7726"
+    }
+  },
+  "projection": {
+    "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
+    "db_sha256": "afa31c4c31f5b488743258d25b3910660c41ddbbf211a2493c50e175c8c31532",
+    "quick_check": "ok"
+  },
+  "replay": {
+    "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
+    "sha256": "e27e85d8dc5cf3a391328dcfdaaed293b0d35eb22a84939cd9f8a280f5096a7e",
+    "status": "PASS"
+  },
+  "result": "PASS",
+  "schema": "theseus.repo-search-consumer-receipt.v2",
+  "workflow": {
+    "repository_head": "535831ac96866eaa6fb62a0f52a3c00bf5841a33",
+    "run_attempt": "1",
+    "run_id": "47449586961",
+    "workflow_ref": "TeaShaman-cyber/theseus-repo-search-lab/.github/workflows/lentil-lexical-refresh-pilot.yml@refs/heads/main",
+    "workflow_sha": "535831ac96866eaa6fb62a0f52a3c00bf5841a33"
+  }
+}
