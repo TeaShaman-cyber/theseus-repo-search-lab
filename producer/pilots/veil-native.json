@@ -1,0 +1,6 @@
+{
+  "schema": "theseus.native-shard-plan.v1",
+  "source_descriptor": "producer/sources/veil.json",
+  "runner_config": "producer/runners/leandepviz-exact-names.json",
+  "groups": [["Veil.Liveness.LentilBridge"]]
+}
