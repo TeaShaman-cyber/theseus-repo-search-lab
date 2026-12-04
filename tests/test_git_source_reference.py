@@ -2,6 +2,7 @@ import json
 import subprocess
 import tempfile
 import unittest
+from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
 from unittest.mock import patch
@@ -19,7 +20,7 @@ class GitSourceReferenceTests(unittest.TestCase):
             repo = root / "upstream"
             repo.mkdir()
             subprocess.run(["git", "init", "-q", str(repo)], check=True)
-            (repo/"A.lean").write_text("theorem a : True := by trivial\n")
+            (repo/"A.lean").write_text("@[inline] def skipped := 1\ntheorem a : True := by trivial\n")
             (repo/"tests").mkdir()
             (repo/"tests/B.lean").write_text("theorem b : True := by trivial\n")
             subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
@@ -47,6 +48,16 @@ class GitSourceReferenceTests(unittest.TestCase):
                                 "--detach", revision], check=True)
             with patch("scripts.git_source_reference.checkout_exact", side_effect=local_checkout):
                 self.assertEqual(rehydrate_git_sources(manifest, descriptor), data)
+                # Legacy v1 omitted the attributed declaration. The remaining
+                # theorem's exact original source bytes are still authoritative.
+                chunks = scan_lean_sources(repo, source_commit=commit, tracked_only=True,
+                                           exclude_prefixes=("tests/",))
+                self.assertEqual([c.declaration_hint for c in chunks], ["skipped", "a"])
+                legacy = _json_line(chunks[1].to_dict())
+                legacy_manifest = replace(manifest, sources_sha256=sha256(legacy).hexdigest())
+                self.assertEqual(rehydrate_git_sources(legacy_manifest, descriptor), legacy)
+                with self.assertRaisesRegex(ValueError, "hash mismatch"):
+                    rehydrate_git_sources(replace(manifest, sources_sha256="0"*64), descriptor)
             payload = json.loads(descriptor.read_text())
             payload["source_commit"] = "f"*40
             descriptor.write_text(json.dumps(payload))

@@ -16,11 +16,16 @@ from .json_contract import strict_json_loads
 from .model import Edge, Node, SourceChunk
 
 # Both declaration forms share the same bounded lexical prefix.
-_DECL_PREFIX = r"^\s*(?:@\[[^\[\]\n]*\]\s+)*(?:protected\s+|private\s+|noncomputable\s+|unsafe\s+)*"
+_DECL_MODIFIERS = r"(?:protected\s+|private\s+|noncomputable\s+|unsafe\s+)*"
+_DECL_PREFIX = r"^\s*(?:@\[[^\[\]\n]*\]\s+)*" + _DECL_MODIFIERS
 _DECL_KIND = r"(?:theorem|lemma|def|abbrev|structure|class|inductive|instance)\s+"
 _DECL_NAME = r"(?P<name>[^\W\d][\w']*(?:\.[^\W\d][\w']*)*)"
 DECL_RE = re.compile(_DECL_PREFIX + _DECL_KIND + _DECL_NAME)
 DECL_HEADER_ONLY_RE = re.compile(_DECL_PREFIX + r"(?:theorem|lemma)\s*$")
+
+# Historical source-reference v1 recovery only. Never used for new intake.
+_LEGACY_DECL_RE = re.compile(r"^\s*" + _DECL_MODIFIERS + _DECL_KIND + _DECL_NAME)
+_LEGACY_HEADER_RE = re.compile(r"^\s*" + _DECL_MODIFIERS + r"(?:theorem|lemma)\s*$")
 
 _RAW_STRING_START = re.compile(r"(?<![\w'])r(#+)?\"" )
 
@@ -200,9 +205,11 @@ def _mask_syntax_quotations(lines: list[str]) -> list[str]:
     return result
 
 
-def _chunk_starts(lines: list[str], declaration_lines: list[int]) -> list[int]:
+def _chunk_starts(
+    lines: list[str], declaration_lines: list[int], *, legacy_source_reference: bool = False,
+) -> list[int]:
     comment_flags = _comment_lines(lines)
-    declaration_set = set(declaration_lines)
+    declaration_set = set() if legacy_source_reference else set(declaration_lines)
     starts: list[int] = []
     for declaration_index in declaration_lines:
         start = declaration_index
@@ -322,13 +329,16 @@ def _chunks_from_text(
     text: str,
     *,
     source_revision: str,
+    legacy_source_reference: bool = False,
 ) -> list[SourceChunk]:
     lines = text.splitlines(keepends=True)
     code_lines = _code_lines(lines)
+    decl_re = _LEGACY_DECL_RE if legacy_source_reference else DECL_RE
+    header_re = _LEGACY_HEADER_RE if legacy_source_reference else DECL_HEADER_ONLY_RE
     declarations: list[tuple[int, str]] = []
     for index, line in enumerate(code_lines):
-        match = DECL_RE.match(line)
-        if not match and DECL_HEADER_ONLY_RE.fullmatch(line):
+        match = decl_re.match(line)
+        if not match and header_re.fullmatch(line):
             # A declaration name can follow its keyword on an indented line.
             # Skip only blank/comment lines; never cross another command.
             cursor = index + 1
@@ -338,10 +348,10 @@ def _chunks_from_text(
                 continuation = code_lines[cursor]
                 if (
                     continuation[0].isspace()
-                    and not DECL_RE.match(continuation)
-                    and not DECL_HEADER_ONLY_RE.fullmatch(continuation)
+                    and not decl_re.match(continuation)
+                    and not header_re.fullmatch(continuation)
                 ):
-                    match = DECL_RE.match(line + continuation)
+                    match = decl_re.match(line + continuation)
         if match:
             declarations.append((index, match.group("name")))
     if not declarations:
@@ -349,7 +359,7 @@ def _chunks_from_text(
 
     declarations = _qualify_collisions(code_lines, declarations)
     declaration_lines = [index for index, _ in declarations]
-    starts = _chunk_starts(lines, declaration_lines)
+    starts = _chunk_starts(lines, declaration_lines, legacy_source_reference=legacy_source_reference)
     chunks: list[SourceChunk] = []
     for position, ((_, declaration_name), start) in enumerate(zip(declarations, starts, strict=True)):
         end = starts[position + 1] - 1 if position + 1 < len(starts) else len(lines) - 1
@@ -524,7 +534,7 @@ def scan_manifest_backed_lean_sources(
 
 def scan_lean_sources(
     source_root: Path, *, source_commit: str, tracked_only: bool = False,
-    exclude_prefixes: tuple[str, ...] = (),
+    exclude_prefixes: tuple[str, ...] = (), legacy_source_reference: bool = False,
 ) -> list[SourceChunk]:
     source_root = source_root.resolve()
     chunks: list[SourceChunk] = []
@@ -548,7 +558,7 @@ def scan_lean_sources(
             _chunks_from_text(
                 relative_path,
                 text,
-                source_revision=source_commit,
+                source_revision=source_commit, legacy_source_reference=legacy_source_reference,
             )
         )
 
