@@ -46,6 +46,58 @@ class LeanQuotedModuleSourcePathTests(unittest.TestCase):
 
 
 class SourceChunkTests(unittest.TestCase):
+    def test_comment_leading_split_header_continuation(self):
+        text = ("@[simp] theorem\n"
+                "  /- name -/ real : True := by trivial\n"
+                "/-- Last. -/\n"
+                "theorem last : True := by trivial\n")
+        chunks = _chunks_from_text("Fixture.lean", text, source_revision="abc")
+        self.assertEqual([c.declaration_hint for c in chunks], ["real", "last"])
+        self.assertEqual([(c.source_start_line, c.source_end_line) for c in chunks],
+                         [(1, 2), (3, 4)])
+        self.assertIn("real : True", chunks[0].text)
+
+    def test_inline_comment_declaration_boundary(self):
+        for prefix in ("", "@[inline] "):
+            with self.subTest(prefix=prefix):
+                text = (f"/- note -/ {prefix}def first := 1\n"
+                        "/-- Second. -/\n"
+                        "def second := 2\n")
+                chunks = _chunks_from_text("Fixture.lean", text, source_revision="abc")
+                self.assertEqual([c.declaration_hint for c in chunks], ["first", "second"])
+                self.assertEqual([(c.source_start_line, c.source_end_line) for c in chunks],
+                                 [(1, 1), (2, 3)])
+                self.assertIn("def first", chunks[0].text)
+                self.assertNotIn("def first", chunks[1].text)
+
+    def test_inline_attribute_declaration_binds_exact_source(self):
+        text = ("namespace Lentil\n"
+                "/-- Safety closure. -/\n"
+                "@[expose] def safetyClosure (P : Prop) : Prop := P\n"
+                "theorem next : True := by trivial\n")
+        chunks = _chunks_from_text("Safety.lean", text, source_revision="abc")
+        self.assertEqual([c.declaration_hint for c in chunks], ["safetyClosure", "next"])
+        self.assertEqual((chunks[0].source_start_line, chunks[0].source_end_line), (2, 3))
+        self.assertIn("@[expose] def safetyClosure", chunks[0].text)
+        self.assertEqual(chunks[0].content_sha256, sha256(chunks[0].text.encode()).hexdigest())
+        node = Node.from_lean(full_name="Lentil.safetyClosure", name="safetyClosure",
+                              kind="def", module="Safety", source_commit="abc")
+        bound = bind_node_sources([node], chunks)[0]
+        self.assertEqual(bound.source_path, "Safety.lean")
+        self.assertEqual((bound.source_start_line, bound.source_end_line), (2, 3))
+
+    def test_inline_attribute_multiline_header_and_masked_payloads(self):
+        text = ("def marker := r##\"\n"
+                "@[inline] def fake := 1\n"
+                'end"##\n'
+                "/- @[simp] theorem ghost : True := by trivial -/\n"
+                "@[simp] theorem\n"
+                "    real : True := by trivial\n"
+                "theorem last : True := by trivial\n")
+        chunks = _chunks_from_text("Fixture.lean", text, source_revision="abc")
+        self.assertEqual([c.declaration_hint for c in chunks], ["marker", "real", "last"])
+        self.assertEqual(chunks[1].source_end_line, 6)
+
     def test_multiline_theorem_name_binds_exact_source(self):
         text = ("namespace Fixture\n"
                 "theorem first : True := by trivial\n"
