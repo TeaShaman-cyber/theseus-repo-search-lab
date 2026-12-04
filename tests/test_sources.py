@@ -46,6 +46,17 @@ class LeanQuotedModuleSourcePathTests(unittest.TestCase):
 
 
 class SourceChunkTests(unittest.TestCase):
+    def test_comment_leading_split_header_continuation(self):
+        text = ("@[simp] theorem\n"
+                "  /- name -/ real : True := by trivial\n"
+                "/-- Last. -/\n"
+                "theorem last : True := by trivial\n")
+        chunks = _chunks_from_text("Fixture.lean", text, source_revision="abc")
+        self.assertEqual([c.declaration_hint for c in chunks], ["real", "last"])
+        self.assertEqual([(c.source_start_line, c.source_end_line) for c in chunks],
+                         [(1, 2), (3, 4)])
+        self.assertIn("real : True", chunks[0].text)
+
     def test_inline_comment_declaration_boundary(self):
         for prefix in ("", "@[inline] "):
             with self.subTest(prefix=prefix):

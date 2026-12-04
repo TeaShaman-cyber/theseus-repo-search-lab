@@ -42,7 +42,7 @@ def _blank(text: str) -> str:
     return "".join("\n" if ch == "\n" else " " for ch in text)
 
 
-def _scan_lines(lines: list[str]) -> tuple[list[str], list[bool]]:
+def _scan_lines(lines: list[str], *, comment_only: bool = False) -> tuple[list[str], list[bool]]:
     """Mask non-code payloads and derive comment boundaries in one pass.
 
     Interpolation expressions may nest literals and braces. Their content is
@@ -162,7 +162,7 @@ def _scan_lines(lines: list[str]) -> tuple[list[str], list[bool]]:
                 out.extend(_blank(line[i:i+(1)]))
             i += 1
         rendered.append("".join(out))
-        flags.append(starts_comment or first_comment)
+        flags.append((starts_comment or first_comment) and (not comment_only or not code_seen))
     return rendered, flags
 
 
@@ -208,7 +208,8 @@ def _mask_syntax_quotations(lines: list[str]) -> list[str]:
 def _chunk_starts(
     lines: list[str], declaration_lines: list[int], *, legacy_source_reference: bool = False,
 ) -> list[int]:
-    comment_flags = _comment_lines(lines)
+    comment_flags = (_comment_lines(lines) if legacy_source_reference
+                     else _scan_lines(lines, comment_only=True)[1])
     declaration_set = set() if legacy_source_reference else set(declaration_lines)
     starts: list[int] = []
     for declaration_index in declaration_lines:
