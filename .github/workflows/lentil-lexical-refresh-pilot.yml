@@ -48,6 +48,7 @@ jobs:
           jq -e --arg identity "$CANDIDATE_ID" '.status=="PASS" and .candidate_identity==$identity and .added_bindings==10 and .release_authority=="NONE"' _out/parity.json
           python3 scripts/replay_queued_intake.py --db _out/replay.sqlite --artifact _out/candidate --descriptor "$SOURCE_DESCRIPTOR" --runner "$RUNNER_CONFIG" --out _out/replay.json
           python3 scripts/replay_intake_coverage.py --artifact _out/candidate --db _out/replay.sqlite < "$COVERAGE_PLAN" > _out/coverage.json
+          jq -e --arg identity "$CANDIDATE_ID" '.status=="PASS" and .artifact_identity==$identity' _out/coverage.json
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: lentil-lexical-refresh-candidate
@@ -82,6 +83,7 @@ jobs:
           jq -e --arg identity "$CANDIDATE_ID" '.status=="PASS" and .candidate_identity==$identity and .release_authority=="NONE"' _consumer/parity.json
           python3 scripts/replay_queued_intake.py --db _consumer/fresh.sqlite --artifact _download/candidate --descriptor "$SOURCE_DESCRIPTOR" --runner "$RUNNER_CONFIG" --out _consumer/replay.json
           python3 scripts/replay_intake_coverage.py --artifact _download/candidate --db _consumer/fresh.sqlite < "$COVERAGE_PLAN" > _consumer/coverage.json
+          jq -e --arg identity "$CANDIDATE_ID" '.status=="PASS" and .artifact_identity==$identity' _consumer/coverage.json
           for receipt in parity replay coverage; do cmp "_download/$receipt.json" "_consumer/$receipt.json"; done
           for declaration in Lentil.IsSafety.iff_bad_prefix Lentil.safetyClosure Lentil.safety_liveness_decomposition; do
             ./tools/repo-search context --db _consumer/fresh.sqlite --name "$declaration" --depth 1 --token-budget 4000 | jq -e '.status=="FOUND" and (.missing_source|length)==0' >/dev/null

@@ -36,3 +36,20 @@ class LexicalRefreshPilotWorkflowTests(unittest.TestCase):
             self.assertIn("replay_intake_coverage.py", job)
         self.assertIn("cmp", consume)
         self.assertIn("release_authority", consume)
+
+    def test_exact_context_and_coverage_acceptance(self):
+        text = WORKFLOW.read_text()
+        prepare, consume = text.split("  consume:\n", 1)
+        for declaration in (
+            "Lentil.IsSafety.iff_bad_prefix",
+            "Lentil.safetyClosure",
+            "Lentil.safety_liveness_decomposition",
+        ):
+            self.assertIn(declaration, consume)
+        self.assertIn('.status=="FOUND" and (.missing_source|length)==0', consume)
+        self.assertIn('.added_bindings==10', prepare)
+        self.assertIn('.release_authority=="NONE"', prepare)
+        for job, directory in ((prepare, "_out"), (consume, "_consumer")):
+            self.assertIn(f"""'.status=="PASS" and .artifact_identity==$identity' {directory}/coverage.json""", job)
+            self.assertIn("timeout-minutes: 10", job)
+            self.assertIn("retention-days: 7", job)
