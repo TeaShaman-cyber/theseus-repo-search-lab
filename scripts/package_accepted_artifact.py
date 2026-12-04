@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import io
 import json
+import re
 import subprocess
 import tarfile
 from pathlib import Path
@@ -30,13 +31,18 @@ if TYPE_CHECKING:
         SOURCE_REFERENCE_FORMAT,
         validate_git_reference,
     )
+    from scripts.native_checkpoint_recovery import validate_recovery_pins
 elif __package__:
     from .git_source_reference import SOURCE_REFERENCE_FORMAT, validate_git_reference
+    from .native_checkpoint_recovery import validate_recovery_pins
 else:
     from git_source_reference import SOURCE_REFERENCE_FORMAT, validate_git_reference
+    from native_checkpoint_recovery import validate_recovery_pins
 
 RECEIPT_SCHEMA = "theseus.repo-search-accepted-artifact-release-receipt.v1"
 FINGERPRINT_SCHEMA = "theseus.repo-search-accepted-artifact-fingerprint.v1"
+CHECKPOINT_WORKFLOW = ".github/workflows/lean-native-checkpoint-consumer.yml"
+CHECKPOINT_REF = f"TeaShaman-cyber/theseus-repo-search-lab/{CHECKPOINT_WORKFLOW}@refs/heads/main"
 
 
 def _sha256(data: bytes) -> str:
@@ -181,6 +187,30 @@ def _validate_output_paths(
             raise ValueError(f"{label} output must stay outside artifact directory")
 
 
+def validate_checkpoint_acceptance(
+    acceptance, repository_root, source_id, descriptor, runner,
+    identity, raw_sha256, receipt_sha256,
+):
+    """Bind the checkpoint consumer to the recovery plan at its accepted head."""
+    head = _require_commit(acceptance["repository_head"], "checkpoint head")
+    if acceptance["workflow_ref"] != CHECKPOINT_REF or acceptance["workflow_sha"] != head:
+        raise ValueError("checkpoint workflow revision mismatch")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", source_id):
+        raise ValueError("invalid checkpoint source ID")
+    _git_blob(repository_root, head, repository_root / CHECKPOINT_WORKFLOW, "checkpoint workflow")
+    recovery = repository_root / "producer/pilots" / f"{source_id}-recovery.json"
+    pins = _load_json_object(_git_blob(repository_root, head, recovery, "recovery pins"), "recovery pins")
+    pins = validate_recovery_pins(pins)
+    if (pins.get("artifact_identity"), pins.get("raw_sha256"), pins.get("receipt_sha256")) != (identity, raw_sha256, receipt_sha256):
+        raise ValueError("checkpoint artifact binding mismatch")
+    plan_path = pins.get("plan")
+    if not isinstance(plan_path, str) or not re.fullmatch(r"producer/pilots/[A-Za-z0-9_-]+[.]json", plan_path):
+        raise ValueError("invalid checkpoint plan path")
+    plan = _load_json_object(_git_blob(repository_root, head, repository_root / plan_path, "recovery plan"), "recovery plan")
+    if (plan.get("schema"), plan.get("source_descriptor"), plan.get("runner_config")) != ("theseus.native-shard-plan.v1", descriptor, runner):
+        raise ValueError("checkpoint plan binding mismatch")
+
+
 def _validate_consumer_acceptance(
     *,
     data: bytes,
@@ -284,7 +314,8 @@ def _validate_consumer_acceptance(
     )
     if (
         not isinstance(workflow_ref, str)
-        or f"/.github/workflows/{workflow_name}@" not in workflow_ref
+        or (f"/.github/workflows/{workflow_name}@" not in workflow_ref
+            and not (manifest.producer.kind == "lean-dep-viz" and workflow_ref == CHECKPOINT_REF))
     ):
         raise ValueError("consumer receipt workflow_ref is not the producer acceptance workflow")
     return {
@@ -374,6 +405,12 @@ def build_release_package(
         raise ValueError("source descriptor bytes do not match accepted repository head")
     if _git_blob(repository_root, repository_head, runner_config, "runner config") != runner_bytes:
         raise ValueError("runner config bytes do not match accepted repository head")
+    if acceptance["workflow_ref"] == CHECKPOINT_REF:
+        validate_checkpoint_acceptance(
+            acceptance, repository_root, source.source_id,
+            descriptor_relative, runner_relative, identity,
+            _sha256((artifact / "raw-depgraph.json").read_bytes()), _sha256(authority_bytes),
+        )
     manifest_bytes = (artifact / "manifest.json").read_bytes()
 
     fingerprint_payload: dict[str, object] = {
