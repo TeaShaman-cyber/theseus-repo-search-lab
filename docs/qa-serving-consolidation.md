@@ -70,3 +70,7 @@ still require a normal, non-optimized Python interpreter.
   conditions passed. Eight additional offline graph integrity, runtime identity
   and group parity tests pass (90 serving tests total). No coverage exclusions
   or thresholds changed. Hosted gate on the next revision is pending.
+
+## Advisory CodeRabbit integration (#333)
+
+The repository V3 configuration follows the [Theseus adoption recipe](https://github.com/TeaShaman-cyber/theseus-research/blob/main/docs/qa/coderabbit-rollout.md). Scoped instructions and the warning-only behavior-evidence check reuse the SEARCH-ONLY contract, evidence grades, producer/consumer boundary and existing QA. They assess repository-visible assertions, not proof validity, test execution, live availability or deployment eligibility. Existing required checks, SpecD scope, measured CRAP and separate corpus acceptance remain unchanged. Installation and free-mode confirmation are separate owner-authorized steps. No donor-specific AST rule is introduced without a demonstrated local gap.
