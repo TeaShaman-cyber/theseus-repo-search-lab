@@ -123,3 +123,33 @@ and integration secret/branch mapping semantics.
 Official docs: https://layerbase.com/docs/cloud/serverless-edge ,
 https://layerbase.com/docs/integrations/vercel ,
 https://vercel.com/docs/environment-variables .
+
+## Repeatable operator intake
+
+The existing isolated graph database contains all 48 accepted corpora
+(293127 nodes, 3719222 edges, 144 tables). For subsequent catalog updates
+on the governed exe.dev workbench, use the existing locked portable-journal
+Python environment (Python 3.12, psycopg 3.2.13, certifi) from the repo root:
+
+```sh
+PYTHONPATH=.:src:research/stateless-serving /path/to/locked-python -B research/stateless-serving/layerbase_intake.py lentil
+```
+
+The command defaults to verification. Explicit `--apply` creates absent
+complete triples only. Prepare the accepted graph using the existing
+verified graph-cache pipeline first. The command checks the local
+accepted catalog against the canonical public GitHub catalog and validates
+the graph-cache receipt, identity, pin and file digest before contacting
+the fixed isolated database via the existing exe.dev operator proxy.
+COPY uses the verified compact graph tables; all rows and the metadata
+singleton are compared before commit and again on a new connection.
+Existing complete triples are verified, never replaced; partial or
+ambiguous inventories fail closed. No auto-repair, retirement, resource
+creation or deployment. Run one operator batch at a time. A failed
+post-commit verification is not a rollback claim; reconcile inventory
+and rerun verification before any further mutation. No credentials in
+receipts or stdout.
+
+Eight offline contract tests and live verification-only replay of Annals
+Challenge Marton, Lentil and Veil passed. This increment does not wire
+automatic corpus promotion or change the deployed server.
