@@ -134,3 +134,20 @@ and `scripts/check_exact_name_export.py`. The branch-scoped diagnostic
 workflow is retained at d86562c, not enabled on every production run. This
 qualification applies to the tested environment; other rebuilds still
 require their own acceptance.
+
+### Independent native checkpoint acceptance
+
+For a completed native-shard plan, register the exact original run, archive
+and member digests, expected normalized identity, and plan in
+`producer/pilots/<source-id>-recovery.json`. The
+`lean-native-checkpoint-consumer.yml` workflow verifies these pins, normalizes
+the pinned source without rebuilding Lean, and transfers the artifact to a
+separate source-free consumer job. Both replay and coverage reports must match
+byte for byte. The independent job emits the existing consumer receipt.
+
+The release packager also recognizes this exact project workflow on main,
+as approved in #320. It binds the consumer and workflow revision, recovery
+descriptor and plan at that revision, raw graph and authority receipt hashes,
+and normalized identity. The legacy producer acceptance paths remain unchanged.
+Package acceptance does not imply catalog selection, live parity, or mathematical
+proof certification. Durable storage retains the standing authorization above.

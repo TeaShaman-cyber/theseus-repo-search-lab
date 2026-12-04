@@ -1,0 +1,11 @@
+{
+  "schema": "theseus.native-checkpoint-recovery.v1",
+  "plan": "producer/pilots/lentil-native.json",
+  "producer_head": "17a54dccb3e0cf5d75185f951fa9359296323fc2",
+  "run_id": 47328776053,
+  "artifact_id": 15837917193,
+  "archive_sha256": "f5457989a35fac7789ff89c5537a21a02c100c6af9cc898fac6f4cc4e08341ff",
+  "raw_sha256": "380c555128e745aa4e7a3d6bae224375dab6a15609412f3ceea5e62778a71c1a",
+  "receipt_sha256": "ac4b40adc764c5506bae333ad56989cc0bb211fde9ed91bfdd95d898835cb9d5",
+  "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a"
+}
