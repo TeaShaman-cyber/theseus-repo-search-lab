@@ -104,6 +104,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Preserve the historical cache attempt for sources without a lock.
+          # A valid lock with no Mathlib dependency needs no Mathlib cache.
+          if [ -f "$SOURCE_ROOT/lake-manifest.json" ]; then
+            jq -e '.packages | type == "array" and all(.[]; (.name | type) == "string")' "$SOURCE_ROOT/lake-manifest.json" >/dev/null
+            has_mathlib=$(jq -r 'any(.packages[]; (.name | ascii_downcase) == "mathlib")' "$SOURCE_ROOT/lake-manifest.json")
+            if [ "$has_mathlib" = false ]; then
+              printf 'enabled=false\ncache_required=false\n' >> "$GITHUB_OUTPUT"
+              printf 'mathlib_cache_disabled=no_mathlib_dependency\n'
+              exit 0
+            fi
+          fi
+          printf 'cache_required=true\n' >> "$GITHUB_OUTPUT"
           if [ ! -f "$SOURCE_ROOT/lean-toolchain" ] || [ ! -f "$SOURCE_ROOT/lake-manifest.json" ]; then
             printf 'enabled=false\n' >> "$GITHUB_OUTPUT"
             printf 'mathlib_cache_disabled=missing_pins\n'
@@ -124,6 +136,7 @@ jobs:
           key: ${{ steps.mathlib-cache-key.outputs.key }}
 
       - name: Restore source dependency cache
+        if: steps.mathlib-cache-key.outputs.cache_required == 'true'
         shell: bash
         run: |
           set -euo pipefail

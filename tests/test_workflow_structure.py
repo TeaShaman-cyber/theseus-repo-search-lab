@@ -56,6 +56,15 @@ class WorkflowStructureTests(unittest.TestCase):
         self.assertIn('cmp producer/locks/nikolaou-proof-space.json "$SOURCE_ROOT/lake-manifest.json"', text[lock:extract])
         self.assertIn('($required[0].declarations - $observed | length) == 0', text[identities:upload])
 
+    def test_native_cache_restore_respects_source_dependency_inventory(self):
+        text = (ROOT / ".github/workflows/lean-native-shard-worker.yml").read_text()
+        decision = text.split("- name: Compute pinned Mathlib archive cache key", 1)[1]
+        decision, restore = decision.split("- name: Restore source dependency cache", 1)
+        self.assertIn("any(.packages[];", decision)
+        self.assertIn("cache_required=false", decision)
+        self.assertIn("cache_required=true", decision)
+        self.assertIn("if: steps.mathlib-cache-key.outputs.cache_required == 'true'", restore)
+
     def test_native_single_shard_download_keeps_checkpoint_directory(self):
         text = (ROOT / ".github/workflows/lean-native-shard-producer.yml").read_text()
         merge = text.split("  merge:\n", 1)[1]
