@@ -33,10 +33,10 @@ def read_recovery(path: Path, root: Path):
             raise ValueError(f"invalid {key}")
     for key in ("producer_head", "archive_sha256", "raw_sha256", "receipt_sha256", "artifact_identity"):
         length = 40 if key == "producer_head" else 64
-        if not isinstance(data[key], str) or not re.fullmatch(r"[0-9a-f]{%d}" % length, data[key]):
+        if not isinstance(data[key], str) or not re.fullmatch(rf"[0-9a-f]{{{length}}}", data[key]):
             raise ValueError(f"invalid {key}")
     if not isinstance(data["plan"], str):
-        raise ValueError("invalid recovery plan path")
+        raise TypeError("invalid recovery plan path")
     plan = read_plan(root / data["plan"], root)
     if not plan.complete_scope:
         raise ValueError("partial checkpoint is not consumable")
