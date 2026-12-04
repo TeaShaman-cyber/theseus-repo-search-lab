@@ -21,6 +21,7 @@ COUNT_FIELDS = (
 SUM_FIELDS = tuple(field for field in COUNT_FIELDS if field != "total")
 INCOMPLETE_FIELDS = (
     "no_tests",
+    "skipped",
     "suspicious",
     "timeout",
     "check_was_interrupted_by_user",
@@ -56,7 +57,7 @@ def classify(stats: dict[str, object]) -> tuple[str, dict[str, int], str | None]
         counts[key] = value
     if counts["total"] != sum(counts[key] for key in SUM_FIELDS):
         return "MUTATION_RUNTIME_FAILED", counts, "stats_total_mismatch"
-    if any(counts[key] for key in INCOMPLETE_FIELDS):
+    if counts["total"] == 0 or any(counts[key] for key in INCOMPLETE_FIELDS):
         return "MUTATION_INCOMPLETE", counts, None
     if counts["survived"]:
         return "SURVIVORS_PRESENT", counts, None

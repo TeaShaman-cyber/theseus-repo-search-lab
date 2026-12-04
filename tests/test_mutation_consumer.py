@@ -54,6 +54,12 @@ class MutationConsumerTests(unittest.TestCase):
                 self.assertEqual(counts["total"], 211)
                 self.assertIsNone(reason)
 
+    def test_empty_or_skipped_campaign_is_not_clean(self):
+        for payload in (stats(killed=0, total=0), stats(killed=210, skipped=1)):
+            with self.subTest(payload=payload):
+                state, _, _ = receipt_module.classify(payload)
+                self.assertEqual(state, "MUTATION_INCOMPLETE")
+
     def test_invalid_or_unaccounted_stats_are_runtime_failed(self):
         state, _counts, reason = receipt_module.classify(stats(total=212))
         self.assertEqual(state, "MUTATION_RUNTIME_FAILED")
