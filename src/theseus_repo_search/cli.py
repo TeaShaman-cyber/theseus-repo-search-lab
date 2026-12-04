@@ -914,7 +914,7 @@ def _turso_graph_payload(result: GraphResult | dict[str, object], conn: QueryCon
     if not payload["complete_within_scope"]:
         payload["status"] = "DEGRADED"
     if item.split_projection_sha256 is not None:
-        payload["graph_backend"] = "local-duckdb"
+        payload["graph_backend"] = getattr(conn, "graph_backend", "local-duckdb")
         payload["split_projection_sha256"] = item.split_projection_sha256
     return _compact_graph_scope({**payload, "source_id": item.source_id, "artifact_identity": item.artifact_identity,
                                  "catalog_sha256": accepted_catalog_sha256(catalog)})

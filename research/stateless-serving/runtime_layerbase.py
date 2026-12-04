@@ -77,5 +77,6 @@ def layerbase_connection(dsn):
     def open_connection(item, search):
         with connect_database(**options, sslmode="verify-full", connect_timeout=8,
                               autocommit=True, prepare_threshold=None) as conn:
-            yield RemoteGraphConnection(search, item, lambda sql, params: conn.execute(sql, params).fetchall())
+            yield RemoteGraphConnection(search, item, lambda sql, params: conn.execute(sql, params).fetchall(),
+                                        graph_backend="layerbase")
     return open_connection

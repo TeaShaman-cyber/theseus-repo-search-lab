@@ -24,8 +24,9 @@ def compact_graph_tables(item):
 class RemoteGraphConnection:
     """Reuse lexical metadata and the existing graph traversal contract."""
 
-    def __init__(self, search, item, query_rows):
+    def __init__(self, search, item, query_rows, *, graph_backend="remote"):
         self.search, self.query_rows = search, query_rows
+        self.graph_backend = graph_backend
         self.nodes, self.edges, meta = compact_graph_tables(item)
         rows = query_rows(f"SELECT artifact_identity,split_projection_sha256 FROM public.{meta} LIMIT 2", ())
         if rows != [(item.artifact_identity, item.split_projection_sha256)]:

@@ -32,6 +32,21 @@ class TursoGraphTests(unittest.TestCase):
         self.assertEqual(payload['artifact_identity'], item.artifact_identity)
         self.assertEqual(payload['source_revision'], 'commit')
 
+    def test_graph_payload_reports_connection_backend(self):
+        from theseus_repo_search import cli
+        from theseus_repo_search.accepted_catalog import AcceptedCatalog, AcceptedCorpus
+        from theseus_repo_search.graph import GraphResult
+
+        item = AcceptedCorpus("zeta", "tag", "asset", "receipt", "descriptor", "a"*64, "b"*64,
+                              split_projection_sha256="c"*64)
+        catalog = AcceptedCatalog("theseus.repo-search.accepted-catalog.v1", "example/repo", (item,))
+        result = GraphResult("deps:A", (), ("Pkg",), "internal_only", True, "git", "commit", None, True, False)
+        connection = type("LayerbaseConnection", (), {"graph_backend": "layerbase"})()
+
+        payload = cli._turso_graph_payload(result, connection, item, catalog)
+
+        self.assertEqual(payload["graph_backend"], "layerbase")
+
     def test_hosted_graph_and_context_reuse_existing_results(self):
         with tempfile.TemporaryDirectory() as d:
             db, _ = test_retrieval.RetrievalTests().build_db(Path(d))

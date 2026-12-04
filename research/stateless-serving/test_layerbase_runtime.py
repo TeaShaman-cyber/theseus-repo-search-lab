@@ -71,8 +71,8 @@ class LayerbaseRuntimeTests(unittest.TestCase):
         connect = MagicMock()
         session = connect.return_value.__enter__.return_value
         session.execute.return_value.fetchall.return_value = [(ITEM.artifact_identity, ITEM.split_projection_sha256)]
-        with patch("runtime_layerbase.connect_database", connect), factory(ITEM, Mock()):
-            pass
+        with patch("runtime_layerbase.connect_database", connect), factory(ITEM, Mock()) as graph:
+            self.assertEqual(graph.graph_backend, "layerbase")
         self.assertEqual(connect.call_args.kwargs["sslmode"], "verify-full")
         self.assertEqual(connect.call_args.kwargs["connect_timeout"], 8)
         self.assertEqual(connect.call_args.kwargs["prepare_threshold"], None)
