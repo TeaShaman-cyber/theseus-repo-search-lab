@@ -36,16 +36,20 @@ def _validate(payload: Any, page_size: Any) -> None:
         raise _invalid("invalid snapshot roster")
     if "pagination" in payload:
         raise _invalid("snapshot must contain the complete unpaged roster")
-    groups = payload.get("groups")
     if "groups" in payload or "grouping" in payload:
-        if not isinstance(groups, list) or not isinstance(payload.get("grouping"), dict) or len(groups) != len(hits):
-            raise _invalid("invalid grouped snapshot")
-        for hit, group in zip(hits, groups, strict=True):
-            if (not isinstance(group, dict) or not isinstance(group.get("occurrences"), list)
-                    or group.get("occurrence_count") != len(group["occurrences"])
-                    or not group["occurrences"]
-                    or group.get("representative_candidate_id") != hit.get("candidate_id")):
-                raise _invalid("invalid group occurrence roster")
+        _validate_groups(payload, hits)
+
+
+def _validate_groups(payload: dict[str, Any], hits: list[dict[str, Any]]) -> None:
+    groups = payload.get("groups")
+    if not isinstance(groups, list) or not isinstance(payload.get("grouping"), dict) or len(groups) != len(hits):
+        raise _invalid("invalid grouped snapshot")
+    for hit, group in zip(hits, groups, strict=True):
+        if (not isinstance(group, dict) or not isinstance(group.get("occurrences"), list)
+                or group.get("occurrence_count") != len(group["occurrences"])
+                or not group["occurrences"]
+                or group.get("representative_candidate_id") != hit.get("candidate_id")):
+            raise _invalid("invalid group occurrence roster")
 
 
 def _page(payload: dict[str, Any], size: int, digest: str, offset: int) -> dict[str, Any]:
