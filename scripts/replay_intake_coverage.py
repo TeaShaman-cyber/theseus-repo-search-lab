@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import sqlite3
+import sys
 from pathlib import Path
 
 from theseus_repo_search.artifact import artifact_identity, load_artifact
@@ -54,11 +55,10 @@ def replay_coverage(artifact: Path, db: Path, plan):
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("artifact", "db", "plan", "out"):
+    for name in ("artifact", "db"):
         parser.add_argument("--" + name, type=Path, required=True)
     args = parser.parse_args()
-    result = replay_coverage(args.artifact, args.db, strict_json_loads(args.plan.read_text()))
-    args.out.write_text(json.dumps(result, sort_keys=True) + "\n")
+    result = replay_coverage(args.artifact, args.db, strict_json_loads(sys.stdin.read()))
     print(json.dumps(result, sort_keys=True))
     return 0
 

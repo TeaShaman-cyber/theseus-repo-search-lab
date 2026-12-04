@@ -62,3 +62,40 @@ class IntakeCoverageReplayTests(unittest.TestCase):
                 conn.execute("UPDATE meta SET value=? WHERE key='artifact_identity'", ("0" * 64,))
             with self.assertRaisesRegex(ValueError, "projection identity"):
                 replay_coverage(artifact, db, self.plan())
+
+    def test_cli_reads_plan_from_stdin_and_emits_receipt(self):
+        import io
+        import json
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+
+        from scripts.replay_intake_coverage import main
+
+        with tempfile.TemporaryDirectory() as d:
+            artifact, db = build_fixture(Path(d))
+            output = io.StringIO()
+            args = ["replay", "--artifact", str(artifact), "--db", str(db)]
+            with (
+                patch("sys.argv", args),
+                patch("sys.stdin", io.StringIO(json.dumps(self.plan()))),
+                redirect_stdout(output),
+            ):
+                self.assertEqual(main(), 0)
+            self.assertEqual(json.loads(output.getvalue())["status"], "PASS")
+
+    def test_missing_database_does_not_create_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            artifact = write_fixture(root, bound=True)
+            db = root / "missing.sqlite"
+            with self.assertRaisesRegex(ValueError, "database is missing"):
+                replay_coverage(artifact, db, self.plan())
+            self.assertFalse(db.exists())
+
+    def test_reverse_witness_replayed(self):
+        with tempfile.TemporaryDirectory() as d:
+            artifact, db = build_fixture(Path(d))
+            plan = self.plan(direction="reverse", neighbor=TARGET)
+            plan["witnesses"][0]["declaration"] = DEP
+            result = replay_coverage(artifact, db, plan)
+            self.assertEqual(result["witnesses"][0]["edge_count"], 1)
