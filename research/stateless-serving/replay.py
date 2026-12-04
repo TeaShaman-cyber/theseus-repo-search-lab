@@ -21,6 +21,8 @@ from theseus_repo_search.multicorpus import ensure_local_corpus
 from theseus_repo_search.retrieval import search_connection
 from theseus_repo_search.turso_query import query_graph
 
+DUCKDB_RELATIVE_PATH = "bin/duckdb"
+
 
 def reference(root, cache):
     catalog = load_accepted_catalog(root / "producer/accepted-corpora.json")
@@ -81,12 +83,12 @@ async def run_http(bundle, expected):
 
 def consume(runtime):
     expected = json.loads((runtime / "expected.json").read_text())
-    bundle = Bundle(runtime / "bundle", runtime / "bin/duckdb")
+    bundle = Bundle(runtime / "bundle", runtime / DUCKDB_RELATIVE_PATH)
     before = bundle.manifest
     first = asyncio.run(run_http(bundle, expected))
-    second = asyncio.run(run_http(Bundle(runtime / "bundle", runtime / "bin/duckdb"), expected))
+    second = asyncio.run(run_http(Bundle(runtime / "bundle", runtime / DUCKDB_RELATIVE_PATH), expected))
     assert first == second
-    assert Bundle(runtime / "bundle", runtime / "bin/duckdb").manifest == before
+    assert Bundle(runtime / "bundle", runtime / DUCKDB_RELATIVE_PATH).manifest == before
     return {"status": "PASS", "scope": bundle.scope(), "transport": "stateless ASGI MCP",
             "exact_parity": 6, "restart_parity": True, "result_sha256": first}
 
@@ -112,7 +114,7 @@ def main():
     (runtime / "expected.json").write_text(json.dumps(reference(root, cache), sort_keys=True))
     copy_runtime_code(root, runtime, identity)
     (runtime / "bin").mkdir()
-    shutil.copy2(executable, runtime / "bin/duckdb")
+    shutil.copy2(executable, runtime / DUCKDB_RELATIVE_PATH)
     env = {"PATH": "/usr/bin:/bin", "PYTHONPATH": str(runtime / "src") + os.pathsep + str(runtime),
            "HOME": str(runtime), "PYTHONDONTWRITEBYTECODE": "1"}
     started = time.monotonic()
@@ -124,7 +126,7 @@ def main():
     receipt = json.loads(p.stdout)
     receipt.update({"code_identity": identity, "runtime_bytes": sum(f.stat().st_size for f in runtime.rglob("*") if f.is_file()),
                     "elapsed_ms": round((time.monotonic()-started)*1000),
-                    "duckdb_bytes": (runtime / "bin/duckdb").stat().st_size})
+                    "duckdb_bytes": (runtime / DUCKDB_RELATIVE_PATH).stat().st_size})
     (stage / "receipt.json").write_text(json.dumps(receipt, sort_keys=True, indent=2)+"\n")
     print(json.dumps(receipt, sort_keys=True))
 

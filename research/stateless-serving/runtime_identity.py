@@ -47,12 +47,7 @@ def copy_runtime_code(root, runtime, identity):
     verify_prepared_code(root, runtime, identity)
 
 
-def verify_prepared_code(root, runtime, identity):
-    expected = source_identity(root)
-    if not isinstance(identity, dict) or identity.get("revision") != expected["revision"]:
-        raise ValueError("prepared runtime revision mismatch")
-    if identity.get("files") != expected["files"]:
-        raise ValueError("prepared receipt code inventory mismatch")
+def _runtime_inventory(runtime):
     observed = {}
     for target in CODE_ROOTS.values():
         directory = runtime / target
@@ -63,6 +58,16 @@ def verify_prepared_code(root, runtime, identity):
                 raise ValueError("prepared runtime code inventory contains symlink")
             if path.is_file():
                 observed[path.relative_to(runtime).as_posix()] = _digest(path)
+    return observed
+
+
+def verify_prepared_code(root, runtime, identity):
+    expected = source_identity(root)
+    if not isinstance(identity, dict) or identity.get("revision") != expected["revision"]:
+        raise ValueError("prepared runtime revision mismatch")
+    if identity.get("files") != expected["files"]:
+        raise ValueError("prepared receipt code inventory mismatch")
+    observed = _runtime_inventory(runtime)
     if observed != expected["files"]:
         raise ValueError("prepared runtime code inventory mismatch")
     return expected["revision"]
