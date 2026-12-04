@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -72,64 +73,31 @@ class MutationConsumerTests(unittest.TestCase):
         self.assertEqual(reason, "invalid_stats_field:survived")
 
     def test_receipt_cli_survivors_is_advisory_red(self):
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            stats_path = root / "stats.json"
-            receipt = root / "receipt.json"
-            stats_path.write_text(json.dumps(stats(killed=193, survived=18)), encoding="utf-8")
-            proc = subprocess.run(
-                [
-                    sys.executable,
-                    str(WRITER),
-                    "--stats",
-                    str(stats_path),
-                    "--receipt",
-                    str(receipt),
-                    "--lock-file",
-                    str(LOCK),
-                    "--source-commit",
-                    "a" * 40,
-                    "--mutmut-version",
-                    "3.8.0",
-                ],
-                text=True,
-                capture_output=True,
-                check=False,
-            )
-            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
-            payload = json.loads(receipt.read_text(encoding="utf-8"))
-            self.assertEqual(payload["state"], "SURVIVORS_PRESENT")
-            self.assertEqual(payload["counts"]["killed"], 193)
-            self.assertEqual(payload["counts"]["survived"], 18)
-            self.assertEqual(payload["counts"]["total"], 211)
-            self.assertEqual(len(payload["lock_sha256"]), 64)
+        proc = subprocess.run(
+            [sys.executable, str(WRITER), "--source-commit", "a" * 40,
+             "--mutmut-version", "3.8.0"],
+            input=json.dumps(stats(killed=193, survived=18)),
+            text=True, capture_output=True, check=False,
+        )
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["state"], "SURVIVORS_PRESENT")
+        self.assertEqual(payload["counts"]["killed"], 193)
+        self.assertEqual(payload["counts"]["survived"], 18)
+        self.assertEqual(payload["counts"]["total"], 211)
+        import hashlib
+        self.assertEqual(payload["lock_sha256"], hashlib.sha256(LOCK.read_bytes()).hexdigest())
 
     def test_runtime_failure_receipt_is_distinct(self):
-        with tempfile.TemporaryDirectory() as td:
-            receipt = Path(td) / "receipt.json"
-            proc = subprocess.run(
-                [
-                    sys.executable,
-                    str(WRITER),
-                    "--receipt",
-                    str(receipt),
-                    "--lock-file",
-                    str(LOCK),
-                    "--source-commit",
-                    "b" * 40,
-                    "--mutmut-version",
-                    "3.8.0",
-                    "--runtime-failure",
-                    "mutmut_run_exit:2",
-                ],
-                text=True,
-                capture_output=True,
-                check=False,
-            )
-            self.assertEqual(proc.returncode, 2)
-            payload = json.loads(receipt.read_text(encoding="utf-8"))
-            self.assertEqual(payload["state"], "MUTATION_RUNTIME_FAILED")
-            self.assertEqual(payload["reason"], "mutmut_run_exit:2")
+        proc = subprocess.run(
+            [sys.executable, str(WRITER), "--source-commit", "b" * 40,
+             "--mutmut-version", "3.8.0", "--runtime-failure", "mutmut_run_exit:2"],
+            input="", text=True, capture_output=True, check=False,
+        )
+        self.assertEqual(proc.returncode, 2)
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["state"], "MUTATION_RUNTIME_FAILED")
+        self.assertEqual(payload["reason"], "mutmut_run_exit:2")
 
     def test_workflow_is_immutable_shared_consumer(self):
         text = WORKFLOW.read_text(encoding="utf-8")
@@ -154,6 +122,18 @@ class MutationConsumerTests(unittest.TestCase):
         self.assertNotIn("tests/property", text.split("[tool.mutmut]", 1)[1])
         self.assertNotIn("hypothesis", text.split("[tool.mutmut]", 1)[1].lower())
 
+    def test_endpoint_preserves_existing_receipt(self):
+        with tempfile.TemporaryDirectory() as td:
+            receipt = Path(td) / "receipt.json"
+            receipt.write_text("previous evidence", encoding="utf-8")
+            proc = subprocess.run(
+                [str(ENDPOINT)], cwd=ROOT, text=True, capture_output=True,
+                env={**os.environ, "MUTATION_TEST_RECEIPT": str(receipt)}, check=False,
+            )
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("fresh receipt", proc.stderr)
+            self.assertEqual(receipt.read_text(encoding="utf-8"), "previous evidence")
+
     def test_endpoint_preserves_preexisting_untracked_mutants(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -177,12 +157,14 @@ class MutationConsumerTests(unittest.TestCase):
             proc = subprocess.run(
                 [str(endpoint)],
                 cwd=root,
+                env={**os.environ, "MUTATION_TEST_RECEIPT": str(root / "receipt.json")},
                 text=True,
                 capture_output=True,
                 check=False,
             )
 
             self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("existing untracked mutants", proc.stderr)
             self.assertTrue(sentinel.is_file(), proc.stdout + proc.stderr)
 
     def test_lock_and_endpoint_contract(self):
