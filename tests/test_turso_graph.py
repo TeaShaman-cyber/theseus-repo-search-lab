@@ -46,6 +46,11 @@ class TursoGraphTests(unittest.TestCase):
         payload = cli._turso_graph_payload(result, connection, item, catalog)
 
         self.assertEqual(payload["graph_backend"], "layerbase")
+        self.assertEqual(payload["split_projection_sha256"], item.split_projection_sha256)
+
+        local = cli._turso_graph_payload(result, object(), item, catalog)
+        self.assertEqual(local["graph_backend"], "local-duckdb")
+        self.assertEqual(local["split_projection_sha256"], item.split_projection_sha256)
 
     def test_hosted_graph_and_context_reuse_existing_results(self):
         with tempfile.TemporaryDirectory() as d:
