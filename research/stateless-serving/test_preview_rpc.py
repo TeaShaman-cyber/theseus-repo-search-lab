@@ -151,3 +151,56 @@ class PreviewScenarioTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             verify_journal_preview.verify(client)
         self.assertEqual(client.replies, [])
+
+    def test_journal_synthetic_acceptance(self):
+        import hashlib
+        import json
+
+        import verify_journal_preview
+
+        hits = [{"name": "fixture"}]
+        context = {"chunks": ["fixture"]}
+        digest = hashlib.sha256(json.dumps(
+            {"hits": hits, "context": context, "miss": []}, sort_keys=True
+        ).encode()).hexdigest()
+        note = "SYNTHETIC_ISSUE162_PROTECTED_PREVIEW_ACCEPTANCE"
+        tools = ("portable_scope", "portable_search", "portable_context", "repo_request_get",
+                 "repo_feedback", "repo_feedback_get", "repo_review")
+        replies = [
+            ("portable_search", {**self.record, "status": "FOUND", "hits": hits}),
+            ("portable_context", {**self.record, "context": context}),
+            ("portable_search", {**self.record, "status": "UNKNOWN", "hits": []}),
+            ("repo_request_get", {"status": "FOUND", "record": {
+                "status": "UNKNOWN", "research_subset": True}}),
+            ("repo_feedback", {"status": "RECORDED", "feedback_ref": "fixture-feedback"}),
+            ("repo_feedback", {"status": "UNCHANGED", "feedback_ref": "fixture-feedback"}),
+            ("repo_feedback_get", {"status": "FOUND", "record": {
+                "notes": note, "baseline_request_ref": self.ref}}),
+            ("repo_review", {"feedback": [{"feedback_ref": "fixture-feedback"}]}),
+        ]
+        with patch.object(verify_journal_preview, "EXPECTED_DIGEST", digest):
+            self.run_scenario(verify_journal_preview, replies, tools)
+
+    def test_both_portable_sources_are_verified(self):
+        import hashlib
+        import json
+
+        import verify_preview
+
+        scope = {"accepted": 46, "available": ["theseus-digamma", "nikolaou-proof-space"]}
+        replies = [("portable_scope", scope)]
+        cases = {}
+        for source in scope["available"]:
+            hits = [{"name": source}]
+            context = {"chunks": [source]}
+            digest = hashlib.sha256(json.dumps(
+                {"hits": hits, "context": context, "miss": []}, sort_keys=True
+            ).encode()).hexdigest()
+            cases[source] = ("lean:fixture", digest)
+            replies.extend([
+                ("portable_search", {"status": "FOUND", "hits": hits}),
+                ("portable_context", {"context": context}),
+                ("portable_search", {"status": "UNKNOWN", "hits": []}),
+            ])
+        with patch.object(verify_preview, "CASES", cases):
+            self.run_scenario(verify_preview, replies, ("portable_scope", "portable_search", "portable_context"))

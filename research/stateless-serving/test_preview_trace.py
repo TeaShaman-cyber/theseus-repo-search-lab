@@ -78,3 +78,22 @@ class PreviewTraceTests(unittest.TestCase):
             attrs={a.key:a.value.string_value for a in request.resource_spans[0].scope_spans[0].spans[0].attributes}
             self.assertEqual(attrs["repo_search.operation"],"graph-search")
             self.assertEqual(attrs["repo_search.status"],"DEGRADED")
+
+    def test_unrecognized_delivery_does_not_claim_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Journal(Path(tmp) / "events.sqlite")
+            result = self.run_query(journal, Mock(return_value={"delivery": "UNRECOGNIZED"}))
+            self.assertEqual(result["telemetry_status"], "UNKNOWN")
+            self.assertEqual(result["journal_status"], "RECORDED")
+
+    def test_invalid_span_time_is_not_exported(self):
+        from preview_trace import PreviewTrace
+
+        trace = PreviewTrace()
+        sender = Mock()
+        result = trace.export(
+            {"runtime": "prepared-split-preview", "request_ref": "a" * 32},
+            trace.start_ns - 1, trace.start_ns, trace.start_ns, "RECORDED", sender,
+        )
+        self.assertEqual(result, "UNKNOWN")
+        sender.assert_not_called()

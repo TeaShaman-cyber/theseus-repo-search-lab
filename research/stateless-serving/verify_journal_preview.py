@@ -6,6 +6,8 @@ from preview_rpc import PreviewRPC
 
 URL = 'https://theseus-repo-search-preview-4gdw6okoo-semyon-s-nakama.vercel.app/mcp'
 
+EXPECTED_DIGEST = "86de7c71d7b3254749c66ec005e128d51173653e0b5323250358c195e73ddcc6"
+
 def verify(client):
     client.initialize('theseus-journal-verifier')
     call = client.call
@@ -23,7 +25,7 @@ def verify(client):
     assert m["journal_status"]=="RECORDED"
     assert m["status"]=="UNKNOWN"
     digest=hashlib.sha256(json.dumps({"hits":s["hits"],"context":c["context"],"miss":m["hits"]},sort_keys=True).encode()).hexdigest()
-    assert digest=="86de7c71d7b3254749c66ec005e128d51173653e0b5323250358c195e73ddcc6"
+    assert digest==EXPECTED_DIGEST
     ref=m["request_ref"]
     row=call("repo_request_get",{"request_ref":ref})
     assert row["status"]=="FOUND"
