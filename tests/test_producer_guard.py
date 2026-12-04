@@ -42,6 +42,17 @@ class ProducerGuardTests(unittest.TestCase):
         run.assert_not_called()
 
     @patch("scripts.producer_guard.subprocess.run")
+    def test_checkout_accepts_only_canonical_github_remotes(self, run):
+        with tempfile.TemporaryDirectory() as d:
+            for url in ("local-fixture", "https://example.invalid/owner/repo.git",
+                        "http://github.com/owner/repo.git",
+                        "https://github.com/owner/repo.git?label=fixture"):
+                with self.subTest(url=url), self.assertRaises(RepoSearchError):
+                    checkout_exact(url, "a" * 40, Path(d) / "target")
+            self.assertFalse((Path(d) / "target").exists())
+        run.assert_not_called()
+
+    @patch("scripts.producer_guard.subprocess.run")
     def test_readback_mismatch_is_blocked_source_mismatch(self, run):
         run.return_value = subprocess.CompletedProcess(
             ["git"], 0, stdout=("b" * 40) + "\n", stderr=""
