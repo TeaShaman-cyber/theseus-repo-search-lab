@@ -33,11 +33,12 @@ def pack_graphs(catalog, cache_root, destination):
     return manifest
 
 
-class GraphBundle:
-    def __init__(self, catalog, root):
-        self.root = root
+class GraphProjectionSet:
+    """One validated data generation; blob delivery is independent of its metadata."""
+
+    def __init__(self, catalog, manifest, open_blob):
+        self._open_blob = open_blob
         try:
-            manifest = json.loads((root / "manifest.json").read_text())
             rows = manifest["graphs"]
             if (manifest["schema"] != SCHEMA or manifest["catalog_sha256"] != accepted_catalog_sha256(catalog)
                     or set(rows) != {item.source_id for item in catalog.corpora}):
@@ -52,7 +53,7 @@ class GraphBundle:
                         or any(c not in "0123456789abcdef" for c in digest)
                         or type(row["bytes"]) is not int or not 0 < row["bytes"] <= MAX_GRAPH_BYTES):
                     raise ValueError("graph receipt mismatch")
-                self._rows[item] = row
+                self._rows[item] = (digest, row["bytes"])
         except (OSError,ValueError,TypeError,KeyError) as exc:
             raise RepoSearchError("BLOCKED_LOCAL_GRAPH_INTEGRITY","invalid prepared graph bundle") from exc
 
@@ -61,12 +62,13 @@ class GraphBundle:
         row = self._rows.get(item)
         if row is None:
             raise RepoSearchError("UNAVAILABLE_LOCAL_GRAPH","graph not in accepted bundle")
-        # No network, recovery, or caller-defined path. Only the selected
-        # immutable file is materialized into request-local scratch storage.
+        # The validated generation chooses the digest, never the caller.
+        # Only the selected immutable blob is materialized in request scratch.
+        digest, size = row
         try:
-            with gzip.open(self.root/(row["sha256"]+".gz"),"rb") as stream:
-                data=stream.read(row["bytes"]+1)
-            if len(data)!=row["bytes"] or sha256(data).hexdigest()!=row["sha256"]:
+            with self._open_blob(digest) as blob, gzip.GzipFile(fileobj=blob, mode="rb") as stream:
+                data = stream.read(size + 1)
+            if len(data) != size or sha256(data).hexdigest() != digest:
                 raise ValueError("graph bytes mismatch")
         except (OSError,EOFError,ValueError) as exc:
             raise RepoSearchError("BLOCKED_LOCAL_GRAPH_INTEGRITY","prepared graph bytes invalid") from exc
@@ -74,3 +76,15 @@ class GraphBundle:
             path=Path(tmp)/"graph.duckdb"
             path.write_bytes(data)
             yield path
+
+
+class GraphBundle(GraphProjectionSet):
+    """Existing deployment-local adapter; no network or recovery."""
+
+    def __init__(self, catalog, root):
+        self.root = root
+        try:
+            manifest = json.loads((root / "manifest.json").read_text())
+        except (OSError, ValueError, TypeError) as exc:
+            raise RepoSearchError("BLOCKED_LOCAL_GRAPH_INTEGRITY", "invalid prepared graph bundle") from exc
+        super().__init__(catalog, manifest, lambda digest: (root / (digest + ".gz")).open("rb"))
