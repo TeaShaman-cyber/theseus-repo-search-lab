@@ -86,6 +86,31 @@ class SearchPagesTests(unittest.TestCase):
                 self.assertTrue(first["pagination"]["exhausted"])
                 self.assertIsNone(first["pagination"]["next_cursor"])
 
+    def test_reject_invalid_grouped_snapshot_before_publish(self):
+        for case in ("missing_groups", "missing_grouping", "length",
+                     "non_object", "empty_occurrences", "count", "representative"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as d:
+                payload = self.payload(grouped=True)
+                if case == "missing_groups":
+                    del payload["groups"]
+                elif case == "missing_grouping":
+                    del payload["grouping"]
+                elif case == "length":
+                    payload["groups"].pop()
+                elif case == "non_object":
+                    payload["groups"][0] = None
+                elif case == "empty_occurrences":
+                    payload["groups"][0].update(occurrences=[], occurrence_count=0)
+                elif case == "count":
+                    payload["groups"][0]["occurrence_count"] = -1
+                elif case == "representative":
+                    payload["groups"][0]["representative_candidate_id"] = "unrelated"
+                path = Path(d) / "snapshot"
+                with self.assertRaises(RepoSearchError) as caught:
+                    create_snapshot(path, payload, 1)
+                self.assertEqual(caught.exception.code, "BLOCKED_SEARCH_SNAPSHOT")
+                self.assertFalse(path.exists())
+
     def test_snapshot_budget_bounds_before_reads(self):
         for budget in (0,51,True):
             with self.subTest(budget=budget), patch("theseus_repo_search.turso_query._search_one") as search:
