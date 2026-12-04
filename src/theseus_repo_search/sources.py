@@ -16,14 +16,14 @@ from .json_contract import strict_json_loads
 from .model import Edge, Node, SourceChunk
 
 DECL_RE = re.compile(
-    r"^\s*(?:protected\s+|private\s+|noncomputable\s+|unsafe\s+)*"
+    r"^\s*(?:@\[[^\[\]\n]*\]\s+)*(?:protected\s+|private\s+|noncomputable\s+|unsafe\s+)*"
     r"(?:theorem|lemma|def|abbrev|structure|class|inductive|instance)\s+"
     r"(?P<name>[^\W\d][\w']*(?:\.[^\W\d][\w']*)*)"
 )
 
 
 DECL_HEADER_ONLY_RE = re.compile(
-    r"^\s*(?:protected\s+|private\s+|noncomputable\s+|unsafe\s+)*"
+    r"^\s*(?:@\[[^\[\]\n]*\]\s+)*(?:protected\s+|private\s+|noncomputable\s+|unsafe\s+)*"
     r"(?:theorem|lemma)\s*$"
 )
 

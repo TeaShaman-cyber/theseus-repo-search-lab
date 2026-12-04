@@ -3,6 +3,8 @@ import Lean
 namespace Oracle
 theorem D.first : True := by trivial
 
+@[inline] def D.attributed : Nat := 1
+
 def D.raw : String := r##"start "
 namespace Fake
 theorem Ghost.x : True := by trivial
@@ -28,7 +30,7 @@ end Oracle
 
 open Lean in
 run_cmd do
-  for n in ["Oracle.D.first", "Oracle.D.raw", "Oracle.D.interpolated",
+  for n in ["Oracle.D.first", "Oracle.D.attributed", "Oracle.D.raw", "Oracle.D.interpolated",
             "Oracle.D.quote", "Oracle.Inner.D.middle", "Oracle.D.last"] do
     let some r ← Lean.findDeclarationRanges? n.toName
       | throwError "missing declaration range: {n}"
