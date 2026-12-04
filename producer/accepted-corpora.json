@@ -474,6 +474,17 @@
       "split_projection_sha256": "9b838d6b66ba8e5a47ae07ef9b70a214caf94dad6c3798a0171f1f3803368595"
     },
     {
+      "source_id": "veil",
+      "release_tag": "accepted-artifact/veil/0005e0cd1aff79b2",
+      "package_asset": "veil-accepted.tar.gz",
+      "receipt_asset": "veil-release-receipt.json",
+      "source_descriptor": "producer/sources/veil.json",
+      "runner_config": "producer/runners/leandepviz-exact-names.json",
+      "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+      "fingerprint_sha256": "69ed6d39224cf08ca8903f1d96eba3f648650f26cbb5c2f5543bf7662a0b0d09",
+      "split_projection_sha256": "c3e0cc2f297f17a5fced8d25340d3815677cb0d696321a39a98fc0c0366f6596"
+    },
+    {
       "source_id": "zeta23",
       "release_tag": "accepted-artifact/zeta23/786b5ab339dd85b7",
       "package_asset": "zeta23-accepted.tar.gz",

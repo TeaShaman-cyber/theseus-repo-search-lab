@@ -1,0 +1,735 @@
+{
+  "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+  "catalog_sha256": "a917881ba314f6ebda1211923d7e6fb0abf2dfea3791b0ffa871668e98782027",
+  "fingerprint_sha256": "69ed6d39224cf08ca8903f1d96eba3f648650f26cbb5c2f5543bf7662a0b0d09",
+  "plan": {
+    "excluded_raw_declarations": {},
+    "excluded_raw_modules": {},
+    "lexical_boundary": "149 lexical paths, 140 graph-bound source paths, 9 lexical-only paths including lakefile.lean (build configuration). Examples, tests, benchmarks and editors excluded by descriptor. No graph-bound path missing from lexical index. Source bindings are not complete for every declaration.",
+    "producer_kind": "lean-dep-viz",
+    "purpose": "Retrieve transition semantics, enabling conditions and invariant-preservation interfaces for controller research (#224). All 166 pinned Veil library modules were planned; 155 declaration-bearing modules extracted, 11 inspected import-only aggregators/empty sections. No imported dependency graph or proof certification.",
+    "required_modules": [
+      "Veil.Backend.SMT.Model",
+      "Veil.Backend.SMT.Result",
+      "Veil.Backend.Tactic.Frame",
+      "Veil.Base",
+      "Veil.Core.Tools.LivenessMC.Interface",
+      "Veil.Core.Tools.LivenessMC.LivenessMC",
+      "Veil.Core.Tools.LivenessMC.Runtime",
+      "Veil.Core.Tools.ModelChecker.CompiledRuntime",
+      "Veil.Core.Tools.ModelChecker.Concrete.Checker",
+      "Veil.Core.Tools.ModelChecker.Concrete.Containers",
+      "Veil.Core.Tools.ModelChecker.Concrete.Core",
+      "Veil.Core.Tools.ModelChecker.Concrete.MapReduce",
+      "Veil.Core.Tools.ModelChecker.Concrete.MapReduceLemmas",
+      "Veil.Core.Tools.ModelChecker.Concrete.Progress",
+      "Veil.Core.Tools.ModelChecker.Concrete.SearchContext",
+      "Veil.Core.Tools.ModelChecker.Concrete.Sequential",
+      "Veil.Core.Tools.ModelChecker.Concrete.SequentialLemmas",
+      "Veil.Core.Tools.ModelChecker.Concrete.Subtypes",
+      "Veil.Core.Tools.ModelChecker.Concrete.TraceRecovery",
+      "Veil.Core.Tools.ModelChecker.ExecutionOutcome",
+      "Veil.Core.Tools.ModelChecker.Interface",
+      "Veil.Core.Tools.ModelChecker.Simulation.Basic",
+      "Veil.Core.Tools.ModelChecker.Simulation.Path",
+      "Veil.Core.Tools.ModelChecker.Simulation.Result",
+      "Veil.Core.Tools.ModelChecker.Simulation.Runtime",
+      "Veil.Core.Tools.ModelChecker.Simulation.Soundness",
+      "Veil.Core.Tools.ModelChecker.Symbolic.TraceLang",
+      "Veil.Core.Tools.ModelChecker.Trace",
+      "Veil.Core.Tools.ModelChecker.TransitionSystem",
+      "Veil.Core.Tools.Synthesizer.Certificate",
+      "Veil.Core.Tools.Synthesizer.Clause",
+      "Veil.Core.Tools.Synthesizer.Command",
+      "Veil.Core.Tools.Synthesizer.Controller",
+      "Veil.Core.Tools.Synthesizer.Counterexample",
+      "Veil.Core.Tools.Synthesizer.Generalize",
+      "Veil.Core.Tools.Synthesizer.Linear",
+      "Veil.Core.Tools.Synthesizer.Model",
+      "Veil.Core.Tools.Synthesizer.Progress",
+      "Veil.Core.Tools.Synthesizer.Query",
+      "Veil.Core.Tools.Synthesizer.Render",
+      "Veil.Core.Tools.Synthesizer.Search",
+      "Veil.Core.Tools.Synthesizer.Solver",
+      "Veil.Core.Tools.Synthesizer.Soundness",
+      "Veil.Core.Tools.Synthesizer.Structure",
+      "Veil.Core.Tools.Synthesizer.Tactic",
+      "Veil.Core.Tools.Synthesizer.TrNorm",
+      "Veil.Core.Tools.Synthesizer.Vocabulary",
+      "Veil.Core.Tools.Verifier.Environment",
+      "Veil.Core.Tools.Verifier.Manager",
+      "Veil.Core.Tools.Verifier.Results",
+      "Veil.Core.Tools.Verifier.Server",
+      "Veil.Core.Tools.Verifier.TheoremDischarger",
+      "Veil.Core.UI.Trace.TraceDisplay",
+      "Veil.Core.UI.Verifier.AssertionErrors",
+      "Veil.Core.UI.Verifier.InductionCounterexample",
+      "Veil.Core.UI.Verifier.Model",
+      "Veil.Core.UI.Verifier.TraceCounterexample",
+      "Veil.Core.UI.Verifier.VerificationResults",
+      "Veil.Core.UI.Widget.ProgressViewer",
+      "Veil.Core.UI.Widget.RefreshComponent",
+      "Veil.Core.UI.Widget.RefreshComponentUtil",
+      "Veil.Core.UI.Widget.SynthesizerProgress",
+      "Veil.Frontend.DSL.Action.DoElab.Assign",
+      "Veil.Frontend.DSL.Action.DoElab.Context",
+      "Veil.Frontend.DSL.Action.DoElab.Entry",
+      "Veil.Frontend.DSL.Action.DoElab.Statements",
+      "Veil.Frontend.DSL.Action.Elaborators",
+      "Veil.Frontend.DSL.Action.Extract",
+      "Veil.Frontend.DSL.Action.Semantics.Definitions",
+      "Veil.Frontend.DSL.Action.Semantics.Theorems",
+      "Veil.Frontend.DSL.Action.Semantics.WP",
+      "Veil.Frontend.DSL.Action.Syntax",
+      "Veil.Frontend.DSL.Action.TupleUpdate",
+      "Veil.Frontend.DSL.Infra.Assertions",
+      "Veil.Frontend.DSL.Infra.EnvExtensions",
+      "Veil.Frontend.DSL.Infra.Metadata",
+      "Veil.Frontend.DSL.Infra.Preprocessing",
+      "Veil.Frontend.DSL.Infra.Quantifiers",
+      "Veil.Frontend.DSL.Infra.Simp",
+      "Veil.Frontend.DSL.Infra.SmtSimp",
+      "Veil.Frontend.DSL.Infra.TraceSyntax",
+      "Veil.Frontend.DSL.Module.AssertionInfo",
+      "Veil.Frontend.DSL.Module.ConfigTemplate",
+      "Veil.Frontend.DSL.Module.Elaborators.Core",
+      "Veil.Frontend.DSL.Module.Elaborators.Temporal",
+      "Veil.Frontend.DSL.Module.Elaborators.TemporalDefinitions",
+      "Veil.Frontend.DSL.Module.Elaborators.Verification",
+      "Veil.Frontend.DSL.Module.Names",
+      "Veil.Frontend.DSL.Module.Representation",
+      "Veil.Frontend.DSL.Module.Syntax",
+      "Veil.Frontend.DSL.Module.Util.AbstractState",
+      "Veil.Frontend.DSL.Module.Util.Assemble",
+      "Veil.Frontend.DSL.Module.Util.Assertions",
+      "Veil.Frontend.DSL.Module.Util.Basic",
+      "Veil.Frontend.DSL.Module.Util.Enumeration",
+      "Veil.Frontend.DSL.Module.Util.ExecutionWorkflow",
+      "Veil.Frontend.DSL.Module.Util.ForModelChecker",
+      "Veil.Frontend.DSL.Module.Util.Instantiation",
+      "Veil.Frontend.DSL.Module.Util.LocalRProp",
+      "Veil.Frontend.DSL.Module.Util.LocalTheoryProp",
+      "Veil.Frontend.DSL.Module.Util.StateTheory",
+      "Veil.Frontend.DSL.Module.Util.VeilDeclAttr",
+      "Veil.Frontend.DSL.Module.Util.VeilTerm",
+      "Veil.Frontend.DSL.Module.VCGen.Common",
+      "Veil.Frontend.DSL.Module.VCGen.Induction",
+      "Veil.Frontend.DSL.Module.VCGen.Trace",
+      "Veil.Frontend.DSL.State.BitVecAsFinset",
+      "Veil.Frontend.DSL.State.Concrete",
+      "Veil.Frontend.DSL.State.ConcreteRegistry",
+      "Veil.Frontend.DSL.State.Data",
+      "Veil.Frontend.DSL.State.Hash",
+      "Veil.Frontend.DSL.State.Instances",
+      "Veil.Frontend.DSL.State.Interface",
+      "Veil.Frontend.DSL.State.Repr",
+      "Veil.Frontend.DSL.State.SubState",
+      "Veil.Frontend.DSL.State.Types",
+      "Veil.Frontend.DSL.Tactic",
+      "Veil.Frontend.DSL.Tactic.Core",
+      "Veil.Frontend.DSL.Util",
+      "Veil.Frontend.Distributed.Elab",
+      "Veil.Frontend.Distributed.Syntax",
+      "Veil.Frontend.Std",
+      "Veil.Liveness.LentilBridge",
+      "Veil.Liveness.ProofModeExtensions",
+      "Veil.Liveness.Tactics",
+      "Veil.Util.DecidableQuantifiers",
+      "Veil.Util.Deriving",
+      "Veil.Util.Destutter",
+      "Veil.Util.EnumList",
+      "Veil.Util.EnvExtensions",
+      "Veil.Util.Equiv",
+      "Veil.Util.GeneratedNames",
+      "Veil.Util.HAMTShard",
+      "Veil.Util.Histogram",
+      "Veil.Util.List",
+      "Veil.Util.ListSplit",
+      "Veil.Util.Meta",
+      "Veil.Util.Multiprocessing",
+      "Veil.Util.Permutations",
+      "Veil.Util.ProxyType",
+      "Veil.Util.ReplacingInstances",
+      "Veil.Util.SetTactic",
+      "Veil.Util.ShardedMapUInt",
+      "Veil.Util.ShardedSetUInt",
+      "Veil.Util.SortedArray",
+      "Veil.Util.SortedList",
+      "Veil.Util.SplitIfs",
+      "Veil.Util.StreamingInfo",
+      "Veil.Util.Tactics",
+      "Veil.Util.TermReduce",
+      "Veil.Util.Theorems",
+      "Veil.Util.TopologicalSort",
+      "Veil.Util.TreeSetMisc",
+      "Veil.Util.UnhygienicCasesM",
+      "Veil.Util.ValueDisplay"
+    ],
+    "witnesses": [
+      {
+        "declaration": "Veil.Liveness.enabled_bridging",
+        "direction": "forward",
+        "neighbor": "Veil.Transition.enabled",
+        "source_path": "Veil/Liveness/LentilBridge.lean"
+      },
+      {
+        "declaration": "Veil.Transition.enabled",
+        "direction": "forward",
+        "neighbor": "Veil.SProp",
+        "source_path": "Veil/Frontend/DSL/Action/Semantics/Definitions.lean"
+      },
+      {
+        "declaration": "Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
+        "direction": "forward",
+        "neighbor": "Veil.Transition.meetsSpecificationIfSuccessfulAssuming",
+        "source_path": "Veil/Frontend/DSL/Action/Semantics/Definitions.lean"
+      }
+    ]
+  },
+  "plan_sha256": "18b4a32bfc28f6171b4c398ea6f2dd5dde15bddb4b9a0d961e6adf5fcb8b3167",
+  "schema": "theseus.corpus-selection-coverage.v1",
+  "source_id": "veil",
+  "split_evidence": {
+    "graph": {
+      "edges": 46067,
+      "nodes": 8331,
+      "status": "CREATED",
+      "tables": [
+        "my_db.main.rs_split_7c26656637357ff9de7335d6603c9769_nodes",
+        "my_db.main.rs_split_7c26656637357ff9de7335d6603c9769_edges",
+        "my_db.main.rs_split_7c26656637357ff9de7335d6603c9769_meta"
+      ]
+    },
+    "search": {
+      "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+      "database": "repo-search-s-veil-7c26656637357ff9",
+      "database_id": "01a2423a-df01-7fc4-bec1-7dfef9b013c7",
+      "split_projection_sha256": "c3e0cc2f297f17a5fced8d25340d3815677cb0d696321a39a98fc0c0366f6596",
+      "sqlite_bytes": 6365184,
+      "status": "CREATED"
+    },
+    "split": {
+      "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+      "edges": 46067,
+      "files": {
+        "edges.csv": {
+          "bytes": 6218805,
+          "sha256": "502108c0b1bc6a596148daacd34868b1578d0dacf14bf5ce1f25e27ebed71e4e"
+        },
+        "nodes.csv": {
+          "bytes": 382882,
+          "sha256": "379cc23abb0d6c8dadfa51d804a43b1ab3cd8a59e638d7733e52aaf6f3139a20"
+        },
+        "search.sqlite": {
+          "bytes": 6365184,
+          "sha256": "225366ac254517bb266a4d2cbc8ccad02f5b3f4166908757701e299f81e9d7bc"
+        }
+      },
+      "full_projection_fingerprint": "bd762ebcd58a6f4efb9a0e85273bf2a16bea3acf473a129a7ac5feb935c40894",
+      "nodes": 8331,
+      "profile": "repo-search-split-v1",
+      "search_projection_fingerprint": "e0335e0fda59b73d003d23aa3293823a03c69bfd1e64243024e885a6c995eb65",
+      "sources": 2920
+    }
+  },
+  "witnesses": [
+    {
+      "context": {
+        "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+        "catalog_sha256": "a917881ba314f6ebda1211923d7e6fb0abf2dfea3791b0ffa871668e98782027",
+        "chunks": [
+          {
+            "declaration_hint": "enabled_bridging",
+            "declaration_id": "lean:Veil.Liveness.enabled_bridging",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+            "source_end_line": 17,
+            "source_path": "Veil/Liveness/LentilBridge.lean",
+            "source_start_line": 14
+          },
+          {
+            "declaration_hint": "Transition",
+            "declaration_id": "lean:Veil.Transition",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+            "source_end_line": 100,
+            "source_path": "Veil/Frontend/DSL/Action/Semantics/Definitions.lean",
+            "source_start_line": 66
+          },
+          {
+            "declaration_hint": "Veil.Transition.enabled",
+            "declaration_id": "lean:Veil.Transition.enabled",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+            "source_end_line": 316,
+            "source_path": "Veil/Frontend/DSL/Action/Semantics/Definitions.lean",
+            "source_start_line": 310
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 488,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Veil.Liveness.enabled_bridging",
+            "target_id": "lean:Veil.Transition"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Veil.Liveness.enabled_bridging",
+            "target_id": "lean:Veil.Transition.enabled"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Veil.Liveness.enabled_bridging",
+            "target_id": "lean:Veil.Transition"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:Veil.Liveness.enabled_bridging",
+        "scope_root_modules": [
+          "Veil"
+        ],
+        "source_id": "veil",
+        "source_kind": "git",
+        "source_revision": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+        "split_projection_sha256": "c3e0cc2f297f17a5fced8d25340d3815677cb0d696321a39a98fc0c0366f6596",
+        "status": "FOUND",
+        "target_id": "lean:Veil.Liveness.enabled_bridging",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "a917881ba314f6ebda1211923d7e6fb0abf2dfea3791b0ffa871668e98782027",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+            "backend": "kusto",
+            "candidate_id": "veil::lean:Veil.Liveness.enabled_bridging",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Veil.Transition"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Veil.Transition.enabled"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 46067,
+            "projection_nodes": 8331,
+            "root": "lean:Veil.Liveness.enabled_bridging",
+            "scope_root_modules": [
+              "Veil"
+            ],
+            "source_authority": null,
+            "source_id": "veil",
+            "source_kind": "git",
+            "source_revision": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+            "candidate_id": "veil::lean:Veil.Liveness.enabled_bridging",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "enabled_bridging",
+            "declaration_id": "lean:Veil.Liveness.enabled_bridging",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+            "source_end_line": 17,
+            "source_id": "veil",
+            "source_path": "Veil/Liveness/LentilBridge.lean",
+            "source_row_id": "src:Veil/Liveness/LentilBridge.lean:14:17",
+            "source_start_line": 14
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Veil.Liveness.enabled_bridging",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "veil",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+        "catalog_sha256": "a917881ba314f6ebda1211923d7e6fb0abf2dfea3791b0ffa871668e98782027",
+        "chunks": [
+          {
+            "declaration_hint": "Veil.Transition.enabled",
+            "declaration_id": "lean:Veil.Transition.enabled",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+            "source_end_line": 316,
+            "source_path": "Veil/Frontend/DSL/Action/Semantics/Definitions.lean",
+            "source_start_line": 310
+          },
+          {
+            "declaration_hint": "SProp",
+            "declaration_id": "lean:Veil.SProp",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+            "source_end_line": 49,
+            "source_path": "Veil/Frontend/DSL/Action/Semantics/Definitions.lean",
+            "source_start_line": 47
+          },
+          {
+            "declaration_hint": "Transition",
+            "declaration_id": "lean:Veil.Transition",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+            "source_end_line": 100,
+            "source_path": "Veil/Frontend/DSL/Action/Semantics/Definitions.lean",
+            "source_start_line": 66
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 481,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Veil.Transition.enabled",
+            "target_id": "lean:Veil.SProp"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Veil.Transition.enabled",
+            "target_id": "lean:Veil.Transition"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Veil.Transition.enabled",
+            "target_id": "lean:Veil.Transition"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:Veil.Transition.enabled",
+        "scope_root_modules": [
+          "Veil"
+        ],
+        "source_id": "veil",
+        "source_kind": "git",
+        "source_revision": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+        "split_projection_sha256": "c3e0cc2f297f17a5fced8d25340d3815677cb0d696321a39a98fc0c0366f6596",
+        "status": "FOUND",
+        "target_id": "lean:Veil.Transition.enabled",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "a917881ba314f6ebda1211923d7e6fb0abf2dfea3791b0ffa871668e98782027",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+            "backend": "kusto",
+            "candidate_id": "veil::lean:Veil.Transition.enabled",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Veil.SProp"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Veil.Transition"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 46067,
+            "projection_nodes": 8331,
+            "root": "lean:Veil.Transition.enabled",
+            "scope_root_modules": [
+              "Veil"
+            ],
+            "source_authority": null,
+            "source_id": "veil",
+            "source_kind": "git",
+            "source_revision": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+            "candidate_id": "veil::lean:Veil.Transition.enabled",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "Veil.Transition.enabled",
+            "declaration_id": "lean:Veil.Transition.enabled",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+            "source_end_line": 316,
+            "source_id": "veil",
+            "source_path": "Veil/Frontend/DSL/Action/Semantics/Definitions.lean",
+            "source_row_id": "src:Veil/Frontend/DSL/Action/Semantics/Definitions.lean:310:316",
+            "source_start_line": 310
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Veil.Transition.enabled",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "veil",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+        "catalog_sha256": "a917881ba314f6ebda1211923d7e6fb0abf2dfea3791b0ffa871668e98782027",
+        "chunks": [
+          {
+            "declaration_hint": "Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
+            "declaration_id": "lean:Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+            "source_end_line": 309,
+            "source_path": "Veil/Frontend/DSL/Action/Semantics/Definitions.lean",
+            "source_start_line": 308
+          },
+          {
+            "declaration_hint": "SProp",
+            "declaration_id": "lean:Veil.SProp",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+            "source_end_line": 49,
+            "source_path": "Veil/Frontend/DSL/Action/Semantics/Definitions.lean",
+            "source_start_line": 47
+          },
+          {
+            "declaration_hint": "Transition",
+            "declaration_id": "lean:Veil.Transition",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+            "source_end_line": 100,
+            "source_path": "Veil/Frontend/DSL/Action/Semantics/Definitions.lean",
+            "source_start_line": 66
+          },
+          {
+            "declaration_hint": "Veil.Transition.meetsSpecificationIfSuccessfulAssuming",
+            "declaration_id": "lean:Veil.Transition.meetsSpecificationIfSuccessfulAssuming",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+            "source_end_line": 307,
+            "source_path": "Veil/Frontend/DSL/Action/Semantics/Definitions.lean",
+            "source_start_line": 304
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 551,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
+            "target_id": "lean:Veil.SProp"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
+            "target_id": "lean:Veil.Transition"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
+            "target_id": "lean:Veil.SProp"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
+            "target_id": "lean:Veil.Transition"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
+            "target_id": "lean:Veil.Transition.meetsSpecificationIfSuccessfulAssuming"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
+        "scope_root_modules": [
+          "Veil"
+        ],
+        "source_id": "veil",
+        "source_kind": "git",
+        "source_revision": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+        "split_projection_sha256": "c3e0cc2f297f17a5fced8d25340d3815677cb0d696321a39a98fc0c0366f6596",
+        "status": "FOUND",
+        "target_id": "lean:Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "a917881ba314f6ebda1211923d7e6fb0abf2dfea3791b0ffa871668e98782027",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+            "backend": "kusto",
+            "candidate_id": "veil::lean:Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Veil.SProp"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Veil.Transition"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Veil.Transition.meetsSpecificationIfSuccessfulAssuming"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 46067,
+            "projection_nodes": 8331,
+            "root": "lean:Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
+            "scope_root_modules": [
+              "Veil"
+            ],
+            "source_authority": null,
+            "source_id": "veil",
+            "source_kind": "git",
+            "source_revision": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+            "candidate_id": "veil::lean:Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
+            "declaration_id": "lean:Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+            "source_end_line": 309,
+            "source_id": "veil",
+            "source_path": "Veil/Frontend/DSL/Action/Semantics/Definitions.lean",
+            "source_row_id": "src:Veil/Frontend/DSL/Action/Semantics/Definitions.lean:308:309",
+            "source_start_line": 308
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "veil",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    }
+  ]
+}
