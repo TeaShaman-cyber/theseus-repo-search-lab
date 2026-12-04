@@ -193,3 +193,65 @@ class FederationTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(row["source_id"],"fixture")
             self.assertEqual(row["catalog_sha256"],"c"*64)
             self.assertNotIn("private fixture",str(row))
+
+    def test_graph_failures_keep_explicit_status(self):
+        import sqlite3
+
+        from theseus_repo_search.accepted_catalog import AcceptedCorpus
+
+        item = AcceptedCorpus("sample", "tag", "asset", "receipt", "descriptor",
+                              "a"*64, "b"*64, split_projection_sha256="c"*64)
+        catalog = AcceptedCatalog("theseus.repo-search.accepted-catalog.v1", "owner/repo", (item,))
+        for error, code in (
+            (TimeoutError(), "UNAVAILABLE_LOCAL_GRAPH"),
+            (OSError(), "UNAVAILABLE_LOCAL_GRAPH"),
+            (sqlite3.Error(), "UNAVAILABLE_LOCAL_GRAPH"),
+            (RepoSearchError("BLOCKED_LOCAL_GRAPH_INTEGRITY", "fixture"), "BLOCKED_LOCAL_GRAPH_INTEGRITY"),
+        ):
+            with self.subTest(error=type(error)):
+                graphs = MagicMock()
+                graphs.open_graph.side_effect = error
+                reader = Mock()
+                service = Federation(catalog, reader, graphs=graphs)
+                context = service.context("sample", "lean:T")
+                rank = service.structural_evidence("sample", "lean:T", ["lean:A"],
+                    "rank", 2, 100, 2000, 32768, "edges", "greedy")
+                for result in (context, rank):
+                    self.assertEqual(result["code"], code)
+                    self.assertEqual(result["status"], code.split("_", 1)[0])
+                reader.assert_not_called()
+
+    def test_unknown_source_is_not_replaced_by_another_corpus(self):
+        reader, graphs = Mock(), Mock()
+        service = Federation(CATALOG, reader, graphs=graphs)
+        for result in (
+            service.context("missing", "lean:T"),
+            service.structural_evidence("missing", "lean:T", ["lean:A"],
+                "rank", 2, 100, 2000, 32768, "edges", "greedy"),
+        ):
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertEqual(result["code"], "BLOCKED_ACCEPTED_CATALOG")
+        reader.assert_not_called()
+        graphs.open_graph.assert_not_called()
+
+    def test_context_preserves_verified_source_and_evidence(self):
+        from tests.test_helper_graph_ranking import GraphRankingTests
+
+        fixture = GraphRankingTests()
+        fixture.setUp()
+        graph = MagicMock()
+        reader = Mock()
+        service = Federation(fixture.catalog, reader, graphs=graph)
+        payload = {"status": "FOUND", "source_id": fixture.item.source_id,
+                   "chunks": [{"text": "True"}]}
+        with (
+            patch("federation_tools.verify_corpus_connection") as verify,
+            patch("federation_tools.SplitGraphConnection"),
+            patch("federation_tools.query_graph", return_value=payload) as query,
+            patch("federation_tools._turso_graph_payload", return_value=payload),
+        ):
+            actual = service.context(fixture.item.source_id, "lean:T")
+        self.assertEqual(actual, payload)
+        reader.assert_called_once_with(fixture.item)
+        verify.assert_called_once()
+        self.assertEqual(query.call_args.args[1:3], ("context", "lean:T"))
