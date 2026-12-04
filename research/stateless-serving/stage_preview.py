@@ -11,6 +11,35 @@ from pathlib import Path
 from runtime_identity import verify_prepared_code
 
 
+def journal_driver_requirements(requirements: str) -> str:
+    chunks: list[str] = []
+    for line in requirements.splitlines(keepends=True):
+        if line and not line.startswith((" ", "#", "\n")):
+            chunks.append(line)
+        elif chunks:
+            chunks[-1] += line
+    return "".join(chunk for chunk in chunks if chunk.startswith(
+        ("psycopg==", "psycopg[binary]==", "psycopg-binary==", "certifi==")
+    ))
+
+
+def stage_journal(root: Path, out: Path, revision: str) -> None:
+    target = out / "journal"
+    target.mkdir()
+    for name in ("postgres_journal.py", "runtime_journal.py"):
+        shutil.copyfile(root / "research/portable-journal" / name, target / name)
+    for name in ("adapter.py", "server.py", "stage_bridge.py", "compact_trace.py", "otlp_export.py"):
+        shutil.copyfile(root / "gateway" / name, target / name)
+    (target / "revision.txt").write_text(revision + "\n")
+    # Use the exact independently locked driver wheels; shared typing_extensions
+    # is already pinned in the gateway lock. Export with hashes intact.
+    requirements = subprocess.check_output(["uv","export","--project",
+        str(root / "research/portable-journal"),"--locked","--format",
+        "requirements-txt","--no-dev","--no-emit-project","--no-header"],text=True)
+    with (out / "requirements.txt").open("a") as stream:
+        stream.write(journal_driver_requirements(requirements))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prepared", required=True, type=Path)
@@ -33,29 +62,7 @@ def main():
     shutil.copyfile(Path(__file__).with_name("preview_app.py"), out / "app.py")
     shutil.copyfile(root / "gateway/requirements.lock", out / "requirements.txt")
     if args.journal:
-        target = out / "journal"
-        target.mkdir()
-        for name in ("postgres_journal.py", "runtime_journal.py"):
-            shutil.copyfile(root / "research/portable-journal" / name, target / name)
-        for name in ("adapter.py", "server.py", "stage_bridge.py", "compact_trace.py", "otlp_export.py"):
-            shutil.copyfile(root / "gateway" / name, target / name)
-        (target / "revision.txt").write_text(revision + "\n")
-        # Use the exact independently locked driver wheels; shared typing_extensions
-        # is already pinned in the gateway lock. Export with hashes intact.
-        requirements = subprocess.check_output(["uv","export","--project",
-            str(root / "research/portable-journal"),"--locked","--format",
-            "requirements-txt","--no-dev","--no-emit-project","--no-header"],text=True)
-        sections = requirements.splitlines(keepends=True)
-        chunks = []
-        for line in sections:
-            if line and not line.startswith((" ","#","\n")):
-                chunks.append(line)
-            elif chunks:
-                chunks[-1] += line
-        with (out / "requirements.txt").open("a") as stream:
-            for chunk in chunks:
-                if chunk.startswith(("psycopg==","psycopg[binary]==","psycopg-binary==","certifi==")):
-                    stream.write(chunk)
+        stage_journal(root, out, revision)
     if args.graphs_cache is not None:
         from graph_bundle import pack_graphs
 
