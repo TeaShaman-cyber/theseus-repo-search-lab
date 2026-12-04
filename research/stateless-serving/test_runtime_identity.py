@@ -71,3 +71,18 @@ class RuntimeIdentityTests(unittest.TestCase):
         (self.runtime / 'scripts/tool.py').unlink()
         with self.assertRaisesRegex(ValueError, 'inventory'):
             verify_prepared_code(self.root, self.runtime, identity)
+
+    def test_missing_runtime_directory_is_rejected(self):
+        identity = self.prepare()
+        (self.runtime / "scripts/tool.py").unlink()
+        (self.runtime / "scripts").rmdir()
+        with self.assertRaisesRegex(ValueError, "missing directory"):
+            verify_prepared_code(self.root, self.runtime, identity)
+
+    def test_runtime_symlink_is_rejected(self):
+        identity = self.prepare()
+        original = self.runtime / "src/module.py"
+        original.unlink()
+        original.symlink_to(self.root / "src/module.py")
+        with self.assertRaisesRegex(ValueError, "contains symlink"):
+            verify_prepared_code(self.root, self.runtime, identity)

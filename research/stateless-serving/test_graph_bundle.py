@@ -67,3 +67,35 @@ class GraphBundleTests(unittest.TestCase):
             GraphBundle(CATALOG, self.out).open_graph(other),
         ):
             self.fail("unknown graph was exposed")
+
+    def test_empty_graph_cannot_be_packed(self):
+        graph = self.root / "empty.duckdb"
+        graph.touch()
+        with (
+            patch("graph_bundle._check_cache", return_value=graph),
+            self.assertRaisesRegex(ValueError, "size bound"),
+        ):
+            pack_graphs(CATALOG, self.root, self.root / "empty-bundle")
+
+    def test_manifest_catalog_mismatch_is_blocked(self):
+        row = json.loads(self.manifest.read_text())
+        row["catalog_sha256"] = "0" * 64
+        self.manifest.write_text(json.dumps(row))
+        with self.assertRaises(RepoSearchError) as caught:
+            GraphBundle(CATALOG, self.out)
+        self.assertEqual(caught.exception.code, "BLOCKED_LOCAL_GRAPH_INTEGRITY")
+
+    def test_invalid_manifest_receipt_fields_are_blocked(self):
+        original = self.manifest.read_text()
+        for field, value in (
+            ("artifact_identity", "0" * 64), ("sha256", None),
+            ("sha256", "a"), ("sha256", "z" * 64),
+            ("bytes", True), ("bytes", 0), ("bytes", 16777217),
+        ):
+            with self.subTest(field=field, value=value):
+                row = json.loads(original)
+                row["graphs"][ITEM.source_id][field] = value
+                self.manifest.write_text(json.dumps(row))
+                with self.assertRaises(RepoSearchError) as caught:
+                    GraphBundle(CATALOG, self.out)
+                self.assertEqual(caught.exception.code, "BLOCKED_LOCAL_GRAPH_INTEGRITY")
