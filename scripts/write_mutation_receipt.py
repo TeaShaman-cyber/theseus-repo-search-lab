@@ -67,47 +67,32 @@ def classify(stats: dict[str, object]) -> tuple[str, dict[str, int], str | None]
     return "MUTATION_CLEAN", counts, None
 
 
+def _failure(reason: str) -> dict[str, object]:
+    return {"state": "MUTATION_RUNTIME_FAILED", "reason": reason}
+
+
+def _stats_payload() -> dict[str, object]:
+    try:
+        stats = json.load(sys.stdin)
+    except (OSError, json.JSONDecodeError) as exc:
+        return _failure(f"invalid_stats:{type(exc).__name__}")
+    if not isinstance(stats, dict):
+        return _failure("invalid_stats:not_object")
+    state, counts, reason = classify(stats)
+    payload: dict[str, object] = {"state": state}
+    if counts:
+        payload["counts"] = counts
+    if reason:
+        payload["reason"] = reason
+    return payload
+
+
 def write_receipt(args: argparse.Namespace) -> int:
     payload = _base(args)
-    if args.runtime_failure:
-        payload.update(
-            {
-                "state": "MUTATION_RUNTIME_FAILED",
-                "reason": args.runtime_failure,
-            }
-        )
-        result = 2
-    else:
-        try:
-            stats = json.load(sys.stdin)
-        except (OSError, json.JSONDecodeError) as exc:
-            payload.update(
-                {
-                    "state": "MUTATION_RUNTIME_FAILED",
-                    "reason": f"invalid_stats:{type(exc).__name__}",
-                }
-            )
-            result = 2
-        else:
-            if not isinstance(stats, dict):
-                payload.update(
-                    {
-                        "state": "MUTATION_RUNTIME_FAILED",
-                        "reason": "invalid_stats:not_object",
-                    }
-                )
-                result = 2
-            else:
-                state, counts, reason = classify(stats)
-                payload.update({"state": state})
-                if counts:
-                    payload["counts"] = counts
-                if reason:
-                    payload["reason"] = reason
-                result = 0 if state == "MUTATION_CLEAN" else 1 if state == "SURVIVORS_PRESENT" else 2
-
+    outcome = _failure(args.runtime_failure) if args.runtime_failure else _stats_payload()
+    payload.update(outcome)
     print(json.dumps(payload, sort_keys=True))
-    return result
+    return {"MUTATION_CLEAN": 0, "SURVIVORS_PRESENT": 1}.get(str(outcome["state"]), 2)
 
 
 def build_parser() -> argparse.ArgumentParser:

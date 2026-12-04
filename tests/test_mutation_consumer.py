@@ -88,6 +88,32 @@ class MutationConsumerTests(unittest.TestCase):
         import hashlib
         self.assertEqual(payload["lock_sha256"], hashlib.sha256(LOCK.read_bytes()).hexdigest())
 
+    def test_cli_preserves_terminal_states_and_optional_fields(self):
+        cases = (
+            (json.dumps(stats()), 0, "MUTATION_CLEAN", None, True),
+            (json.dumps(stats(killed=210, timeout=1)), 2, "MUTATION_INCOMPLETE", None, True),
+            (json.dumps(stats(total=212)), 2, "MUTATION_RUNTIME_FAILED", "stats_total_mismatch", True),
+            (json.dumps(stats(survived=True)), 2, "MUTATION_RUNTIME_FAILED", "invalid_stats_field:survived", False),
+            ("[]", 2, "MUTATION_RUNTIME_FAILED", "invalid_stats:not_object", False),
+            ("{", 2, "MUTATION_RUNTIME_FAILED", "invalid_stats:JSONDecodeError", False),
+        )
+        for raw, code, state, reason, has_counts in cases:
+            with self.subTest(state=state, reason=reason):
+                proc = subprocess.run(
+                    [sys.executable, str(WRITER), "--source-commit", "a" * 40,
+                     "--mutmut-version", "3.8.0"],
+                    input=raw, text=True, capture_output=True, check=False,
+                )
+                self.assertEqual(proc.returncode, code)
+                self.assertEqual(proc.stderr, "")
+                payload = json.loads(proc.stdout)
+                self.assertEqual(payload["state"], state)
+                self.assertEqual(payload.get("reason"), reason)
+                self.assertEqual("reason" in payload, reason is not None)
+                self.assertEqual("counts" in payload, has_counts)
+                if has_counts:
+                    self.assertEqual(payload["counts"], json.loads(raw))
+
     def test_runtime_failure_receipt_is_distinct(self):
         proc = subprocess.run(
             [sys.executable, str(WRITER), "--source-commit", "b" * 40,
