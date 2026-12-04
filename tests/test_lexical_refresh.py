@@ -26,6 +26,8 @@ class LexicalRefreshTests(unittest.TestCase):
     def test_exact_graph_with_improved_bindings(self):
         result = compare(self.old, self.new, self.identity)
         self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["schema"], "theseus.lexical-refresh-parity.v1")
+        self.assertEqual(result["release_authority"], "NONE")
         self.assertEqual(result["added_bindings"], 2)
         self.assertEqual(result["old_bound"], 0)
         self.assertEqual(result["new_bound"], 2)
@@ -62,6 +64,21 @@ class LexicalRefreshTests(unittest.TestCase):
             self.assertRaisesRegex(ValueError, "nonlexical node fields"),
         ):
             compare(self.old, self.new, self.identity)
+
+    def test_each_authority_guard_rejects_independently(self):
+        manifest, nodes, edges, sources = load_artifact(self.new)
+        for changed in (
+            replace(manifest, producer=replace(manifest.producer, kind="lexical_only")),
+            replace(manifest, authority_receipt_sha256=None),
+            replace(manifest, sources_sha256=None),
+        ):
+            with (
+                self.subTest(manifest=changed),
+                patch("scripts.compare_lexical_refresh.load_artifact",
+                      return_value=(changed, nodes, edges, sources)),
+                self.assertRaisesRegex(ValueError, "authoritative"),
+            ):
+                snapshot(self.new)
 
     def test_member_tamper_rejected_by_existing_verifier(self):
         with (self.new / "nodes.jsonl").open("a") as stream:
