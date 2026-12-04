@@ -1,7 +1,8 @@
 """Bounded graph reads over a trusted, externally authorized SQL reader.
 
-The transport must enforce read-only authority independently. This adapter
-is not an authorization boundary and accepts no caller-supplied SQL endpoint.
+Provider-enforced read-only is preferred, not assumed for the isolated
+rebuildable graph pilot. This adapter is not an authorization boundary and
+accepts no caller-supplied SQL endpoint.
 """
 import re
 from hashlib import sha256
@@ -26,7 +27,7 @@ class RemoteGraphConnection:
     def __init__(self, search, item, query_rows):
         self.search, self.query_rows = search, query_rows
         self.nodes, self.edges, meta = compact_graph_tables(item)
-        rows = query_rows(f"SELECT artifact_identity,split_projection_sha256 FROM public.{meta}", ())
+        rows = query_rows(f"SELECT artifact_identity,split_projection_sha256 FROM public.{meta} LIMIT 2", ())
         if rows != [(item.artifact_identity, item.split_projection_sha256)]:
             raise RepoSearchError("BLOCKED_GRAPH_INTEGRITY", "remote graph identity mismatch")
 

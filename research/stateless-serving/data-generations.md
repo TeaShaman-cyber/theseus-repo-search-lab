@@ -80,3 +80,46 @@ Cloud is not established. The operator credential remains confined to the
 governed pilot. Do not copy it into Vercel, change the live alias or claim
 production readiness. A provider-enforced reader grant and an independently
 qualified catalog refresh path remain necessary. #341 retains the receipts.
+
+## Explicit Layerbase runtime (2026-12-04)
+
+Owner decision: provider-enforced read-only is desirable but not a blocker
+for this isolated, rebuildable public graph database. Do not copy the
+personal Layerbase management API key into the application. The database
+credential is write-capable; bounded reads in the app do not remove that
+authority. No Session Search or private research data in this database.
+Canonical Git acceptance and verified immutable releases remain authoritative.
+
+For a **future protected pilot**, reuse the existing verified replay and
+stage_preview.py --journal (which includes the locked psycopg/certifi
+driver), without --graphs-cache. The small legacy portable canary bundle
+remains; no per-corpus graph bundle is needed for hosted federation.
+Set REPO_SEARCH_GRAPH_BACKEND=layerbase and REPO_SEARCH_LAYERBASE_DSN to
+the selected database's pooled connection string as a server-only Secret.
+Existing Turso reader and Kusto workload configuration are unchanged.
+Missing/invalid configuration and catalog fetch errors fail explicitly;
+there is no silent fallback to a previous catalog or bundled federation.
+The fixed canonical public GitHub URL is read once per HTTP request,
+validated by the shared strict catalog parser, and held for that request.
+Provider/CDN freshness latency is not independently bounded; this does not
+claim linearizable reads of main. The pooled URI may include application_name;
+driver connection settings are explicitly selected rather than blindly
+forwarding URI options. TLS verify-full, existing locked psycopg 3.2.13,
+bounded frontier parameters, closed connection after context operation.
+No additional service or long-lived local pool. Missing remote corpus
+projections remain unavailable, not proof of no matching edges.
+
+Actual local preview entrypoint test: canonical GitHub catalog 48 entries,
+digest a917881ba314f6ebda1211923d7e6fb0abf2dfea3791b0ffa871668e98782027
+equals current local main catalog. Real short-lived Turso read-only group
+credential plus real Layerbase pooled PGWire connection with certifi.
+Both repo_context payloads equal local DuckDB references: Lentil
+DEGRADED/16 edges/2735ms, Veil FOUND/3 edges/1760ms. Legacy canary Bundle
+was mocked because this was a local runtime test, not a staged Vercel build.
+Only two graph corpora are loaded; full fleet intake, protected staging,
+deployment, latency distribution and credential rotation are not yet qualified.
+Support questions: native DuckDB read-only role/credential, pool behavior,
+and integration secret/branch mapping semantics.
+Official docs: https://layerbase.com/docs/cloud/serverless-edge ,
+https://layerbase.com/docs/integrations/vercel ,
+https://vercel.com/docs/environment-variables .

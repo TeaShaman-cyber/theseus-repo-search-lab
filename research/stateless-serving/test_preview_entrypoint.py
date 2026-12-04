@@ -56,3 +56,17 @@ class PreviewEntrypointTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(payload.get("isError"), payload)
                 scope = payload.get("structuredContent") or json.loads(payload["content"][0]["text"])
                 self.assertEqual(scope["available"], ["fixture"])
+
+    async def test_hosted_catalog_failure_is_explicit_and_never_uses_bundle(self):
+        from theseus_repo_search.errors import RepoSearchError
+
+        with patch.object(
+            self.module, "request_federation", side_effect=RepoSearchError("UNAVAILABLE_CATALOG", "offline")
+        ):
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=self.module.app),
+                base_url="https://fixture.vercel.app",
+            ) as client:
+                response = await client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json(), {"status": "UNAVAILABLE", "code": "UNAVAILABLE_CATALOG"})

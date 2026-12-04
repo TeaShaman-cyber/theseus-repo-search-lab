@@ -109,6 +109,11 @@ def load_accepted_catalog(path: Path) -> AcceptedCatalog:
     except (OSError, json.JSONDecodeError) as exc:
         raise ValueError(f"cannot load accepted catalog: {path}") from exc
 
+    return parse_accepted_catalog(raw)
+
+
+def parse_accepted_catalog(raw: object) -> AcceptedCatalog:
+    """Validate a decoded catalog, regardless of its transport."""
     obj = _require_object(raw, where="catalog")
     _require_exact_fields(obj, expected=_TOP_LEVEL_FIELDS, where="catalog")
 

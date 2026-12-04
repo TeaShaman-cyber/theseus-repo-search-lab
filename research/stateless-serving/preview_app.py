@@ -1,7 +1,8 @@
 """Research ASGI entrypoint; deployment protection is mandatory.
 Each HTTP invocation owns its MCP lifespan, including on hosts without
-ASGI startup events. No long-lived sessions or external backend credentials.
+ASGI startup events. No long-lived sessions or provider management credentials.
 """
+import asyncio
 import os
 import sys
 from pathlib import Path
@@ -14,6 +15,9 @@ from client_oauth import client_gate, configured_oauth
 
 bundle = Bundle(ROOT / "bundle", ROOT / "bin/duckdb")
 from runtime_federation import configured_federation, request_federation
+from starlette.responses import JSONResponse
+
+from theseus_repo_search.errors import RepoSearchError
 
 federation = configured_federation(ROOT, os.environ)
 oauth = configured_oauth(os.environ)
@@ -41,7 +45,12 @@ async def _app(scope, receive, send):
                     await send({"type": "lifespan.shutdown.complete"})
                     return
         return
-    server = create_app(bundle, transport_security=security, journal=journal, revision=revision, sender=sender, federation=request_federation(federation, os.environ, scope.get("headers", ())))
+    try:
+        selected = await asyncio.to_thread(request_federation, federation, os.environ, scope.get("headers", ()))
+    except RepoSearchError as exc:
+        await JSONResponse({"status": "BLOCKED" if exc.code.startswith("BLOCKED_") else "UNAVAILABLE", "code": exc.code}, status_code=503)(scope, receive, send)
+        return
+    server = create_app(bundle, transport_security=security, journal=journal, revision=revision, sender=sender, federation=selected)
     async with server.router.lifespan_context(server):
         await server(scope, receive, send)
 
