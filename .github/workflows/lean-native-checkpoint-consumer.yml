@@ -30,7 +30,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir _recovery
-          python3 -m scripts.native_checkpoint_recovery --recovery "$RECOVERY_PATH" > _recovery/pins.json
+          [[ "$RECOVERY_PATH" =~ ^producer/pilots/[a-zA-Z0-9_-]+[.]json$ ]]
+          git show "HEAD:$RECOVERY_PATH" | python3 -m scripts.native_checkpoint_recovery > _recovery/pins.json
       - name: Verify original producer and recover exact checkpoint
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,7 +47,8 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id" | jq -e --arg head "$head" --arg digest "sha256:$digest" --argjson run "$run_id" '.name=="merged-native-graph" and .workflow_run.id==$run and .workflow_run.head_sha==$head and .digest==$digest and .expired==false' >/dev/null
           git diff --exit-code "$head" HEAD -- "$(jq -r .source_descriptor "$pins")" "$(jq -r .runner_config "$pins")" "$(jq -r .plan "$pins")" scripts/producer_guard.py scripts/load_producer_env.py scripts/native_shard_plan.py scripts/adapt_leandepviz_exact_names.py src/theseus_repo_search .github/workflows/lean-native-shard-worker.yml
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" > _recovery/checkpoint.zip
-          python3 -m scripts.native_checkpoint_recovery --recovery "$RECOVERY_PATH" --archive _recovery/checkpoint.zip --out _recovery/raw
+          [[ "$RECOVERY_PATH" =~ ^producer/pilots/[a-zA-Z0-9_-]+[.]json$ ]]
+          git show "HEAD:$RECOVERY_PATH" | python3 -m scripts.native_checkpoint_recovery --extract
       - name: Normalize pinned source and replay without Lean
         run: |
           set -euo pipefail
@@ -93,7 +95,8 @@ jobs:
           set -euo pipefail
           test ! -e _target/source
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 -m scripts.native_checkpoint_recovery --recovery "$RECOVERY_PATH" > _consumer/pins.json
+          [[ "$RECOVERY_PATH" =~ ^producer/pilots/[a-zA-Z0-9_-]+[.]json$ ]]
+          git show "HEAD:$RECOVERY_PATH" | python3 -m scripts.native_checkpoint_recovery > _consumer/pins.json
           pins=_consumer/pins.json
           descriptor=$(jq -r .source_descriptor "$pins")
           runner=$(jq -r .runner_config "$pins")

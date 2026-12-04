@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -18,12 +19,7 @@ MEMBERS = {
 }
 
 
-def read_recovery(path: Path, root: Path):
-    root = root.resolve()
-    relative = path.absolute().relative_to(root).as_posix()
-    if not re.fullmatch(r"producer/pilots/[A-Za-z0-9_-]+[.]json", relative) or path.resolve() != path.absolute():
-        raise ValueError("invalid versioned recovery path")
-    data = strict_json_loads(path.read_text())
+def validate_recovery_pins(data):
     fields = {"schema", "plan", "producer_head", "run_id", "artifact_id",
               "archive_sha256", "raw_sha256", "receipt_sha256", "artifact_identity"}
     if not isinstance(data, dict) or set(data) != fields or data["schema"] != "theseus.native-checkpoint-recovery.v1":
@@ -37,6 +33,12 @@ def read_recovery(path: Path, root: Path):
             raise ValueError(f"invalid {key}")
     if not isinstance(data["plan"], str):
         raise TypeError("invalid recovery plan path")
+    return data
+
+
+def read_recovery(data, root: Path):
+    root = root.resolve()
+    data = validate_recovery_pins(data)
     plan = read_plan(root / data["plan"], root)
     if not plan.complete_scope:
         raise ValueError("partial checkpoint is not consumable")
@@ -69,17 +71,15 @@ def verify_checkpoint(archive: Path, pins, out: Path) -> None:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--recovery", type=Path, required=True)
-    p.add_argument("--archive", type=Path)
-    p.add_argument("--out", type=Path)
-    a = p.parse_args()
-    pins = read_recovery(a.recovery, Path.cwd())
-    if a.archive is None and a.out is None:
-        print(json.dumps(pins, sort_keys=True))
-    elif a.archive is not None and a.out is not None:
-        verify_checkpoint(a.archive, pins, a.out)
+    p.add_argument("--extract", action="store_true")
+    args = p.parse_args()
+    root = Path.cwd()
+    pins = read_recovery(strict_json_loads(sys.stdin.read()), root)
+    if args.extract:
+        workspace = root / "_recovery"
+        verify_checkpoint(workspace / "checkpoint.zip", pins, workspace / "raw")
     else:
-        p.error("--archive and --out must be provided together")
+        print(json.dumps(pins, sort_keys=True))
     return 0
 
 
