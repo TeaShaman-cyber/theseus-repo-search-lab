@@ -24,6 +24,10 @@ class RemoteFrontierTests(unittest.TestCase):
             [(ITEM.artifact_identity, ITEM.split_projection_sha256)], [EDGE],
         ])
 
+    def test_default_remote_backend_provenance(self):
+        conn = RemoteGraphConnection(self.search, ITEM, self.rows)
+        self.assertEqual(conn.graph_backend, "remote")
+
     def test_exact_metadata_then_bounded_parameterized_frontier(self):
         conn = RemoteGraphConnection(self.search, ITEM, self.rows)
         self.assertEqual(conn.execute(FORWARD, ("lean:A", "lean:C", 5)).fetchall(), [EDGE])
