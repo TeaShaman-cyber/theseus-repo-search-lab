@@ -176,5 +176,11 @@
     "path": "TheseusDigamma/Curvature.lean",
     "corpus_class": "PARTIAL_PROOF_CORPUS",
     "issue": 37
+  },
+  "lentil": {
+    "declaration": "Lentil.IsSafety.iff_bad_prefix",
+    "path": "Lentil/MetaTheory/Safety.lean",
+    "corpus_class": "PARTIAL_PROOF_CORPUS",
+    "issue": 320
   }
 }
