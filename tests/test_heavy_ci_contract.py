@@ -1,4 +1,7 @@
+import os
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -59,6 +62,24 @@ class HeavyCiContractTest(unittest.TestCase):
         self.assertIn("HEAVY_PYTHON_RESULT", text)
         self.assertIn("ruff_code", text)
         self.assertIn("mypy_code", text)
+
+    def test_serving_mypy_failure_is_not_hidden_by_core_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bin_dir = Path(tmp)
+            (bin_dir / "ruff").write_text("#!/bin/sh\nexit 0\n")
+            (bin_dir / "mypy").write_text(
+                '#!/bin/sh\ncase "$*" in\n'
+                '*"--python-version 3.12"*"gateway research/stateless-serving research/portable-journal"*) exit 7;;\n'
+                '*) exit 0;;\nesac\n'
+            )
+            for path in bin_dir.iterdir():
+                path.chmod(0o700)
+            result = subprocess.run([str(ENDPOINT)], cwd=ROOT, text=True, capture_output=True,
+                                    env={**os.environ, "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"]},
+                                    check=False)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("serving_mypy=7", result.stdout)
+        self.assertNotIn("HEAVY_PYTHON_PASS", result.stdout)
 
     def test_mypy_policy_is_repository_owned(self):
         text = MYPY.read_text()

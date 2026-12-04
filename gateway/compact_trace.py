@@ -8,14 +8,15 @@ import json
 import re
 from datetime import datetime
 
-from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
-
-from stage_bridge import STAGES, MAX_EVENTS
+from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
+    ExportTraceServiceRequest,
+)
+from stage_bridge import MAX_EVENTS, STAGES
 
 MAX_ERRORS = 8
 MAX_BYTES = 32768
 SERVICE = "theseus-repo-search-mcp-local"
-OPERATIONS = {"startup", "corpora", "search", "discover", "context"}
+OPERATIONS = {"startup", "corpora", "search", "graph-search", "discover", "context", "structural-evidence"}
 STATUSES = {"FOUND", "CANDIDATE", "UNKNOWN", "DEGRADED", "BLOCKED", "UNAVAILABLE",
             "ERROR", "NOT_RUN", "VALIDATED", "BLOCKED_IDENTITY", "NOT_CONFIGURED"}
 ATTR = "repo_search."
@@ -27,7 +28,7 @@ def require(condition):
 
 
 def hex_id(value, size):
-    require(isinstance(value, str) and re.fullmatch("0x[0-9a-f]{%d}" % (size * 2), value))
+    require(isinstance(value, str) and re.fullmatch(f"0x[0-9a-f]{{{size * 2}}}", value))
     raw = bytes.fromhex(value[2:])
     require(any(raw))
     return raw
@@ -35,7 +36,8 @@ def hex_id(value, size):
 
 def unix_ns(value):
     match = re.fullmatch(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,9}))?Z", value)
-    require(match is not None)
+    if match is None:
+        raise ValueError("INVALID_COMPACT_TRACE")
     seconds = calendar.timegm(datetime.fromisoformat(match[1]).timetuple())
     return seconds * 1_000_000_000 + int((match[2] or "").ljust(9, "0"))
 
@@ -86,7 +88,7 @@ def safe_attributes(row, ref):
     for key, length in (("cli_revision", 40), ("catalog_sha256", 64), ("artifact_identity", 64)):
         if ATTR + key in source:
             value = source[ATTR + key]
-            require(isinstance(value, str) and re.fullmatch("[0-9a-f]{%d}" % length, value))
+            require(isinstance(value, str) and re.fullmatch(f"[0-9a-f]{{{length}}}", value))
             result[ATTR + key] = value
     if ATTR + "stage_summary" in source:
         result.update(stage_attributes(source[ATTR + "stage_summary"]))

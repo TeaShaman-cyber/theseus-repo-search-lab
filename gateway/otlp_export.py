@@ -10,17 +10,18 @@ import http.client
 import json
 import os
 import re
-import stat
 import sqlite3
+import stat
 import subprocess
 from contextlib import closing
-from urllib.parse import unquote
 from pathlib import Path
+from urllib.parse import unquote
 
+from compact_trace import MAX_BYTES, build_request, require
 from google.protobuf.message import DecodeError
-from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceResponse
-
-from compact_trace import build_request, require, MAX_BYTES
+from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
+    ExportTraceServiceResponse,
+)
 
 MAX_JOURNAL_BYTES = 64 * 1024 * 1024
 MAX_LINE = 8 * 1024 * 1024

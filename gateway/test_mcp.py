@@ -25,8 +25,8 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             cli.chmod(0o700)
             server = StdioServerParameters(
                 command=sys.executable,
-                args=["-c", "from server import serve; from pathlib import Path; import sys; "
-                      "serve(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])",
+                args=["-c", ("from server import serve; from pathlib import Path; import sys; "
+                      "serve(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])"),
                       str(cli), str(root / "events.sqlite"), "a" * 40],
                 cwd=str(Path(__file__).resolve().parent))
             async with Client(server, mode="legacy") as client:

@@ -20,6 +20,10 @@ on:
       - '.github/workflows/lean-direct-module-reader.yml'
   workflow_dispatch:
 
+concurrency:
+  group: lean-direct-module-reader-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

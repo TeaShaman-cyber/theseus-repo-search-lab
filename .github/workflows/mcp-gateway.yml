@@ -1,7 +1,13 @@
 name: MCP gateway pilot QA
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
+concurrency:
+  group: mcp-gateway-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 jobs:
@@ -28,3 +34,62 @@ jobs:
           uv export --locked --format requirements-txt --no-dev --no-emit-project --no-header | cmp - requirements.lock
           uv sync --locked --no-build --python 3.12
           .venv/bin/python -B -m unittest discover -s . -p 'test_*.py' -v
+
+  prepared-split-serving:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - name: Install exact wheels and verified native DuckDB
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd gateway; uv sync --locked --no-build --python 3.12)
+          tools/ci/install-duckdb _canary_bin
+      - name: Prepare accepted split projections and replay without cloud credentials
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          gateway/.venv/bin/python -B -m unittest discover -s research/stateless-serving -p 'test_*.py' -v
+          gateway/.venv/bin/python -B research/stateless-serving/replay.py --stage _canary_stage --duckdb _canary_bin/duckdb
+          jq -e --arg sha "$EXPECTED_SHA" '.status=="PASS" and .exact_parity==6 and .restart_parity and .code_identity.revision==$sha and (.code_identity.files | length > 0)' _canary_stage/receipt.json
+          gateway/.venv/bin/python -B research/stateless-serving/stage_preview.py --prepared _canary_stage --out _canary_upload --journal
+          test "$(cat _canary_upload/journal/revision.txt)" = "$EXPECTED_SHA"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: prepared-split-serving-receipt
+          path: _canary_stage/receipt.json
+          if-no-files-found: error
+
+  portable-journal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - name: Real isolated PostgreSQL journal contract
+        run: research/portable-journal/run_fixture.sh

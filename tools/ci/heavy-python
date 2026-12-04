@@ -10,14 +10,20 @@ cd "$ROOT" || exit 2
 printf '%s\n' '== ruff full repository =='
 ruff check --isolated --target-version py311 --extend-select B904,B905,PT018,RUF005,SIM105 src scripts tests
 ruff_code=$?
+printf '%s\n' '== ruff serving and journal (Python 3.12) =='
+ruff check --isolated --target-version py312 --extend-select B904,B905,PT018,RUF005,SIM105 gateway research/stateless-serving research/portable-journal
+serving_ruff_code=$?
 
 printf '%s\n' '== mypy repository-owned Python =='
 MYPYPATH=src mypy --config-file config/mypy-heavy.ini src scripts
 mypy_code=$?
+printf '%s\n' '== mypy serving and journal (Python 3.12) =='
+MYPYPATH=src:gateway:research/stateless-serving:research/portable-journal mypy --config-file config/mypy-heavy.ini --python-version 3.12 --exclude '(^|/)test_.*\.py$' gateway research/stateless-serving research/portable-journal
+serving_mypy_code=$?
 
-printf 'HEAVY_PYTHON_RESULT ruff=%s mypy=%s\n' "$ruff_code" "$mypy_code"
+printf 'HEAVY_PYTHON_RESULT ruff=%s serving_ruff=%s mypy=%s serving_mypy=%s\n' "$ruff_code" "$serving_ruff_code" "$mypy_code" "$serving_mypy_code"
 
-if [ "$ruff_code" -ne 0 ] || [ "$mypy_code" -ne 0 ]; then
+if [ "$ruff_code" -ne 0 ] || [ "$serving_ruff_code" -ne 0 ] || [ "$mypy_code" -ne 0 ] || [ "$serving_mypy_code" -ne 0 ]; then
     exit 1
 fi
 printf '%s\n' 'HEAVY_PYTHON_PASS'

@@ -23,7 +23,8 @@ def collect_events(stderr, lower, upper, *, interrupted=False):
     """Return sanitized observations, observed coverage, and non-stage stderr."""
     if len(stderr) > 1_000_000:
         return [], "PARTIAL", b""
-    events, diagnostic = [], []
+    events: list[dict[str, object]] = []
+    diagnostic = []
     partial = interrupted
     for line in stderr.splitlines():
         if not line.startswith(PREFIX):
@@ -43,7 +44,7 @@ def collect_events(stderr, lower, upper, *, interrupted=False):
 
 
 def stage_summary(events):
-    summary = {}
+    summary: dict[str, dict[str, int]] = {}
     for event in events:
         row = summary.setdefault(event["stage"], {"calls": 0, "errors": 0, "duration_ns": 0})
         row["calls"] += 1

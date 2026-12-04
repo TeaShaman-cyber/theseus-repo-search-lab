@@ -78,7 +78,7 @@ class CoverageRankingTests(unittest.TestCase):
             [hit("a","monotone")],[hit("b","monotone LipschitzWith")]]) as search:
             result=search_turso_catalog(catalog,Mock(),query="monotone LipschitzWith",limit=1,
                                         workers=1,grouped=True,ranking="coverage")
-        self.assertEqual([c.args[3] for c in search.call_args_list],[20,20])
+        self.assertEqual([c.kwargs["limit"] for c in search.call_args_list],[20,20])
         args=build_parser().parse_args(["query","search","monotone LipschitzWith","--limit","1","--grouped","--ranking","coverage"])
         payload=_multicorpus_payload(args,result,catalog=catalog)
         self.assertEqual(payload["ranking"]["candidate_limit_per_corpus"],20)
@@ -102,7 +102,38 @@ class CoverageRankingTests(unittest.TestCase):
                 with patch("theseus_repo_search.turso_query._search_one", return_value=[]) as search:
                     result = search_turso_catalog(catalog, Mock(), query="x", limit=limit,
                                                   grouped=grouped, ranking=ranking)
-                self.assertEqual(search.call_args.args[3], expected)
+                self.assertEqual(search.call_args.kwargs["limit"], expected)
                 self.assertEqual(result.candidate_limit_per_corpus,
                                  expected if ranking == "coverage" else None)
                 self.assertEqual(result.hits, ())
+
+    def test_existing_read_only_reader_uses_coverage(self):
+        import tempfile
+        from pathlib import Path
+
+        import test_retrieval
+
+        from theseus_repo_search.turso_query import (
+            ReadConnection,
+            search_reader_catalog,
+        )
+
+        with tempfile.TemporaryDirectory() as d:
+            db, _ = test_retrieval.RetrievalTests().build_db(Path(d))
+            identity = "a"*64
+            catalog = AcceptedCatalog("theseus.repo-search.accepted-catalog.v1", "example/repo", (
+                AcceptedCorpus("a", "tag", "a", "r", "descriptor", identity, "b"*64),))
+            with sqlite3.connect(db) as local:
+                local.execute("INSERT OR REPLACE INTO meta VALUES ('artifact_identity', ?)", (identity,))
+                client = Mock()
+                client.query_rows.side_effect = lambda _host, _token, sql, args: local.execute(sql, args).fetchall()
+                reader = Mock(return_value=ReadConnection(client, "db.example", "read-only-fixture"))
+                result = search_reader_catalog(catalog, reader, query="moment rank", limit=1, ranking="coverage", workers=1)
+                self.assertEqual(result.ranking, "coverage")
+                self.assertEqual(result.candidate_limit_per_corpus, 20)
+                self.assertEqual(result.searched_corpora, 1)
+                self.assertEqual(len(result.hits), 1)
+                self.assertEqual(result.unavailable_corpora, ())
+                with self.assertRaises(RepoSearchError):
+                    search_reader_catalog(catalog, reader, query="moment", mode="evidence", ranking="coverage")
+                reader.assert_called_once()
