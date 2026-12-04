@@ -1,6 +1,7 @@
 """Private MCP retrieval backed by existing federation and graph semantics."""
 import sqlite3
 from argparse import Namespace
+from contextlib import contextmanager
 from typing import Literal
 
 from mcp.types import ToolAnnotations
@@ -46,11 +47,26 @@ def graph_unconfigured():
 
 
 class Federation:
-    def __init__(self, catalog, reader, graph_client=graph_unconfigured, *, graphs=None, executable="duckdb"):
+    def __init__(self, catalog, reader, graph_client=graph_unconfigured, *, graphs=None, executable="duckdb", graph_connection=None):
         self.catalog = catalog
         self.reader = reader
         self.graph_client = graph_client
         self.graphs, self.executable = graphs, executable
+        self.graph_connection = graph_connection
+
+    @contextmanager
+    def _open_connection(self, item):
+        if self.graph_connection is not None:
+            reader = verify_corpus_connection(item,self.reader(item))
+            with self.graph_connection(item, reader) as conn:
+                yield conn
+            return
+        if self.graphs is None:
+            raise RepoSearchError("UNAVAILABLE_LOCAL_GRAPH","prepared graph bundle not configured")
+        with self.graphs.open_graph(item) as graph:
+            reader = verify_corpus_connection(item,self.reader(item))
+            with SplitGraphConnection(reader,graph,executable=self.executable) as conn:
+                yield conn
 
     def query(self, operation, query, source_id, limit, mode, grouped, depth, graph_limit, reverse, ranking="local-rank"):
         args = Namespace(operation=operation, query=query, source_id=source_id,
@@ -65,14 +81,10 @@ class Federation:
             item = next((x for x in self.catalog.corpora if x.source_id==source_id),None)
             if item is None:
                 raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG","source not in accepted catalog")
-            if self.graphs is None:
-                raise RepoSearchError("UNAVAILABLE_LOCAL_GRAPH","prepared graph bundle not configured")
-            with self.graphs.open_graph(item) as graph:
-                reader = verify_corpus_connection(item,self.reader(item))
-                with SplitGraphConnection(reader,graph,executable=self.executable) as conn:
-                    result = query_graph(conn,"context",declaration,depth=CONTEXT_DEPTH,
-                        max_edges=CONTEXT_MAX_EDGES,token_budget=CONTEXT_TOKEN_BUDGET)
-                    return _turso_graph_payload(result,conn,item,self.catalog)
+            with self._open_connection(item) as conn:
+                result = query_graph(conn,"context",declaration,depth=CONTEXT_DEPTH,
+                    max_edges=CONTEXT_MAX_EDGES,token_budget=CONTEXT_TOKEN_BUDGET)
+                return _turso_graph_payload(result,conn,item,self.catalog)
         except RepoSearchError as exc:
             return _error_payload(exc)
         except TimeoutError:
@@ -92,22 +104,18 @@ class Federation:
             item = next((x for x in self.catalog.corpora if x.source_id == source_id),None)
             if item is None:
                 raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG","source not in accepted catalog")
-            if self.graphs is None:
-                raise RepoSearchError("UNAVAILABLE_LOCAL_GRAPH","prepared graph bundle not configured")
-            with self.graphs.open_graph(item) as graph:
-                reader = verify_corpus_connection(item,self.reader(item))
-                with SplitGraphConnection(reader,graph,executable=self.executable) as conn:
-                    reverse = query_graph(conn,"rdeps",target,depth=depth,max_edges=max_edges)
-                    ranking = rank_branches(self.catalog,source_id,target,candidates,
-                        _turso_graph_payload(reverse,conn,item,self.catalog),depth=depth,max_edges=max_edges)
-                    if operation == "rank":
-                        return ranking
-                    context = query_graph(conn,"context",target,depth=0,token_budget=token_budget)
-                    source = _turso_graph_payload(context,conn,item,self.catalog)
-                    if operation == "packet":
-                        return assemble_packet(ranking,source,source_token_budget=token_budget,max_bytes=max_bytes)
-                    return select_evidence(ranking,source,objective=objective,algorithm=algorithm,
-                        source_token_budget=token_budget,max_bytes=max_bytes)
+            with self._open_connection(item) as conn:
+                reverse = query_graph(conn,"rdeps",target,depth=depth,max_edges=max_edges)
+                ranking = rank_branches(self.catalog,source_id,target,candidates,
+                    _turso_graph_payload(reverse,conn,item,self.catalog),depth=depth,max_edges=max_edges)
+                if operation == "rank":
+                    return ranking
+                context = query_graph(conn,"context",target,depth=0,token_budget=token_budget)
+                source = _turso_graph_payload(context,conn,item,self.catalog)
+                if operation == "packet":
+                    return assemble_packet(ranking,source,source_token_budget=token_budget,max_bytes=max_bytes)
+                return select_evidence(ranking,source,objective=objective,algorithm=algorithm,
+                    source_token_budget=token_budget,max_bytes=max_bytes)
         except RepoSearchError as exc:
             return _error_payload(exc)
         except TimeoutError:

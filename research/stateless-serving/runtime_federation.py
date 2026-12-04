@@ -38,4 +38,4 @@ def request_federation(base, env, headers):
         return None
     return Federation(base.catalog, base.reader,
                       graph_client=request_graph_client(env, headers),
-                      graphs=base.graphs, executable=base.executable)
+                      graphs=base.graphs, executable=base.executable, graph_connection=base.graph_connection)

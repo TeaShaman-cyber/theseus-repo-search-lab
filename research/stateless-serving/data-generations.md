@@ -47,3 +47,36 @@ It moves from one to two accepted entries without changing the HTTP entrypoint.
 Separate graph tests cover overlapping snapshots, a changed manifest,
 incomplete roster, corrupted bytes and unavailable blob delivery. These are
 not measurements of a deployed refresh mechanism or proof of live availability.
+
+## Hosted compact graph pilot (2026-12-04)
+
+Layerbase Free pilot `repo-search-graphs` holds the verified Lentil and Veil
+node/edge/metadata triples, named by accepted source/identity/split pin. Exact
+row parity was checked twice (9438 nodes, 53400 edges combined). DuckDB v1.5.6
+is reached through Duckgres PGWire; native psql verified TLS with verify-full.
+No existing accepted backend was replaced.
+
+The remote graph connection uses the same bounded frontier SQL contract as
+local DuckDB. Only the graph frontier is translated to compact-table joins;
+lexical metadata and source chunks stay in Turso. Table names derive from
+the accepted artifact and pin; the supplied transport binds parameters,
+and the graph connection verifies the remote identity before its first
+frontier. This is not a substitute for provider-enforced read-only authority.
+There is no production transport configuration in this increment.
+
+Operator replay used the actual HTTP MCP app, verified Turso database readers
+and a real Layerbase PGWire connection with existing locked psycopg 3.2.13
+from portable-journal. No local graph was opened on the remote path.
+The local reference and remote response dictionaries were equal for
+`repo_context` Lentil.IsSafety.iff_bad_prefix (DEGRADED, 16 edges) and
+Veil.Liveness.enabled_bridging (FOUND, 3 edges). One measured end-to-end remote
+call each took 7441 and 1860 ms respectively, not a latency distribution or
+a controlled wake benchmark. Local and remote failures remain explicit;
+no silent transport fallback.
+
+Layerbase's documented database-scoped HTTP keys permit writes. Upstream
+Duckgres supports a project-reader mode, but its availability in Layerbase
+Cloud is not established. The operator credential remains confined to the
+governed pilot. Do not copy it into Vercel, change the live alias or claim
+production readiness. A provider-enforced reader grant and an independently
+qualified catalog refresh path remain necessary. #341 retains the receipts.
