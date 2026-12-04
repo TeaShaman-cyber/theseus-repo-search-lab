@@ -17,7 +17,8 @@ ENDPOINT = ROOT / "tools" / "ci" / "mutation-test"
 PYPROJECT = ROOT / "pyproject.toml"
 
 SPEC = importlib.util.spec_from_file_location("write_mutation_receipt", WRITER)
-assert SPEC and SPEC.loader
+assert SPEC is not None
+assert SPEC.loader is not None
 receipt_module = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = receipt_module
 SPEC.loader.exec_module(receipt_module)
