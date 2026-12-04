@@ -1,6 +1,6 @@
 """Fixed Preview deployment configuration; no management credentials."""
 from federation_tools import Federation
-from graph_bundle import GraphBundle
+from graph_bundle import GraphBundle, GraphProjectionSet
 from runtime_kusto import request_graph_client
 
 from theseus_repo_search.accepted_catalog import load_accepted_catalog
@@ -17,10 +17,20 @@ def configured_federation(root, env):
         return None
     catalog = load_accepted_catalog(root/"graphs/accepted-corpora.json")
     graphs = GraphBundle(catalog,root/"graphs")
+    return _configured_reader(catalog, graphs, env, str(root/"bin/duckdb"))
+
+
+def configured_generation(catalog, manifest, open_blob, env, executable):
+    """Build a federation from one validated snapshot, without deployment-local data."""
+    graphs = GraphProjectionSet(catalog, manifest, open_blob)
+    return _configured_reader(catalog, graphs, env, executable)
+
+
+def _configured_reader(catalog, graphs, env, executable):
     token = env.get("REPO_SEARCH_TURSO_READ_TOKEN")
     reader = TursoGroupReader(catalog,hostname_suffix="-saymondzen.aws-eu-central-1.turso.io",
                               token=token) if token else unavailable_reader
-    return Federation(catalog,reader,graphs=graphs,executable=str(root/"bin/duckdb"))
+    return Federation(catalog,reader,graphs=graphs,executable=executable)
 
 def request_federation(base, env, headers):
     """Reuse static readers; keep workload identity scoped to this request."""
