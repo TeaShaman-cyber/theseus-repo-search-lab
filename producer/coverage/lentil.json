@@ -1,0 +1,987 @@
+{
+  "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+  "catalog_sha256": "da001c5d72cb5d599f08faf40b5dc412880e8af42e935996140dcd69b4743181",
+  "fingerprint_sha256": "d08daf4fec9ba6d5caf0082b583c8243730f64a8d948d4deedaf1fc386481fed",
+  "plan": {
+    "excluded_raw_declarations": {},
+    "excluded_raw_modules": {},
+    "lexical_boundary": "53 library files, including two import-only aggregators. 51 declaration-bearing graph modules; 47 paths contain lexical chunks. Four graph modules have no lexical chunks under the existing parser. No application, test or dependency-library declaration chunks observed. No imported dependency graph or proof certification claimed.",
+    "producer_kind": "lean-dep-viz",
+    "purpose": "Locate finite-window, safety and liveness interfaces for formal controller research (#224); graph scope is the Lentil library, not the applications, tests or imported dependency libraries.",
+    "required_modules": [
+      "Lentil.Basic",
+      "Lentil.Expr",
+      "Lentil.Gadgets.TheoremDeriving",
+      "Lentil.Gadgets.TheoremLifting",
+      "Lentil.MetaTheory.Liveness",
+      "Lentil.MetaTheory.MachineClosure",
+      "Lentil.MetaTheory.Safety",
+      "Lentil.ProofMode.Attrs",
+      "Lentil.ProofMode.Basic",
+      "Lentil.ProofMode.Classes",
+      "Lentil.ProofMode.Display",
+      "Lentil.ProofMode.Location",
+      "Lentil.ProofMode.Tactics.Apply",
+      "Lentil.ProofMode.Tactics.Assumption",
+      "Lentil.ProofMode.Tactics.CheckGoalForm",
+      "Lentil.ProofMode.Tactics.Clear",
+      "Lentil.ProofMode.Tactics.CoalesceToPTL",
+      "Lentil.ProofMode.Tactics.Constructor",
+      "Lentil.ProofMode.Tactics.Contradiction",
+      "Lentil.ProofMode.Tactics.Exists",
+      "Lentil.ProofMode.Tactics.Exit",
+      "Lentil.ProofMode.Tactics.Have",
+      "Lentil.ProofMode.Tactics.Intro",
+      "Lentil.ProofMode.Tactics.LeftRight",
+      "Lentil.ProofMode.Tactics.Map",
+      "Lentil.ProofMode.Tactics.ModalityMisc",
+      "Lentil.ProofMode.Tactics.Monotone",
+      "Lentil.ProofMode.Tactics.Normalize",
+      "Lentil.ProofMode.Tactics.PurePred",
+      "Lentil.ProofMode.Tactics.RCases",
+      "Lentil.ProofMode.Tactics.Rename",
+      "Lentil.ProofMode.Tactics.Revert",
+      "Lentil.ProofMode.Tactics.Rewrite",
+      "Lentil.ProofMode.Tactics.Simp",
+      "Lentil.ProofMode.Tactics.Specialize",
+      "Lentil.ProofMode.Tactics.SplitAnds",
+      "Lentil.ProofMode.Tactics.Start",
+      "Lentil.Rules.ActionPred",
+      "Lentil.Rules.Basic",
+      "Lentil.Rules.BigOp",
+      "Lentil.Rules.LeadsTo",
+      "Lentil.Rules.SF",
+      "Lentil.Rules.StatePred",
+      "Lentil.Rules.WF",
+      "Lentil.Tactics.Basic",
+      "Lentil.Tactics.FiniteWindow",
+      "Lentil.Tactics.FutureOnly",
+      "Lentil.Util",
+      "Lentil.Utils.MetaUtil",
+      "Lentil.Utils.MiscLemmas",
+      "Lentil.Utils.SyntaxUtil"
+    ],
+    "witnesses": [
+      {
+        "declaration": "Lentil.IsSafety.iff_bad_prefix",
+        "direction": "forward",
+        "neighbor": "Lentil.IsSafety",
+        "source_path": "Lentil/MetaTheory/Safety.lean"
+      },
+      {
+        "declaration": "Lentil.IteratedHomPred.evalExec_congr",
+        "direction": "forward",
+        "neighbor": "Lentil.IteratedHomPred.evalExec",
+        "source_path": "Lentil/Tactics/FiniteWindow.lean"
+      },
+      {
+        "declaration": "Lentil.safety_liveness_decomposition",
+        "direction": "forward",
+        "neighbor": "Lentil.safetyClosure",
+        "source_path": "Lentil/MetaTheory/Liveness.lean"
+      }
+    ]
+  },
+  "plan_sha256": "70c65be8d75dcf5b6318db699b57e6fbf4a1f748aeb268fe79bfd955a1343959",
+  "schema": "theseus.corpus-selection-coverage.v1",
+  "source_id": "lentil",
+  "split_evidence": {
+    "graph": {
+      "edges": 7333,
+      "nodes": 1107,
+      "status": "CREATED",
+      "tables": [
+        "my_db.main.rs_split_6ee1da18a8d09f4d75b642d97f3f3024_nodes",
+        "my_db.main.rs_split_6ee1da18a8d09f4d75b642d97f3f3024_edges",
+        "my_db.main.rs_split_6ee1da18a8d09f4d75b642d97f3f3024_meta"
+      ]
+    },
+    "search": {
+      "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+      "database": "repo-search-s-lentil-6ee1da18a8d09f4d",
+      "database_id": "01a24163-2001-7550-a111-cd54ed7e09a2",
+      "split_projection_sha256": "f6f00895f4dc5f24d84329fc367ffa1aab0dc9601267fed39681bad1998d332b",
+      "sqlite_bytes": 1064960,
+      "status": "REUSED"
+    },
+    "split": {
+      "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+      "edges": 7333,
+      "files": {
+        "edges.csv": {
+          "bytes": 975713,
+          "sha256": "0f59c514e51b0163e2d98f90b816a1e17ad31213b98ec297f9f1c04a0ad67375"
+        },
+        "nodes.csv": {
+          "bytes": 44024,
+          "sha256": "7ae6784da98699f7a6d59669211a01e7532c5cc413522ee98e97904787af3ead"
+        },
+        "search.sqlite": {
+          "bytes": 1064960,
+          "sha256": "6b750d29899e85c93008834bf6ab352b8670921e0b31e8c30b477677d852213c"
+        }
+      },
+      "full_projection_fingerprint": "5b708c72defb3a0b6578da387dcf721ecbb69d101fbdb6c1368d75ced252c963",
+      "nodes": 1107,
+      "profile": "repo-search-split-v1",
+      "search_projection_fingerprint": "58cf38252579065331afe9f5c4f9ecacad624389caabfd9b615ff31d0b288dd5",
+      "sources": 698
+    }
+  },
+  "witnesses": [
+    {
+      "context": {
+        "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+        "catalog_sha256": "da001c5d72cb5d599f08faf40b5dc412880e8af42e935996140dcd69b4743181",
+        "chunks": [
+          {
+            "declaration_hint": "iff_bad_prefix",
+            "declaration_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 84,
+            "source_path": "Lentil/MetaTheory/Safety.lean",
+            "source_start_line": 67
+          },
+          {
+            "declaration_hint": "exec",
+            "declaration_id": "lean:Lentil.exec",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 24,
+            "source_path": "Lentil/Basic.lean",
+            "source_start_line": 14
+          },
+          {
+            "declaration_hint": "pred",
+            "declaration_id": "lean:Lentil.pred",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 25,
+            "source_path": "Lentil/Basic.lean",
+            "source_start_line": 25
+          },
+          {
+            "declaration_hint": "tl_not",
+            "declaration_id": "lean:Lentil.tl_not",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 44,
+            "source_path": "Lentil/Basic.lean",
+            "source_start_line": 44
+          },
+          {
+            "declaration_hint": "Lentil.exec.take_from",
+            "declaration_id": "lean:Lentil.exec.take_from",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 63,
+            "source_path": "Lentil/Basic.lean",
+            "source_start_line": 63
+          },
+          {
+            "declaration_hint": "Lentil.exec.satisfies",
+            "declaration_id": "lean:Lentil.exec.satisfies",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 89,
+            "source_path": "Lentil/Basic.lean",
+            "source_start_line": 88
+          },
+          {
+            "declaration_hint": "pred_implies",
+            "declaration_id": "lean:Lentil.pred_implies",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 90,
+            "source_path": "Lentil/Basic.lean",
+            "source_start_line": 90
+          },
+          {
+            "declaration_hint": "IsSafety",
+            "declaration_id": "lean:Lentil.IsSafety",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 52,
+            "source_path": "Lentil/MetaTheory/Safety.lean",
+            "source_start_line": 40
+          },
+          {
+            "declaration_hint": "safetyClosure_implies_iff_isSafety",
+            "declaration_id": "lean:Lentil.safetyClosure_implies_iff_isSafety",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 59,
+            "source_path": "Lentil/MetaTheory/Safety.lean",
+            "source_start_line": 55
+          },
+          {
+            "declaration_hint": "contraposition_for_pred_implies",
+            "declaration_id": "lean:Lentil.contraposition_for_pred_implies",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 319,
+            "source_path": "Lentil/Rules/Basic.lean",
+            "source_start_line": 317
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 732,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "target_id": "lean:Lentil.IsSafety"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "target_id": "lean:Lentil.exec"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "target_id": "lean:Lentil.exec.satisfies"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "target_id": "lean:Lentil.exec.take_from"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "target_id": "lean:Lentil.pred"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "target_id": "lean:Lentil.tl_not"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "target_id": "lean:Lentil.IsSafety"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "target_id": "lean:Lentil.contraposition_for_pred_implies"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "target_id": "lean:Lentil.exec"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "target_id": "lean:Lentil.exec.satisfies"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "target_id": "lean:Lentil.exec.take_from"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "target_id": "lean:Lentil.pred"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "target_id": "lean:Lentil.pred_implies"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "target_id": "lean:Lentil.safetyClosure"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "target_id": "lean:Lentil.safetyClosure_implies_iff_isSafety"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "target_id": "lean:Lentil.tl_not"
+          }
+        ],
+        "missing_source": [
+          {
+            "declaration_id": "lean:Lentil.safetyClosure",
+            "distance": 1
+          }
+        ],
+        "omitted_chunks": [],
+        "query": "lean:Lentil.IsSafety.iff_bad_prefix",
+        "scope_root_modules": [
+          "Lentil"
+        ],
+        "source_id": "lentil",
+        "source_kind": "git",
+        "source_revision": "8626b0e698f278710d6fdccb42282284381a78d9",
+        "split_projection_sha256": "f6f00895f4dc5f24d84329fc367ffa1aab0dc9601267fed39681bad1998d332b",
+        "status": "DEGRADED",
+        "target_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "da001c5d72cb5d599f08faf40b5dc412880e8af42e935996140dcd69b4743181",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+            "backend": "kusto",
+            "candidate_id": "lentil::lean:Lentil.IsSafety.iff_bad_prefix",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Lentil.IsSafety"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.contraposition_for_pred_implies"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.exec"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.exec.satisfies"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.exec.take_from"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.pred"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.pred_implies"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.safetyClosure"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.safetyClosure_implies_iff_isSafety"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.tl_not"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 7333,
+            "projection_nodes": 1107,
+            "root": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "scope_root_modules": [
+              "Lentil"
+            ],
+            "source_authority": null,
+            "source_id": "lentil",
+            "source_kind": "git",
+            "source_revision": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+            "candidate_id": "lentil::lean:Lentil.IsSafety.iff_bad_prefix",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "iff_bad_prefix",
+            "declaration_id": "lean:Lentil.IsSafety.iff_bad_prefix",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 84,
+            "source_id": "lentil",
+            "source_path": "Lentil/MetaTheory/Safety.lean",
+            "source_row_id": "src:Lentil/MetaTheory/Safety.lean:67:84",
+            "source_start_line": 67
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Lentil.IsSafety.iff_bad_prefix",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "lentil",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+        "catalog_sha256": "da001c5d72cb5d599f08faf40b5dc412880e8af42e935996140dcd69b4743181",
+        "chunks": [
+          {
+            "declaration_hint": "evalExec_congr",
+            "declaration_id": "lean:Lentil.IteratedHomPred.evalExec_congr",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 65,
+            "source_path": "Lentil/Tactics/FiniteWindow.lean",
+            "source_start_line": 53
+          },
+          {
+            "declaration_hint": "exec",
+            "declaration_id": "lean:Lentil.exec",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 24,
+            "source_path": "Lentil/Basic.lean",
+            "source_start_line": 14
+          },
+          {
+            "declaration_hint": "Lentil.exec.take_from",
+            "declaration_id": "lean:Lentil.exec.take_from",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 63,
+            "source_path": "Lentil/Basic.lean",
+            "source_start_line": 63
+          },
+          {
+            "declaration_hint": "IteratedHomPred",
+            "declaration_id": "lean:Lentil.IteratedHomPred",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 46,
+            "source_path": "Lentil/Tactics/FiniteWindow.lean",
+            "source_start_line": 13
+          },
+          {
+            "declaration_hint": "evalExec",
+            "declaration_id": "lean:Lentil.IteratedHomPred.evalExec",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 52,
+            "source_path": "Lentil/Tactics/FiniteWindow.lean",
+            "source_start_line": 47
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 797,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Lentil.IteratedHomPred.evalExec_congr",
+            "target_id": "lean:Lentil.IteratedHomPred"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Lentil.IteratedHomPred.evalExec_congr",
+            "target_id": "lean:Lentil.IteratedHomPred.evalExec"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Lentil.IteratedHomPred.evalExec_congr",
+            "target_id": "lean:Lentil.exec"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Lentil.IteratedHomPred.evalExec_congr",
+            "target_id": "lean:Lentil.exec.take_from"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.IteratedHomPred.evalExec_congr",
+            "target_id": "lean:Lentil.IteratedHomPred"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.IteratedHomPred.evalExec_congr",
+            "target_id": "lean:Lentil.IteratedHomPred.evalExec"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.IteratedHomPred.evalExec_congr",
+            "target_id": "lean:Lentil.exec"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.IteratedHomPred.evalExec_congr",
+            "target_id": "lean:Lentil.exec.take_from"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:Lentil.IteratedHomPred.evalExec_congr",
+        "scope_root_modules": [
+          "Lentil"
+        ],
+        "source_id": "lentil",
+        "source_kind": "git",
+        "source_revision": "8626b0e698f278710d6fdccb42282284381a78d9",
+        "split_projection_sha256": "f6f00895f4dc5f24d84329fc367ffa1aab0dc9601267fed39681bad1998d332b",
+        "status": "FOUND",
+        "target_id": "lean:Lentil.IteratedHomPred.evalExec_congr",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "da001c5d72cb5d599f08faf40b5dc412880e8af42e935996140dcd69b4743181",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+            "backend": "kusto",
+            "candidate_id": "lentil::lean:Lentil.IteratedHomPred.evalExec_congr",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Lentil.IteratedHomPred"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.IteratedHomPred.evalExec"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.exec"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.exec.take_from"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 7333,
+            "projection_nodes": 1107,
+            "root": "lean:Lentil.IteratedHomPred.evalExec_congr",
+            "scope_root_modules": [
+              "Lentil"
+            ],
+            "source_authority": null,
+            "source_id": "lentil",
+            "source_kind": "git",
+            "source_revision": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+            "candidate_id": "lentil::lean:Lentil.IteratedHomPred.evalExec_congr",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "evalExec_congr",
+            "declaration_id": "lean:Lentil.IteratedHomPred.evalExec_congr",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 65,
+            "source_id": "lentil",
+            "source_path": "Lentil/Tactics/FiniteWindow.lean",
+            "source_row_id": "src:Lentil/Tactics/FiniteWindow.lean:53:65",
+            "source_start_line": 53
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Lentil.IteratedHomPred.evalExec_congr",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "lentil",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+        "catalog_sha256": "da001c5d72cb5d599f08faf40b5dc412880e8af42e935996140dcd69b4743181",
+        "chunks": [
+          {
+            "declaration_hint": "safety_liveness_decomposition",
+            "declaration_id": "lean:Lentil.safety_liveness_decomposition",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 160,
+            "source_path": "Lentil/MetaTheory/Liveness.lean",
+            "source_start_line": 151
+          },
+          {
+            "declaration_hint": "exec",
+            "declaration_id": "lean:Lentil.exec",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 24,
+            "source_path": "Lentil/Basic.lean",
+            "source_start_line": 14
+          },
+          {
+            "declaration_hint": "pred",
+            "declaration_id": "lean:Lentil.pred",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 25,
+            "source_path": "Lentil/Basic.lean",
+            "source_start_line": 25
+          },
+          {
+            "declaration_hint": "tl_and",
+            "declaration_id": "lean:Lentil.tl_and",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 40,
+            "source_path": "Lentil/Basic.lean",
+            "source_start_line": 39
+          },
+          {
+            "declaration_hint": "tl_implies",
+            "declaration_id": "lean:Lentil.tl_implies",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 42,
+            "source_path": "Lentil/Basic.lean",
+            "source_start_line": 42
+          },
+          {
+            "declaration_hint": "safetyClosure_extensive",
+            "declaration_id": "lean:Lentil.safetyClosure_extensive",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 32,
+            "source_path": "Lentil/MetaTheory/Safety.lean",
+            "source_start_line": 29
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 320,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Lentil.safety_liveness_decomposition",
+            "target_id": "lean:Lentil.pred"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Lentil.safety_liveness_decomposition",
+            "target_id": "lean:Lentil.safetyClosure"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Lentil.safety_liveness_decomposition",
+            "target_id": "lean:Lentil.tl_and"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Lentil.safety_liveness_decomposition",
+            "target_id": "lean:Lentil.tl_implies"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.safety_liveness_decomposition",
+            "target_id": "lean:Lentil.exec"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.safety_liveness_decomposition",
+            "target_id": "lean:Lentil.pred"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.safety_liveness_decomposition",
+            "target_id": "lean:Lentil.safetyClosure"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.safety_liveness_decomposition",
+            "target_id": "lean:Lentil.safetyClosure_extensive"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.safety_liveness_decomposition",
+            "target_id": "lean:Lentil.tl_and"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Lentil.safety_liveness_decomposition",
+            "target_id": "lean:Lentil.tl_implies"
+          }
+        ],
+        "missing_source": [
+          {
+            "declaration_id": "lean:Lentil.safetyClosure",
+            "distance": 1
+          }
+        ],
+        "omitted_chunks": [],
+        "query": "lean:Lentil.safety_liveness_decomposition",
+        "scope_root_modules": [
+          "Lentil"
+        ],
+        "source_id": "lentil",
+        "source_kind": "git",
+        "source_revision": "8626b0e698f278710d6fdccb42282284381a78d9",
+        "split_projection_sha256": "f6f00895f4dc5f24d84329fc367ffa1aab0dc9601267fed39681bad1998d332b",
+        "status": "DEGRADED",
+        "target_id": "lean:Lentil.safety_liveness_decomposition",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "da001c5d72cb5d599f08faf40b5dc412880e8af42e935996140dcd69b4743181",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+            "backend": "kusto",
+            "candidate_id": "lentil::lean:Lentil.safety_liveness_decomposition",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Lentil.exec"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.pred"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.safetyClosure"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.safetyClosure_extensive"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.tl_and"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lentil.tl_implies"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 7333,
+            "projection_nodes": 1107,
+            "root": "lean:Lentil.safety_liveness_decomposition",
+            "scope_root_modules": [
+              "Lentil"
+            ],
+            "source_authority": null,
+            "source_id": "lentil",
+            "source_kind": "git",
+            "source_revision": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+            "candidate_id": "lentil::lean:Lentil.safety_liveness_decomposition",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "safety_liveness_decomposition",
+            "declaration_id": "lean:Lentil.safety_liveness_decomposition",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 160,
+            "source_id": "lentil",
+            "source_path": "Lentil/MetaTheory/Liveness.lean",
+            "source_row_id": "src:Lentil/MetaTheory/Liveness.lean:151:160",
+            "source_start_line": 151
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Lentil.safety_liveness_decomposition",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "lentil",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    }
+  ]
+}
