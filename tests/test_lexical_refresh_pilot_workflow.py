@@ -1,0 +1,38 @@
+"""Contract for the bounded no-Lean-build refresh qualification."""
+import unittest
+from pathlib import Path
+
+WORKFLOW = Path(".github/workflows/lentil-lexical-refresh-pilot.yml")
+
+
+class LexicalRefreshPilotWorkflowTests(unittest.TestCase):
+    def test_pilot_is_manual_read_only_and_source_free_in_consumer(self):
+        text = WORKFLOW.read_text()
+        prepare, consume = text.split("  consume:\n", 1)
+        self.assertIn("workflow_dispatch:", prepare)
+        self.assertIn("permissions:\n  contents: read", prepare)
+        self.assertNotIn("pull_request:", text)
+        self.assertNotIn("contents: write", text)
+        self.assertIn("needs: prepare", consume)
+        self.assertIn("test ! -e _target/source", consume)
+        self.assertNotIn("checkout_exact", consume)
+        self.assertNotIn("producer_guard.py checkout", consume)
+        self.assertNotIn("GH_TOKEN:", consume)
+        self.assertNotIn("lake build", text)
+        self.assertNotIn("gh release create", text)
+
+    def test_both_jobs_require_exact_identity_and_replay_parity(self):
+        text = WORKFLOW.read_text()
+        prepare, consume = text.split("  consume:\n", 1)
+        self.assertIn("isImmutable", prepare)
+        self.assertIn("sha256sum --check", prepare)
+        self.assertIn("consume_accepted_release.py", prepare)
+        self.assertIn("producer_guard.py verify", prepare)
+        self.assertIn("build-source-artifact", prepare)
+        for job in (prepare, consume):
+            self.assertIn("compare_lexical_refresh.py", job)
+            self.assertIn("CANDIDATE_ID", job)
+            self.assertIn("replay_queued_intake.py", job)
+            self.assertIn("replay_intake_coverage.py", job)
+        self.assertIn("cmp", consume)
+        self.assertIn("release_authority", consume)
