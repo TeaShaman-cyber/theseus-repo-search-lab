@@ -13,6 +13,8 @@ paths:
   - "config/**"
   - "plugin-overlays/**"
   - ".github/workflows/**"
+  - "research/stateless-serving/**"
+  - "research/portable-journal/**"
 ---
 Using the reviewed diff and repository-visible code and tests, identify material changes to source/artifact identity, evidence grades, partial or unavailable corpus semantics, recovery, resource bounds, or the search-only producer/consumer boundary. Inspect relevant existing or changed test assertions; existing tests may suffice. Keep live query and producer acceptance evidence separate from offline assertions.
 

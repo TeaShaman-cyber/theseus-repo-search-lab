@@ -12,6 +12,8 @@ paths:
   - "config/**"
   - "plugin-overlays/**"
   - ".github/workflows/**"
+  - "research/stateless-serving/**"
+  - "research/portable-journal/**"
 ---
 Follow AGENTS.md, README.md (SEARCH-ONLY), Repository Lens design and docs/qa-serving-consolidation.md.
 
