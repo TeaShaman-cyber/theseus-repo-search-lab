@@ -202,11 +202,12 @@ def _mask_syntax_quotations(lines: list[str]) -> list[str]:
 
 def _chunk_starts(lines: list[str], declaration_lines: list[int]) -> list[int]:
     comment_flags = _comment_lines(lines)
+    declaration_set = set(declaration_lines)
     starts: list[int] = []
     for declaration_index in declaration_lines:
         start = declaration_index
         cursor = declaration_index - 1
-        while cursor >= 0 and (not lines[cursor].strip() or comment_flags[cursor]):
+        while cursor >= 0 and cursor not in declaration_set and (not lines[cursor].strip() or comment_flags[cursor]):
             start = cursor
             cursor -= 1
         starts.append(start)

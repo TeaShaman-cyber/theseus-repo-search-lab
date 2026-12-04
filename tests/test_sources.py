@@ -46,6 +46,19 @@ class LeanQuotedModuleSourcePathTests(unittest.TestCase):
 
 
 class SourceChunkTests(unittest.TestCase):
+    def test_inline_comment_declaration_boundary(self):
+        for prefix in ("", "@[inline] "):
+            with self.subTest(prefix=prefix):
+                text = (f"/- note -/ {prefix}def first := 1\n"
+                        "/-- Second. -/\n"
+                        "def second := 2\n")
+                chunks = _chunks_from_text("Fixture.lean", text, source_revision="abc")
+                self.assertEqual([c.declaration_hint for c in chunks], ["first", "second"])
+                self.assertEqual([(c.source_start_line, c.source_end_line) for c in chunks],
+                                 [(1, 1), (2, 3)])
+                self.assertIn("def first", chunks[0].text)
+                self.assertNotIn("def first", chunks[1].text)
+
     def test_inline_attribute_declaration_binds_exact_source(self):
         text = ("namespace Lentil\n"
                 "/-- Safety closure. -/\n"

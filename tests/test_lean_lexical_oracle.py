@@ -30,7 +30,7 @@ class LexicalOracleTests(unittest.TestCase):
         self.assertIn("LEAN_NATIVE_LEXICAL_ORACLE_PASS 7", self.compare(self.rows))
 
     def test_missing_and_duplicate_ranges_rejected(self):
-        for rows in (self.rows[:-1], self.rows[:-1] + [self.rows[0]]):
+        for rows in (self.rows[:-1], [*self.rows[:-1], self.rows[0]]):
             with self.subTest(rows=rows), self.assertRaisesRegex(ValueError, "missing or duplicate"):
                 self.compare(rows)
 
@@ -38,4 +38,4 @@ class LexicalOracleTests(unittest.TestCase):
         for last, reason in (("LEX_ORACLE unknown 7 7", "names differ"),
                              ("LEX_ORACLE witness6 7 8", "span outside")):
             with self.subTest(last=last), self.assertRaisesRegex(ValueError, reason):
-                self.compare(self.rows[:-1] + [last])
+                self.compare([*self.rows[:-1], last])
