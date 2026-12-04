@@ -118,6 +118,25 @@ class SearchPagesTests(unittest.TestCase):
                     search_turso_catalog(catalog(),Mock(),query="alpha",snapshot_budget=budget)
                 search.assert_not_called()
 
+    def test_snapshot_budget_caps_selected_corpora_before_reads(self):
+        large = AcceptedCatalog(
+            "theseus.repo-search.accepted-catalog.v1", "example/repo",
+            tuple(AcceptedCorpus(f"source-{i}", "tag", "a", "r", "descriptor",
+                                 "a" * 64, "b" * 64) for i in range(201)),
+        )
+        with patch("theseus_repo_search.turso_query._search_one", return_value=[]) as search:
+            with self.assertRaisesRegex(RepoSearchError, "10000 candidate slots"):
+                search_turso_catalog(large, Mock(), query="alpha", snapshot_budget=50)
+            search.assert_not_called()
+            result = search_turso_catalog(
+                large, Mock(), query="alpha", source_id="source-0",
+                grouped=True, ranking="coverage", snapshot_budget=3,
+            )
+            search.assert_called_once()
+            self.assertEqual(search.call_args.kwargs["limit"], 3)
+            self.assertEqual(result.candidate_limit_per_corpus, 3)
+            self.assertEqual(result.searched_corpora, 1)
+
     def test_partial_pages_keep_actual_failure_metadata(self):
         with tempfile.TemporaryDirectory() as d:
             result = federate_search(
