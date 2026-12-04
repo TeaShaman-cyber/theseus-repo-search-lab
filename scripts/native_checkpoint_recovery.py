@@ -7,10 +7,17 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 from zipfile import ZipFile
 
-from scripts.native_shard_plan import read_plan
 from theseus_repo_search.json_contract import strict_json_loads
+
+if TYPE_CHECKING:
+    from scripts.native_shard_plan import read_plan
+elif __package__:
+    from .native_shard_plan import read_plan
+else:
+    from native_shard_plan import read_plan
 
 MAX_BYTES = 100_000_000
 MEMBERS = {
