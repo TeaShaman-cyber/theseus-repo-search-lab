@@ -15,17 +15,12 @@ from .errors import RepoSearchError
 from .json_contract import strict_json_loads
 from .model import Edge, Node, SourceChunk
 
-DECL_RE = re.compile(
-    r"^\s*(?:@\[[^\[\]\n]*\]\s+)*(?:protected\s+|private\s+|noncomputable\s+|unsafe\s+)*"
-    r"(?:theorem|lemma|def|abbrev|structure|class|inductive|instance)\s+"
-    r"(?P<name>[^\W\d][\w']*(?:\.[^\W\d][\w']*)*)"
-)
-
-
-DECL_HEADER_ONLY_RE = re.compile(
-    r"^\s*(?:@\[[^\[\]\n]*\]\s+)*(?:protected\s+|private\s+|noncomputable\s+|unsafe\s+)*"
-    r"(?:theorem|lemma)\s*$"
-)
+# Both declaration forms share the same bounded lexical prefix.
+_DECL_PREFIX = r"^\s*(?:@\[[^\[\]\n]*\]\s+)*(?:protected\s+|private\s+|noncomputable\s+|unsafe\s+)*"
+_DECL_KIND = r"(?:theorem|lemma|def|abbrev|structure|class|inductive|instance)\s+"
+_DECL_NAME = r"(?P<name>[^\W\d][\w']*(?:\.[^\W\d][\w']*)*)"
+DECL_RE = re.compile(_DECL_PREFIX + _DECL_KIND + _DECL_NAME)
+DECL_HEADER_ONLY_RE = re.compile(_DECL_PREFIX + r"(?:theorem|lemma)\s*$")
 
 _RAW_STRING_START = re.compile(r"(?<![\w'])r(#+)?\"" )
 
