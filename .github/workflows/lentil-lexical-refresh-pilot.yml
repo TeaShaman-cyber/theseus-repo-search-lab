@@ -88,7 +88,12 @@ jobs:
           for declaration in Lentil.IsSafety.iff_bad_prefix Lentil.safetyClosure Lentil.safety_liveness_decomposition; do
             ./tools/repo-search context --db _consumer/fresh.sqlite --name "$declaration" --depth 1 --token-budget 4000 | jq -e '.status=="FOUND" and (.missing_source|length)==0' >/dev/null
           done
-          jq -n --arg identity "$CANDIDATE_ID" --arg head "$GITHUB_SHA" '{status:"PASS",candidate_identity:$identity,repository_head:$head,source_free_replay:true,release_authority:"NONE"}' > _consumer/qualification.json
+          python3 scripts/write_consumer_receipt.py --artifact _download/candidate --db _consumer/fresh.sqlite --replay _consumer/replay.json --source-descriptor "$SOURCE_DESCRIPTOR" --source-descriptor-path "$SOURCE_DESCRIPTOR" --runner-config "$RUNNER_CONFIG" --runner-config-path "$RUNNER_CONFIG" --artifact-name lentil-lexical-refresh-candidate --repository-head "$GITHUB_SHA" --workflow-run-id "$GITHUB_RUN_ID" --workflow-run-attempt "$GITHUB_RUN_ATTEMPT" --workflow-ref "$GITHUB_WORKFLOW_REF" --workflow-sha "$GITHUB_WORKFLOW_SHA" --out _consumer/consumer-receipt.json
+          consumer_sha=$(sha256sum _consumer/consumer-receipt.json | cut -d' ' -f1)
+          parity_sha=$(sha256sum _consumer/parity.json | cut -d' ' -f1)
+          coverage_sha=$(sha256sum _consumer/coverage.json | cut -d' ' -f1)
+          replay_sha=$(sha256sum _consumer/replay.json | cut -d' ' -f1)
+          jq -n --arg identity "$CANDIDATE_ID" --arg head "$GITHUB_SHA" --arg baseline "$BASELINE_ID" --arg consumer "$consumer_sha" --arg parity "$parity_sha" --arg coverage "$coverage_sha" --arg replay "$replay_sha" '{schema:"theseus.lexical-refresh-qualification.v2",status:"PASS",baseline_identity:$baseline,candidate_identity:$identity,repository_head:$head,source_free_replay:true,consumer_receipt_sha256:$consumer,parity_sha256:$parity,coverage_sha256:$coverage,replay_sha256:$replay,release_authority:"NONE"}' > _consumer/qualification.json
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: lentil-lexical-refresh-qualification
@@ -97,5 +102,6 @@ jobs:
             _consumer/replay.json
             _consumer/coverage.json
             _consumer/qualification.json
+            _consumer/consumer-receipt.json
           if-no-files-found: error
           retention-days: 7
