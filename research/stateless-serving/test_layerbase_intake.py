@@ -101,3 +101,93 @@ class IntakeTests(unittest.TestCase):
         self.assertIsInstance(result, RepoSearchError)
         self.assertEqual(connect.call_count, 1)
         self.assertIs(first.__exit__.call_args.args[0], RepoSearchError)
+
+    def test_bad_csv_header_rejected(self):
+        self.nodes.write_text("wrong,id\n1,lean:A\n")
+        with self.assertRaises(RepoSearchError):
+            verify(self.verify_session(), ITEM, self.files)
+
+    def test_export_is_bounded_and_read_only(self):
+        from layerbase_intake import export_graph
+        with patch("layerbase_intake.subprocess.run") as run:
+            files = export_graph(self.root / "graph.duckdb", self.root)
+        self.assertEqual(len(files), 2)
+        self.assertEqual(run.call_count, 2)
+        for call in run.call_args_list:
+            self.assertIn("-readonly", call.args[0])
+            self.assertEqual(call.kwargs["timeout"], 30)
+            self.assertTrue(call.kwargs["check"])
+
+    def test_target_identity_before_connect(self):
+        from layerbase_intake import DB_ID, connect
+        good = {"id": DB_ID, "name": "repo-search-graphs", "engine": "duckdb",
+                "connectionString": "postgresql://fixture:synthetic@fixture.cloud.layerbase.dev/db"}
+        with (
+            patch("layerbase_intake.request_json", return_value=good) as read,
+            patch("layerbase_intake.connect_database") as driver,
+        ):
+            self.assertIs(connect(), driver.return_value)
+            self.assertEqual(driver.call_args.kwargs["sslmode"], "verify-full")
+            self.assertFalse(read.call_args.kwargs["follow_redirects"])
+        for bad in (None, {**good, "id": "wrong"}, {**good, "name": "wrong"}, {**good, "engine": "postgres"}):
+            with (
+                self.subTest(bad=bad),
+                patch("layerbase_intake.request_json", return_value=bad),
+                patch("layerbase_intake.connect_database") as driver,
+                self.assertRaises(RepoSearchError),
+            ):
+                connect()
+                driver.assert_not_called()
+
+    def test_cli_validates_catalog_and_source_before_io(self):
+        from dataclasses import replace
+
+        from layerbase_intake import main
+        from test_runtime_federation import CATALOG
+
+        for hosted, args in (
+            (replace(CATALOG, release_repository="other/repo"), [ITEM.source_id]),
+            (CATALOG, ["unknown"]),
+            (CATALOG, [ITEM.source_id, ITEM.source_id]),
+        ):
+            with (
+                self.subTest(args=args),
+                patch("sys.argv", ["intake", *args]),
+                patch("layerbase_intake.load_accepted_catalog", return_value=CATALOG),
+                patch("layerbase_intake.load_catalog", return_value=hosted),
+                patch("layerbase_intake.ingest") as run,
+                patch("builtins.print"),
+            ):
+                self.assertEqual(main(), 1)
+                run.assert_not_called()
+
+    def test_cli_explicit_apply_and_redacted_failure(self):
+        from layerbase_intake import main
+        from test_runtime_federation import CATALOG
+
+        with (
+            patch("sys.argv", ["intake", "--apply", ITEM.source_id]),
+            patch("layerbase_intake.load_accepted_catalog", return_value=CATALOG),
+            patch("layerbase_intake.load_catalog", return_value=CATALOG),
+            patch("layerbase_intake.ingest", return_value={"status": "CREATED"}) as run,
+            patch("builtins.print") as output,
+        ):
+            self.assertEqual(main(), 0)
+            self.assertTrue(run.call_args.kwargs["apply"])
+            run.side_effect = ValueError("synthetic-secret-must-not-leak")
+            self.assertEqual(main(), 1)
+            self.assertNotIn("synthetic-secret-must-not-leak", str(output.call_args_list))
+
+    def test_postcommit_failure_is_not_reported_as_success(self):
+        first, second = MagicMock(), MagicMock()
+        first.__enter__.return_value.execute.return_value.fetchall.return_value = []
+        connect = Mock(side_effect=[first, second])
+        with (
+            patch("layerbase_intake._check_cache", return_value=self.root / "graph.duckdb"),
+            patch("layerbase_intake.export_graph", return_value=self.files),
+            patch("layerbase_intake.verify", side_effect=[(2, 1), (2, 0)]),
+            self.assertRaises(RepoSearchError),
+        ):
+            ingest(ITEM, self.root, connect, apply=True)
+        first.__exit__.assert_called_once_with(None, None, None)
+        self.assertEqual(connect.call_count, 2)
