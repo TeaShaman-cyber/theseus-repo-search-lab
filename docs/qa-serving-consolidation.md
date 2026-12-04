@@ -48,3 +48,19 @@ proof certification. Keep their respective explicit acceptance workflows.
   test of failure propagation protects the added serving Mypy CI lane.
 - Mutation PR #65 remains open; its historical normalizer-only 193 killed /
   18 survived / 211 total is not an accepted current serving measurement.
+
+### Historical operator verifier consolidation
+
+Five historical Preview verifiers now share the same explicit RPC client.
+Imports do not require environment configuration or open a connection.
+Historical deployment targets, scenario assertions and expected digests are
+retained. Seven offline tests cover import safety, three successful scenario
+fixtures, mismatched trace identity and digest rejection (including rejection
+before the historical feedback step). Full positive replay of both pinned
+historical digests and direct transport-contract tests remain outstanding.
+These fixtures do not establish live deployment parity.
+
+The historical operator CLI now reports a nonzero failure via exceptions
+rather than the former specialized exit codes 2/3/4 in two scripts; no
+repository consumer of those exit codes was found. Scenario assertions
+still require a normal, non-optimized Python interpreter.
