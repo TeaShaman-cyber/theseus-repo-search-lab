@@ -463,6 +463,17 @@
       "split_projection_sha256": "c6a900c0676a8172b67446f908407fc2c0948376c8775d1a6258bf444365dafd"
     },
     {
+      "source_id": "statlean-mixing",
+      "release_tag": "accepted-artifact/statlean-mixing/ff13718e3f5de99e",
+      "package_asset": "statlean-mixing-accepted.tar.gz",
+      "receipt_asset": "statlean-mixing-release-receipt.json",
+      "source_descriptor": "producer/sources/statlean-mixing.json",
+      "runner_config": "producer/runners/leandepviz-exact-names.json",
+      "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+      "fingerprint_sha256": "579a3fa2100cbabdd4b2b8f53e0ca7e24729a9c4d3eb55e6d5d8aff21a669715",
+      "split_projection_sha256": "c5da6e8c95aba065b133eb1fb18be77bd85691d03778335d3cd7b128430dd2ea"
+    },
+    {
       "source_id": "teorth-pfr",
       "release_tag": "accepted-artifact/teorth-pfr/b375f752c2a205bd",
       "package_asset": "teorth-pfr-accepted.tar.gz",
