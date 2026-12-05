@@ -127,6 +127,14 @@ class QualificationTests(unittest.TestCase):
         original = path.read_bytes()
         for section, key, value in (
             ("artifact", "source_commit", "b"*40),
+            ("artifact", "identity", "0"*64),
+            ("artifact", "source_repo", "other/repo"),
+            ("artifact", "source_subdir", "wrong"),
+            ("projection", "artifact_identity", "0"*64),
+            ("replay", "artifact_identity", "0"*64),
+            ("workflow", "run_id", "999"),
+            ("workflow", "repository_head", "b"*40),
+            ("workflow", "workflow_sha", "b"*40),
             ("projection", "quick_check", "not ok"),
             ("projection", "db_sha256", "invalid"),
             ("replay", "sha256", "0"*64),
@@ -151,3 +159,18 @@ class QualificationTests(unittest.TestCase):
             self.pin = self.digest("qualification")
             with self.subTest(payload=payload), self.assertRaises(error):
                 self.verify()
+
+    def test_nonpass_reports_and_consumer_schema_rejected(self):
+        for name in ("coverage", "replay", "consumer-receipt"):
+            path = self.evidence / f"{name}.json"
+            original = path.read_bytes()
+            changes = (("schema", "wrong"), ("result", "FAIL")) if name == "consumer-receipt" else (("status", "PARTIAL"),)
+            for field, value in changes:
+                payload = json.loads(original)
+                payload[field] = value
+                self.write(name, payload)
+                self.rebind()
+                with self.subTest(name=name, field=field), self.assertRaises(ValueError):
+                    self.verify()
+            path.write_bytes(original)
+            self.rebind()
