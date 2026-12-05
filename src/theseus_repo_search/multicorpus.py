@@ -8,6 +8,7 @@ import shutil
 import sqlite3
 import subprocess
 import tempfile
+import time
 import uuid
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -71,6 +72,9 @@ class UnavailableCorpus:
     source_id: str
     code: str
     message: str
+    transport_class: str | None = None
+    http_status: int | None = None
+    elapsed_ms: int | None = None
 
 
 @dataclass(frozen=True)
@@ -168,10 +172,13 @@ def federate_search(
 
     def execute(query: tuple[str, Callable[[], list[SearchHit]]]) -> list[SearchHit] | UnavailableCorpus:
         source_id, query_fn = query
+        started = time.monotonic_ns()
         try:
             return query_fn()
         except RepoSearchError as exc:
-            return UnavailableCorpus(source_id, exc.code, str(exc))
+            elapsed = (time.monotonic_ns() - started) // 1_000_000 if exc.transport_class else None
+            return UnavailableCorpus(source_id, exc.code, str(exc),
+                                     exc.transport_class, exc.http_status, elapsed)
         except sqlite3.Error as exc:
             return UnavailableCorpus(source_id, "UNAVAILABLE_PROJECTION",
                                      f"SQLite projection unavailable: {exc}")

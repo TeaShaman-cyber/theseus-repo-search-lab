@@ -333,6 +333,8 @@ The group reader maps HTTP 401/403 to UNAVAILABLE_TURSO_AUTH, including
 when a bounded credential has expired or been denied. The HTTP status alone
 cannot distinguish expiry from another authorization rejection. HTTP 429/503
 remain TURSO_HTTP_ERROR; no retry, secret refresh or fallback is attempted.
+The #162 transport diagnostic extension retains these codes and adds bounded
+observations to failed lexical corpus rows; see [transport diagnostics](../../docs/transport-diagnostics.md).
 A failed corpus stays explicitly unavailable in the federation result, not a
 zero-hit corpus. Synthetic HTTP boundary regression reproduced both failures
 before the fix; all six reader tests and DEV_CHECK (923 tests) passed.
