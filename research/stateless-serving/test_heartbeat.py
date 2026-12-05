@@ -92,3 +92,51 @@ class HeartbeatTests(unittest.TestCase):
         self.assertEqual(receipt["status"], "BLOCKED")
         self.assertEqual(receipt["telemetry_status"], "NOT_CONFIGURED")
         self.assertNotIn("private", str(receipt))
+
+    def test_handler_accepts_only_valid_event_and_reports_health(self):
+        from unittest.mock import patch
+
+        from heartbeat_entry import handler
+
+        request = Mock()
+        request.headers = {}
+        handler.do_POST(request)
+        request.send_error.assert_called_once_with(400, "Invalid schedule event")
+        request.headers = {"ce-specversion": "1.0", "ce-type": "com.vercel.schedule.v1beta",
+                           "ce-vssschedulename": SCHEDULE, "ce-vssnamespace": "default",
+                           "ce-id": "fixture"}
+        for status, code in (("PASS", 200), ("DEGRADED", 503)):
+            request.reset_mock()
+            with patch("heartbeat_entry.execute_heartbeat", return_value={"status": status}) as run:
+                handler.do_POST(request)
+            run.assert_called_once_with("fixture")
+            request.send_response.assert_called_once_with(code)
+            request.end_headers.assert_called_once()
+
+    def test_probe_reuses_catalog_bound_reader(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from heartbeat import PIN, SOURCE, probe
+
+        item = SimpleNamespace(source_id=SOURCE, artifact_identity=PIN)
+        reader = Mock()
+        reader.return_value.execute.return_value.fetchall.return_value = list(EXPECTED)
+        with (patch("heartbeat.load_catalog", return_value=SimpleNamespace(corpora=[item])),
+              patch("heartbeat.TursoGroupReader", return_value=reader),
+              patch("heartbeat.verify_corpus_connection", side_effect=lambda item, conn: conn)):
+            samples = probe()
+        self.assertEqual([s["status"] for s in samples], ["PASS", "PASS"])
+
+    def test_delivery_failure_does_not_claim_telemetry_success(self):
+        from unittest.mock import patch
+
+        from heartbeat import execute_heartbeat
+
+        samples = [{"sample": name, "status": "PASS", "elapsed_ms": 50} for name in ("first", "repeat")]
+        for sender in (Mock(side_effect=OSError("private")), Mock(return_value={"delivery": "unexpected"})):
+            with patch("heartbeat.probe", return_value=samples), patch("heartbeat.configured_sender", return_value=sender):
+                receipt = execute_heartbeat("fixture")
+            self.assertEqual(receipt["status"], "PASS")
+            self.assertEqual(receipt["telemetry_status"], "UNKNOWN")
+            self.assertNotIn("private", str(receipt))
