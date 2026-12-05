@@ -167,3 +167,12 @@ qualification revision, main-pinned evidence, immutable baseline digests and
 candidate bytes captured for the archive. Temporary snapshots are discarded
 on exit. The pilot builds a full package only; this is not release publication
 or catalog selection. Recheck the accepted catalog before any later promotion.
+
+The same explicit lexical-only packaging route also accepts the independently
+qualified Veil and CLRS-Lean generations from run 47510677157. A finite profile
+registry selects the exact descriptor, runner, baseline asset digests,
+qualification revision, candidate identity and qualification digest. Each
+profile binds its own main-pinned evidence; the default producer/checkpoint
+routes are unchanged. The full package includes source bytes even when the
+baseline used the historical Git source-reference format. This does not select
+the catalog or publish a release.
