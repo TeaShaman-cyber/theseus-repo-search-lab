@@ -1,4 +1,5 @@
 import contextlib
+import hashlib
 import io
 import json
 import sqlite3
@@ -42,11 +43,29 @@ class MigrationAcceptanceTests(unittest.TestCase):
         self.assertEqual(receipt["status"], "PASS")
         self.assertEqual(receipt["counts"], {"meta": 1, "nodes": 1, "sources": 2})
         self.assertEqual(receipt["hits"], [2, 2, 0])
+        self.assertEqual(receipt["schema"], "theseus.libsql-migration-witness.v1")
+        self.assertEqual(receipt["scope"], "exact logical rows and selected ordered FTS controls")
+        self.assertEqual(receipt["release_authority"], "NONE")
+        self.assertEqual(receipt["artifact_identity"], PIN)
 
     def test_wrong_identity_is_rejected(self):
         self.target.execute("UPDATE meta SET value='wrong'")
         with self.assertRaisesRegex(ValueError, "identity"):
             compare(self.source, self.target, PIN, QUERIES)
+
+    def test_wrong_source_identity_is_rejected(self):
+        self.source.execute("UPDATE meta SET value='wrong'")
+        with self.assertRaisesRegex(ValueError, "identity"):
+            compare(self.source, self.target, PIN, QUERIES)
+
+    def test_fts_control_caps_at_twenty_results(self):
+        for db in (self.source, self.target):
+            db.executemany("INSERT INTO sources VALUES (?, 'b.lean', ?, 'point', 'extra')",
+                           [(f"extra{i:02}", i) for i in range(25)])
+            db.execute("INSERT INTO sources_fts(sources_fts) VALUES ('rebuild')")
+        receipt = compare(self.source, self.target, PIN, ("point",))
+        self.assertEqual(receipt["counts"]["sources"], 27)
+        self.assertEqual(receipt["hits"], [20])
 
     def test_same_count_changed_text_is_rejected(self):
         self.target.execute("UPDATE sources SET text='corrupted' WHERE id='s2'")
@@ -95,10 +114,12 @@ class MigrationAcceptanceTests(unittest.TestCase):
                 with contextlib.closing(sqlite3.connect(path)) as snapshot:
                     db.backup(snapshot)
             args = ["verify", *map(str, paths), "--artifact-identity", PIN, "--query", "point"]
+            hashes = [hashlib.sha256(path.read_bytes()).hexdigest() for path in paths]
             out = io.StringIO()
             with patch.object(sys, "argv", args), contextlib.redirect_stdout(out):
                 main()
             self.assertEqual(json.loads(out.getvalue())["status"], "PASS")
+            self.assertEqual([hashlib.sha256(path.read_bytes()).hexdigest() for path in paths], hashes)
             args[2] = args[1]
             with (patch.object(sys, "argv", args), contextlib.redirect_stderr(io.StringIO()),
                   self.assertRaises(SystemExit)):
