@@ -633,8 +633,10 @@ query health from OTLP delivery. Scheduler delivery can repeat; no corpus or
 journal mutations occur. Duplicate observations can be identified by the
 execution digest.
 
-The staged `schedule/v1beta` trigger is the access boundary, not the
-CloudEvents headers (which only validate event shape). Do not deploy with
+The native Python schedule entrypoint is lowered by Vercel to a private
+`schedule/v1beta` function. The platform validates CloudEvents and provides
+`VERCEL_SCHEDULE_*` metadata to the script; the script checks the expected
+schedule identity, not HTTP authentication. Do not deploy with
 a public route or rewrite to this handler. Before relying on it, inspect
 the provider build's private function target, verify scheduler execution
 and denial of direct HTTP access, and read back the exact emitted trace.

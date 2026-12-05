@@ -5,18 +5,10 @@ from pathlib import Path
 from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gateway"))
-from heartbeat import EXPECTED, QUERY, SCHEDULE, run_controls, valid_dispatch
+from heartbeat import EXPECTED, QUERY, SCHEDULE, run_controls
 
 
 class HeartbeatTests(unittest.TestCase):
-    def test_valid_dispatch_only_accepts_our_schedule(self):
-        headers = {"ce-specversion": "1.0", "ce-type": "com.vercel.schedule.v1beta",
-                   "ce-vssschedulename": SCHEDULE, "ce-vssnamespace": "default",
-                   "ce-id": "schx_fixture"}
-        self.assertTrue(valid_dispatch(headers))
-        self.assertFalse(valid_dispatch({}))
-        self.assertFalse(valid_dispatch(dict(headers, **{"ce-vssschedulename": "other"})))
-
     def test_both_real_reads_match_fixture(self):
         conn = sqlite3.connect(":memory:")
         self.addCleanup(conn.close)
@@ -93,25 +85,20 @@ class HeartbeatTests(unittest.TestCase):
         self.assertEqual(receipt["telemetry_status"], "NOT_CONFIGURED")
         self.assertNotIn("private", str(receipt))
 
-    def test_handler_accepts_only_valid_event_and_reports_health(self):
+    def test_script_accepts_only_expected_schedule_and_reports_health(self):
         from unittest.mock import patch
 
-        from heartbeat_entry import handler
+        from heartbeat_entry import main
 
-        request = Mock()
-        request.headers = {}
-        handler.do_POST(request)
-        request.send_error.assert_called_once_with(400, "Invalid schedule event")
-        request.headers = {"ce-specversion": "1.0", "ce-type": "com.vercel.schedule.v1beta",
-                           "ce-vssschedulename": SCHEDULE, "ce-vssnamespace": "default",
-                           "ce-id": "fixture"}
-        for status, code in (("PASS", 200), ("DEGRADED", 503)):
-            request.reset_mock()
+        with patch("heartbeat_entry.execute_heartbeat") as run:
+            self.assertEqual(main({}), 2)
+            run.assert_not_called()
+        env = {"VERCEL_SCHEDULE_EVENT_VERSION": "1", "VERCEL_SCHEDULE_NAME": SCHEDULE,
+               "VERCEL_SCHEDULE_NAMESPACE": "default", "VERCEL_SCHEDULE_EXECUTION_ID": "fixture"}
+        for status, code in (("PASS", 0), ("DEGRADED", 1)):
             with patch("heartbeat_entry.execute_heartbeat", return_value={"status": status}) as run:
-                handler.do_POST(request)
+                self.assertEqual(main(env), code)
             run.assert_called_once_with("fixture")
-            request.send_response.assert_called_once_with(code)
-            request.end_headers.assert_called_once()
 
     def test_probe_reuses_catalog_bound_reader(self):
         from types import SimpleNamespace

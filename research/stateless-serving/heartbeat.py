@@ -32,16 +32,6 @@ EXPECTED = (
 )
 
 
-def valid_dispatch(headers):
-    # This checks event shape, NOT authentication. The function must be private
-    # at the Vercel platform trigger; never expose this handler as an HTTP route.
-    return (headers.get("ce-specversion") == "1.0"
-            and headers.get("ce-type") == "com.vercel.schedule.v1beta"
-            and headers.get("ce-vssschedulename") == SCHEDULE
-            and headers.get("ce-vssnamespace") == "default"
-            and 0 < len(headers.get("ce-id", "")) <= 256)
-
-
 def run_controls(conn):
     result = []
     for name in ("first", "repeat"):

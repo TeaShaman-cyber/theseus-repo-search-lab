@@ -43,9 +43,9 @@ class JournalDriverRequirementsTests(unittest.TestCase):
         self.assertNotIn("schedules", preview_config(False))
         config = preview_config(True)
         self.assertEqual(config["schedules"], {
-            "poincare-heartbeat": {"schedule": "*/15 * * * *", "function": "api/heartbeat"}
+            "poincare-heartbeat": {"schedule": "*/15 * * * *", "entrypoint": "jobs/heartbeat.py"}
         })
-        self.assertEqual(config["functions"]["api/heartbeat.py"]["experimentalTriggers"],
+        self.assertEqual(config["functions"]["jobs/heartbeat.py"]["experimentalTriggers"],
                          [{"type": "schedule/v1beta"}])
         self.assertNotIn("path", config["schedules"]["poincare-heartbeat"])
         self.assertNotIn("rewrites", config)
@@ -58,4 +58,4 @@ class JournalDriverRequirementsTests(unittest.TestCase):
             source = out / "canary/heartbeat_entry.py"
             source.write_text("# verified runtime fixture\n")
             stage_heartbeat(out)
-            self.assertEqual((out / "api/heartbeat.py").read_bytes(), source.read_bytes())
+            self.assertEqual((out / "jobs/heartbeat.py").read_bytes(), source.read_bytes())

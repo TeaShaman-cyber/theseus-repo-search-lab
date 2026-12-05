@@ -43,8 +43,8 @@ def stage_journal(root: Path, out: Path, revision: str) -> None:
 def stage_heartbeat(out: Path) -> None:
     if not (out / "journal").is_dir():
         raise ValueError("heartbeat requires the existing journal/OTLP runtime")
-    (out / "api").mkdir()
-    shutil.copyfile(out / "canary/heartbeat_entry.py", out / "api/heartbeat.py")
+    (out / "jobs").mkdir()
+    shutil.copyfile(out / "canary/heartbeat_entry.py", out / "jobs/heartbeat.py")
 
 
 def preview_config(heartbeat: bool) -> dict:
@@ -57,13 +57,13 @@ def preview_config(heartbeat: bool) -> dict:
         "regions": ["fra1"],
     }
     if heartbeat:
-        functions["api/heartbeat.py"] = {
+        functions["jobs/heartbeat.py"] = {
             "maxDuration": 30,
             "includeFiles": "{src,scripts,canary,journal}/**",
             "experimentalTriggers": [{"type": "schedule/v1beta"}],
         }
         config["schedules"] = {"poincare-heartbeat": {
-            "schedule": "*/15 * * * *", "function": "api/heartbeat"
+            "schedule": "*/15 * * * *", "entrypoint": "jobs/heartbeat.py"
         }}
     return config
 
