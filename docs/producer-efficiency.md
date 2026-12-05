@@ -174,5 +174,15 @@ registry selects the exact descriptor, runner, baseline asset digests,
 qualification revision, candidate identity and qualification digest. Each
 profile binds its own main-pinned evidence; the default producer/checkpoint
 routes are unchanged. The full package includes source bytes even when the
-baseline used the historical Git source-reference format. This does not select
-the catalog or publish a release.
+baseline used the historical Git source-reference format. The packager itself
+does not select the catalog or publish a release.
+
+Delivery checkpoint (2026-12-05): all three exact lexical refreshes have since
+been independently qualified, published and selected (#357/#361), and verified
+through native MCP on the unchanged server revision. The registered packaging
+profiles are deliberately finite; a future corpus or generation requires its
+own reviewed evidence/profile. Do not retry a completed historical pilot on a
+superseded baseline. Normal source/graph/authority changes remain on their
+existing producer acceptance paths. See [#349](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/issues/349)
+for receipts and the [current generation contract](../research/stateless-serving/data-generations.md)
+for selection and serving.

@@ -120,7 +120,7 @@ Hosted acceptance is phase-specific rather than one mandatory producer+consumer 
 - **Producer-affecting changes** — source revision/descriptor, extractor/toolchain pins, normalization contract, or another producer-fingerprint input require the applicable hosted producer path (generic smoke or qualified bounded producer; see the runbook). The exact producer artifact is accepted on a hosted runner and may then be promoted to an immutable accepted-artifact release.
 - **Consumer-only changes** — retrieval, projection, replay, context, receipt, or research-smoke changes may reuse an unchanged accepted producer artifact from an immutable release. The exact current consumer head must still verify the release/tag/assets and producer fingerprint, build a fresh disposable projection, and rerun the relevant consumer checks.
 
-Any later head change invalidates a hosted claim about that head. Producer reuse is allowed only while the complete producer fingerprint still matches; drift returns `REBUILD_REQUIRED`. Missing, corrupt, or unverifiable release evidence fails closed.
+Any later head change invalidates a hosted claim about that head. Ordinary producer reuse is allowed only while the complete producer fingerprint still matches; drift returns `REBUILD_REQUIRED`. The separately reviewed [lexical-only refresh route](docs/producer-efficiency.md#lentil-lexical-refresh-packaging-pilot-349) can produce a new artifact from the verified immutable baseline graph and exact pinned source without another native Lean build, provided independent hosted parity and source-free replay establish unchanged graph/authority and no lost source bindings. Packaging currently admits only the three exact reviewed generations, not arbitrary normalization changes. Missing, corrupt, or unverifiable release evidence fails closed.
 
 ## Hosted acceptance runtime routing
 
@@ -263,7 +263,7 @@ argument. A credential-injecting provider proxy may instead be selected with
 it does not replace immutable accepted releases or the versioned accepted-corpus
 catalog.
 
-For Turso and MotherDuck resource ownership, retention and verified cleanup,
+For generation-scoped cloud resource ownership, retention and verified cleanup,
 follow [cloud resource housekeeping](docs/cloud-resource-housekeeping.md).
 
 ### Read-only hosted search from the governed workbench
