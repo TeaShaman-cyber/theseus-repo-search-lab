@@ -1,0 +1,31 @@
+{
+  "purpose": "Retrieve exact finite-sample conformal coverage, exchangeability and rank-uniformity interfaces for dependent-residual calibration research (#362). Not a coverage guarantee for dependent or tied scores.",
+  "producer_kind": "lean-dep-viz",
+  "required_modules": [
+    "StatLean.MultipleTesting.Conformal.Coverage",
+    "StatLean.MultipleTesting.ForMathlib.RankUniform"
+  ],
+  "excluded_raw_modules": {},
+  "excluded_raw_declarations": {},
+  "lexical_boundary": "37 tracked Lean paths selected by existing directory exclusions; 17 declaration-bearing lexical paths, 173 source chunks at pinned revision. Exact graph scope two modules, lexical superset of MultipleTesting Conformal/ForMathlib and retained root-level files; no imported Mathlib or other StatLean dependency graph claimed.",
+  "witnesses": [
+    {
+      "declaration": "StatLean.MultipleTesting.conformal_coverage",
+      "source_path": "StatLean/MultipleTesting/Conformal/Coverage.lean",
+      "direction": "forward",
+      "neighbor": "StatLean.MultipleTesting.measure_rankOf_le"
+    },
+    {
+      "declaration": "StatLean.MultipleTesting.measure_rankOf_le",
+      "source_path": "StatLean/MultipleTesting/ForMathlib/RankUniform.lean",
+      "direction": "forward",
+      "neighbor": "StatLean.MultipleTesting.Exchangeable"
+    },
+    {
+      "declaration": "StatLean.MultipleTesting.Exchangeable",
+      "source_path": "StatLean/MultipleTesting/ForMathlib/RankUniform.lean",
+      "direction": "reverse",
+      "neighbor": "StatLean.MultipleTesting.conformal_coverage"
+    }
+  ]
+}
