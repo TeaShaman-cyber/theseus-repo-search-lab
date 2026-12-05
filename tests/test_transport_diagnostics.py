@@ -86,8 +86,33 @@ class TransportDiagnosticsTests(unittest.TestCase):
         self.assertEqual(payload["searched_corpora"], 1)
         self.assertEqual(payload["unavailable_corpora"], 1)
         row = payload["unavailable"][0]
-        self.assertEqual(row, asdict(result.unavailable_corpora[0]))
+        self.assertEqual(row, {k: v for k, v in asdict(result.unavailable_corpora[0]).items() if v is not None})
         self.assertEqual(row["transport_class"], "HTTP_RATE_LIMIT")
         self.assertEqual(row["http_status"], 429)
         self.assertGreaterEqual(row["elapsed_ms"], 0)
         self.assertNotIn("PRIVATE", row["message"])
+
+    def test_nested_phase_retains_inner_observation(self):
+        from theseus_repo_search.errors import transport_phase
+
+        error = RepoSearchError("TURSO_HTTP_ERROR", "Turso transport failure", transport_class="TIMEOUT")
+        with (
+            patch("theseus_repo_search.errors.time.monotonic_ns", side_effect=[1000000, 2000000, 6000000]),
+            self.assertRaises(RepoSearchError) as caught,
+            transport_phase("CONNECT_IDENTITY"),
+            transport_phase("PROVENANCE"),
+        ):
+            raise error
+        self.assertIs(caught.exception, error)
+        self.assertEqual(error.failure_stage, "PROVENANCE")
+        self.assertEqual(error.stage_elapsed_ms, 4)
+
+    def test_nontransport_error_not_mislabeled(self):
+        from theseus_repo_search.errors import transport_phase
+
+        error = RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "fixture")
+        with self.assertRaises(RepoSearchError) as caught, transport_phase("PROVENANCE"):
+            raise error
+        self.assertIs(caught.exception, error)
+        self.assertIsNone(error.failure_stage)
+        self.assertIsNone(error.stage_elapsed_ms)

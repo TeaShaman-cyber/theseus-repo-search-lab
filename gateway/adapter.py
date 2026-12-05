@@ -106,6 +106,19 @@ def expected_http_class(status):
     return "HTTP_OTHER"
 
 
+FAILURE_STAGES = frozenset({
+    "CONNECT_IDENTITY", "PROVENANCE", "EXACT_LOOKUP", "FTS_MATCH_RANK", "BIND_HITS",
+})
+
+
+def stage_failure_metadata(row, elapsed):
+    stage, duration = row.get("failure_stage"), row.get("stage_elapsed_ms")
+    if (isinstance(stage, str) and stage in FAILURE_STAGES
+            and type(duration) is int and 0 <= duration <= elapsed):
+        return {"failure_stage": stage, "stage_elapsed_ms": duration}
+    return {}
+
+
 def transport_metadata(row):
     """Allow only internally defined classifications and bounded measurements."""
     kind, status = row.get("transport_class"), row.get("http_status")
@@ -122,6 +135,7 @@ def transport_metadata(row):
     elapsed = row.get("elapsed_ms")
     if type(elapsed) is int and 0 <= elapsed <= 1_000_000_000:
         result["elapsed_ms"] = elapsed
+        result.update(stage_failure_metadata(row, elapsed))
     return result
 
 

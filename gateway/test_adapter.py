@@ -250,5 +250,22 @@ class GatewayTests(unittest.TestCase):
         self.assertNotIn("PRIVATE", json.dumps(trace))
 
 
+    def test_stage_evidence_requires_valid_transport_and_duration(self):
+        from adapter import failure_rows
+
+        row = {"source_id": "a", "code": "TURSO_HTTP_ERROR", "transport_class": "TIMEOUT",
+               "elapsed_ms": 31, "failure_stage": "FTS_MATCH_RANK", "stage_elapsed_ms": 30}
+        self.assertEqual(failure_rows([row]), [row])
+        for bad in ({"failure_stage": "PRIVATE"}, {"stage_elapsed_ms": 32},
+                    {"stage_elapsed_ms": True}, {"stage_elapsed_ms": -1},
+                    {"stage_elapsed_ms": "PRIVATE"}, {"elapsed_ms": None}):
+            candidate = {**row, **bad}
+            got = failure_rows([candidate])[0]
+            self.assertNotIn("failure_stage", got)
+            self.assertNotIn("stage_elapsed_ms", got)
+        self.assertEqual(failure_rows([{**row, "transport_class": "PRIVATE"}]),
+                         [{"source_id": "a", "code": "TURSO_HTTP_ERROR"}])
+
+
 if __name__ == "__main__":
     unittest.main()

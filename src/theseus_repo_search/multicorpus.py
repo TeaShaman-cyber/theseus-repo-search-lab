@@ -75,6 +75,8 @@ class UnavailableCorpus:
     transport_class: str | None = None
     http_status: int | None = None
     elapsed_ms: int | None = None
+    failure_stage: str | None = None
+    stage_elapsed_ms: int | None = None
 
 
 @dataclass(frozen=True)
@@ -178,7 +180,8 @@ def federate_search(
         except RepoSearchError as exc:
             elapsed = (time.monotonic_ns() - started) // 1_000_000 if exc.transport_class else None
             return UnavailableCorpus(source_id, exc.code, str(exc),
-                                     exc.transport_class, exc.http_status, elapsed)
+                                     exc.transport_class, exc.http_status, elapsed,
+                                     exc.failure_stage, exc.stage_elapsed_ms)
         except sqlite3.Error as exc:
             return UnavailableCorpus(source_id, "UNAVAILABLE_PROJECTION",
                                      f"SQLite projection unavailable: {exc}")

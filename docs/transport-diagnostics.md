@@ -58,3 +58,39 @@ Next #341: compare serial and existing fanout with a pinned catalog and
 identical reader, measure successful as well as failed workers, and retain
 runtime/time confounders. Do not infer the original intermittent failure's
 cause from a synthetic error or a healthy subsequent query.
+
+## Failure-stage evidence (#162, #341)
+
+The workbench and hosted lexical reader annotate transport failures at
+actual call boundaries, not by inspecting arbitrary SQL text or assuming
+that an elapsed timeout is an FTS failure. The finite stages are
+CONNECT_IDENTITY (including platform/token lookup on the workbench),
+PROVENANCE, EXACT_LOOKUP (including exact hit source retrieval),
+FTS_MATCH_RANK, and BIND_HITS. The innermost observed stage wins.
+Optional failure_stage and stage_elapsed_ms accompany existing transport
+class and worker elapsed_ms. Stage duration is measured monotonically
+from stage entry to error, not server execution time. The journal
+retains a stage only with valid transport metadata and a duration between
+zero and the observed worker duration inclusive. Nontransport errors and
+historical records remain unchanged. No stage is inferred when absent.
+
+```mermaid
+flowchart LR
+    C["CONNECT_IDENTITY"] --> P["PROVENANCE"]
+    P --> E["EXACT_LOOKUP"]
+    E -->|Not exact| F["FTS_MATCH_RANK"]
+    F --> B["BIND_HITS"]
+    E -->|Exact| R["Return hit"]
+    B --> R
+    C -.-> J["On observed transport failure: stage + elapsed + class"]
+    P -.-> J
+    E -.-> J
+    F -.-> J
+    B -.-> J
+```
+
+This slice covers failed lexical queries. It does not expose successful
+per-corpus stage timings in the journal or change the compact OTLP export.
+Operator measurements use the existing bounded stage instrumentation
+or explicit read-only diagnostic wrappers. Hosted deployment and exact
+journal/Tempo verification are separate acceptance steps.

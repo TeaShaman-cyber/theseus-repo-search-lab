@@ -11,7 +11,7 @@ from functools import partial
 from typing import Protocol
 
 from .accepted_catalog import AcceptedCatalog, AcceptedCorpus, accepted_catalog_sha256
-from .errors import RepoSearchError
+from .errors import RepoSearchError, transport_phase
 from .graph import GraphResult, path_connection, traverse_connection
 from .multicorpus import MultiCorpusResult, federate_search
 from .projection import QueryConnection
@@ -61,6 +61,7 @@ class ReadConnection:
 
 
 @measured("turso.connect")
+@transport_phase("CONNECT_IDENTITY")
 def connect_corpus(item: AcceptedCorpus, client: TursoHttpClient) -> ReadConnection:
     name = split_database_name(item) if item.split_projection_sha256 is not None else derive_database_name(item.source_id, item.artifact_identity)
     db = client.get_database(name)
@@ -104,6 +105,7 @@ def search_reader_catalog(catalog: AcceptedCatalog, reader: Callable[[AcceptedCo
     credentials or change ACLs. Identity checks remain mandatory here.
     """
     @measured("turso.connect")
+    @transport_phase("CONNECT_IDENTITY")
     def connect_reader(item: AcceptedCorpus) -> ReadConnection:
         return verify_corpus_connection(item, reader(item))
 
