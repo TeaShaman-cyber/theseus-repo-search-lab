@@ -59,7 +59,7 @@ def preview_config(heartbeat: bool) -> dict:
     if heartbeat:
         functions["api/heartbeat.py"] = {
             "maxDuration": 30,
-            "includeFiles": "{src,canary,journal}/**",
+            "includeFiles": "{src,scripts,canary,journal}/**",
             "experimentalTriggers": [{"type": "schedule/v1beta"}],
         }
         config["schedules"] = {"poincare-heartbeat": {

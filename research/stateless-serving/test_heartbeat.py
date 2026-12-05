@@ -1,7 +1,10 @@
 import sqlite3
+import sys
 import unittest
+from pathlib import Path
 from unittest.mock import Mock
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gateway"))
 from heartbeat import EXPECTED, QUERY, SCHEDULE, run_controls, valid_dispatch
 
 

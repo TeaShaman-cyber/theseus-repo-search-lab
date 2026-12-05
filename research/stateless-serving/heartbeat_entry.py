@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-for name in ("src", "canary", "journal"):
+for name in ("", "src", "canary", "journal"):
     sys.path.insert(0, str(ROOT / name))
 
 from heartbeat import execute_heartbeat, valid_dispatch
