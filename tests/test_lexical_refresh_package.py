@@ -1,6 +1,10 @@
 """The lexical-refresh workflow is not an unrestricted acceptance source."""
 import hashlib
 import json
+import os
+import subprocess
+import sys
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -52,14 +56,47 @@ class LexicalRefreshPackageTests(unittest.TestCase):
     def test_explicit_route_must_match_lexical_workflow(self):
         data = json.loads(self.consumer.read_text())
         data['workflow']['workflow_ref'] = 'owner/repo/.github/workflows/lean-source-producer-smoke.yml@refs/heads/main'
-        self.consumer.write_text(json.dumps(data))
-        with self.assertRaises(ValueError):
-            build_release_package(**self.args, lexical_refresh=self.refresh)
+        with self.assertRaisesRegex(ValueError, 'exact pilot workflow'):
+            _verify_lentil_refresh(inputs=self.refresh, repository_root=self.repo,
+                                   artifact=self.artifact,
+                                   source_descriptor=self.repo / 'producer/sources/lentil.json',
+                                   runner_config=self.repo / 'producer/runners/leandepviz-exact-names.json',
+                                   replay=self.replay.read_bytes(), consumer=json.dumps(data).encode())
 
     def test_lexical_route_cannot_overwrite_baseline_inputs(self):
         self.args['archive'] = self.refresh.archive
         with self.assertRaisesRegex(ValueError, 'overwrite an input'):
             build_release_package(**self.args, lexical_refresh=self.refresh)
+
+    def test_hardlinked_baseline_output_rejected(self):
+        self.refresh.archive.write_bytes(b'old')
+        os.link(self.refresh.archive, self.args['archive'])
+        with self.assertRaisesRegex(ValueError, 'overwrite an input'):
+            build_release_package(**self.args, lexical_refresh=self.refresh)
+        self.assertEqual(self.refresh.archive.read_bytes(), b'old')
+
+    def test_direct_script_import_chain(self):
+        root = Path(__file__).resolve().parents[1]
+        # Import using precisely the search path of direct script execution.
+        result = subprocess.run([sys.executable, '-B', '-c',
+            'import sys; sys.path[0] = "scripts"; import verify_lexical_refresh_qualification'],
+            cwd=root, env={**os.environ, 'PYTHONPATH': 'src'}, capture_output=True, text=True, timeout=10, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_package_uses_exact_candidate_bytes_verified_before_write(self):
+        member = self.artifact / 'sources.jsonl'
+        original = member.read_bytes()
+
+        def qualify(**kwargs):
+            snapshot = kwargs['artifact']
+            self.assertNotEqual(snapshot, self.artifact)
+            self.assertEqual((snapshot / member.name).read_bytes(), original)
+            member.write_bytes(b'changed after qualification')
+
+        with patch('scripts.package_accepted_artifact._verify_lentil_refresh', side_effect=qualify):
+            build_release_package(**self.args, lexical_refresh=self.refresh)
+        with tarfile.open(self.args['archive'], 'r:gz') as archive, archive.extractfile('artifact/sources.jsonl') as f:
+            self.assertEqual(f.read(), original)
 
     def test_explicit_source_reference_is_not_supported(self):
         with self.assertRaisesRegex(ValueError, 'source reference'):
@@ -87,6 +124,7 @@ class PinnedLexicalPackageGateTests(unittest.TestCase):
                                       'proof_eligibility': 'NOT_PROOF_EVIDENCE'}}
         self.head = 'a' * 40
         self.ancestry = 0
+        self.remote_head = self.head
         self.replay = (evidence / 'replay.json').read_bytes()
         self.consumer = (evidence / 'consumer-receipt.json').read_bytes()
 
@@ -100,7 +138,7 @@ class PinnedLexicalPackageGateTests(unittest.TestCase):
             return self.blobs[name]
         with (
             patch('scripts.package_accepted_artifact._git_blob', side_effect=blob),
-            patch('scripts.package_accepted_artifact.subprocess.check_output', return_value=self.head),
+            patch('scripts.package_accepted_artifact.subprocess.check_output', side_effect=[self.head, self.remote_head + '\trefs/heads/main\n']),
             patch('scripts.package_accepted_artifact.subprocess.run') as git,
             patch('scripts.package_accepted_artifact.LEXICAL_BASELINE_ARCHIVE_SHA256', hashlib.sha256(b'baseline archive').hexdigest()),
             patch('scripts.package_accepted_artifact.LEXICAL_BASELINE_RECEIPT_SHA256', hashlib.sha256(b'baseline receipt').hexdigest()),
@@ -115,6 +153,11 @@ class PinnedLexicalPackageGateTests(unittest.TestCase):
                                    replay=self.replay, consumer=self.consumer)
             check.assert_called_once()
             self.assertEqual(check.call_args.kwargs['candidate_identity'], self.pins['candidate_identity'])
+
+    def test_stale_tracking_ref_rejected(self):
+        self.remote_head = 'b' * 40
+        with self.assertRaisesRegex(ValueError, 'stale'):
+            self.gate()
 
     def test_exact_pins_delegate_to_full_verifier(self):
         self.gate()

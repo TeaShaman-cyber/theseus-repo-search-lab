@@ -156,3 +156,14 @@ descriptor and plan at that revision, raw graph and authority receipt hashes,
 and normalized identity. The legacy producer acceptance paths remain unchanged.
 Package acceptance does not imply catalog selection, live parity, or mathematical
 proof certification. Durable storage retains the standing authorization above.
+
+### Lentil lexical refresh packaging pilot (#349)
+
+Before running the explicit `--lexical-refresh-baseline-archive` and
+`--lexical-refresh-baseline-receipt` package route, fetch canonical `origin/main`.
+The packager compares the local tracking ref with the canonical GitHub main
+head and refuses stale or unreachable state. It validates the exact registered
+qualification revision, main-pinned evidence, immutable baseline digests and
+candidate bytes captured for the archive. Temporary snapshots are discarded
+on exit. The pilot builds a full package only; this is not release publication
+or catalog selection. Recheck the accepted catalog before any later promotion.

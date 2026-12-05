@@ -8,12 +8,19 @@ from __future__ import annotations
 import hashlib
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from scripts.compare_lexical_refresh import compare
 from theseus_repo_search.artifact import load_artifact
 from theseus_repo_search.json_contract import require_fields, strict_json_loads
 from theseus_repo_search.model import ArtifactManifest
 from theseus_repo_search.replay_contract import validate_registered_replay_provenance
+
+if TYPE_CHECKING:
+    from scripts.compare_lexical_refresh import compare
+elif __package__:
+    from .compare_lexical_refresh import compare
+else:
+    from compare_lexical_refresh import compare
 
 WORKFLOW_REF = "TeaShaman-cyber/theseus-repo-search-lab/.github/workflows/lentil-lexical-refresh-pilot.yml@refs/heads/main"
 MEMBERS = ("consumer-receipt", "parity", "coverage", "replay")

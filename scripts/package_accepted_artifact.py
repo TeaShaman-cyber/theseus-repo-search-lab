@@ -49,6 +49,7 @@ CHECKPOINT_WORKFLOW = ".github/workflows/lean-native-checkpoint-consumer.yml"
 CHECKPOINT_REF = f"TeaShaman-cyber/theseus-repo-search-lab/{CHECKPOINT_WORKFLOW}@refs/heads/main"
 LEXICAL_REFRESH_WORKFLOW = ".github/workflows/lentil-lexical-refresh-pilot.yml"
 LEXICAL_REFRESH_REF = f"TeaShaman-cyber/theseus-repo-search-lab/{LEXICAL_REFRESH_WORKFLOW}@refs/heads/main"
+LEXICAL_RUN_HEAD = "535831ac96866eaa6fb62a0f52a3c00bf5841a33"
 LEXICAL_EVIDENCE = Path("producer/pilots/lentil-lexical-refresh-evidence")
 # Exact immutable baseline assets already pinned by the hosted Lentil pilot.
 LEXICAL_BASELINE_ARCHIVE_SHA256 = "3022cc046dbab8af41651a42caaf7dbe649d8a2171196b1fa933de7c9fdb6027"
@@ -188,12 +189,12 @@ def _validate_output_paths(
 ) -> None:
     archive_path = archive.resolve()
     receipt_path = receipt.resolve()
-    if archive_path == receipt_path:
+    if archive_path == receipt_path or (archive_path.exists() and receipt_path.exists() and archive_path.samefile(receipt_path)):
         raise ValueError("archive and receipt outputs must be distinct")
 
     input_paths = {path.resolve() for path in inputs}
     for label, output in (("archive", archive_path), ("receipt", receipt_path)):
-        if output in input_paths:
+        if output in input_paths or (output.exists() and any(p.exists() and output.samefile(p) for p in input_paths)):
             raise ValueError(f"{label} output must not overwrite an input")
         try:
             output.relative_to(artifact.resolve())
@@ -236,8 +237,15 @@ def _verify_lentil_refresh(
     This is an operator-side package gate, not authority to publish or select.
     No caller-controlled evidence directory or general workflow exception.
     """
-    from scripts.consume_accepted_release import verify_and_extract_release
-    from scripts.verify_lexical_refresh_qualification import verify
+    if TYPE_CHECKING:
+        from scripts.consume_accepted_release import verify_and_extract_release
+        from scripts.verify_lexical_refresh_qualification import verify
+    elif __package__:
+        from .consume_accepted_release import verify_and_extract_release
+        from .verify_lexical_refresh_qualification import verify
+    else:
+        from consume_accepted_release import verify_and_extract_release
+        from verify_lexical_refresh_qualification import verify
 
     if (_repo_relative(repository_root, source_descriptor, "source descriptor"),
             _repo_relative(repository_root, runner_config, "runner config")) != (
@@ -248,9 +256,15 @@ def _verify_lentil_refresh(
     if not isinstance(workflow, dict) or workflow.get("workflow_ref") != LEXICAL_REFRESH_REF:
         raise ValueError("lexical refresh requires exact pilot workflow")
     main_head = _require_commit(subprocess.check_output(
-        ["git", "-C", str(repository_root), "rev-parse", "--verify", "refs/remotes/origin/main^{commit}"],
-        text=True,
+        ["git", "rev-parse", "--verify", "refs/remotes/origin/main^{commit}"],
+        cwd=repository_root, text=True, timeout=10,
     ).strip(), "evidence head")
+    remote = subprocess.check_output(
+        ["git", "ls-remote", "--exit-code", "https://github.com/TeaShaman-cyber/theseus-repo-search-lab.git", "refs/heads/main"],
+        cwd=repository_root, text=True, timeout=15,
+    )
+    if remote.strip() != f"{main_head}\trefs/heads/main":
+        raise ValueError("stale origin/main; fetch canonical main before packaging")
 
     def evidence_bytes(name):
         return _git_blob(repository_root, main_head, repository_root / LEXICAL_EVIDENCE / name, name)
@@ -265,7 +279,10 @@ def _verify_lentil_refresh(
     ):
         raise ValueError("unexpected lexical refresh pins")
     run_head = _require_commit(pins["repository_head"], "qualification run head")
-    if subprocess.run(["git", "-C", str(repository_root), "merge-base", "--is-ancestor", run_head, main_head], check=False).returncode:
+    if run_head != LEXICAL_RUN_HEAD:
+        raise ValueError("unexpected Lentil qualification revision")
+    if subprocess.run(["git", "merge-base", "--is-ancestor", LEXICAL_RUN_HEAD, "refs/remotes/origin/main"],
+                      cwd=repository_root, check=False, timeout=10).returncode:
         raise ValueError("qualification run head is not in accepted main history")
     _git_blob(repository_root, run_head, repository_root / LEXICAL_REFRESH_WORKFLOW, "lexical workflow")
     catalog_path = repository_root / "producer/accepted-corpora.json"
@@ -278,13 +295,17 @@ def _verify_lentil_refresh(
                     pins["baseline_release_tag"], pins["baseline_identity"], pins["baseline_fingerprint_sha256"],
                     "producer/sources/lentil.json", "producer/runners/leandepviz-exact-names.json")):
             raise ValueError("lexical refresh baseline no longer matches accepted catalog")
-    if (_sha256(inputs.archive.read_bytes()), _sha256(inputs.receipt.read_bytes())) != (
+    baseline_archive, baseline_receipt = inputs.archive.read_bytes(), inputs.receipt.read_bytes()
+    if (_sha256(baseline_archive), _sha256(baseline_receipt)) != (
         LEXICAL_BASELINE_ARCHIVE_SHA256, LEXICAL_BASELINE_RECEIPT_SHA256,
     ):
         raise ValueError("lexical refresh immutable baseline asset digest mismatch")
     with tempfile.TemporaryDirectory(prefix="rs-lexical-package-") as tmp:
         root = Path(tmp)
-        baseline = verify_and_extract_release(archive=inputs.archive, receipt=inputs.receipt,
+        archive_snapshot, receipt_snapshot = root / "baseline.tar.gz", root / "baseline.json"
+        archive_snapshot.write_bytes(baseline_archive)
+        receipt_snapshot.write_bytes(baseline_receipt)
+        baseline = verify_and_extract_release(archive=archive_snapshot, receipt=receipt_snapshot,
                                              source_descriptor=source_descriptor, runner_config=runner_config,
                                              dest=root / "baseline")
         if (baseline["artifact_identity"], baseline["fingerprint_sha256"]) != (
@@ -479,10 +500,27 @@ def build_release_package(
     )
     runner_relative = _repo_relative(repository_root, runner_config, "runner config")
     consumer_receipt_bytes = consumer_receipt.read_bytes()
+    members = _package_member_bytes(
+        artifact=artifact,
+        artifact_member_names=canonical_artifact_member_names(manifest),
+        replay=replay_bytes,
+        consumer_receipt=consumer_receipt_bytes,
+        source_descriptor=descriptor_bytes,
+        runner_config=runner_bytes,
+    )
     if lexical_refresh is not None:
-        _verify_lentil_refresh(inputs=lexical_refresh, repository_root=repository_root, artifact=artifact,
-                               source_descriptor=source_descriptor, runner_config=runner_config,
-                               replay=replay_bytes, consumer=consumer_receipt_bytes)
+        # Verify the exact captured members that will be archived, not a second
+        # read of an operator's potentially changing input directory.
+        with tempfile.TemporaryDirectory(prefix="rs-lexical-candidate-") as tmp:
+            snapshot = Path(tmp)
+            for name, data in members:
+                if name.startswith("artifact/"):
+                    (snapshot / Path(name).name).write_bytes(data)
+            if load_artifact(snapshot)[0] != manifest:
+                raise ValueError("candidate changed during packaging")
+            _verify_lentil_refresh(inputs=lexical_refresh, repository_root=repository_root, artifact=snapshot,
+                                   source_descriptor=source_descriptor, runner_config=runner_config,
+                                   replay=replay_bytes, consumer=consumer_receipt_bytes)
     acceptance = _validate_consumer_acceptance(
         data=consumer_receipt_bytes,
         manifest=manifest,
@@ -518,7 +556,9 @@ def build_release_package(
             descriptor_relative, runner_relative, identity,
             _sha256((artifact / "raw-depgraph.json").read_bytes()), _sha256(authority_bytes),
         )
-    manifest_bytes = (artifact / "manifest.json").read_bytes()
+    manifest_bytes = dict(members)["artifact/manifest.json"]
+    if dict(members)["artifact/authority-receipt.json"] != authority_bytes:
+        raise ValueError("authority receipt changed during packaging")
 
     fingerprint_payload: dict[str, object] = {
         "schema": FINGERPRINT_SCHEMA,
@@ -533,14 +573,6 @@ def build_release_package(
     }
     fingerprint_sha256 = _sha256(_json_line(fingerprint_payload))
 
-    members = _package_member_bytes(
-        artifact=artifact,
-        artifact_member_names=canonical_artifact_member_names(manifest),
-        replay=replay_bytes,
-        consumer_receipt=consumer_receipt_bytes,
-        source_descriptor=descriptor_bytes,
-        runner_config=runner_bytes,
-    )
     if source_reference:
         if not isinstance(source, LeanGitSource) or not isinstance(manifest, ArtifactManifest):
             raise ValueError("Git source reference requires Git artifact")
