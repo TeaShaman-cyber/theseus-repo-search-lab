@@ -96,16 +96,23 @@ IO_FAILURE_CLASSES = frozenset({
 })
 
 
+def expected_http_class(status):
+    if status in (401, 403):
+        return "HTTP_AUTH"
+    if status == 429:
+        return "HTTP_RATE_LIMIT"
+    if status >= 500:
+        return "HTTP_SERVER"
+    return "HTTP_OTHER"
+
+
 def transport_metadata(row):
     """Allow only internally defined classifications and bounded measurements."""
     kind, status = row.get("transport_class"), row.get("http_status")
     if not isinstance(kind, str):
         return {}
     if type(status) is int and 100 <= status <= 599:
-        expected = ("HTTP_AUTH" if status in (401, 403) else
-                    "HTTP_RATE_LIMIT" if status == 429 else
-                    "HTTP_SERVER" if status >= 500 else "HTTP_OTHER")
-        if kind != expected:
+        if kind != expected_http_class(status):
             return {}
         result = {"transport_class": kind, "http_status": status}
     elif status is None and kind in IO_FAILURE_CLASSES:
