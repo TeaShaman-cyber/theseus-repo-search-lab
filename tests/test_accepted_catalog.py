@@ -60,6 +60,7 @@ EXPECTED_SOURCE_IDS = {
     "zeta23",
     "statlean-conformal",
     "statlean-mixing",
+    "exchangeability-martingale",
 }
 
 
@@ -185,7 +186,7 @@ class AcceptedCatalogTests(unittest.TestCase):
         source_ids = [entry.source_id for entry in catalog.corpora]
         self.assertEqual(set(source_ids), EXPECTED_SOURCE_IDS)
         self.assertEqual(source_ids, sorted(source_ids))
-        self.assertEqual(len(source_ids), 50)
+        self.assertEqual(len(source_ids), 51)
 
 
 if __name__ == "__main__":
