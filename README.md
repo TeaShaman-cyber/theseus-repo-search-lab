@@ -55,6 +55,30 @@ defines the underlying retrieval architecture. The root [AGENTS.md](AGENTS.md)
 carries this permanent scope into agent work; Issues and PRs document delivery
 and historical decisions, not the enduring product definition.
 
+## Current project status (2026-12-05)
+
+The canonical [accepted catalog](producer/accepted-corpora.json) selects 48
+corpora/slices at this checkpoint, including updated Lentil, Veil and CLRS.
+The protected private MCP is operational. Hosted graph context uses Layerbase;
+Turso supplies lexical evidence, Kusto analytical reachability, and MotherDuck
+retains verified graph copies. Local CLI split context uses standalone DuckDB.
+Immutable GitHub releases and the selected catalog remain recovery authority.
+
+Data-only updates of the three corpora restored 1,156 source bindings while
+preserving 446,830 typed edges. Native MCP verified both catalog transitions
+without a server redeployment. See [data-generation runbook](research/stateless-serving/data-generations.md)
+and [#349](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/issues/349).
+Provider-enforced reader credentials and a bounded catalog freshness guarantee
+remain open; the observed CDN delays are not a service-level guarantee.
+
+[Current roadmap #37](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/issues/37)
+and [Project #5](https://github.com/users/TeaShaman-cyber/projects/5) distinguish
+selected corpora, new source candidates, retrieval improvements, and operational
+debt. Next corpus candidates: bounded statistical formalizations (#362), timed
+and hybrid system scope (#363). These are not accepted until independent
+qualification and catalog selection. Generated declaration source links (#364)
+are separate from the completed same-line attribute repair.
+
 ## Start a mathematical search
 
 On the governed exe.dev workbench with the installed profile, use:
@@ -186,15 +210,18 @@ The command verifies accepted release evidence, rebuilds disposable SQLite/FTS5 
 
 ### Current storage and retired PostgreSQL experiment
 
-The active query plane uses Turso/libSQL for lexical search, standalone
-DuckDB for split graph serving, MotherDuck for durable graph projections,
-and Kusto for bounded analytical reachability. Immutable accepted GitHub
-Releases remain recovery authority. See [split projection contract](docs/split-projection.md).
+The active query plane uses Turso/libSQL for lexical search, Layerbase for
+hosted MCP graph context, standalone DuckDB for local CLI split graph serving,
+MotherDuck for additional verified graph projections, and Kusto for bounded
+analytical reachability. Immutable accepted GitHub Releases remain recovery
+authority. See [split projection contract](docs/split-projection.md) and
+[data generations](research/stateless-serving/data-generations.md).
 
 The former Neon/PostgreSQL query plane and its SQL-specific QA are
 [historical research](archive/neon-postgres/README.md), not active
-runtime dependencies or PR gates. Private MCP hosting/authentication
-(#123) remains to be verified independently of the backend choice.
+runtime dependencies or PR gates. Private authenticated MCP round trips are
+verified (#123/#341); remaining credential isolation and rotation qualification
+is tracked in #354. The isolated Layerbase graph credential remains write-capable.
 
 ### Durable Turso/libSQL projection
 
@@ -451,9 +478,11 @@ Lexical and evidence queries use existing Turso read-only data-plane queries.
 Local SQLite commands remain available. Kusto executes reachability and
 structural discovery. Typed graph operations route by the selected corpus
 profile: full entries use Turso; split entries use local DuckDB for edges and
-Turso for metadata/text. MotherDuck stores verified split graphs, not warm
-query results. Private MCP hosting and feedback remain separate work
-(#123, #162). Optional lexical grouping (#159) is already available for search and graph-search.
+Turso for metadata/text. The hosted MCP uses Layerbase for those graph
+frontiers instead; MotherDuck retains verified split graphs, not warm query
+results. Private MCP and authenticated feedback journal are operational
+(#123, #162); remaining trace/credential qualification is separate. Optional
+lexical grouping (#159) is already available for search and graph-search.
 
 ### Bounded discovery: one call, inspect every stage
 

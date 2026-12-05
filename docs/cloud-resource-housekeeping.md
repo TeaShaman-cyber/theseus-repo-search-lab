@@ -1,5 +1,15 @@
 # Cloud resource lifecycle — Turso and MotherDuck
 
+Current checkpoint (2026-12-05): this runbook's inventories are historical.
+Layerbase is now the hosted graph backend, while MotherDuck retains verified
+copies and Kusto remains the analytical route. Apply the same exact ownership,
+identity, retention and consumer/recovery checks to their generation-scoped
+graph derivatives. See [data-generation contract](../research/stateless-serving/data-generations.md).
+Do not infer authorization to retire old graph generations or remove a
+provider from the migration. Inventory the actual selected catalog and
+provider state before a separately approved retirement.
+
+
 Owner: Repository Search [#181](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/issues/181).
 Precedents: [Session Search Neon #235](https://github.com/TeaShaman-cyber/theseus-session-search-lab/issues/235)
 and [Cloud Shell artifact housekeeping](https://github.com/TeaShaman-cyber/theseus-cloud-shell/blob/main/docs/artifact-housekeeping.md).
