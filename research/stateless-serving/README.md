@@ -620,25 +620,24 @@ controlled latency measurements. No collaboration correspondence used.
 
 ## Optional private Poincare diagnostic schedule (#162)
 
-The staging command accepts `--heartbeat --journal` for a single Vercel
-Schedules function target (15-minute cron, Hobby jitter applies). It reuses
-the existing hosted Turso read-only reader and OTLP trace export. It does
-not add a public path, a cron secret, another provider, or synthetic feedback.
-The fixed control is pinned to the accepted Poincare artifact, with two
-ordered top-five BM25 comparisons per run. A failed first sample is not
-hidden by the repeat. Generation changes require a new verified control.
-The trace name is `repo_search.heartbeat`; the execution identifier is
-hashed, and no result rows or query text are exported. The receipt separates
-query health from OTLP delivery. Scheduler delivery can repeat; no corpus or
-journal mutations occur. Duplicate observations can be identified by the
-execution digest.
+Use the existing staging command with `--heartbeat --journal`. It emits the
+unchanged main Preview source tree and a separate sibling `<out>-heartbeat`
+with a framework-neutral Python function build. Released Vercel CLI 68.0.0
+and 68.6.0 do not accept the upstream Python script-entrypoint schema, and
+the normal Python preset folds HTTP handlers into the main function.
+Build both trees independently with `vercel build --standalone`, using
+non-secret build settings; never pull runtime secrets into local files.
+Then use `heartbeat_output.py compose <main>/.vercel/output <private>/.vercel/output`.
+It copies only the standalone private function, verifies the exact trigger
+and schedule, and preserves the main routes and static files. Never copy
+the private tree's static output. Deploy only the checked prebuilt output
+through the governed Preview route, with existing runtime configuration.
 
-The native Python schedule entrypoint is lowered by Vercel to a private
-`schedule/v1beta` function. The platform validates CloudEvents and provides
-`VERCEL_SCHEDULE_*` metadata to the script; the script checks the expected
-schedule identity, not HTTP authentication. Do not deploy with
-a public route or rewrite to this handler. Before relying on it, inspect
-the provider build's private function target, verify scheduler execution
-and denial of direct HTTP access, and read back the exact emitted trace.
-Normal staging without `--heartbeat` remains unchanged. A 15-minute
-heartbeat is a diagnostic cadence, not a guarantee of cache warmth.
+The schedule is a single 15-minute diagnostic control (Hobby jitter applies).
+It uses the accepted Poincare identity and two ordered top-five BM25 checks,
+separate `repo_search.heartbeat` traces, and hashed execution identifiers.
+There is no public heartbeat route, cron secret, synthetic feedback or
+corpus mutation. The platform-private schedule/v1beta trigger is the access
+boundary; CloudEvents headers only validate event shape. Require live
+scheduler invocation, denial of direct HTTP access, and exact Tempo readback
+before claiming acceptance. Cache warmth remains a hypothesis.

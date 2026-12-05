@@ -40,32 +40,12 @@ def stage_journal(root: Path, out: Path, revision: str) -> None:
         stream.write(journal_driver_requirements(requirements))
 
 
-def stage_heartbeat(out: Path) -> None:
-    if not (out / "journal").is_dir():
-        raise ValueError("heartbeat requires the existing journal/OTLP runtime")
-    (out / "jobs").mkdir()
-    shutil.copyfile(out / "canary/heartbeat_entry.py", out / "jobs/heartbeat.py")
-
-
-def preview_config(heartbeat: bool) -> dict:
-    functions: dict[str, dict[str, object]] = {
-        "app.py": {"maxDuration": 30, "includeFiles": "{bundle,bin,src,scripts,canary,journal,graphs}/**"},
-    }
-    config: dict[str, object] = {
+def preview_config() -> dict:
+    return {
         "framework": "python",
-        "functions": functions,
+        "functions": {"app.py": {"maxDuration": 30, "includeFiles": "{bundle,bin,src,scripts,canary,journal,graphs}/**"}},
         "regions": ["fra1"],
     }
-    if heartbeat:
-        functions["jobs/heartbeat.py"] = {
-            "maxDuration": 30,
-            "includeFiles": "{src,scripts,canary,journal}/**",
-            "experimentalTriggers": [{"type": "schedule/v1beta"}],
-        }
-        config["schedules"] = {"poincare-heartbeat": {
-            "schedule": "*/15 * * * *", "entrypoint": "jobs/heartbeat.py"
-        }}
-    return config
 
 
 def main():
@@ -103,9 +83,10 @@ def main():
         pack_graphs(catalog,args.graphs_cache.resolve(),out/"graphs")
         shutil.copyfile(catalog_path,out/"graphs/accepted-corpora.json")
     (out / ".python-version").write_text("3.12\n")
+    (out / "vercel.json").write_text(json.dumps(preview_config(), separators=(",", ":")) + "\n")
     if args.heartbeat:
-        stage_heartbeat(out)
-    (out / "vercel.json").write_text(json.dumps(preview_config(args.heartbeat), separators=(",", ":")) + "\n")
+        from heartbeat_output import prepare
+        prepare(out, out.with_name(out.name + "-heartbeat"))
     print(json.dumps({"status": "STAGED_NOT_DEPLOYED", "files": sum(f.is_file() for f in out.rglob("*")),
                       "bytes": sum(f.stat().st_size for f in out.rglob("*") if f.is_file())}))
 

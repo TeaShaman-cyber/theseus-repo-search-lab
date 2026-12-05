@@ -38,24 +38,8 @@ class JournalDriverRequirementsTests(unittest.TestCase):
             for name in ("adapter.py", "server.py", "stage_bridge.py", "compact_trace.py", "otlp_export.py"):
                 self.assertEqual((out / "journal" / name).read_bytes(), (root / "gateway" / name).read_bytes())
 
-    def test_heartbeat_is_opt_in_and_private(self):
-        from stage_preview import preview_config, stage_heartbeat
-        self.assertNotIn("schedules", preview_config(False))
-        config = preview_config(True)
-        self.assertEqual(config["schedules"], {
-            "poincare-heartbeat": {"schedule": "*/15 * * * *", "entrypoint": "jobs/heartbeat.py"}
-        })
-        self.assertEqual(config["functions"]["jobs/heartbeat.py"]["experimentalTriggers"],
-                         [{"type": "schedule/v1beta"}])
-        self.assertNotIn("path", config["schedules"]["poincare-heartbeat"])
-        self.assertNotIn("rewrites", config)
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp)
-            with self.assertRaisesRegex(ValueError, "journal"):
-                stage_heartbeat(out)
-            (out / "journal").mkdir()
-            (out / "canary").mkdir()
-            source = out / "canary/heartbeat_entry.py"
-            source.write_text("# verified runtime fixture\n")
-            stage_heartbeat(out)
-            self.assertEqual((out / "jobs/heartbeat.py").read_bytes(), source.read_bytes())
+    def test_normal_preview_has_no_schedule_or_extra_function(self):
+        from stage_preview import preview_config
+        config = preview_config()
+        self.assertNotIn("schedules", config)
+        self.assertEqual(set(config["functions"]), {"app.py"})
