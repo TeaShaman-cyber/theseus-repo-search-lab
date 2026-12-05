@@ -6,7 +6,7 @@ root="$PWD"
 stage=$(mktemp -d)
 cid=""
 cleanup() {
-  if [ -n "$cid" ]; then docker stop --time 5 "$cid" >/dev/null || true; fi
+  if [[ -n "$cid" ]]; then docker stop --time 5 "$cid" >/dev/null || true; fi
   rm -rf -- "$stage"
 }
 trap cleanup EXIT
@@ -27,7 +27,7 @@ done
 docker exec "$cid" psql -X -v ON_ERROR_STOP=1 -U postgres -d repo_search_feedback_issue162 -c 'CREATE ROLE repo_search_journal_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE; GRANT repo_search_journal_writer TO repo_search_journal_runtime WITH INHERIT FALSE, SET TRUE;'
 port=$(docker port "$cid" 5432/tcp | cut -d: -f2)
 runner=("$stage/venv/bin/python" -B)
-if [ "${RS_MEASURE_COVERAGE:-0}" = 1 ]; then
+if [[ "${RS_MEASURE_COVERAGE:-0}" = 1 ]]; then
   : "${COVERAGE_RCFILE:?coverage config required}"
   coverage_pin=$(grep '^coverage==' qa/crap/requirements.txt)
   uv pip install --python "$stage/venv/bin/python" --no-deps "$coverage_pin"
@@ -40,11 +40,11 @@ docker exec "$cid" psql -X -U postgres -d repo_search_feedback_issue162 -Atc "SE
 docker stop --time 5 "$cid" >/dev/null 2>&1 || true
 for _ in $(seq 1 10); do
   remaining=$(docker ps -a --filter id="$cid" --format '{{.ID}}')
-  if [ -z "$remaining" ]; then
+  if [[ -z "$remaining" ]]; then
     cid=""
     break
   fi
   sleep 1
 done
-test -z "$cid"
+[[ -z "$cid" ]]
 echo PORTABLE_JOURNAL_FIXTURE_PASS_AND_REMOVED
