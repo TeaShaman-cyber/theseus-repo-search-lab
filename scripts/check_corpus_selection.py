@@ -29,6 +29,7 @@ from theseus_repo_search.split_projection import build_split_projection
 from theseus_repo_search.split_turso import split_database_name, split_projection_sha256
 
 SCHEMA = "theseus.corpus-selection-coverage.v1"
+LEAN_PREFIX = "lean:"
 CATALOG = Path("producer/accepted-corpora.json")
 PROFILE = Path.home() / ".local/bin/repo-search"
 
@@ -54,7 +55,7 @@ def run_json(args):
 
 
 def validate_context(context, witness, item):
-    root = "lean:" + witness["declaration"]
+    root = LEAN_PREFIX + witness["declaration"]
     if (context.get("source_id") != item.source_id
             or context.get("artifact_identity") != item.artifact_identity
             or context.get("status") not in ("FOUND", "DEGRADED")
@@ -84,7 +85,7 @@ def validate_context(context, witness, item):
 def validate_extended_root_source(context, witness, nodes, sources, revision):
     if witness_root_budget(witness) is None:
         return
-    root = "lean:" + witness["declaration"]
+    root = LEAN_PREFIX + witness["declaration"]
     chunk = context["chunks"][0]
     node = next(n for n in nodes if n.id == root)
     location = (node.source_path, node.source_start_line, node.source_end_line)
@@ -161,6 +162,37 @@ def verify_split_pin(item, artifact_path):
 
 
 
+def bind_extended_source_digest(context):
+    for chunk in context.get("chunks", []):
+        if not isinstance(chunk.get("text"), str):
+            raise TypeError("extended root source text missing")
+        chunk["content_sha256"] = sha256(chunk["text"].encode()).hexdigest()
+
+
+def capture_witness(catalog_path, item, w, profile):
+    root = LEAN_PREFIX + w["declaration"]
+    args = [str(profile), "query", "--catalog", str(catalog_path.resolve())]
+    result = run_json([*args, "graph-search", root, "--source", item.source_id,
+                       "--limit", "1", "--mode", "evidence", "--depth", "1",
+                       "--graph-limit", "50", *(["--reverse"] if w["direction"] == "reverse" else [])])
+    graph = result["graphs"][0] if result.get("graphs") else {}
+    validate_live_witness(result, w, item.source_id, item.artifact_identity,
+                          graph.get("projection_nodes"), graph.get("projection_edges"))
+    budget = witness_root_budget(w)
+    context = run_json([*args, "context", item.source_id, root,
+                        "--depth", "0" if budget is not None else "1",
+                        "--max-edges", "50", "--token-budget", str(budget or 4000)])
+    if budget is not None:
+        bind_extended_source_digest(context)
+    validate_context(context, w, item)
+    # Retain identifiers and observed topology, not full source text.
+    for hit in result["hits"]:
+        hit.pop("text", None)
+    for chunk in context["chunks"]:
+        chunk.pop("text", None)
+    return {"graph_search": result, "context": context}
+
+
 def capture_live(catalog_path, item, plan, *, split_evidence=None, profile=PROFILE):
     catalog = load_accepted_catalog(catalog_path)
     receipt = {"schema": SCHEMA, "source_id": item.source_id,
@@ -175,30 +207,7 @@ def capture_live(catalog_path, item, plan, *, split_evidence=None, profile=PROFI
     elif split_evidence is not None:
         raise ValueError("unexpected split evidence")
     for w in plan["witnesses"]:
-        root = "lean:" + w["declaration"]
-        args = [str(profile), "query", "--catalog", str(catalog_path.resolve())]
-        result = run_json([*args, "graph-search", root, "--source", item.source_id,
-                           "--limit", "1", "--mode", "evidence", "--depth", "1",
-                           "--graph-limit", "50", *(["--reverse"] if w["direction"] == "reverse" else [])])
-        graph = result["graphs"][0] if result.get("graphs") else {}
-        validate_live_witness(result, w, item.source_id, item.artifact_identity,
-                              graph.get("projection_nodes"), graph.get("projection_edges"))
-        budget = witness_root_budget(w)
-        context = run_json([*args, "context", item.source_id, root,
-                            "--depth", "0" if budget is not None else "1",
-                            "--max-edges", "50", "--token-budget", str(budget or 4000)])
-        if budget is not None:
-            for chunk in context.get("chunks", []):
-                if not isinstance(chunk.get("text"), str):
-                    raise TypeError("extended root source text missing")
-                chunk["content_sha256"] = sha256(chunk["text"].encode()).hexdigest()
-        validate_context(context, w, item)
-        # Retain identifiers and observed topology, not full source text.
-        for hit in result["hits"]:
-            hit.pop("text", None)
-        for chunk in context["chunks"]:
-            chunk.pop("text", None)
-        receipt["witnesses"].append({"graph_search": result, "context": context})
+        receipt["witnesses"].append(capture_witness(catalog_path, item, w, profile))
     return receipt
 
 
