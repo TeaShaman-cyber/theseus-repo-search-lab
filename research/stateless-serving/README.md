@@ -616,3 +616,30 @@ Canonical bytes 1166 / 2489 / 2768, elapsed 1.223 / 1.640 / 1.149s.
 These are in-process MCP calls on real scoped workbench Turso and the
 verified prepared DuckDB graph, not deployed ChatGPT acceptance or
 controlled latency measurements. No collaboration correspondence used.
+
+
+## Optional private Poincare diagnostic schedule (#162)
+
+Use the existing staging command with `--heartbeat --journal`. It emits the
+unchanged main Preview source tree and a separate sibling `<out>-heartbeat`
+with a framework-neutral Python function build. Released Vercel CLI 68.0.0
+and 68.6.0 do not accept the upstream Python script-entrypoint schema, and
+the normal Python preset folds HTTP handlers into the main function.
+Build both trees independently with `vercel build --standalone`, using
+non-secret build settings; never pull runtime secrets into local files.
+Then run `heartbeat_output.py` from the main staged build directory (no
+arguments). The sibling build and output directories are derived, not
+accepted as arbitrary CLI paths.
+It copies only the standalone private function, verifies the exact trigger
+and schedule, and preserves the main routes and static files. Never copy
+the private tree's static output. Deploy only the checked prebuilt output
+through the governed Preview route, with existing runtime configuration.
+
+The schedule is a single 15-minute diagnostic control (Hobby jitter applies).
+It uses the accepted Poincare identity and two ordered top-five BM25 checks,
+separate `repo_search.heartbeat` traces, and hashed execution identifiers.
+There is no public heartbeat route, cron secret, synthetic feedback or
+corpus mutation. The platform-private schedule/v1beta trigger is the access
+boundary; CloudEvents headers only validate event shape. Require live
+scheduler invocation, denial of direct HTTP access, and exact Tempo readback
+before claiming acceptance. Cache warmth remains a hypothesis.

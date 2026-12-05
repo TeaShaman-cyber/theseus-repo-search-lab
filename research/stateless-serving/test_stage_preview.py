@@ -37,3 +37,9 @@ class JournalDriverRequirementsTests(unittest.TestCase):
                                  (root / "research/portable-journal" / name).read_bytes())
             for name in ("adapter.py", "server.py", "stage_bridge.py", "compact_trace.py", "otlp_export.py"):
                 self.assertEqual((out / "journal" / name).read_bytes(), (root / "gateway" / name).read_bytes())
+
+    def test_normal_preview_has_no_schedule_or_extra_function(self):
+        from stage_preview import preview_config
+        config = preview_config()
+        self.assertNotIn("schedules", config)
+        self.assertEqual(set(config["functions"]), {"app.py"})
