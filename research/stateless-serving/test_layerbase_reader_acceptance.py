@@ -100,6 +100,13 @@ class ReaderAcceptanceTests(unittest.TestCase):
             retired_credential(old, new, other, connect=accepted)
         with self.assertRaises(ValueError):
             retired_credential(old, old, other, connect=accepted)
+        @contextmanager
+        def login_succeeds_but_query_denied(_options, *, autocommit):
+            session = MagicMock()
+            session.execute.side_effect = ServerError('28000')
+            yield session
+        with self.assertRaisesRegex(RuntimeError, 'still works'):
+            retired_credential(old, new, other, connect=login_succeeds_but_query_denied)
 
     def test_denial_verifies_reader_before_and_writer_after_each_probe(self):
         from layerbase_reader_acceptance import denial_checks

@@ -133,12 +133,13 @@ def retired_credential(old, current, other, *, connect=raw_connection):
     if (endpoint(old) != endpoint(current) or old['user'] != current['user']
             or old['password'] == current['password'] or old['user'] == other['user']):
         raise ValueError('old credential must be the same rotated login with a different password')
+    opened = False
     try:
-        with connect(old, autocommit=True) as conn:
-            conn.execute('SELECT 1').fetchall()
+        with connect(old, autocommit=True):
+            opened = True
     except Exception as exc:  # noqa: BLE001 - only explicit SQLSTATE counts; unknown errors fail closed.
-        # Do not call arbitrary connectivity errors successful revocation.
-        if getattr(exc, 'sqlstate', None) in ('28000', '28P01'):
+        # A query or session-close failure after login cannot prove revocation.
+        if not opened and getattr(exc, 'sqlstate', None) in ('28000', '28P01'):
             return 'DENIED'
         raise RuntimeError('old login rejection not independently classified as authentication denial') from None
     raise RuntimeError('retired credential still works')
