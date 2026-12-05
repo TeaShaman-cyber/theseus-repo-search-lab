@@ -5,6 +5,7 @@ must use separately provisioned least-privilege credentials, not platform admin.
 """
 from __future__ import annotations
 
+import time
 from collections.abc import Callable, Iterator
 from dataclasses import replace
 from functools import partial
@@ -12,6 +13,7 @@ from typing import Protocol
 
 from .accepted_catalog import AcceptedCatalog, AcceptedCorpus, accepted_catalog_sha256
 from .errors import RepoSearchError, transport_phase
+from .fts_retry import ADMISSION_BUDGET_SECONDS, PILOT_SOURCE, FtsRetry
 from .graph import GraphResult, path_connection, traverse_connection
 from .lexical_observations import active_capture
 from .multicorpus import MultiCorpusResult, federate_search
@@ -99,7 +101,8 @@ def search_turso_catalog(catalog: AcceptedCatalog, client: TursoHttpClient, *, q
 def search_reader_catalog(catalog: AcceptedCatalog, reader: Callable[[AcceptedCorpus], ReadConnection], *,
                           query: str, limit: int = 20, mode: SearchMode = "discovery",
                           source_id: str | None = None, workers: int = 4,
-                          grouped: bool = False, prefer_graph: bool = False, ranking: str = "local-rank", snapshot_budget: int | None = None) -> MultiCorpusResult:
+                          grouped: bool = False, prefer_graph: bool = False, ranking: str = "local-rank", snapshot_budget: int | None = None,
+                          retry_timeout: bool = False) -> MultiCorpusResult:
     """Research entry point with caller-supplied data-plane-only reader.
 
     The provider must enforce actual read permissions; this does not issue
@@ -110,13 +113,17 @@ def search_reader_catalog(catalog: AcceptedCatalog, reader: Callable[[AcceptedCo
     def connect_reader(item: AcceptedCorpus) -> ReadConnection:
         return verify_corpus_connection(item, reader(item))
 
+    retry = FtsRetry(time.monotonic() + ADMISSION_BUDGET_SECONDS) if retry_timeout else None
+
     def search_one(item, *, query, limit, mode):
         conn = connect_reader(item)
-        return search_connection(conn, query, limit=limit, mode=mode)
+        return search_connection(conn, query, limit=limit, mode=mode,
+                                 fts_retry=retry if item.source_id == PILOT_SOURCE else None)
 
-    return _search_catalog(catalog, search_one, route="reader", query=query, limit=limit, mode=mode,
+    result = _search_catalog(catalog, search_one, route="reader", query=query, limit=limit, mode=mode,
                            source_id=source_id, workers=workers, grouped=grouped,
                            prefer_graph=prefer_graph, ranking=ranking, snapshot_budget=snapshot_budget)
+    return replace(result, lexical_retry=retry.receipt) if retry is not None and retry.receipt is not None else result
 
 
 def _search_budgets(limit: int, grouped: bool, ranking: str,
