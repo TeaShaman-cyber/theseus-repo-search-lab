@@ -49,5 +49,6 @@ class TursoGroupReader:
             invalid_code="TURSO_API_INVALID_RESPONSE", service="Turso",
             follow_redirects=False, max_bytes=4*1024*1024,
             auth_code="UNAVAILABLE_TURSO_AUTH",
+            observe_hrana_stats=True,
         )
         return TursoHttpClient._decode_pipeline(payload, 1)[0]

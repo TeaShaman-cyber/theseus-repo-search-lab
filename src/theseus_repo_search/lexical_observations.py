@@ -108,6 +108,42 @@ def observe_phase(stage: str) -> Iterator[None]:
             row["phases_truncated"] = True
 
 
+def statement_result(payload: object) -> dict[str, Any]:
+    """Recognize only the single execute + close response envelope."""
+    if not isinstance(payload, dict):
+        return {}
+    results = payload.get("results")
+    if not isinstance(results, list) or len(results) != 2:
+        return {}
+    execute, close = results
+    if not isinstance(execute, dict) or execute.get("type") != "ok":
+        return {}
+    if (not isinstance(close, dict) or close.get("type") != "ok"
+            or not isinstance(close.get("response"), dict)
+            or close["response"].get("type") != "close"):
+        return {}
+    response = execute.get("response")
+    if not isinstance(response, dict) or response.get("type") != "execute":
+        return {}
+    result = response.get("result")
+    return result if isinstance(result, dict) else {}
+
+
+def statement_stats(payload: object) -> dict[str, int | float]:
+    """Bounded optional observations, not inputs to retrieval decisions."""
+    result = statement_result(payload)
+    stats: dict[str, int | float] = {}
+    duration = result.get("query_duration_ms")
+    if (isinstance(duration, (int, float)) and not isinstance(duration, bool)
+            and 0 <= duration <= 1_000_000_000_000):
+        stats["query_duration_ms"] = duration
+    for key in ("rows_read", "rows_written"):
+        value = result.get(key)
+        if type(value) is int and 0 <= value < 2**64:
+            stats[key] = value
+    return stats
+
+
 class HttpObservation:
     def __init__(self, row: dict[str, Any] | None):
         self.row = row
@@ -126,6 +162,12 @@ class HttpObservation:
             assert self.row is not None
             self.row["boundaries"].append({"boundary": name, "outcome": outcome,
                                            "elapsed_ms": elapsed(start)})
+
+    def hrana_stats(self, payload: object) -> None:
+        if self.row is not None:
+            stats = statement_stats(payload)
+            if stats:
+                self.row["provider_statement_stats"] = stats
 
     def transport_error(self, kind: str, status: int | None = None) -> None:
         if self.row is not None:

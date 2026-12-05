@@ -160,3 +160,39 @@ access grant. On current 50-corpus live-reader control, 450 HTTP calls
 produced approximately 151 KB uncompressed JSON; indefinite detailed
 capture is deliberately not enabled. Qualify the actual window and
 journal budget before any persistent collection decision.
+
+## Optional Hrana statement statistics
+
+The existing single-statement /v2/pipeline read routes may return
+`query_duration_ms`, `rows_read` and `rows_written`. The finite lexical
+capture now retains these as optional `provider_statement_stats` on the
+particular HTTP observation, not as retrieval inputs. Only the explicit
+single execute + close response envelope is recognized. Counters must be
+nonnegative JSON integers within uint64; duration must be numeric,
+nonnegative and at most 10^12 milliseconds (a defensive observation
+bound, not an SLA). Missing or malformed optional fields are omitted
+independently, never filled with zero or used to reject otherwise valid
+rows. Normal response decoding and error handling are unchanged. These
+are observed wire statistics; a later SQL result decode or identity check
+can still reject the result. Unreturned responses cannot supply statistics,
+and a discarded HTTP observation cannot attach metrics to an earlier call.
+
+The public historical libSQL implementation at
+https://github.com/tursodatabase/libsql/commit/7708a43772e3cab4644771a404ab26681ebca28a
+measures preparation, execution and row construction. This does not
+establish the exact scope of the currently deployed proprietary service,
+nor isolated CPU time. The difference between client and provider timers
+is not pure network latency. Rows read is not a count of FTS matches.
+No provider stats are emitted outside captured HTTP observations; the
+existing finite window, caps, exact-ref privacy and compact review/OTLP
+boundaries remain unchanged.
+
+```mermaid
+flowchart TD
+    A["Observed HTTP call"] --> B{"Execute + close response received?"}
+    B -->|Yes| C["Validate optional provider statement metrics"]
+    B -->|No| D["No provider duration observed"]
+    C --> E["Same private HTTP observation"]
+    D --> E
+    A --> F["Existing response decoder and retrieval semantics"]
+```

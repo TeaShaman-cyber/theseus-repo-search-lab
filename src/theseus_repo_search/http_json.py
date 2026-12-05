@@ -51,6 +51,7 @@ def request_json(
     allow_not_found: bool = False, allow_empty: bool = False,
     follow_redirects: bool = True, max_bytes: int | None = None,
     auth_code: str | None = None,
+    observe_hrana_stats: bool = False,
 ) -> object:
     with observe_http(timeout) as observation:
         try:
@@ -82,6 +83,8 @@ def request_json(
                 value = strict_json_loads(body.decode("utf-8"))
                 if value is None:
                     raise ValueError("unexpected null response")
-                return value
+            if observe_hrana_stats:
+                observation.hrana_stats(value)
+            return value
         except (UnicodeError, ValueError, RecursionError):
             raise RepoSearchError(invalid_code, f"{service} invalid JSON response") from None
