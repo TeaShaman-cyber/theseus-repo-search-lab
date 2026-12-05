@@ -59,3 +59,48 @@ class MigrationAcceptanceTests(unittest.TestCase):
         self.target.execute("DROP TABLE nodes")
         with self.assertRaisesRegex(ValueError, "nodes schema"):
             compare(self.source, self.target, PIN, QUERIES)
+
+    def test_changed_tokenizer_is_rejected(self):
+        self.target.executescript("""
+            DROP TABLE sources_fts;
+            CREATE VIRTUAL TABLE sources_fts USING fts5(
+                declaration_hint, text, content='sources', content_rowid='rowid',
+                tokenize='porter');
+            INSERT INTO sources_fts(sources_fts) VALUES ('rebuild');
+        """)
+        with self.assertRaisesRegex(ValueError, "FTS schema"):
+            compare(self.source, self.target, PIN, QUERIES)
+
+    def test_added_unique_constraint_is_rejected(self):
+        self.target.execute("CREATE UNIQUE INDEX unique_node_name ON nodes(name)")
+        with self.assertRaisesRegex(ValueError, "logical schema"):
+            compare(self.source, self.target, PIN, QUERIES)
+
+    def test_invalid_pin_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "invalid artifact identity"):
+            compare(self.source, self.target, "invalid", QUERIES)
+
+    def test_cli_readonly_snapshots(self):
+        import contextlib
+        import io
+        import json
+        import sys
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from scripts.verify_libsql_migration import main
+        with tempfile.TemporaryDirectory() as directory:
+            paths = [Path(directory) / name for name in ("source.sqlite", "target.sqlite")]
+            for path, db in zip(paths, (self.source, self.target)):
+                db.commit()
+                with contextlib.closing(sqlite3.connect(path)) as snapshot:
+                    db.backup(snapshot)
+            args = ["verify", *map(str, paths), "--artifact-identity", PIN, "--query", "point"]
+            out = io.StringIO()
+            with patch.object(sys, "argv", args), contextlib.redirect_stdout(out):
+                main()
+            self.assertEqual(json.loads(out.getvalue())["status"], "PASS")
+            args[2] = args[1]
+            with patch.object(sys, "argv", args), contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit):
+                    main()

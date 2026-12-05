@@ -47,6 +47,14 @@ def compare(source, target, artifact_identity: str, queries: tuple[str, ...]) ->
                 raise ValueError(f"{table} logical row mismatch")
             count += 1
         counts[table] = count
+    fts = "SELECT sql FROM sqlite_schema WHERE type='table' AND name='sources_fts'"
+    fts_source = source.execute(fts).fetchall()
+    if len(fts_source) != 1 or fts_source != target.execute(fts).fetchall():
+        raise ValueError("FTS schema mismatch")
+    schema = ("SELECT type,name,tbl_name,sql FROM sqlite_schema "
+              "WHERE tbl_name IN ('meta','nodes','sources','sources_fts') ORDER BY type,name")
+    if source.execute(schema).fetchall() != target.execute(schema).fetchall():
+        raise ValueError("logical schema mismatch")
     hits = []
     for query in queries:
         expected = source.execute(MATCH, (query,)).fetchall()
