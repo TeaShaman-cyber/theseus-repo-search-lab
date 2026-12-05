@@ -1,0 +1,35 @@
+{
+  "bytes_equal": true,
+  "distinct_edges_equal": true,
+  "edge_multiset_equal": true,
+  "extra_edge_entries": 0,
+  "fresh": {
+    "distinct_edges": 322005,
+    "edge_entries": 446780,
+    "nodes": 19291,
+    "proof_irrelevance_pairs": 70,
+    "proofs": 22,
+    "truncated": [
+      "PD.Primes.F"
+    ]
+  },
+  "fresh_sha256": "b04282abee424ba567f8af3433330df5ac79763a5a297550f89c4759a82f4435",
+  "mathlib_note_equal": true,
+  "missing_edge_entries": 0,
+  "node_inventory_equal": true,
+  "proof_differences": {},
+  "proof_irrelevance_equal": true,
+  "released": {
+    "distinct_edges": 322005,
+    "edge_entries": 446780,
+    "nodes": 19291,
+    "proof_irrelevance_pairs": 70,
+    "proofs": 22,
+    "truncated": [
+      "PD.Primes.F"
+    ]
+  },
+  "released_sha256": "b04282abee424ba567f8af3433330df5ac79763a5a297550f89c4759a82f4435",
+  "schema": "theseus.nikolaou-export-comparison.v1",
+  "status": "PASS"
+}
