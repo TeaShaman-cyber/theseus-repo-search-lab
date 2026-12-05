@@ -189,3 +189,92 @@ class ExtendedRootWitnessTests(unittest.TestCase):
         for change in ({'content_sha256':'0'*64},{'source_start_line':1},{'source_commit':'other'}):
             with self.subTest(change=change),self.assertRaises(ValueError):
                 validate_extended_root_source({**context,'chunks':[{**chunk,**change}]},w,nodes,sources,'rev')
+
+    def test_capture_and_verify_extended_witness_against_real_artifact(self):
+        import json
+        import tempfile
+        from dataclasses import asdict
+        from hashlib import sha256
+        from pathlib import Path
+        from unittest.mock import patch
+
+        from scripts.check_corpus_selection import capture_live, verify_selection
+        from tests.test_intake_coverage_replay import (
+            IntakeCoverageReplayTests,
+            build_fixture,
+        )
+        from theseus_repo_search.accepted_catalog import (
+            AcceptedCatalog,
+            AcceptedCorpus,
+            accepted_catalog_sha256,
+        )
+        from theseus_repo_search.artifact import artifact_identity, load_artifact
+        from theseus_repo_search.retrieval import context
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            artifact, db = build_fixture(root)
+            manifest, _, _, _ = load_artifact(artifact)
+            item = AcceptedCorpus('fixture', 'tag', 'p', 'r', 'producer/sources/m.json',
+                                  artifact_identity(manifest), 'b'*64)
+            catalog = AcceptedCatalog('theseus.repo-search.accepted-catalog.v1',
+                                      'owner/repo', (item,))
+            catalog_path = root / 'catalog.json'
+            # Omit optional fields rather than serialize null pins.
+            catalog_path.write_text(json.dumps({
+                **asdict(catalog),
+                'corpora': [{k: v for k, v in asdict(item).items() if v is not None}],
+            }))
+            plan = IntakeCoverageReplayTests().plan()
+            w = plan['witnesses'][0]
+            target = 'lean:' + w['declaration']
+            bound = {'source_id': item.source_id, 'artifact_identity': item.artifact_identity,
+                     'catalog_sha256': accepted_catalog_sha256(catalog),
+                     'source_revision': manifest.source_revision}
+
+            def run(args):
+                if 'graph-search' in args:
+                    return {**bound, 'backend': 'turso+kusto', 'graph_status': 'FOUND',
+                            'searched_corpora': 1, 'unavailable_corpora': 0, 'graph_unavailable': [],
+                            'hits': [{**bound, 'declaration_id': target,
+                                      'source_path': w['source_path'], 'text': 'not persisted'}],
+                            'graphs': [{**bound, 'backend': 'kusto', 'root': target,
+                                        'found': True, 'status': 'FOUND', 'projection_nodes': 2,
+                                        'projection_edges': 1, 'direction': 'forward', 'depth': 1,
+                                        'producer_kind': manifest.producer.kind,
+                                        'nodes': [{'id': 'lean:' + w['neighbor'], 'depth': 1}]}]}
+                self.assertIn('context', args)
+                depth = int(args[args.index('--depth') + 1])
+                budget = int(args[args.index('--token-budget') + 1])
+                return {**context(db, target, depth=depth, token_budget=budget), **bound}
+
+            # Legacy plan still uses its ordinary dependency context.
+            with patch('scripts.check_corpus_selection.run_json', side_effect=run):
+                ordinary = capture_live(catalog_path, item, plan)
+                self.assertTrue(ordinary['witnesses'][0]['context']['graph_edges'])
+                verify_selection(item, catalog, ordinary, artifact)
+            w['root_context_token_budget'] = 6000
+            with patch('scripts.check_corpus_selection.run_json', side_effect=run):
+                receipt = capture_live(catalog_path, item, plan)
+            captured = receipt['witnesses'][0]['context']
+            self.assertEqual(captured['graph_edges'], [])
+            chunk = captured['chunks'][0]
+            expected = context(db, target, depth=0)['chunks'][0]['text']
+            self.assertNotIn('text', chunk)
+            self.assertEqual(chunk['content_sha256'], sha256(expected.encode()).hexdigest())
+            self.assertEqual(verify_selection(item, catalog, receipt, artifact)['graph_edges'], 1)
+
+            def missing_text(args):
+                result = run(args)
+                if 'context' in args:
+                    result['chunks'][0].pop('text')
+                return result
+
+            with (
+                patch('scripts.check_corpus_selection.run_json', side_effect=missing_text),
+                self.assertRaisesRegex(TypeError, 'source text missing'),
+            ):
+                capture_live(catalog_path, item, plan)
+            chunk['content_sha256'] = '0'*64
+            with self.assertRaisesRegex(ValueError, 'source content mismatch'):
+                verify_selection(item, catalog, receipt, artifact)
