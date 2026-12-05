@@ -23,6 +23,7 @@ else:
     from compare_lexical_refresh import compare
 
 WORKFLOW_REF = "TeaShaman-cyber/theseus-repo-search-lab/.github/workflows/lentil-lexical-refresh-pilot.yml@refs/heads/main"
+EXPANSION_WORKFLOW_REF = "TeaShaman-cyber/theseus-repo-search-lab/.github/workflows/lexical-refresh-expansion.yml@refs/heads/main"
 MEMBERS = ("consumer-receipt", "parity", "coverage", "replay")
 QUALIFICATION_FIELDS = {
     "schema", "status", "baseline_identity", "candidate_identity",
@@ -45,7 +46,10 @@ def verify(
     baseline: Path, candidate: Path, evidence: Path, *,
     baseline_identity: str, candidate_identity: str, repository_head: str,
     run_id: str, run_attempt: str, qualification_sha256: str,
+    expected_workflow_ref: str = WORKFLOW_REF,
 ) -> dict[str, object]:
+    if expected_workflow_ref not in (WORKFLOW_REF, EXPANSION_WORKFLOW_REF):
+        raise ValueError("unregistered qualification workflow")
     if not re.fullmatch(r"[0-9a-f]{40}", repository_head):
         raise ValueError("invalid repository head")
     if not all(re.fullmatch(r"[0-9a-f]{64}", value) for value in
@@ -88,7 +92,7 @@ def verify(
         raise ValueError("consumer receipt status mismatch")
     if consumer.get("workflow") != {
         "repository_head": repository_head, "workflow_sha": repository_head,
-        "workflow_ref": WORKFLOW_REF, "run_id": run_id, "run_attempt": run_attempt,
+        "workflow_ref": expected_workflow_ref, "run_id": run_id, "run_attempt": run_attempt,
     }:
         raise ValueError("consumer workflow binding mismatch")
     artifact = require_fields(consumer.get("artifact"), "consumer artifact",

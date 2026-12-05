@@ -105,6 +105,25 @@ class QualificationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "workflow"):
             self.verify()
 
+    def test_expansion_requires_explicit_exact_workflow_pin(self):
+        ref = REF.replace('lentil-lexical-refresh-pilot.yml', 'lexical-refresh-expansion.yml')
+        receipt = json.loads((self.evidence / "consumer-receipt.json").read_text())
+        receipt["workflow"]["workflow_ref"] = ref
+        self.write("consumer-receipt", receipt)
+        self.rebind()
+        with self.assertRaisesRegex(ValueError, "workflow"):
+            self.verify()
+        self.assertEqual(self.verify(expected_workflow_ref=ref)["release_authority"], "NONE")
+
+    def test_unregistered_workflow_rejected_even_when_explicitly_pinned(self):
+        ref = REF.replace('lentil-lexical-refresh-pilot.yml', 'arbitrary.yml')
+        receipt = json.loads((self.evidence / "consumer-receipt.json").read_text())
+        receipt["workflow"]["workflow_ref"] = ref
+        self.write("consumer-receipt", receipt)
+        self.rebind()
+        with self.assertRaisesRegex(ValueError, "workflow"):
+            self.verify(expected_workflow_ref=ref)
+
     def test_qualification_cannot_grant_authority(self):
         self.qualification["release_authority"] = "ACCEPTED"
         self.rebind()

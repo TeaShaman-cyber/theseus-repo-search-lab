@@ -1,0 +1,21 @@
+{
+  "schema": "theseus.lexical-refresh-evidence-pins.v1",
+  "source_id": "clrs-lean",
+  "baseline_release_tag": "accepted-artifact/clrs-lean/d951c431fe5caf9b",
+  "baseline_fingerprint_sha256": "c32a0d6ec6feb995eeced53258ff80925f38515b91a72186433dbe60d23974f0",
+  "baseline_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+  "candidate_identity": "330a626b36463b97354271588e49dbbae28659b8e48e410f74a8a621e1f44034",
+  "repository_head": "8cef979a4dbc7e9f879cccaf82538f71a4c611b7",
+  "run_id": "47510677157",
+  "run_attempt": "1",
+  "qualification_sha256": "76675b92a53084dd4ddd55fc089a388e43f4ba4f63352add1d7f34c96d0e4536",
+  "candidate_archive": {
+    "artifact_id": 15929290979,
+    "sha256": "968691143dbdbcf8457c0e07e41527f0701763512ed24594445ba473e45b63a1"
+  },
+  "qualification_archive": {
+    "artifact_id": 15929321001,
+    "sha256": "7e987940d60cefc15d65368bce3cdd7979a107ccaa7b9418e3d75095babb3278"
+  },
+  "release_authority": "NONE"
+}
