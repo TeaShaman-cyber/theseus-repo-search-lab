@@ -362,6 +362,7 @@ class TursoHttpClient:
         token: str | None = None,
         allow_not_found: bool = False,
         timeout_seconds: float | None = None,
+        observe_hrana_stats: bool = False,
     ) -> object | None:
         headers = {"Accept": "application/json"}
         bearer = token if token is not None else self.platform_token
@@ -379,6 +380,7 @@ class TursoHttpClient:
             request, timeout=timeout, transport_code="TURSO_HTTP_ERROR",
             invalid_code="TURSO_API_INVALID_RESPONSE", service="Turso",
             allow_not_found=allow_not_found, allow_empty=True,
+            observe_hrana_stats=observe_hrana_stats,
         )
 
     def get_database(self, name: str) -> dict[str, object] | None:
@@ -571,6 +573,7 @@ class TursoHttpClient:
             payload=query_pipeline(sql, parameters),
             token=token,
             timeout_seconds=self.verification_timeout_seconds if verification else None,
+            observe_hrana_stats=True,
         )
         return self._decode_pipeline(payload, 1)[0]
 
