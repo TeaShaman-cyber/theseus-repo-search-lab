@@ -1,0 +1,11 @@
+{
+  "schema": "theseus.native-checkpoint-recovery.v1",
+  "plan": "producer/pilots/statlean-mixing-native.json",
+  "producer_head": "3dc362a5193b3757c0c77cd8af55fb38ced3c74b",
+  "run_id": 47522614434,
+  "artifact_id": 15932914518,
+  "archive_sha256": "7606b13b634a6dcc089811f877aec6be73a7e9c1674da17fc69ad63882ffc649",
+  "raw_sha256": "6cf2ce3fa0a05e04934f0083ba6c006de286bec7285843ee7aa1ee10184b3cae",
+  "receipt_sha256": "ac98d8311559f3259d395aa5160bc96db4d0bd4850ec363fa8d63b9d02a403c9",
+  "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51"
+}
