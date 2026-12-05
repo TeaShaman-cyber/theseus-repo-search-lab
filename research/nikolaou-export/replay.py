@@ -55,8 +55,8 @@ def replay(data):
         root = Path(tmp)
         expected = flatten(data, root)
         result = subprocess.run(
-            ["duckdb", "-no-init", "-no-stdin", "-json", ":memory:", "-c", SQL.read_text()],
-            cwd=root, capture_output=True, text=True, timeout=90, check=False)
+            ["duckdb", "-batch", "-bail", "-no-init", "-json", ":memory:"],
+            input=SQL.read_text(), cwd=root, capture_output=True, text=True, timeout=90, check=False)
         if result.returncode:
             raise RuntimeError(f"DuckDB replay failed ({result.returncode}): {result.stderr[-2000:]}")
         rows = json.loads(result.stdout)

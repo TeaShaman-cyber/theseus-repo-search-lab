@@ -1,9 +1,12 @@
 """Bounded controls for the released mixed-dependency SQL replay."""
 import importlib.util
+import json
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 PATH = Path(__file__).resolve().parents[1] / "research/nikolaou-export/replay.py"
 SPEC = importlib.util.spec_from_file_location("nikolaou_sql_replay", PATH)
@@ -59,3 +62,14 @@ class NikolaouSQLResearchTests(unittest.TestCase):
         data["proofs"][0]["closure"] = [0, 2]
         with self.assertRaisesRegex(ValueError, "closure or pair-count mismatch"):
             REPLAY.replay(data)
+
+    def test_sql_script_is_stdin_not_a_process_argument(self):
+        row = {"edge_entries": 3, "distinct_edges": 2, "closure_entries": 3, "proofs": 2,
+               "missing": 0, "extra": 0, "pairs": [{"a": 0, "b": 1, "intersection": 0, "union_size": 3}]}
+        with patch.object(REPLAY.subprocess, "run", return_value=subprocess.CompletedProcess(
+                [], 0, json.dumps([row]), "")) as run:
+            self.assertEqual(REPLAY.replay(fixture())["pair_counts_verified"], 1)
+        self.assertEqual(run.call_args.args[0],
+                         ["duckdb", "-batch", "-bail", "-no-init", "-json", ":memory:"])
+        self.assertEqual(run.call_args.kwargs["input"], REPLAY.SQL.read_text())
+        self.assertEqual(run.call_args.kwargs["timeout"], 90)
