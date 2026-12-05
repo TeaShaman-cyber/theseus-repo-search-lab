@@ -41,7 +41,8 @@
       "declaration": "StatLean.TimeSeries.abs_covariance_le_davydov",
       "source_path": "StatLean/TimeSeries/Mixing/Inequalities.lean",
       "direction": "forward",
-      "neighbor": "StatLean.TimeSeries.alphaMixCoeff"
+      "neighbor": "StatLean.TimeSeries.alphaMixCoeff",
+      "root_context_token_budget": 6000
     },
     {
       "declaration": "StatLean.TimeSeries.moment4_partial_sum_le",

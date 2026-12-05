@@ -143,3 +143,49 @@ class LiveSourceRevisionTests(unittest.TestCase):
                     {"source_commit":"wrong","source_revision":"abc"}):
             with self.assertRaises(ValueError):
                 validate_source_revision(row,"abc")
+
+class ExtendedRootWitnessTests(unittest.TestCase):
+    def test_plan_explicit_root_budget_is_bounded_and_preserves_edge_requirement(self):
+        raw,n,e,s,p=fixture()
+        w=p['witnesses'][0]
+        w['root_context_token_budget']=6000
+        self.assertEqual(coverage_report(raw,n,e,s,p,'lean-dep-viz')['graph_edges'],2)
+        for bad in (True,4000,8193,6000.5,'6000'):
+            w['root_context_token_budget']=bad
+            with self.subTest(bad=bad),self.assertRaises(ValueError):
+                coverage_report(raw,n,e,s,p,'lean-dep-viz')
+        w['root_context_token_budget']=6000
+        w['neighbor']='M.c'
+        with self.assertRaisesRegex(ValueError,'witness direct dependency'):
+            coverage_report(raw,n,e,s,p,'lean-dep-viz')
+
+    def test_extended_root_requires_complete_exact_source_and_digest(self):
+        from hashlib import sha256
+
+        from scripts.check_corpus_selection import (
+            validate_context,
+            validate_extended_root_source,
+        )
+
+        text="x"*20000
+        digest=sha256(text.encode()).hexdigest()
+        w={'declaration':'M.a','source_path':'M.lean','root_context_token_budget':6000}
+        item=NS(source_id='m',artifact_identity='a',split_projection_sha256='pin')
+        chunk={'declaration_id':'lean:M.a','source_path':'M.lean','source_commit':'rev',
+               'source_start_line':2,'source_end_line':3,'distance':0,'content_sha256':digest}
+        context={'source_id':'m','artifact_identity':'a','target_id':'lean:M.a',
+                 'status':'FOUND','graph_backend':'local-duckdb','split_projection_sha256':'pin',
+                 'chunks':[chunk],'graph_edges':[],'missing_source':[],'omitted_chunks':[],
+                 'estimated_tokens':5000,'complete_within_scope':True}
+        nodes=[NS(id='lean:M.a',source_path='M.lean',source_start_line=2,source_end_line=3,source_commit='rev')]
+        sources=[NS(source_path='M.lean',source_start_line=2,source_end_line=3,source_commit='rev',
+                    text=text,content_sha256=digest)]
+        validate_context(context,w,item)
+        validate_extended_root_source(context,w,nodes,sources,'rev')
+        for change in ({'status':'DEGRADED'},{'omitted_chunks':[chunk]},{'graph_edges':[{}]},
+                       {'estimated_tokens':6001},{'chunks':[chunk,chunk]}):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                validate_context({**context,**change},w,item)
+        for change in ({'content_sha256':'0'*64},{'source_start_line':1},{'source_commit':'other'}):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                validate_extended_root_source({**context,'chunks':[{**chunk,**change}]},w,nodes,sources,'rev')
