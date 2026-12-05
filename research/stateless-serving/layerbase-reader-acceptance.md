@@ -7,9 +7,9 @@ This is a provider-facing test of a proposed database-scoped reader role over PG
 From the repository root, with the existing gateway environment (see `gateway/README.md`):
 
 ```sh
-PYTHONPATH=src gateway/.venv/bin/python -B -m unittest discover \
+PYTHONPATH="$PWD:$PWD/src" gateway/.venv/bin/python -B -m unittest discover \
   -s research/stateless-serving -p 'test_layerbase*.py' -v
-PYTHONPATH=src gateway/.venv/bin/python -B -m unittest discover \
+PYTHONPATH="$PWD:$PWD/src" gateway/.venv/bin/python -B -m unittest discover \
   -s research/stateless-serving -p 'test_remote_frontier.py' -v
 ```
 
@@ -28,7 +28,7 @@ Python 3.12 with the existing locked PGWire dependencies:
 python3.12 -m venv .venv-reader-test
 .venv-reader-test/bin/python -m pip install --require-hashes \
   -r research/portable-journal/requirements.lock
-export PYTHONPATH="$PWD/src"
+export PYTHONPATH="$PWD:$PWD/src"
 ```
 
 Inject `LAYERBASE_TEST_WRITER_DSN` and `LAYERBASE_TEST_READER_DSN` via your normal secret environment, using the pooled endpoint. Do not put credentials in the shell history or reports. Set `TEST_DB` to the exact database name from the URLs. Generate one run identifier and reuse it for all phases:

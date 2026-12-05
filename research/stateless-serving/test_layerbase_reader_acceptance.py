@@ -1,4 +1,8 @@
 """Offline contract for the provider's disposable two-login fixture."""
+import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import contextmanager
@@ -173,3 +177,18 @@ class ReaderAcceptanceTests(unittest.TestCase):
         for phase, old in (('initial', READER), ('reader-rotated', None)):
             with self.subTest(phase=phase), self.assertRaises(ValueError):
                 run_phase(phase, RUN, WRITER, READER, 'testdb', old)
+
+    def test_documented_cli_imports_and_fails_closed_without_credentials(self):
+        root = Path(__file__).resolve().parents[2]
+        env = {k: v for k, v in os.environ.items() if not k.startswith('LAYERBASE_TEST_')}
+        env['PYTHONPATH'] = f'{root}:{root / "src"}'
+        command = [sys.executable, '-B', 'research/stateless-serving/layerbase_reader_acceptance.py']
+        help_result = subprocess.run([*command, '--help'], cwd=root, env=env,
+                                     capture_output=True, text=True, timeout=10, check=True)
+        self.assertIn('--apply-disposable-fixture', help_result.stdout)
+        denied = subprocess.run([*command, '--phase', 'initial', '--run', RUN,
+                                 '--disposable-database', 'fixture', '--apply-disposable-fixture'],
+                                cwd=root, env=env, capture_output=True, text=True, timeout=10, check=False)
+        self.assertEqual(denied.returncode, 1)
+        self.assertEqual(json.loads(denied.stdout)['status'], 'UNQUALIFIED')
+        self.assertEqual(denied.stderr, '')
