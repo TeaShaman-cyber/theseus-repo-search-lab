@@ -25,7 +25,6 @@
     "Exchangeability.Probability.CondExp",
     "Exchangeability.Probability.CondIndep.Basic",
     "Exchangeability.Probability.CondIndep.Bounded.Projection",
-    "Exchangeability.Probability.CondIndep.Indicator",
     "Exchangeability.Probability.InfiniteProduct",
     "Exchangeability.Probability.IntegrationHelpers",
     "Exchangeability.Probability.Martingale.Convergence",
@@ -43,7 +42,7 @@
   ],
   "excluded_raw_modules": {},
   "excluded_raw_declarations": {},
-  "lexical_boundary": "104 tracked Lean paths at the exact upstream revision, including other de Finetti routes and examples as lexical material only. Typed scope is the 44 project modules in the audited martingale import closure; 52 distinct external direct import names are outside the project graph. No full repository or imported Mathlib typed coverage claimed. Six audited re-export modules remain build/extraction roots but contain no declarations (ViaMartingale, CondIndep, CondIndep.Bounded, Martingale, Martingale.Crossings, TripleLawDropInfo); require graph nodes in the remaining 38 declaration-bearing modules.",
+  "lexical_boundary": "104 tracked Lean paths at the exact upstream revision, including other de Finetti routes and examples as lexical material only. Typed scope is the 44 project modules in the audited martingale import closure; 52 distinct external direct import names are outside the project graph. No full repository or imported Mathlib typed coverage claimed. Six audited re-export modules remain build/extraction roots but contain no declarations (ViaMartingale, CondIndep, CondIndep.Bounded, Martingale, Martingale.Crossings, TripleLawDropInfo); One declaration-bearing module, Exchangeability.Probability.CondIndep.Indicator, contains only three private lemmas (condIndep_indicator, condIndep_indicator_simpleFunc, condIndep_simpleFunc). The pinned extractor emitted no nodes for it; all three exact source chunks remain lexical-only. Retain its build/extraction root; require graph nodes in the other 37 modules. This observed exporter boundary is not complete private-declaration coverage.",
   "witnesses": [
     {
       "declaration": "Exchangeability.DeFinetti.deFinetti",
