@@ -1,7 +1,7 @@
 {
-  "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
-  "catalog_sha256": "a917881ba314f6ebda1211923d7e6fb0abf2dfea3791b0ffa871668e98782027",
-  "fingerprint_sha256": "69ed6d39224cf08ca8903f1d96eba3f648650f26cbb5c2f5543bf7662a0b0d09",
+  "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
+  "catalog_sha256": "8dcbcac00360572f1324b88cc3fcf6ca939ba86d229902896342c90a939142f0",
+  "fingerprint_sha256": "d1a5d723f072111d4be3ed61edb66da3d84938d6acdc34c2437959af2462e318",
   "plan": {
     "excluded_raw_declarations": {},
     "excluded_raw_modules": {},
@@ -195,21 +195,21 @@
       "nodes": 8331,
       "status": "CREATED",
       "tables": [
-        "my_db.main.rs_split_7c26656637357ff9de7335d6603c9769_nodes",
-        "my_db.main.rs_split_7c26656637357ff9de7335d6603c9769_edges",
-        "my_db.main.rs_split_7c26656637357ff9de7335d6603c9769_meta"
+        "my_db.main.rs_split_15f3544737a4f28f6669ed6ae220fad2_nodes",
+        "my_db.main.rs_split_15f3544737a4f28f6669ed6ae220fad2_edges",
+        "my_db.main.rs_split_15f3544737a4f28f6669ed6ae220fad2_meta"
       ]
     },
     "search": {
-      "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
-      "database": "repo-search-s-veil-7c26656637357ff9",
-      "database_id": "01a2423a-df01-7fc4-bec1-7dfef9b013c7",
-      "split_projection_sha256": "c3e0cc2f297f17a5fced8d25340d3815677cb0d696321a39a98fc0c0366f6596",
-      "sqlite_bytes": 6365184,
+      "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
+      "database": "repo-search-s-veil-15f3544737a4f28f",
+      "database_id": "01a245f1-0301-78ec-8353-a888f071f7c5",
+      "split_projection_sha256": "d00b26843b7745fea116a3a788e249989b74ab8489ddaf6d896b8954ab1b3b82",
+      "sqlite_bytes": 6451200,
       "status": "CREATED"
     },
     "split": {
-      "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+      "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
       "edges": 46067,
       "files": {
         "edges.csv": {
@@ -221,22 +221,22 @@
           "sha256": "379cc23abb0d6c8dadfa51d804a43b1ab3cd8a59e638d7733e52aaf6f3139a20"
         },
         "search.sqlite": {
-          "bytes": 6365184,
-          "sha256": "225366ac254517bb266a4d2cbc8ccad02f5b3f4166908757701e299f81e9d7bc"
+          "bytes": 6451200,
+          "sha256": "ad9867c7719f7eff1fbe511afced21ee5537205b3d58d4ee2efe13bf7a43167c"
         }
       },
-      "full_projection_fingerprint": "bd762ebcd58a6f4efb9a0e85273bf2a16bea3acf473a129a7ac5feb935c40894",
+      "full_projection_fingerprint": "c3927c7eec91292b5ba79577b075871e1f727202a6bb208cb200df8dceab65b0",
       "nodes": 8331,
       "profile": "repo-search-split-v1",
-      "search_projection_fingerprint": "e0335e0fda59b73d003d23aa3293823a03c69bfd1e64243024e885a6c995eb65",
-      "sources": 2920
+      "search_projection_fingerprint": "f3566eeca0238f8bba6fb1fa4cc91a6488f0072a9bf9e01f50e69174b17e1435",
+      "sources": 3036
     }
   },
   "witnesses": [
     {
       "context": {
-        "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
-        "catalog_sha256": "a917881ba314f6ebda1211923d7e6fb0abf2dfea3791b0ffa871668e98782027",
+        "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
+        "catalog_sha256": "8dcbcac00360572f1324b88cc3fcf6ca939ba86d229902896342c90a939142f0",
         "chunks": [
           {
             "declaration_hint": "enabled_bridging",
@@ -254,7 +254,7 @@
             "distance": 1,
             "evidence_grade": "LEXICAL_HIT",
             "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
-            "source_end_line": 100,
+            "source_end_line": 77,
             "source_path": "Veil/Frontend/DSL/Action/Semantics/Definitions.lean",
             "source_start_line": 66
           },
@@ -272,7 +272,7 @@
         "complete_within_scope": true,
         "created_from_authoritative_commit": true,
         "dependency_boundary": "internal_only",
-        "estimated_tokens": 488,
+        "estimated_tokens": 175,
         "evidence_boundary": "ELABORATED_DEPENDENCY",
         "graph_backend": "local-duckdb",
         "graph_edges": [
@@ -310,14 +310,14 @@
         "source_id": "veil",
         "source_kind": "git",
         "source_revision": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
-        "split_projection_sha256": "c3e0cc2f297f17a5fced8d25340d3815677cb0d696321a39a98fc0c0366f6596",
+        "split_projection_sha256": "d00b26843b7745fea116a3a788e249989b74ab8489ddaf6d896b8954ab1b3b82",
         "status": "FOUND",
         "target_id": "lean:Veil.Liveness.enabled_bridging",
         "token_estimate_method": "ceil(chars/4)"
       },
       "graph_search": {
         "backend": "turso+kusto",
-        "catalog_sha256": "a917881ba314f6ebda1211923d7e6fb0abf2dfea3791b0ffa871668e98782027",
+        "catalog_sha256": "8dcbcac00360572f1324b88cc3fcf6ca939ba86d229902896342c90a939142f0",
         "graph_coverage": "selected_lexical_declaration_seeds",
         "graph_limit_per_seed": 50,
         "graph_seeds": 1,
@@ -325,7 +325,7 @@
         "graph_unavailable": [],
         "graphs": [
           {
-            "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+            "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
             "backend": "kusto",
             "candidate_id": "veil::lean:Veil.Liveness.enabled_bridging",
             "complete_within_scope": true,
@@ -361,7 +361,7 @@
         ],
         "hits": [
           {
-            "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+            "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
             "candidate_id": "veil::lean:Veil.Liveness.enabled_bridging",
             "created_from_authoritative_commit": true,
             "declaration_hint": "enabled_bridging",
@@ -391,8 +391,8 @@
     },
     {
       "context": {
-        "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
-        "catalog_sha256": "a917881ba314f6ebda1211923d7e6fb0abf2dfea3791b0ffa871668e98782027",
+        "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
+        "catalog_sha256": "8dcbcac00360572f1324b88cc3fcf6ca939ba86d229902896342c90a939142f0",
         "chunks": [
           {
             "declaration_hint": "Veil.Transition.enabled",
@@ -420,7 +420,7 @@
             "distance": 1,
             "evidence_grade": "LEXICAL_HIT",
             "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
-            "source_end_line": 100,
+            "source_end_line": 77,
             "source_path": "Veil/Frontend/DSL/Action/Semantics/Definitions.lean",
             "source_start_line": 66
           }
@@ -428,7 +428,7 @@
         "complete_within_scope": true,
         "created_from_authoritative_commit": true,
         "dependency_boundary": "internal_only",
-        "estimated_tokens": 481,
+        "estimated_tokens": 169,
         "evidence_boundary": "ELABORATED_DEPENDENCY",
         "graph_backend": "local-duckdb",
         "graph_edges": [
@@ -466,14 +466,14 @@
         "source_id": "veil",
         "source_kind": "git",
         "source_revision": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
-        "split_projection_sha256": "c3e0cc2f297f17a5fced8d25340d3815677cb0d696321a39a98fc0c0366f6596",
+        "split_projection_sha256": "d00b26843b7745fea116a3a788e249989b74ab8489ddaf6d896b8954ab1b3b82",
         "status": "FOUND",
         "target_id": "lean:Veil.Transition.enabled",
         "token_estimate_method": "ceil(chars/4)"
       },
       "graph_search": {
         "backend": "turso+kusto",
-        "catalog_sha256": "a917881ba314f6ebda1211923d7e6fb0abf2dfea3791b0ffa871668e98782027",
+        "catalog_sha256": "8dcbcac00360572f1324b88cc3fcf6ca939ba86d229902896342c90a939142f0",
         "graph_coverage": "selected_lexical_declaration_seeds",
         "graph_limit_per_seed": 50,
         "graph_seeds": 1,
@@ -481,7 +481,7 @@
         "graph_unavailable": [],
         "graphs": [
           {
-            "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+            "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
             "backend": "kusto",
             "candidate_id": "veil::lean:Veil.Transition.enabled",
             "complete_within_scope": true,
@@ -517,7 +517,7 @@
         ],
         "hits": [
           {
-            "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+            "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
             "candidate_id": "veil::lean:Veil.Transition.enabled",
             "created_from_authoritative_commit": true,
             "declaration_hint": "Veil.Transition.enabled",
@@ -547,8 +547,8 @@
     },
     {
       "context": {
-        "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
-        "catalog_sha256": "a917881ba314f6ebda1211923d7e6fb0abf2dfea3791b0ffa871668e98782027",
+        "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
+        "catalog_sha256": "8dcbcac00360572f1324b88cc3fcf6ca939ba86d229902896342c90a939142f0",
         "chunks": [
           {
             "declaration_hint": "Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
@@ -576,7 +576,7 @@
             "distance": 1,
             "evidence_grade": "LEXICAL_HIT",
             "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
-            "source_end_line": 100,
+            "source_end_line": 77,
             "source_path": "Veil/Frontend/DSL/Action/Semantics/Definitions.lean",
             "source_start_line": 66
           },
@@ -594,7 +594,7 @@
         "complete_within_scope": true,
         "created_from_authoritative_commit": true,
         "dependency_boundary": "internal_only",
-        "estimated_tokens": 551,
+        "estimated_tokens": 238,
         "evidence_boundary": "ELABORATED_DEPENDENCY",
         "graph_backend": "local-duckdb",
         "graph_edges": [
@@ -648,14 +648,14 @@
         "source_id": "veil",
         "source_kind": "git",
         "source_revision": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
-        "split_projection_sha256": "c3e0cc2f297f17a5fced8d25340d3815677cb0d696321a39a98fc0c0366f6596",
+        "split_projection_sha256": "d00b26843b7745fea116a3a788e249989b74ab8489ddaf6d896b8954ab1b3b82",
         "status": "FOUND",
         "target_id": "lean:Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
         "token_estimate_method": "ceil(chars/4)"
       },
       "graph_search": {
         "backend": "turso+kusto",
-        "catalog_sha256": "a917881ba314f6ebda1211923d7e6fb0abf2dfea3791b0ffa871668e98782027",
+        "catalog_sha256": "8dcbcac00360572f1324b88cc3fcf6ca939ba86d229902896342c90a939142f0",
         "graph_coverage": "selected_lexical_declaration_seeds",
         "graph_limit_per_seed": 50,
         "graph_seeds": 1,
@@ -663,7 +663,7 @@
         "graph_unavailable": [],
         "graphs": [
           {
-            "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+            "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
             "backend": "kusto",
             "candidate_id": "veil::lean:Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
             "complete_within_scope": true,
@@ -703,7 +703,7 @@
         ],
         "hits": [
           {
-            "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+            "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
             "candidate_id": "veil::lean:Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
             "created_from_authoritative_commit": true,
             "declaration_hint": "Veil.Transition.preservesInvariantsIfSuccessfulAssuming",
