@@ -188,5 +188,11 @@
     "path": "Veil/Liveness/LentilBridge.lean",
     "corpus_class": "PARTIAL_PROOF_CORPUS",
     "issue": 336
+  },
+  "statlean-conformal": {
+    "declaration": "StatLean.MultipleTesting.conformal_coverage",
+    "path": "StatLean/MultipleTesting/Conformal/Coverage.lean",
+    "corpus_class": "PROOF_CORPUS",
+    "issue": 362
   }
 }

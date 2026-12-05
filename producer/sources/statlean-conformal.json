@@ -1,0 +1,39 @@
+{
+  "schema": "theseus.lean-git-source.v2",
+  "source_id": "statlean-conformal",
+  "source_repo": "StatLean/Stat-Lean",
+  "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+  "source_subdir": "",
+  "root_modules": [
+    "StatLean.MultipleTesting.Conformal.Coverage",
+    "StatLean.MultipleTesting.ForMathlib.RankUniform"
+  ],
+  "build_target": "StatLean.MultipleTesting.Conformal.Coverage",
+  "exclude_source_prefixes": [
+    "Scripts/",
+    "StatLean/AsymptoticStatistics/",
+    "StatLean/Bayesian/",
+    "StatLean/CausalInference/",
+    "StatLean/ComputationalStatistics/",
+    "StatLean/ConcentrationInequalities/",
+    "StatLean/ExperimentalDesign/",
+    "StatLean/ForMathlib/",
+    "StatLean/HighDimensionalStatistics/",
+    "StatLean/HypothesisTesting/",
+    "StatLean/Minimaxity/",
+    "StatLean/MultipleTesting/ChiSquaredTest/",
+    "StatLean/MultipleTesting/EValues/",
+    "StatLean/MultipleTesting/EmpiricalBayes/",
+    "StatLean/MultipleTesting/FDP/",
+    "StatLean/MultipleTesting/GoodnessOfFit/",
+    "StatLean/MultipleTesting/Knockoff/",
+    "StatLean/MultipleTesting/PValues/",
+    "StatLean/NonparametricStatistics/",
+    "StatLean/Optimization/",
+    "StatLean/PointEstimation/",
+    "StatLean/RobustStatistics/",
+    "StatLean/StatisticalLearning/",
+    "StatLean/StatisticalModels/",
+    "StatLean/TimeSeries/"
+  ]
+}
