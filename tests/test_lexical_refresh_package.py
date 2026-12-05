@@ -113,7 +113,24 @@ class PinnedLexicalPackageGateTests(unittest.TestCase):
         self.pins = json.loads((evidence / 'pins.json').read_text())
         self.blobs = {f'producer/pilots/lentil-lexical-refresh-evidence/{p.name}': p.read_bytes()
                       for p in evidence.glob('*.json')}
-        self.catalog = json.loads((self.repository / 'producer/accepted-corpora.json').read_text())
+        # Historical qualification is immutable; the live catalog may select
+        # a later generation. Do not make offline tests depend on that choice.
+        self.catalog = {
+            'schema': 'theseus.repo-search.accepted-catalog.v1',
+            'release_repository': 'TeaShaman-cyber/theseus-repo-search-lab',
+            'corpora': [{
+                'source_id': 'lentil',
+                'release_tag': self.pins['baseline_release_tag'],
+                'package_asset': 'lentil-accepted.tar.gz',
+                'receipt_asset': 'lentil-release-receipt.json',
+                'source_descriptor': 'producer/sources/lentil.json',
+                'runner_config': 'producer/runners/leandepviz-exact-names.json',
+                'artifact_identity': self.pins['baseline_identity'],
+                'fingerprint_sha256': self.pins['baseline_fingerprint_sha256'],
+                'split_projection_sha256': 'f6f00895f4dc5f24d84329fc367ffa1aab0dc9601267fed39681bad1998d332b',
+            }],
+        }
+        self.historical_catalog = json.loads(json.dumps(self.catalog))
         self.archive = self.root / 'archive'
         self.receipt = self.root / 'receipt'
         self.archive.write_bytes(b'baseline archive')
@@ -132,7 +149,7 @@ class PinnedLexicalPackageGateTests(unittest.TestCase):
         def blob(repo, commit, path, label):
             name = path.relative_to(repo).as_posix()
             if name == 'producer/accepted-corpora.json':
-                return json.dumps(self.catalog).encode()
+                return json.dumps(self.historical_catalog if commit == self.pins['repository_head'] else self.catalog).encode()
             if name.endswith('.yml'):
                 return b'workflow'
             return self.blobs[name]
@@ -169,6 +186,13 @@ class PinnedLexicalPackageGateTests(unittest.TestCase):
 
     def test_stale_catalog_rejected(self):
         next(x for x in self.catalog['corpora'] if x['source_id'] == 'lentil')['artifact_identity'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'accepted catalog'):
+            self.gate()
+
+    def test_superseded_baseline_rejected_even_with_valid_historical_catalog(self):
+        item = self.catalog['corpora'][0]
+        item['artifact_identity'] = self.pins['candidate_identity']
+        item['release_tag'] = 'accepted-artifact/lentil/' + self.pins['candidate_identity'][:16]
         with self.assertRaisesRegex(ValueError, 'accepted catalog'):
             self.gate()
 

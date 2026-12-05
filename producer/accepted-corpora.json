@@ -217,14 +217,14 @@
     },
     {
       "source_id": "lentil",
-      "release_tag": "accepted-artifact/lentil/e218b5a47666e6e0",
+      "release_tag": "accepted-artifact/lentil/547fcfcff3a8808e",
       "package_asset": "lentil-accepted.tar.gz",
       "receipt_asset": "lentil-release-receipt.json",
       "source_descriptor": "producer/sources/lentil.json",
       "runner_config": "producer/runners/leandepviz-exact-names.json",
-      "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
-      "fingerprint_sha256": "d08daf4fec9ba6d5caf0082b583c8243730f64a8d948d4deedaf1fc386481fed",
-      "split_projection_sha256": "f6f00895f4dc5f24d84329fc367ffa1aab0dc9601267fed39681bad1998d332b"
+      "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
+      "fingerprint_sha256": "78c173f8873b70e0651798779fcd7ba98100ffd43191728f8e730ea4fc224fdf",
+      "split_projection_sha256": "11e04e990ed6ce2fdbcb99337eead4cd3c242a248f7a8e2582fd4f9ebf756b18"
     },
     {
       "source_id": "mathlib-order",
