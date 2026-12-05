@@ -616,3 +616,31 @@ Canonical bytes 1166 / 2489 / 2768, elapsed 1.223 / 1.640 / 1.149s.
 These are in-process MCP calls on real scoped workbench Turso and the
 verified prepared DuckDB graph, not deployed ChatGPT acceptance or
 controlled latency measurements. No collaboration correspondence used.
+
+
+## Bounded FTS retry pilot (#162)
+
+The hosted federation opts into a single retry of the Poincare lexical
+FTS statement only. It does not repeat identity/provenance checks, binding,
+other corpora, SQL errors, HTTP 429, authentication failures or graph
+operations. The initial and repeat network timeouts remain five seconds
+(socket timeouts, not strict wall-clock deadlines). The repeat is admitted
+only if at least five seconds remain in a 20-second nominal lexical search
+budget, measured from before fanout. This is an admission guard, not
+cancellation of in-flight requests or a new end-to-end latency guarantee.
+A timed-out provider statement may still consume resources.
+
+On successful recovery, hits, ranking and coverage retain their original
+meaning; `lexical_retry.outcome=RECOVERED` is a separate warning. On a
+second typed failure the ordinary unavailable-corpus path remains intact,
+with `lexical_retry.outcome=FAILED`. The receipt records the pilot source,
+stage, first TIMEOUT, both elapsed times and the typed second failure (if
+any). It is present only when a retry happened, independent of the verbose
+observation window. The existing private request journal and review
+include recovered cases; Tempo receives bounded outcome and both timings.
+There is no raw error message, query text or credential in the receipt.
+Normal reads do not add calls; the workbench per-database path stays
+unchanged. A broader retry policy requires separate latency/quota evidence.
+
+The prior optional heartbeat work remains inactive. No extra service,
+schedule, permanent credentials or production route change is needed.

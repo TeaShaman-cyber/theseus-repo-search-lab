@@ -68,9 +68,11 @@ def stage_attributes(value):
 ENUMS = {"operation": OPERATIONS, "status": STATUSES, "lexical_status": STATUSES,
          "graph_status": STATUSES, "stage_status": {"OBSERVED", "PARTIAL", "NOT_REQUESTED", "NOT_OBSERVED"},
          "failure_layer": {"none", "TIMEOUT", "EXECUTION_ERROR", "CLI_ERROR", "CLI_RESULT"},
-         "journal_status": {"RECORDED", "UNAVAILABLE"}, "outcome": {"OK", "ERROR"}}
+         "journal_status": {"RECORDED", "UNAVAILABLE"}, "outcome": {"OK", "ERROR"},
+         "lexical_retry_outcome": {"RECOVERED", "FAILED"}}
 COUNTS = {"elapsed_ms", "searched_corpora", "unavailable_corpora", "hits",
-          "graph_seeds", "unbound_hits", "omitted_exact", "omitted_chunks"}
+          "graph_seeds", "unbound_hits", "omitted_exact", "omitted_chunks",
+          "lexical_retry_first_ms", "lexical_retry_second_ms"}
 
 
 def safe_attributes(row, ref):

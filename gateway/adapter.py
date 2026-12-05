@@ -31,6 +31,7 @@ OUTCOMES = ("IMPROVED", "REGRESSED", "SAME", "MIXED", "UNKNOWN")
 REF = re.compile(r"[0-9a-f]{32}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
 SOURCE = re.compile(r"[a-z0-9][a-z0-9-]{0,127}")
+ERROR_CODE = re.compile(r"[A-Z][A-Z0-9_]{0,79}")
 
 
 def now():
@@ -145,7 +146,31 @@ def failure_rows(value):
     return [{"source_id": row["source_id"], "code": row["code"], **transport_metadata(row)}
             for row in value if isinstance(row, dict)
             and isinstance(row.get("source_id"), str) and SOURCE.fullmatch(row["source_id"])
-            and isinstance(row.get("code"), str) and re.fullmatch(r"[A-Z][A-Z0-9_]{0,79}", row["code"])]
+            and isinstance(row.get("code"), str) and ERROR_CODE.fullmatch(row["code"])]
+
+
+def retry_metadata(value):
+    """Retain only the bounded pilot receipt, never arbitrary backend text."""
+    if not isinstance(value, dict):
+        return {}
+    if (value.get("source_id") != "poincare-proof-endpoints"
+            or value.get("failure_stage") != "FTS_MATCH_RANK"
+            or value.get("first_transport_class") != "TIMEOUT"
+            or value.get("outcome") not in ("RECOVERED", "FAILED")):
+        return {}
+    first, second = value.get("first_elapsed_ms"), value.get("second_elapsed_ms")
+    if not all(type(n) is int and 0 <= n <= 1_000_000_000 for n in (first, second)):
+        return {}
+    code, kind, status = (value.get(k) for k in ("second_code", "second_transport_class", "second_http_status"))
+    if value["outcome"] == "RECOVERED":
+        if any(x is not None for x in (code, kind, status)):
+            return {}
+    elif (not isinstance(code, str) or not ERROR_CODE.fullmatch(code)
+          or ((kind is not None or status is not None) and not transport_metadata({"transport_class": kind, "http_status": status}))):
+        return {}
+    return {"lexical_retry": {key: value.get(key) for key in (
+        "source_id", "failure_stage", "first_transport_class", "first_elapsed_ms",
+        "second_elapsed_ms", "outcome", "second_code", "second_transport_class", "second_http_status")}}
 
 
 def summarize(operation, result):
@@ -163,6 +188,7 @@ def summarize(operation, result):
             "status": "NOT_CONFIGURED" if operation == "startup" and status == "NOT_CONFIGURED" else safe_status(status),
             "source_id": scope if isinstance(scope, str) and SOURCE.fullmatch(scope) else None,
             "artifact_identity": identity if isinstance(identity, str) and DIGEST.fullmatch(identity) else None,
+            **retry_metadata(payload.get("lexical_retry")),
             "lexical_failures": failure_rows(payload.get("unavailable")),
             "graph_failures": failure_rows(payload.get("graph_unavailable")),
             "catalog_sha256": digest if isinstance(digest, str) and DIGEST.fullmatch(digest) else None,
@@ -257,6 +283,7 @@ class Journal(FeedbackJournal):
             requests = conn.execute(
                 "SELECT record FROM requests WHERE json_extract(record,'$.status') IN "
                 "('UNKNOWN','DEGRADED','BLOCKED','UNAVAILABLE','ERROR','BLOCKED_IDENTITY') "
+                "OR json_type(record,'$.lexical_retry') = 'object' "
                 "ORDER BY json_extract(record,'$.received_at') DESC, ref LIMIT ?", (limit,)).fetchall()
             feedback = conn.execute(
                 "SELECT record FROM feedback ORDER BY json_extract(record,'$.received_at') DESC, ref LIMIT ?",
@@ -277,7 +304,7 @@ def decode_cli(completed, operation, diagnostic):
             status, code = error["status"], error["code"]
             require(status in ("UNAVAILABLE", "BLOCKED", "DEGRADED", "ERROR")
                     and isinstance(code, str)
-                    and re.fullmatch(r"[A-Z][A-Z0-9_]{0,79}", code), "INVALID_ERROR")
+                    and ERROR_CODE.fullmatch(code), "INVALID_ERROR")
         except (ValueError, KeyError, TypeError):
             return {"status": "ERROR", "code": "CLI_FAILED"}, "CLI_ERROR"
         return {"status": status, "code": code}, "CLI_ERROR"

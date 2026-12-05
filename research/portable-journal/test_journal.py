@@ -63,6 +63,19 @@ class PortableJournalTests(unittest.TestCase):
             record = next(r for r in journal.review(100)["problem_requests"] if r["request_ref"] == ref)
             self.assertNotIn("lexical_observations", record)
 
+    def test_recovered_retry_is_visible_to_both_review_backends(self):
+        template = self.journal.get("requests", self.request("FOUND"))
+        ref = uuid.uuid4().hex
+        retry = {"source_id": "poincare-proof-endpoints", "failure_stage": "FTS_MATCH_RANK",
+                 "first_transport_class": "TIMEOUT", "first_elapsed_ms": 5000,
+                 "second_elapsed_ms": 42, "outcome": "RECOVERED"}
+        row = {**template, "request_ref": ref, "lexical_retry": retry}
+        for journal in (self.journal, self.local):
+            self.assertEqual(journal.put("requests", ref, row), "RECORDED")
+            observed = next(r for r in journal.review(100)["problem_requests"] if r["request_ref"] == ref)
+            self.assertEqual(observed["status"], "FOUND")
+            self.assertEqual(observed["lexical_retry"], retry)
+
     def test_conflicting_record_cannot_overwrite(self):
         ref = self.request()
         row = self.journal.get("requests", ref)

@@ -138,3 +138,26 @@ class PreviewTraceTests(unittest.TestCase):
                     result = record_query(journal, "c"*40, "search", query,
                                           runtime="federated-preview")
                 self.assertNotIn("lexical_observations", journal.get("requests", result["request_ref"]))
+
+    def test_recovered_retry_is_persisted_and_exported_outside_verbose_window(self):
+        retry = {"source_id": "poincare-proof-endpoints", "failure_stage": "FTS_MATCH_RANK",
+                 "first_transport_class": "TIMEOUT", "first_elapsed_ms": 5001,
+                 "second_elapsed_ms": 42, "outcome": "RECOVERED",
+                 "second_code": None, "second_transport_class": None, "second_http_status": None}
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Journal(Path(tmp) / "events.sqlite")
+            sender = Mock(return_value={"delivery": "ACCEPTED_NOT_VERIFIED"})
+            with patch.dict(os.environ, {"REPO_SEARCH_LEXICAL_OBSERVATIONS_WINDOW": ""}):
+                result = record_query(journal, "c"*40, "search",
+                    lambda: {"status": "FOUND", "hits": [], "lexical_retry": retry},
+                    sender=sender, runtime="federated-preview")
+            row = journal.get("requests", result["request_ref"])
+            self.assertEqual(result["status"], "FOUND")
+            self.assertEqual(row["lexical_retry"], retry)
+            self.assertNotIn("lexical_observations", row)
+            self.assertEqual(journal.review(1)["problem_requests"][0]["request_ref"], result["request_ref"])
+            span = ExportTraceServiceRequest.FromString(sender.call_args.args[0]).resource_spans[0].scope_spans[0].spans[0]
+            attrs = {a.key: a.value for a in span.attributes}
+            self.assertEqual(attrs["repo_search.lexical_retry_outcome"].string_value, "RECOVERED")
+            self.assertEqual(attrs["repo_search.lexical_retry_first_ms"].int_value, 5001)
+            self.assertEqual(attrs["repo_search.lexical_retry_second_ms"].int_value, 42)

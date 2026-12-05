@@ -73,7 +73,7 @@ class Federation:
                          limit=limit, mode=mode, grouped=grouped, depth=depth,
                          graph_limit=graph_limit, reverse=reverse, ranking=ranking)
         return agent_search_payload(args, self.catalog,
-            search_catalog=lambda c, **kwargs: search_reader_catalog(c,self.reader,workers=8,**kwargs),
+            search_catalog=lambda c, **kwargs: search_reader_catalog(c,self.reader,workers=8,retry_timeout=True,**kwargs),
             graph_client=self.graph_client)
 
     def context(self, source_id, declaration):
