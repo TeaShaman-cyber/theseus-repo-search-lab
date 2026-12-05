@@ -200,5 +200,11 @@
     "path": "StatLean/TimeSeries/Mixing/Inequalities.lean",
     "corpus_class": "PROOF_CORPUS",
     "issue": 362
+  },
+  "exchangeability-martingale": {
+    "declaration": "Exchangeability.DeFinetti.deFinetti",
+    "path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean",
+    "corpus_class": "PROOF_CORPUS",
+    "issue": 362
   }
 }
