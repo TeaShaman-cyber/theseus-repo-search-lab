@@ -150,6 +150,7 @@ class ReaderAcceptanceTests(unittest.TestCase):
 
     def test_initial_and_rotated_phases_use_expected_generations(self):
         from layerbase_reader_acceptance import run_phase
+        prior = None
         for phase, old, writer, reader, expected in (
             ('initial', None, WRITER, READER, [1, 2]),
             ('reader-rotated', READER, WRITER, READER.replace('synthetic', 'rotated'), [3]),
@@ -158,17 +159,21 @@ class ReaderAcceptanceTests(unittest.TestCase):
             with (
                 self.subTest(phase=phase),
                 patch('layerbase_reader_acceptance.retired_credential', return_value='DENIED') as retired,
-                patch('layerbase_reader_acceptance.publish', return_value=(3, 2)) as published,
-                patch('layerbase_reader_acceptance.verify_generation', return_value=(3, 2)),
+                patch('layerbase_reader_acceptance.publish', side_effect=lambda _w, _i, files, **_kw: tuple(
+                    len(p.read_text().splitlines()) - 1 for p in files)) as published,
+                patch('layerbase_reader_acceptance.verify_generation', side_effect=lambda _d, _o, _i, files: tuple(
+                    len(p.read_text().splitlines()) - 1 for p in files)),
                 patch('layerbase_reader_acceptance.raw_connection'),
                 patch('layerbase_reader_acceptance.verify'),
-                patch('layerbase_reader_acceptance.denial_checks', return_value={'insert': '42501'}),
+                patch('layerbase_reader_acceptance.denial_checks', return_value={'insert': '42501', 'update': '42501', 'delete': '42501'}),
             ):
-                report = run_phase(phase, RUN, writer, reader, 'testdb', old)
+                report = run_phase(phase, RUN, writer, reader, 'testdb', old, prior_receipt=prior)
+                prior = report
                 self.assertEqual(report['status'], 'PASS')
                 self.assertEqual(report['release_authority'], 'NONE')
                 self.assertEqual([x['generation'] for x in report['generations']], expected)
                 self.assertEqual(published.call_count, len(expected))
+                self.assertEqual([x.kwargs['require_empty'] for x in published.call_args_list], [g == 1 for g in expected])
                 self.assertEqual(retired.call_count, int(old is not None))
                 self.assertNotIn('synthetic', str(report))
 
@@ -192,3 +197,66 @@ class ReaderAcceptanceTests(unittest.TestCase):
         self.assertEqual(denied.returncode, 1)
         self.assertEqual(json.loads(denied.stdout)['status'], 'UNQUALIFIED')
         self.assertEqual(denied.stderr, '')
+
+    def test_initial_admission_refuses_unrelated_visible_relations(self):
+        from layerbase_reader_acceptance import publish
+        with tempfile.TemporaryDirectory() as d:
+            item, files = fixture(RUN, 1, Path(d))
+            writer = MagicMock()
+            writer.execute.return_value.fetchall.return_value = [('other_schema', 'unrelated')]
+            @contextmanager
+            def connect(_options, *, autocommit):
+                yield writer
+            with patch('layerbase_reader_acceptance.create_graph') as create:
+                with self.assertRaisesRegex(RuntimeError, 'not empty'):
+                    publish({}, item, files, require_empty=True, connect=connect)
+                create.assert_not_called()
+
+    def test_rotation_requires_prior_pass_before_any_connection(self):
+        from layerbase_reader_acceptance import run_phase
+        for prior in (None, {}, {'status': 'UNQUALIFIED'}, {'status': 'PASS', 'phase': 'initial'}):
+            with (
+                self.subTest(prior=prior),
+                patch('layerbase_reader_acceptance.raw_connection') as connect,
+                patch('layerbase_reader_acceptance.retired_credential') as retired,
+                self.assertRaises(ValueError),
+            ):
+                run_phase('reader-rotated', RUN, WRITER, READER.replace('synthetic', 'rotated'),
+                          'testdb', READER, prior_receipt=prior)
+            connect.assert_not_called()
+            retired.assert_not_called()
+
+    def test_receipt_requires_complete_generation_and_exact_target(self):
+        from layerbase_reader_acceptance import (
+            RECEIPT_SCHEMA,
+            target_binding,
+            validate_prior_receipt,
+        )
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            writer, reader = target_options(WRITER, READER, 'testdb')
+            binding = target_binding(writer, reader)
+            generations = []
+            for generation in (1, 2):
+                item, files = fixture(RUN, generation, root)
+                nodes, edges = (len(p.read_text().splitlines()) - 1 for p in files)
+                generations.append({'generation': generation, 'identity': item.artifact_identity,
+                                    'nodes': nodes, 'edges': edges,
+                                    'reader_denials': dict.fromkeys(('insert', 'update', 'delete'), '42501')})
+            good = {'schema': RECEIPT_SCHEMA, 'phase': 'initial', 'run': RUN,
+                    'target_binding': binding, 'status': 'PASS', 'release_authority': 'NONE',
+                    'empty_admission': True, 'generations': generations}
+            validate_prior_receipt(good, 'reader-rotated', RUN, binding, root)
+            for change in (
+                {'run': 'f'*32}, {'target_binding': '0'*64}, {'empty_admission': False},
+                {'release_authority': 'YES'}, {'generations': generations[:1]},
+                {'generations': [generations[0], {**generations[1], 'identity': '0'*64}]},
+                {'generations': [generations[0], {**generations[1], 'edges': 99}]},
+                {'generations': [generations[0], {**generations[1], 'reader_denials': {'insert': '42501'}}]},
+                {'generations': [generations[0], {**generations[1], 'reader_denials':
+                    {'insert': '42501', 'update': '08006', 'delete': '42501'}}]},
+            ):
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    validate_prior_receipt({**good, **change}, 'reader-rotated', RUN, binding, root)
+            with self.assertRaises(ValueError):
+                validate_prior_receipt(good, 'initial', RUN, binding, root)

@@ -23,6 +23,10 @@ FRONTIER = ('SELECT source_id, target_id, relation, evidence_grade, producer '
             'FROM edges WHERE source_id IN (?) '
             'ORDER BY relation, target_id, source_id, producer LIMIT ?')
 PHASES = {'initial': (None, 1, 2), 'reader-rotated': (2, 3), 'producer-rotated': (3, 4)}
+PRIOR_PHASE = {'reader-rotated': 'initial', 'producer-rotated': 'reader-rotated'}
+RECEIPT_SCHEMA = 'theseus.layerbase-reader-acceptance.v2'
+DENIAL_STATES = ('42501', '25006')
+ROOT_DECLARATION = 'lean:A'
 
 
 def endpoint(options):
@@ -76,7 +80,7 @@ def check_denial(conn, statement, params):
         conn.execute(statement, params)
     except Exception as exc:  # noqa: BLE001 - only explicit SQLSTATE counts; unknown errors fail closed.
         state = getattr(exc, 'sqlstate', None)
-        if state in ('42501', '25006'):
+        if state in DENIAL_STATES:
             return state
         raise RuntimeError('write rejection was not a verified permission denial') from None
     raise RuntimeError('reader write unexpectedly allowed')
@@ -85,19 +89,24 @@ def check_denial(conn, statement, params):
 def verify_generation(dsn, options, item, files, *, connect=raw_connection):
     with connect(options, autocommit=True) as conn:
         counts = verify(conn, item, files)
-    expected = [('lean:A', 'lean:B', *EDGE)]
+    expected = [(ROOT_DECLARATION, 'lean:B', *EDGE)]
     if counts[0] == 3:
-        expected.append(('lean:A', 'lean:C', *EDGE))
+        expected.append((ROOT_DECLARATION, 'lean:C', *EDGE))
     # Use the actual MCP graph adapter, not merely a SQL row count.
     with layerbase_connection(dsn)(item, None) as graph:
-        if graph.execute(FRONTIER, ('lean:A', 10)).fetchall() != expected:
+        if graph.execute(FRONTIER, (ROOT_DECLARATION, 10)).fetchall() != expected:
             raise RuntimeError('MCP frontier parity mismatch')
     return counts
 
 
-def publish(writer, item, files, *, connect=raw_connection):
+def publish(writer, item, files, *, require_empty=False, connect=raw_connection):
     names = compact_graph_tables(item)
     with connect(writer, autocommit=False) as conn:
+        if require_empty and conn.execute(
+            "SELECT table_schema,table_name FROM information_schema.tables "
+            "WHERE table_schema NOT IN ('information_schema','pg_catalog') LIMIT 1"
+        ).fetchall():
+            raise RuntimeError('disposable database is not empty')
         existing = conn.execute('SELECT table_name FROM information_schema.tables '
                                 'WHERE table_schema=\'public\' AND table_name IN (%s,%s,%s)', names).fetchall()
         if existing:
@@ -145,13 +154,59 @@ def retired_credential(old, current, other, *, connect=raw_connection):
     raise RuntimeError('retired credential still works')
 
 
-def run_phase(phase, run, writer_dsn, reader_dsn, database, old_dsn=None):
+def target_binding(writer, reader):
+    # No credential material: bind the local operator receipt to the endpoint and login names.
+    return hashlib.sha256(json.dumps(
+        [*endpoint(writer), writer['user'], reader['user']], separators=(',', ':')
+    ).encode()).hexdigest()
+
+
+def validate_generation_receipt(entry, run, generation, root):
+    item, files = fixture(run, generation, root)
+    expected_counts = [len(p.read_text().splitlines()) - 1 for p in files]
+    if (not isinstance(entry, dict)
+            or entry.get('generation') != generation
+            or entry.get('identity') != item.artifact_identity
+            or [entry.get('nodes'), entry.get('edges')] != expected_counts):
+        raise ValueError('prior generation receipt mismatch')
+    states = entry.get('reader_denials')
+    if (not isinstance(states, dict) or set(states) != {'insert', 'update', 'delete'}
+            or any(state not in DENIAL_STATES for state in states.values())):
+        raise ValueError('prior reader denial evidence missing')
+
+
+def validate_prior_receipt(prior, phase, run, binding, root):
+    if phase == 'initial':
+        if prior is not None:
+            raise ValueError('initial phase must not have a prior receipt')
+        return
+    previous = PRIOR_PHASE[phase]
+    if (not isinstance(prior, dict)
+            or prior.get('schema') != RECEIPT_SCHEMA
+            or prior.get('status') != 'PASS' or prior.get('phase') != previous
+            or prior.get('run') != run or prior.get('target_binding') != binding
+            or prior.get('release_authority') != 'NONE'
+            or (previous == 'initial' and prior.get('empty_admission') is not True)
+            or (previous != 'initial' and prior.get('retired_credential') != 'DENIED')):
+        raise ValueError('exact prior phase PASS receipt required')
+    generations = prior.get('generations')
+    expected = PHASES[previous][1:]
+    if not isinstance(generations, list) or len(generations) != len(expected):
+        raise ValueError('prior generation receipt count mismatch')
+    for entry, generation in zip(generations, expected, strict=True):
+        validate_generation_receipt(entry, run, generation, root)
+
+
+def run_phase(phase, run, writer_dsn, reader_dsn, database, old_dsn=None, *, prior_receipt=None):
     writer, reader = target_options(writer_dsn, reader_dsn, database)
     if phase not in PHASES or (phase == 'initial') != (old_dsn is None):
         raise ValueError('rotation phases require only the immediately retired credential')
-    report = {'phase': phase, 'run': run, 'generations': [], 'release_authority': 'NONE'}
+    binding = target_binding(writer, reader)
+    report = {'schema': RECEIPT_SCHEMA, 'phase': phase, 'run': run, 'target_binding': binding,
+              'generations': [], 'release_authority': 'NONE'}
     with tempfile.TemporaryDirectory(prefix='rs-reader-fixture-') as tmp:
         root = Path(tmp)
+        validate_prior_receipt(prior_receipt, phase, run, binding, root)
         if old_dsn is not None:
             current, other = (reader, writer) if phase == 'reader-rotated' else (writer, reader)
             report['retired_credential'] = retired_credential(connection_options(old_dsn), current, other)
@@ -163,7 +218,9 @@ def run_phase(phase, run, writer_dsn, reader_dsn, database, old_dsn=None):
                 verify(conn, item, files)
         for generation in generations:
             item, files = fixture(run, generation, root)
-            counts = publish(writer, item, files)
+            counts = publish(writer, item, files, require_empty=generation == 1)
+            if generation == 1:
+                report['empty_admission'] = True
             if verify_generation(reader_dsn, reader, item, files) != counts:
                 raise RuntimeError('writer/reader count mismatch')
             report['generations'].append({'generation': generation, 'identity': item.artifact_identity,
@@ -178,11 +235,13 @@ def main():
     parser.add_argument('--run', required=True, help='same 32 lowercase hex characters for all phases')
     parser.add_argument('--disposable-database', required=True, help='exact database name from the scratch DSNs')
     parser.add_argument('--apply-disposable-fixture', action='store_true', required=True)
+    parser.add_argument('--prior-pass-receipt', type=Path, help='local JSON from the immediately preceding successful phase')
     args = parser.parse_args()
     try:
+        prior = json.loads(args.prior_pass_receipt.read_text()) if args.prior_pass_receipt else None
         report = run_phase(args.phase, args.run, os.environ.get('LAYERBASE_TEST_WRITER_DSN'),
                            os.environ.get('LAYERBASE_TEST_READER_DSN'), args.disposable_database,
-                           os.environ.get('LAYERBASE_TEST_RETIRED_DSN'))
+                           os.environ.get('LAYERBASE_TEST_RETIRED_DSN'), prior_receipt=prior)
     except Exception as exc:  # noqa: BLE001 - CLI boundary must not expose credentials.
         # No raw connection messages or secret-bearing configuration in output.
         print(json.dumps({'status': 'UNQUALIFIED', 'error_class': type(exc).__name__,
