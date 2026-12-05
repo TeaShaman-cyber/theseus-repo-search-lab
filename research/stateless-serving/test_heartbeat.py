@@ -1,0 +1,91 @@
+import sqlite3
+import unittest
+from unittest.mock import Mock
+
+from heartbeat import EXPECTED, QUERY, SCHEDULE, run_controls, valid_dispatch
+
+
+class HeartbeatTests(unittest.TestCase):
+    def test_valid_dispatch_only_accepts_our_schedule(self):
+        headers = {"ce-specversion": "1.0", "ce-type": "com.vercel.schedule.v1beta",
+                   "ce-vssschedulename": SCHEDULE, "ce-vssnamespace": "default",
+                   "ce-id": "schx_fixture"}
+        self.assertTrue(valid_dispatch(headers))
+        self.assertFalse(valid_dispatch({}))
+        self.assertFalse(valid_dispatch(dict(headers, **{"ce-vssschedulename": "other"})))
+
+    def test_both_real_reads_match_fixture(self):
+        conn = sqlite3.connect(":memory:")
+        self.addCleanup(conn.close)
+        conn.execute("CREATE TABLE controls (id TEXT, rank REAL)")
+        conn.executemany("INSERT INTO controls VALUES (?,?)", EXPECTED)
+        class Reader:
+            def execute(self, sql, params):
+                if params != (QUERY,):
+                    raise AssertionError("unexpected query")
+                return conn.execute("SELECT id,rank FROM controls")
+        results = run_controls(Reader())
+        self.assertEqual([r["status"] for r in results], ["PASS", "PASS"])
+        self.assertTrue(all(r["elapsed_ms"] >= 0 for r in results))
+
+    def test_bad_result_is_not_healthy(self):
+        conn = Mock()
+        conn.execute.return_value.fetchall.return_value = []
+        self.assertEqual([r["status"] for r in run_controls(conn)], ["MISMATCH", "MISMATCH"])
+
+    def test_transport_error_does_not_hide_second_sample(self):
+        from theseus_repo_search.errors import RepoSearchError
+        conn = Mock()
+        conn.execute.side_effect = [RepoSearchError("TURSO_HTTP_ERROR", "private"),
+                                    Mock(**{"fetchall.return_value": list(EXPECTED)})]
+        results = run_controls(conn)
+        self.assertEqual([r["status"] for r in results], ["UNAVAILABLE", "PASS"])
+        self.assertNotIn("private", str(results))
+
+    def test_telemetry_distinguishes_failed_probe_and_delivery(self):
+        from unittest.mock import patch
+
+        from heartbeat import execute_heartbeat
+        from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
+            ExportTraceServiceRequest,
+        )
+
+        samples = [{"sample": "first", "status": "UNAVAILABLE", "elapsed_ms": 5000},
+                   {"sample": "repeat", "status": "PASS", "elapsed_ms": 50}]
+        sender = Mock(return_value={"delivery": "ACCEPTED_NOT_VERIFIED"})
+        with patch("heartbeat.probe", return_value=samples), patch("heartbeat.configured_sender", return_value=sender):
+            receipt = execute_heartbeat("fixture-run")
+        self.assertEqual(receipt["status"], "DEGRADED")
+        self.assertEqual(receipt["telemetry_status"], "ACCEPTED_NOT_VERIFIED")
+        payload = sender.call_args.args[0]
+        self.assertNotIn(b"fixture-run", payload)
+        span = ExportTraceServiceRequest.FromString(payload).resource_spans[0].scope_spans[0].spans[0]
+        self.assertEqual(span.trace_id.hex(), receipt["trace_id"])
+        self.assertEqual(span.status.code, 2)
+
+    def test_changed_catalog_does_not_read_provider(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from heartbeat import SOURCE, probe
+
+        from theseus_repo_search.errors import RepoSearchError
+        with (patch("heartbeat.load_catalog", return_value=SimpleNamespace(corpora=[
+                SimpleNamespace(source_id=SOURCE, artifact_identity="other")])),
+              patch("heartbeat.TursoGroupReader") as reader,
+              self.assertRaises(RepoSearchError)):
+            probe()
+        reader.assert_not_called()
+
+    def test_missing_telemetry_does_not_turn_failed_probe_into_pass(self):
+        from unittest.mock import patch
+
+        from heartbeat import execute_heartbeat
+
+        from theseus_repo_search.errors import RepoSearchError
+        with (patch("heartbeat.probe", side_effect=RepoSearchError("BLOCKED_HEARTBEAT_PIN", "private")),
+              patch("heartbeat.configured_sender", return_value=None)):
+            receipt = execute_heartbeat("fixture-run")
+        self.assertEqual(receipt["status"], "BLOCKED")
+        self.assertEqual(receipt["telemetry_status"], "NOT_CONFIGURED")
+        self.assertNotIn("private", str(receipt))

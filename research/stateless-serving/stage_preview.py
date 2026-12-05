@@ -40,13 +40,44 @@ def stage_journal(root: Path, out: Path, revision: str) -> None:
         stream.write(journal_driver_requirements(requirements))
 
 
+def stage_heartbeat(out: Path) -> None:
+    if not (out / "journal").is_dir():
+        raise ValueError("heartbeat requires the existing journal/OTLP runtime")
+    (out / "api").mkdir()
+    shutil.copyfile(out / "canary/heartbeat_entry.py", out / "api/heartbeat.py")
+
+
+def preview_config(heartbeat: bool) -> dict:
+    functions: dict[str, dict[str, object]] = {
+        "app.py": {"maxDuration": 30, "includeFiles": "{bundle,bin,src,scripts,canary,journal,graphs}/**"},
+    }
+    config: dict[str, object] = {
+        "framework": "python",
+        "functions": functions,
+        "regions": ["fra1"],
+    }
+    if heartbeat:
+        functions["api/heartbeat.py"] = {
+            "maxDuration": 30,
+            "includeFiles": "{src,canary,journal}/**",
+            "experimentalTriggers": [{"type": "schedule/v1beta"}],
+        }
+        config["schedules"] = {"poincare-heartbeat": {
+            "schedule": "*/15 * * * *", "function": "api/heartbeat"
+        }}
+    return config
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prepared", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--journal", action="store_true")
     parser.add_argument("--graphs-cache", type=Path)
+    parser.add_argument("--heartbeat", action="store_true")
     args = parser.parse_args()
+    if args.heartbeat and not args.journal:
+        parser.error("--heartbeat requires --journal")
     root = Path(__file__).resolve().parents[2]
     prepared = args.prepared.resolve()
     receipt = json.loads((prepared / "receipt.json").read_text())
@@ -72,11 +103,9 @@ def main():
         pack_graphs(catalog,args.graphs_cache.resolve(),out/"graphs")
         shutil.copyfile(catalog_path,out/"graphs/accepted-corpora.json")
     (out / ".python-version").write_text("3.12\n")
-    (out / "vercel.json").write_text(json.dumps({
-        "framework": "python",
-        "functions": {"app.py": {"maxDuration": 30, "includeFiles": "{bundle,bin,src,scripts,canary,journal,graphs}/**"}},
-        "regions": ["fra1"],
-    }, separators=(",", ":")) + "\n")
+    if args.heartbeat:
+        stage_heartbeat(out)
+    (out / "vercel.json").write_text(json.dumps(preview_config(args.heartbeat), separators=(",", ":")) + "\n")
     print(json.dumps({"status": "STAGED_NOT_DEPLOYED", "files": sum(f.is_file() for f in out.rglob("*")),
                       "bytes": sum(f.stat().st_size for f in out.rglob("*") if f.is_file())}))
 

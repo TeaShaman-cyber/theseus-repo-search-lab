@@ -37,3 +37,25 @@ class JournalDriverRequirementsTests(unittest.TestCase):
                                  (root / "research/portable-journal" / name).read_bytes())
             for name in ("adapter.py", "server.py", "stage_bridge.py", "compact_trace.py", "otlp_export.py"):
                 self.assertEqual((out / "journal" / name).read_bytes(), (root / "gateway" / name).read_bytes())
+
+    def test_heartbeat_is_opt_in_and_private(self):
+        from stage_preview import preview_config, stage_heartbeat
+        self.assertNotIn("schedules", preview_config(False))
+        config = preview_config(True)
+        self.assertEqual(config["schedules"], {
+            "poincare-heartbeat": {"schedule": "*/15 * * * *", "function": "api/heartbeat"}
+        })
+        self.assertEqual(config["functions"]["api/heartbeat.py"]["experimentalTriggers"],
+                         [{"type": "schedule/v1beta"}])
+        self.assertNotIn("path", config["schedules"]["poincare-heartbeat"])
+        self.assertNotIn("rewrites", config)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            with self.assertRaisesRegex(ValueError, "journal"):
+                stage_heartbeat(out)
+            (out / "journal").mkdir()
+            (out / "canary").mkdir()
+            source = out / "canary/heartbeat_entry.py"
+            source.write_text("# verified runtime fixture\n")
+            stage_heartbeat(out)
+            self.assertEqual((out / "api/heartbeat.py").read_bytes(), source.read_bytes())

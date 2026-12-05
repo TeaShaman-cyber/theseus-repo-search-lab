@@ -616,3 +616,27 @@ Canonical bytes 1166 / 2489 / 2768, elapsed 1.223 / 1.640 / 1.149s.
 These are in-process MCP calls on real scoped workbench Turso and the
 verified prepared DuckDB graph, not deployed ChatGPT acceptance or
 controlled latency measurements. No collaboration correspondence used.
+
+
+## Optional private Poincare diagnostic schedule (#162)
+
+The staging command accepts `--heartbeat --journal` for a single Vercel
+Schedules function target (15-minute cron, Hobby jitter applies). It reuses
+the existing hosted Turso read-only reader and OTLP trace export. It does
+not add a public path, a cron secret, another provider, or synthetic feedback.
+The fixed control is pinned to the accepted Poincare artifact, with two
+ordered top-five BM25 comparisons per run. A failed first sample is not
+hidden by the repeat. Generation changes require a new verified control.
+The trace name is `repo_search.heartbeat`; the execution identifier is
+hashed, and no result rows or query text are exported. The receipt separates
+query health from OTLP delivery. Scheduler delivery can repeat; no corpus or
+journal mutations occur. Duplicate observations can be identified by the
+execution digest.
+
+The staged `schedule/v1beta` trigger is the access boundary, not the
+CloudEvents headers (which only validate event shape). Do not deploy with
+a public route or rewrite to this handler. Before relying on it, inspect
+the provider build's private function target, verify scheduler execution
+and denial of direct HTTP access, and read back the exact emitted trace.
+Normal staging without `--heartbeat` remains unchanged. A 15-minute
+heartbeat is a diagnostic cadence, not a guarantee of cache warmth.
