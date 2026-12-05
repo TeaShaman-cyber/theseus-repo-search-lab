@@ -30,9 +30,13 @@ Convert it to Parquet at the existing governed native DuckDB boundary for
 MotherDuck ingestion, and independently verify the loaded rows.
 
 The current consumer implements explicit catalog profile routing and bounded
-native graph query sessions. Kusto remains the analytical projection. Any
-future replacement must still pass remote identity/fingerprint, live parity
-and recovery checks before selection. Actual quota savings require provider usage
+native graph query sessions. Hosted MCP context uses Layerbase compact triples;
+the local CLI uses standalone DuckDB. Kusto remains the analytical projection,
+and MotherDuck is an additional verified graph copy. The materialize-corpus
+command below handles Turso and MotherDuck, not the complete hosted intake.
+See [current hosted generation contract](../research/stateless-serving/data-generations.md)
+for Layerbase/Kusto intake and selection. Any future replacement must still
+pass remote identity/fingerprint, live parity and recovery checks before selection. Actual quota savings require provider usage
 readback after retirement; do not equate file bytes with billed storage.
 
 ## Automated local preparation

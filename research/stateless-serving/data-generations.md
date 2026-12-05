@@ -1,8 +1,44 @@
 # Data generations, not server deployments (#341)
 
-Status: local seam verified; external delivery and protected activation not yet qualified.
+Status (2026-12-05): protected private MCP graph migration and two data-only
+catalog transitions verified. The historical design and pilot chronology below
+are retained as evidence, not current deployment instructions.
 
-## Observed failure
+## Current serving and intake contract
+
+- Selected catalog: 48 entries, digest `8dcbcac00360572f1324b88cc3fcf6ca939ba86d229902896342c90a939142f0` at 2c438b6. The deployed CLI revision remains 0f36fa1.
+- Hosted context: real Turso reader + Layerbase compact graph triples; Kusto
+  serves analytical operations. Local CLI graph context remains DuckDB.
+  MotherDuck retains independently verified graph copies. No silent fallback.
+- The canonical public GitHub catalog is fetched once per HTTP request; graph
+  identity and split pin are verified for that selection. Previous generations
+  remain available for rollback. Selected immutable releases retain authority.
+- Actual native MCP transitions: #357 Lentil first observed +322 s after merge;
+  #361 Veil/CLRS first observed +12.928 s. No server redeploy, alias or permission
+  change. These measurements do not guarantee bounded freshness. A data-only
+  new-member transition is still to be qualified under #341.
+- Owner-authorized isolated public graph database uses a write-capable
+  database credential, not a management API key. Reader-only server authority
+  and independent rotation are still under provider collaboration #354/#355.
+- For candidate intake: independently verify immutable release, prepare split
+  and local serving graph, materialize exact Turso, Layerbase, MotherDuck and
+  Kusto candidate projections under recorded ownership, verify all rows and
+  live coverage, then use the existing selection PR gate. The documented
+  Layerbase operator command below verifies an already-selected catalog;
+  candidate generation intake must use the explicitly verified candidate
+  catalog/operator path. Do not select first merely to satisfy that CLI.
+- Three lexical-only refreshes completed (#349), all typed graph rows retained.
+  Use the finite reviewed packaging profiles in the
+  [producer runbook](../../docs/producer-efficiency.md), not a broad bypass of
+  producer acceptance. New source or graph changes still need normal producer
+  qualification. Preserve old release recovery; no compilation at query time.
+
+References: [#341](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/issues/341),
+[#349](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/issues/349),
+[#361](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/pull/361),
+[#354](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/issues/354).
+
+## Historical observed failure (before migration)
 
 The real ChatGPT MCP searched 46 corpora while canonical main contained 48.
 Lentil and Veil were accepted and verified through native queries but their MCP
@@ -48,7 +84,7 @@ Separate graph tests cover overlapping snapshots, a changed manifest,
 incomplete roster, corrupted bytes and unavailable blob delivery. These are
 not measurements of a deployed refresh mechanism or proof of live availability.
 
-## Hosted compact graph pilot (2026-12-04)
+## Historical hosted compact graph pilot (2026-12-04)
 
 Layerbase Free pilot `repo-search-graphs` holds the verified Lentil and Veil
 node/edge/metadata triples, named by accepted source/identity/split pin. Exact
@@ -81,7 +117,7 @@ governed pilot. Do not copy it into Vercel, change the live alias or claim
 production readiness. A provider-enforced reader grant and an independently
 qualified catalog refresh path remain necessary. #341 retains the receipts.
 
-## Explicit Layerbase runtime (2026-12-04)
+## Historical explicit Layerbase runtime qualification (2026-12-04)
 
 Owner decision: provider-enforced read-only is desirable but not a blocker
 for this isolated, rebuildable public graph database. Do not copy the
@@ -126,8 +162,11 @@ https://vercel.com/docs/environment-variables .
 
 ## Repeatable operator intake
 
-The existing isolated graph database contains all 48 accepted corpora
-(293127 nodes, 3719222 edges, 144 tables). For subsequent catalog updates
+At initial full-fleet intake (2026-12-04), the isolated graph database held all
+48 accepted corpora (293127 nodes, 3719222 edges, 144 tables). Subsequent
+qualified generations are published beside prior tables; these are historical
+initial inventory counts, not a current physical table count. For selected
+catalog verification
 on the governed exe.dev workbench, use the existing locked portable-journal
 Python environment (Python 3.12, psycopg 3.2.13, certifi) from the repo root:
 

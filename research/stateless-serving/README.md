@@ -1,5 +1,13 @@
 # Stateless prepared-split serving research (#123)
 
+> **Current status (2026-12-05):** the protected private MCP uses Turso and
+> Layerbase with a request-scoped GitHub catalog (48 selected entries); Kusto
+> remains the analytical route. Two data-only refreshes were verified without
+> redeployment. See [current generation contract](data-generations.md).
+> The dated experiments below are historical receipts (including the 46-corpus
+> bundled deployment); they are not current inventory or deployment guidance.
+
+
 This experiment checks a prospective Vercel-compatible execution boundary,
 not a deployed Vercel Function. Keep the existing live federation unchanged.
 Heavy producer work occurs before serving. Two accepted corpora, Nikolaou
