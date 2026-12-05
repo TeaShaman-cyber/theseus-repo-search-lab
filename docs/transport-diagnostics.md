@@ -94,3 +94,69 @@ per-corpus stage timings in the journal or change the compact OTLP export.
 Operator measurements use the existing bounded stage instrumentation
 or explicit read-only diagnostic wrappers. Hosted deployment and exact
 journal/Tempo verification are separate acceptance steps.
+
+## Bounded outcome-complete pilot (#162, #341)
+
+Capture all started lexical workers within a **completed captured federated
+request**, rather than sampling successful HTTP calls only. In this pilot
+the detailed record is opt-in through the existing trusted runtime's
+deployment-local `REPO_SEARCH_LEXICAL_OBSERVATIONS_WINDOW` setting. Its
+value is two UTC Unix-second integers `start:end`, end exclusive, with
+a maximum interval of 1800 seconds. Missing, invalid, future or expired
+windows do not collect detail. Prepared preview and ordinary CLI search
+are unchanged; a trusted local diagnostic can explicitly use the same
+capture context around a reader query. This is a time bound, not an
+account-wide request quota or retention policy.
+
+```mermaid
+flowchart TD
+    W["Finite operator diagnostic window"] --> A["Request-local capture"]
+    A --> C["Every started lexical corpus worker"]
+    C --> P["Logical phase and worker outcome"]
+    P --> H["HTTP open to headers"]
+    H --> B["Read body"]
+    B --> D["Decode JSON"]
+    H -.-> E["Observed error at actual boundary"]
+    B -.-> E
+    D -.-> E
+    P --> J["Exact-ref private journal"]
+    D --> J
+    E --> J
+    J --> R["Compact review excludes details"]
+```
+
+Record schema `theseus.lexical-observations.v1` under the optional
+`lexical_observations` request field. Per-attempt identity, fixed route
+class (reader or per-database), start sequence, relative monotonic offset,
+local in-flight worker count, elapsed time and outcome are retained.
+The count concerns only workers in this request, not server-wide
+concurrency. Up to 64 attempts, 16 HTTP calls per attempt and eight
+logical phases per attempt are retained; counters and TRUNCATED identify
+omission. COMPLETE denotes retained observations for all started lexical
+workers, not global service health. NOT_OBSERVED denotes no lexical worker
+entered the instrumented path in a captured request. It does not cover
+request-level aborts, context-only work, other HTTP traffic, or all service
+requests outside the window. No cache/replica/socket identity is invented.
+
+The logical phase includes the existing CONNECT_IDENTITY, PROVENANCE,
+EXACT_LOOKUP, FTS_MATCH_RANK and BIND_HITS boundaries. HTTP OPEN_HEADERS
+includes the client opening the request and receiving headers, not an
+isolated TCP/TLS timer or server execution measurement. READ_BODY is
+reading the body; DECODE_JSON is UTF-8/JSON decoding, not all downstream
+pipeline validation. Preserve the observed elapsed duration, outcome,
+configured socket timeout and classified transport error where available.
+A timeout is not an exact deadline or an observed server completion time.
+An allowed HTTP 404 may be an error in the open boundary and an accepted
+return from the HTTP JSON helper. No timing is imputed for unentered
+boundaries. Existing lexical failure rows remain authoritative for
+retrieval coverage/status. No retry, rerank, timeout, provider or SQL
+change.
+
+Keep detailed data in private exact request-ref readback only, not search
+results, routine recent-problem review or exported Tempo spans.
+No raw query, SQL, response, source text, URL, credentials or exception
+message is recorded by the collector. No new journal tables, service or
+access grant. On current 50-corpus live-reader control, 450 HTTP calls
+produced approximately 151 KB uncompressed JSON; indefinite detailed
+capture is deliberately not enabled. Qualify the actual window and
+journal budget before any persistent collection decision.
