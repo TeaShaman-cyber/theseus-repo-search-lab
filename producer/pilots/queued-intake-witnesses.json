@@ -194,5 +194,11 @@
     "path": "StatLean/MultipleTesting/Conformal/Coverage.lean",
     "corpus_class": "PROOF_CORPUS",
     "issue": 362
+  },
+  "statlean-mixing": {
+    "declaration": "StatLean.TimeSeries.abs_covariance_le_davydov",
+    "path": "StatLean/TimeSeries/Mixing/Inequalities.lean",
+    "corpus_class": "PROOF_CORPUS",
+    "issue": 362
   }
 }

@@ -1,0 +1,53 @@
+{
+  "purpose": "Retrieve alpha/beta mixing definitions, implication, covariance and fourth-moment bounds under explicit stationarity/integrability/decay hypotheses (#362). Not empirical certification of mixing.",
+  "producer_kind": "lean-dep-viz",
+  "required_modules": [
+    "StatLean.Bayesian.ForMathlib.TVDist",
+    "StatLean.Minimaxity.ForMathlib.TotalVariation",
+    "StatLean.PointEstimation.ForMathlib.MeasureMap",
+    "StatLean.TimeSeries.ForMathlib.Markov.Chain",
+    "StatLean.TimeSeries.ForMathlib.Markov.GeometricErgodicity",
+    "StatLean.TimeSeries.ForMathlib.Markov.HarrisTheorem",
+    "StatLean.TimeSeries.ForMathlib.Markov.IFSMinorization",
+    "StatLean.TimeSeries.ForMathlib.PosSemidefSequence",
+    "StatLean.TimeSeries.Mixing.Defs",
+    "StatLean.TimeSeries.Mixing.Inequalities",
+    "StatLean.TimeSeries.Mixing.MarkovBridge",
+    "StatLean.TimeSeries.Mixing.Relations",
+    "StatLean.TimeSeries.Models.Defs",
+    "StatLean.TimeSeries.Models.WhiteNoise",
+    "StatLean.TimeSeries.Process.Autocovariance",
+    "StatLean.TimeSeries.Process.Defs",
+    "StatLean.TimeSeries.Process.SecondOrder",
+    "StatLean.TimeSeries.Process.Stationary"
+  ],
+  "excluded_raw_modules": {},
+  "excluded_raw_declarations": {},
+  "lexical_boundary": "79 tracked Lean paths, 59 declaration-bearing paths, 1069 lexical chunks. Directory-bounded superset of 18 explicit native modules; no imported Mathlib graph or full Stat-Lean graph claimed.",
+  "witnesses": [
+    {
+      "declaration": "StatLean.TimeSeries.IsBetaMixing",
+      "source_path": "StatLean/TimeSeries/Mixing/Defs.lean",
+      "direction": "forward",
+      "neighbor": "StatLean.TimeSeries.betaCoeff"
+    },
+    {
+      "declaration": "StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+      "source_path": "StatLean/TimeSeries/Mixing/Relations.lean",
+      "direction": "forward",
+      "neighbor": "StatLean.TimeSeries.IsBetaMixing"
+    },
+    {
+      "declaration": "StatLean.TimeSeries.abs_covariance_le_davydov",
+      "source_path": "StatLean/TimeSeries/Mixing/Inequalities.lean",
+      "direction": "forward",
+      "neighbor": "StatLean.TimeSeries.alphaMixCoeff"
+    },
+    {
+      "declaration": "StatLean.TimeSeries.moment4_partial_sum_le",
+      "source_path": "StatLean/TimeSeries/Mixing/Inequalities.lean",
+      "direction": "forward",
+      "neighbor": "StatLean.TimeSeries.alphaCoeff"
+    }
+  ]
+}
