@@ -84,6 +84,17 @@
       "split_projection_sha256": "e5db6b6803834a3025a9a62d6f7245f79e97db7ccc2e2752226560ed2a8b22e4"
     },
     {
+      "source_id": "exchangeability-martingale",
+      "release_tag": "accepted-artifact/exchangeability-martingale/46fdd31bbb44042a",
+      "package_asset": "exchangeability-martingale-accepted.tar.gz",
+      "receipt_asset": "exchangeability-martingale-release-receipt.json",
+      "source_descriptor": "producer/sources/exchangeability-martingale.json",
+      "artifact_identity": "46fdd31bbb44042ac29b62a45ca40817e514aab0a750f3692d935b7cdf62914a",
+      "fingerprint_sha256": "670ff76baf02318a8dab9787731726cfb62ed9df75f3fbbb84896ad3e8cf9bbd",
+      "split_projection_sha256": "e08abf1688c6c77bdc308fc20854efbd4ba6b08fb37610045f22f4d1324258da",
+      "runner_config": "producer/runners/leandepviz-exact-names.json"
+    },
+    {
       "source_id": "fixing-the-fixpoint",
       "release_tag": "accepted-artifact/fixing-the-fixpoint/075adaa1144ddedf",
       "package_asset": "fixing-the-fixpoint-accepted.tar.gz",

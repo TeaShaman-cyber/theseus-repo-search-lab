@@ -1,0 +1,1018 @@
+{
+  "artifact_identity": "46fdd31bbb44042ac29b62a45ca40817e514aab0a750f3692d935b7cdf62914a",
+  "catalog_sha256": "72a804b9b9cc31fb46ced8e2f7f25349502d5f64adb01c5573d84fe1578a0b23",
+  "fingerprint_sha256": "670ff76baf02318a8dab9787731726cfb62ed9df75f3fbbb84896ad3e8cf9bbd",
+  "plan": {
+    "excluded_raw_declarations": {},
+    "excluded_raw_modules": {},
+    "lexical_boundary": "104 tracked Lean paths at the exact upstream revision, including other de Finetti routes and examples as lexical material only. Typed scope is the 44 project modules in the audited martingale import closure; 52 distinct external direct import names are outside the project graph. No full repository or imported Mathlib typed coverage claimed. Six audited re-export modules remain build/extraction roots but contain no declarations (ViaMartingale, CondIndep, CondIndep.Bounded, Martingale, Martingale.Crossings, TripleLawDropInfo); One declaration-bearing module, Exchangeability.Probability.CondIndep.Indicator, contains only three private lemmas (condIndep_indicator, condIndep_indicator_simpleFunc, condIndep_simpleFunc). The pinned extractor emitted no nodes for it; all three exact source chunks remain lexical-only. Retain its build/extraction root; require graph nodes in the other 37 modules. This observed exporter boundary is not complete private-declaration coverage.",
+    "producer_kind": "lean-dep-viz",
+    "purpose": "Retrieve the martingale proof structure of infinite-sequence exchangeability, contractability and conditional IID on standard Borel spaces, under the exact measurability and probability assumptions (#362). Complement finite Stat-Lean exchangeability; not an empirical exchangeability or conformal-coverage certificate.",
+    "required_modules": [
+      "Exchangeability.ConditionallyIID",
+      "Exchangeability.Contractability",
+      "Exchangeability.Core",
+      "Exchangeability.DeFinetti.CommonEnding",
+      "Exchangeability.DeFinetti.MartingaleHelpers",
+      "Exchangeability.DeFinetti.TheoremViaMartingale",
+      "Exchangeability.DeFinetti.ViaMartingale.CondExpConvergence",
+      "Exchangeability.DeFinetti.ViaMartingale.DirectingMeasure",
+      "Exchangeability.DeFinetti.ViaMartingale.Factorization",
+      "Exchangeability.DeFinetti.ViaMartingale.FiniteProduct",
+      "Exchangeability.DeFinetti.ViaMartingale.FutureFiltration",
+      "Exchangeability.DeFinetti.ViaMartingale.FutureRectangles",
+      "Exchangeability.DeFinetti.ViaMartingale.IndicatorAlgebra",
+      "Exchangeability.DeFinetti.ViaMartingale.KallenbergChain",
+      "Exchangeability.DeFinetti.ViaMartingale.LocalInfrastructure",
+      "Exchangeability.DeFinetti.ViaMartingale.PairLawEquality",
+      "Exchangeability.DeFinetti.ViaMartingale.RevFiltration",
+      "Exchangeability.DeFinetti.ViaMartingale.ShiftOperations",
+      "Exchangeability.PathSpace.CylinderHelpers",
+      "Exchangeability.PathSpace.Shift",
+      "Exchangeability.Probability.CondExp",
+      "Exchangeability.Probability.CondIndep.Basic",
+      "Exchangeability.Probability.CondIndep.Bounded.Projection",
+      "Exchangeability.Probability.InfiniteProduct",
+      "Exchangeability.Probability.IntegrationHelpers",
+      "Exchangeability.Probability.Martingale.Convergence",
+      "Exchangeability.Probability.Martingale.Crossings.AntitoneLimit",
+      "Exchangeability.Probability.Martingale.Crossings.Bounds",
+      "Exchangeability.Probability.Martingale.Crossings.Pathwise",
+      "Exchangeability.Probability.Martingale.Reverse",
+      "Exchangeability.Probability.MeasureKernels",
+      "Exchangeability.Probability.SigmaAlgebraHelpers",
+      "Exchangeability.Probability.TimeReversalCrossing",
+      "Exchangeability.Probability.TripleLawDropInfo.DropInfo",
+      "Exchangeability.Probability.TripleLawDropInfo.PairLawHelpers",
+      "Exchangeability.Tail.TailSigma",
+      "Exchangeability.Util.StrictMono"
+    ],
+    "witnesses": [
+      {
+        "declaration": "Exchangeability.DeFinetti.deFinetti",
+        "direction": "forward",
+        "neighbor": "Exchangeability.DeFinetti.conditionallyIID_of_contractable",
+        "source_path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean"
+      },
+      {
+        "declaration": "Exchangeability.DeFinetti.deFinetti_equivalence",
+        "direction": "forward",
+        "neighbor": "Exchangeability.exchangeable_of_conditionallyIID",
+        "source_path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean"
+      },
+      {
+        "declaration": "Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+        "direction": "forward",
+        "neighbor": "Exchangeability.contractable_of_exchangeable",
+        "source_path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean"
+      }
+    ]
+  },
+  "plan_sha256": "9ca543c26190d3c6798e2217b51dbbfe1339af06fcc59a00b1aa4fe4eb927c7d",
+  "schema": "theseus.corpus-selection-coverage.v1",
+  "source_id": "exchangeability-martingale",
+  "split_evidence": {
+    "graph": {
+      "edges": 509,
+      "nodes": 196,
+      "status": "CREATED",
+      "tables": [
+        "my_db.main.rs_split_66b59ffbb8a0cc0d27ef18b758d1c44a_nodes",
+        "my_db.main.rs_split_66b59ffbb8a0cc0d27ef18b758d1c44a_edges",
+        "my_db.main.rs_split_66b59ffbb8a0cc0d27ef18b758d1c44a_meta"
+      ]
+    },
+    "search": {
+      "artifact_identity": "46fdd31bbb44042ac29b62a45ca40817e514aab0a750f3692d935b7cdf62914a",
+      "database": "repo-search-s-exchangeability-marti-66b59ffbb8a0cc0d",
+      "database_id": "01a24863-bd01-7f28-991b-8c42ca7f88be",
+      "split_projection_sha256": "e08abf1688c6c77bdc308fc20854efbd4ba6b08fb37610045f22f4d1324258da",
+      "sqlite_bytes": 1904640,
+      "status": "CREATED"
+    },
+    "split": {
+      "artifact_identity": "46fdd31bbb44042ac29b62a45ca40817e514aab0a750f3692d935b7cdf62914a",
+      "edges": 509,
+      "files": {
+        "edges.csv": {
+          "bytes": 67179,
+          "sha256": "470fe5663bae6495fa3be14b282133a15113a4a256a87ad3c4bbfcfd60ac2dd1"
+        },
+        "nodes.csv": {
+          "bytes": 11816,
+          "sha256": "c69981a5b0427018590b67b2c53286836159dec250de1a51c01c4d7100cc863c"
+        },
+        "search.sqlite": {
+          "bytes": 1904640,
+          "sha256": "9a54369d248ed06ce1bec791d1ee97d78d310292ee10d38eae525d89a2377e7a"
+        }
+      },
+      "full_projection_fingerprint": "861a6ab600f7307e23a1e76a5c2d503d3d5e7526e16c9d6ac91ba8df911dab6b",
+      "nodes": 196,
+      "profile": "repo-search-split-v1",
+      "search_projection_fingerprint": "66fac0d63355e5e4a3ff78cda24c93685d8cad66f4af1e7e235cb818db38cef1",
+      "sources": 501
+    }
+  },
+  "witnesses": [
+    {
+      "context": {
+        "artifact_identity": "46fdd31bbb44042ac29b62a45ca40817e514aab0a750f3692d935b7cdf62914a",
+        "catalog_sha256": "72a804b9b9cc31fb46ced8e2f7f25349502d5f64adb01c5573d84fe1578a0b23",
+        "chunks": [
+          {
+            "declaration_hint": "deFinetti",
+            "declaration_id": "lean:Exchangeability.DeFinetti.deFinetti",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 105,
+            "source_path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean",
+            "source_start_line": 89
+          },
+          {
+            "declaration_hint": "ConditionallyIID",
+            "declaration_id": "lean:Exchangeability.ConditionallyIID",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 195,
+            "source_path": "Exchangeability/ConditionallyIID.lean",
+            "source_start_line": 155
+          },
+          {
+            "declaration_hint": "Exchangeable",
+            "declaration_id": "lean:Exchangeability.Exchangeable",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 84,
+            "source_path": "Exchangeability/Contractability.lean",
+            "source_start_line": 71
+          },
+          {
+            "declaration_hint": "contractable_of_exchangeable",
+            "declaration_id": "lean:Exchangeability.contractable_of_exchangeable",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 475,
+            "source_path": "Exchangeability/Contractability.lean",
+            "source_start_line": 400
+          },
+          {
+            "declaration_hint": "conditionallyIID_of_contractable",
+            "declaration_id": "lean:Exchangeability.DeFinetti.conditionallyIID_of_contractable",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 88,
+            "source_path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean",
+            "source_start_line": 53
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 1921,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti",
+            "target_id": "lean:Exchangeability.ConditionallyIID"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti",
+            "target_id": "lean:Exchangeability.Exchangeable"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti",
+            "target_id": "lean:Exchangeability.DeFinetti.conditionallyIID_of_contractable"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti",
+            "target_id": "lean:Exchangeability.Exchangeable"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti",
+            "target_id": "lean:Exchangeability.contractable_of_exchangeable"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:Exchangeability.DeFinetti.deFinetti",
+        "scope_root_module_count": 44,
+        "scope_root_modules": [
+          "Exchangeability.ConditionallyIID",
+          "Exchangeability.Contractability",
+          "Exchangeability.Core",
+          "Exchangeability.DeFinetti.CommonEnding",
+          "Exchangeability.DeFinetti.MartingaleHelpers",
+          "Exchangeability.DeFinetti.TheoremViaMartingale",
+          "Exchangeability.DeFinetti.ViaMartingale",
+          "Exchangeability.DeFinetti.ViaMartingale.CondExpConvergence",
+          "Exchangeability.DeFinetti.ViaMartingale.DirectingMeasure",
+          "Exchangeability.DeFinetti.ViaMartingale.Factorization",
+          "Exchangeability.DeFinetti.ViaMartingale.FiniteProduct",
+          "Exchangeability.DeFinetti.ViaMartingale.FutureFiltration",
+          "Exchangeability.DeFinetti.ViaMartingale.FutureRectangles",
+          "Exchangeability.DeFinetti.ViaMartingale.IndicatorAlgebra",
+          "Exchangeability.DeFinetti.ViaMartingale.KallenbergChain",
+          "Exchangeability.DeFinetti.ViaMartingale.LocalInfrastructure",
+          "Exchangeability.DeFinetti.ViaMartingale.PairLawEquality",
+          "Exchangeability.DeFinetti.ViaMartingale.RevFiltration",
+          "Exchangeability.DeFinetti.ViaMartingale.ShiftOperations",
+          "Exchangeability.PathSpace.CylinderHelpers",
+          "Exchangeability.PathSpace.Shift",
+          "Exchangeability.Probability.CondExp",
+          "Exchangeability.Probability.CondIndep",
+          "Exchangeability.Probability.CondIndep.Basic",
+          "Exchangeability.Probability.CondIndep.Bounded",
+          "Exchangeability.Probability.CondIndep.Bounded.Projection",
+          "Exchangeability.Probability.CondIndep.Indicator",
+          "Exchangeability.Probability.InfiniteProduct",
+          "Exchangeability.Probability.IntegrationHelpers",
+          "Exchangeability.Probability.Martingale",
+          "Exchangeability.Probability.Martingale.Convergence",
+          "Exchangeability.Probability.Martingale.Crossings"
+        ],
+        "scope_root_modules_sha256": "51449c6f378507ebf7de93c4e2d1fd6add8682013b337a62d0f509702dca0cbf",
+        "scope_root_modules_truncated": true,
+        "source_id": "exchangeability-martingale",
+        "source_kind": "git",
+        "source_revision": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+        "split_projection_sha256": "e08abf1688c6c77bdc308fc20854efbd4ba6b08fb37610045f22f4d1324258da",
+        "status": "FOUND",
+        "target_id": "lean:Exchangeability.DeFinetti.deFinetti",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "72a804b9b9cc31fb46ced8e2f7f25349502d5f64adb01c5573d84fe1578a0b23",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "46fdd31bbb44042ac29b62a45ca40817e514aab0a750f3692d935b7cdf62914a",
+            "backend": "kusto",
+            "candidate_id": "exchangeability-martingale::lean:Exchangeability.DeFinetti.deFinetti",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Exchangeability.ConditionallyIID"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Exchangeability.DeFinetti.conditionallyIID_of_contractable"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Exchangeability.Exchangeable"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Exchangeability.contractable_of_exchangeable"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 509,
+            "projection_nodes": 196,
+            "root": "lean:Exchangeability.DeFinetti.deFinetti",
+            "scope_root_modules": [
+              "Exchangeability.ConditionallyIID",
+              "Exchangeability.Contractability",
+              "Exchangeability.Core",
+              "Exchangeability.DeFinetti.CommonEnding",
+              "Exchangeability.DeFinetti.MartingaleHelpers",
+              "Exchangeability.DeFinetti.TheoremViaMartingale",
+              "Exchangeability.DeFinetti.ViaMartingale",
+              "Exchangeability.DeFinetti.ViaMartingale.CondExpConvergence",
+              "Exchangeability.DeFinetti.ViaMartingale.DirectingMeasure",
+              "Exchangeability.DeFinetti.ViaMartingale.Factorization",
+              "Exchangeability.DeFinetti.ViaMartingale.FiniteProduct",
+              "Exchangeability.DeFinetti.ViaMartingale.FutureFiltration",
+              "Exchangeability.DeFinetti.ViaMartingale.FutureRectangles",
+              "Exchangeability.DeFinetti.ViaMartingale.IndicatorAlgebra",
+              "Exchangeability.DeFinetti.ViaMartingale.KallenbergChain",
+              "Exchangeability.DeFinetti.ViaMartingale.LocalInfrastructure",
+              "Exchangeability.DeFinetti.ViaMartingale.PairLawEquality",
+              "Exchangeability.DeFinetti.ViaMartingale.RevFiltration",
+              "Exchangeability.DeFinetti.ViaMartingale.ShiftOperations",
+              "Exchangeability.PathSpace.CylinderHelpers",
+              "Exchangeability.PathSpace.Shift",
+              "Exchangeability.Probability.CondExp",
+              "Exchangeability.Probability.CondIndep",
+              "Exchangeability.Probability.CondIndep.Basic",
+              "Exchangeability.Probability.CondIndep.Bounded",
+              "Exchangeability.Probability.CondIndep.Bounded.Projection",
+              "Exchangeability.Probability.CondIndep.Indicator",
+              "Exchangeability.Probability.InfiniteProduct",
+              "Exchangeability.Probability.IntegrationHelpers",
+              "Exchangeability.Probability.Martingale",
+              "Exchangeability.Probability.Martingale.Convergence",
+              "Exchangeability.Probability.Martingale.Crossings",
+              "Exchangeability.Probability.Martingale.Crossings.AntitoneLimit",
+              "Exchangeability.Probability.Martingale.Crossings.Bounds",
+              "Exchangeability.Probability.Martingale.Crossings.Pathwise",
+              "Exchangeability.Probability.Martingale.Reverse",
+              "Exchangeability.Probability.MeasureKernels",
+              "Exchangeability.Probability.SigmaAlgebraHelpers",
+              "Exchangeability.Probability.TimeReversalCrossing",
+              "Exchangeability.Probability.TripleLawDropInfo",
+              "Exchangeability.Probability.TripleLawDropInfo.DropInfo",
+              "Exchangeability.Probability.TripleLawDropInfo.PairLawHelpers",
+              "Exchangeability.Tail.TailSigma",
+              "Exchangeability.Util.StrictMono"
+            ],
+            "source_authority": null,
+            "source_id": "exchangeability-martingale",
+            "source_kind": "git",
+            "source_revision": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "46fdd31bbb44042ac29b62a45ca40817e514aab0a750f3692d935b7cdf62914a",
+            "candidate_id": "exchangeability-martingale::lean:Exchangeability.DeFinetti.deFinetti",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "deFinetti",
+            "declaration_id": "lean:Exchangeability.DeFinetti.deFinetti",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 105,
+            "source_id": "exchangeability-martingale",
+            "source_path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean",
+            "source_row_id": "src:Exchangeability/DeFinetti/TheoremViaMartingale.lean:89:105",
+            "source_start_line": 89
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Exchangeability.DeFinetti.deFinetti",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "exchangeability-martingale",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "46fdd31bbb44042ac29b62a45ca40817e514aab0a750f3692d935b7cdf62914a",
+        "catalog_sha256": "72a804b9b9cc31fb46ced8e2f7f25349502d5f64adb01c5573d84fe1578a0b23",
+        "chunks": [
+          {
+            "declaration_hint": "deFinetti_equivalence",
+            "declaration_id": "lean:Exchangeability.DeFinetti.deFinetti_equivalence",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 126,
+            "source_path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean",
+            "source_start_line": 106
+          },
+          {
+            "declaration_hint": "ConditionallyIID",
+            "declaration_id": "lean:Exchangeability.ConditionallyIID",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 195,
+            "source_path": "Exchangeability/ConditionallyIID.lean",
+            "source_start_line": 155
+          },
+          {
+            "declaration_hint": "exchangeable_of_conditionallyIID",
+            "declaration_id": "lean:Exchangeability.exchangeable_of_conditionallyIID",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 246,
+            "source_path": "Exchangeability/ConditionallyIID.lean",
+            "source_start_line": 196
+          },
+          {
+            "declaration_hint": "Exchangeable",
+            "declaration_id": "lean:Exchangeability.Exchangeable",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 84,
+            "source_path": "Exchangeability/Contractability.lean",
+            "source_start_line": 71
+          },
+          {
+            "declaration_hint": "deFinetti",
+            "declaration_id": "lean:Exchangeability.DeFinetti.deFinetti",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 105,
+            "source_path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean",
+            "source_start_line": 89
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 1652,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti_equivalence",
+            "target_id": "lean:Exchangeability.ConditionallyIID"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti_equivalence",
+            "target_id": "lean:Exchangeability.Exchangeable"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti_equivalence",
+            "target_id": "lean:Exchangeability.ConditionallyIID"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti_equivalence",
+            "target_id": "lean:Exchangeability.DeFinetti.deFinetti"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti_equivalence",
+            "target_id": "lean:Exchangeability.Exchangeable"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti_equivalence",
+            "target_id": "lean:Exchangeability.exchangeable_of_conditionallyIID"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:Exchangeability.DeFinetti.deFinetti_equivalence",
+        "scope_root_module_count": 44,
+        "scope_root_modules": [
+          "Exchangeability.ConditionallyIID",
+          "Exchangeability.Contractability",
+          "Exchangeability.Core",
+          "Exchangeability.DeFinetti.CommonEnding",
+          "Exchangeability.DeFinetti.MartingaleHelpers",
+          "Exchangeability.DeFinetti.TheoremViaMartingale",
+          "Exchangeability.DeFinetti.ViaMartingale",
+          "Exchangeability.DeFinetti.ViaMartingale.CondExpConvergence",
+          "Exchangeability.DeFinetti.ViaMartingale.DirectingMeasure",
+          "Exchangeability.DeFinetti.ViaMartingale.Factorization",
+          "Exchangeability.DeFinetti.ViaMartingale.FiniteProduct",
+          "Exchangeability.DeFinetti.ViaMartingale.FutureFiltration",
+          "Exchangeability.DeFinetti.ViaMartingale.FutureRectangles",
+          "Exchangeability.DeFinetti.ViaMartingale.IndicatorAlgebra",
+          "Exchangeability.DeFinetti.ViaMartingale.KallenbergChain",
+          "Exchangeability.DeFinetti.ViaMartingale.LocalInfrastructure",
+          "Exchangeability.DeFinetti.ViaMartingale.PairLawEquality",
+          "Exchangeability.DeFinetti.ViaMartingale.RevFiltration",
+          "Exchangeability.DeFinetti.ViaMartingale.ShiftOperations",
+          "Exchangeability.PathSpace.CylinderHelpers",
+          "Exchangeability.PathSpace.Shift",
+          "Exchangeability.Probability.CondExp",
+          "Exchangeability.Probability.CondIndep",
+          "Exchangeability.Probability.CondIndep.Basic",
+          "Exchangeability.Probability.CondIndep.Bounded",
+          "Exchangeability.Probability.CondIndep.Bounded.Projection",
+          "Exchangeability.Probability.CondIndep.Indicator",
+          "Exchangeability.Probability.InfiniteProduct",
+          "Exchangeability.Probability.IntegrationHelpers",
+          "Exchangeability.Probability.Martingale",
+          "Exchangeability.Probability.Martingale.Convergence",
+          "Exchangeability.Probability.Martingale.Crossings"
+        ],
+        "scope_root_modules_sha256": "51449c6f378507ebf7de93c4e2d1fd6add8682013b337a62d0f509702dca0cbf",
+        "scope_root_modules_truncated": true,
+        "source_id": "exchangeability-martingale",
+        "source_kind": "git",
+        "source_revision": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+        "split_projection_sha256": "e08abf1688c6c77bdc308fc20854efbd4ba6b08fb37610045f22f4d1324258da",
+        "status": "FOUND",
+        "target_id": "lean:Exchangeability.DeFinetti.deFinetti_equivalence",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "72a804b9b9cc31fb46ced8e2f7f25349502d5f64adb01c5573d84fe1578a0b23",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "46fdd31bbb44042ac29b62a45ca40817e514aab0a750f3692d935b7cdf62914a",
+            "backend": "kusto",
+            "candidate_id": "exchangeability-martingale::lean:Exchangeability.DeFinetti.deFinetti_equivalence",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Exchangeability.ConditionallyIID"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Exchangeability.DeFinetti.deFinetti"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Exchangeability.Exchangeable"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Exchangeability.exchangeable_of_conditionallyIID"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 509,
+            "projection_nodes": 196,
+            "root": "lean:Exchangeability.DeFinetti.deFinetti_equivalence",
+            "scope_root_modules": [
+              "Exchangeability.ConditionallyIID",
+              "Exchangeability.Contractability",
+              "Exchangeability.Core",
+              "Exchangeability.DeFinetti.CommonEnding",
+              "Exchangeability.DeFinetti.MartingaleHelpers",
+              "Exchangeability.DeFinetti.TheoremViaMartingale",
+              "Exchangeability.DeFinetti.ViaMartingale",
+              "Exchangeability.DeFinetti.ViaMartingale.CondExpConvergence",
+              "Exchangeability.DeFinetti.ViaMartingale.DirectingMeasure",
+              "Exchangeability.DeFinetti.ViaMartingale.Factorization",
+              "Exchangeability.DeFinetti.ViaMartingale.FiniteProduct",
+              "Exchangeability.DeFinetti.ViaMartingale.FutureFiltration",
+              "Exchangeability.DeFinetti.ViaMartingale.FutureRectangles",
+              "Exchangeability.DeFinetti.ViaMartingale.IndicatorAlgebra",
+              "Exchangeability.DeFinetti.ViaMartingale.KallenbergChain",
+              "Exchangeability.DeFinetti.ViaMartingale.LocalInfrastructure",
+              "Exchangeability.DeFinetti.ViaMartingale.PairLawEquality",
+              "Exchangeability.DeFinetti.ViaMartingale.RevFiltration",
+              "Exchangeability.DeFinetti.ViaMartingale.ShiftOperations",
+              "Exchangeability.PathSpace.CylinderHelpers",
+              "Exchangeability.PathSpace.Shift",
+              "Exchangeability.Probability.CondExp",
+              "Exchangeability.Probability.CondIndep",
+              "Exchangeability.Probability.CondIndep.Basic",
+              "Exchangeability.Probability.CondIndep.Bounded",
+              "Exchangeability.Probability.CondIndep.Bounded.Projection",
+              "Exchangeability.Probability.CondIndep.Indicator",
+              "Exchangeability.Probability.InfiniteProduct",
+              "Exchangeability.Probability.IntegrationHelpers",
+              "Exchangeability.Probability.Martingale",
+              "Exchangeability.Probability.Martingale.Convergence",
+              "Exchangeability.Probability.Martingale.Crossings",
+              "Exchangeability.Probability.Martingale.Crossings.AntitoneLimit",
+              "Exchangeability.Probability.Martingale.Crossings.Bounds",
+              "Exchangeability.Probability.Martingale.Crossings.Pathwise",
+              "Exchangeability.Probability.Martingale.Reverse",
+              "Exchangeability.Probability.MeasureKernels",
+              "Exchangeability.Probability.SigmaAlgebraHelpers",
+              "Exchangeability.Probability.TimeReversalCrossing",
+              "Exchangeability.Probability.TripleLawDropInfo",
+              "Exchangeability.Probability.TripleLawDropInfo.DropInfo",
+              "Exchangeability.Probability.TripleLawDropInfo.PairLawHelpers",
+              "Exchangeability.Tail.TailSigma",
+              "Exchangeability.Util.StrictMono"
+            ],
+            "source_authority": null,
+            "source_id": "exchangeability-martingale",
+            "source_kind": "git",
+            "source_revision": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "46fdd31bbb44042ac29b62a45ca40817e514aab0a750f3692d935b7cdf62914a",
+            "candidate_id": "exchangeability-martingale::lean:Exchangeability.DeFinetti.deFinetti_equivalence",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "deFinetti_equivalence",
+            "declaration_id": "lean:Exchangeability.DeFinetti.deFinetti_equivalence",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 126,
+            "source_id": "exchangeability-martingale",
+            "source_path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean",
+            "source_row_id": "src:Exchangeability/DeFinetti/TheoremViaMartingale.lean:106:126",
+            "source_start_line": 106
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Exchangeability.DeFinetti.deFinetti_equivalence",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "exchangeability-martingale",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "46fdd31bbb44042ac29b62a45ca40817e514aab0a750f3692d935b7cdf62914a",
+        "catalog_sha256": "72a804b9b9cc31fb46ced8e2f7f25349502d5f64adb01c5573d84fe1578a0b23",
+        "chunks": [
+          {
+            "declaration_hint": "deFinetti_RyllNardzewski_equivalence",
+            "declaration_id": "lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 157,
+            "source_path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean",
+            "source_start_line": 127
+          },
+          {
+            "declaration_hint": "ConditionallyIID",
+            "declaration_id": "lean:Exchangeability.ConditionallyIID",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 195,
+            "source_path": "Exchangeability/ConditionallyIID.lean",
+            "source_start_line": 155
+          },
+          {
+            "declaration_hint": "exchangeable_of_conditionallyIID",
+            "declaration_id": "lean:Exchangeability.exchangeable_of_conditionallyIID",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 246,
+            "source_path": "Exchangeability/ConditionallyIID.lean",
+            "source_start_line": 196
+          },
+          {
+            "declaration_hint": "Exchangeable",
+            "declaration_id": "lean:Exchangeability.Exchangeable",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 84,
+            "source_path": "Exchangeability/Contractability.lean",
+            "source_start_line": 71
+          },
+          {
+            "declaration_hint": "Contractable",
+            "declaration_id": "lean:Exchangeability.Contractable",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 198,
+            "source_path": "Exchangeability/Contractability.lean",
+            "source_start_line": 175
+          },
+          {
+            "declaration_hint": "contractable_of_exchangeable",
+            "declaration_id": "lean:Exchangeability.contractable_of_exchangeable",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 475,
+            "source_path": "Exchangeability/Contractability.lean",
+            "source_start_line": 400
+          },
+          {
+            "declaration_hint": "conditionallyIID_of_contractable",
+            "declaration_id": "lean:Exchangeability.DeFinetti.conditionallyIID_of_contractable",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 88,
+            "source_path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean",
+            "source_start_line": 53
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 2958,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+            "target_id": "lean:Exchangeability.ConditionallyIID"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+            "target_id": "lean:Exchangeability.Contractable"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+            "target_id": "lean:Exchangeability.Exchangeable"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+            "target_id": "lean:Exchangeability.ConditionallyIID"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+            "target_id": "lean:Exchangeability.Contractable"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+            "target_id": "lean:Exchangeability.DeFinetti.conditionallyIID_of_contractable"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+            "target_id": "lean:Exchangeability.Exchangeable"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+            "target_id": "lean:Exchangeability.contractable_of_exchangeable"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+            "target_id": "lean:Exchangeability.exchangeable_of_conditionallyIID"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+        "scope_root_module_count": 44,
+        "scope_root_modules": [
+          "Exchangeability.ConditionallyIID",
+          "Exchangeability.Contractability",
+          "Exchangeability.Core",
+          "Exchangeability.DeFinetti.CommonEnding",
+          "Exchangeability.DeFinetti.MartingaleHelpers",
+          "Exchangeability.DeFinetti.TheoremViaMartingale",
+          "Exchangeability.DeFinetti.ViaMartingale",
+          "Exchangeability.DeFinetti.ViaMartingale.CondExpConvergence",
+          "Exchangeability.DeFinetti.ViaMartingale.DirectingMeasure",
+          "Exchangeability.DeFinetti.ViaMartingale.Factorization",
+          "Exchangeability.DeFinetti.ViaMartingale.FiniteProduct",
+          "Exchangeability.DeFinetti.ViaMartingale.FutureFiltration",
+          "Exchangeability.DeFinetti.ViaMartingale.FutureRectangles",
+          "Exchangeability.DeFinetti.ViaMartingale.IndicatorAlgebra",
+          "Exchangeability.DeFinetti.ViaMartingale.KallenbergChain",
+          "Exchangeability.DeFinetti.ViaMartingale.LocalInfrastructure",
+          "Exchangeability.DeFinetti.ViaMartingale.PairLawEquality",
+          "Exchangeability.DeFinetti.ViaMartingale.RevFiltration",
+          "Exchangeability.DeFinetti.ViaMartingale.ShiftOperations",
+          "Exchangeability.PathSpace.CylinderHelpers",
+          "Exchangeability.PathSpace.Shift",
+          "Exchangeability.Probability.CondExp",
+          "Exchangeability.Probability.CondIndep",
+          "Exchangeability.Probability.CondIndep.Basic",
+          "Exchangeability.Probability.CondIndep.Bounded",
+          "Exchangeability.Probability.CondIndep.Bounded.Projection",
+          "Exchangeability.Probability.CondIndep.Indicator",
+          "Exchangeability.Probability.InfiniteProduct",
+          "Exchangeability.Probability.IntegrationHelpers",
+          "Exchangeability.Probability.Martingale",
+          "Exchangeability.Probability.Martingale.Convergence",
+          "Exchangeability.Probability.Martingale.Crossings"
+        ],
+        "scope_root_modules_sha256": "51449c6f378507ebf7de93c4e2d1fd6add8682013b337a62d0f509702dca0cbf",
+        "scope_root_modules_truncated": true,
+        "source_id": "exchangeability-martingale",
+        "source_kind": "git",
+        "source_revision": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+        "split_projection_sha256": "e08abf1688c6c77bdc308fc20854efbd4ba6b08fb37610045f22f4d1324258da",
+        "status": "FOUND",
+        "target_id": "lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "72a804b9b9cc31fb46ced8e2f7f25349502d5f64adb01c5573d84fe1578a0b23",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "46fdd31bbb44042ac29b62a45ca40817e514aab0a750f3692d935b7cdf62914a",
+            "backend": "kusto",
+            "candidate_id": "exchangeability-martingale::lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Exchangeability.ConditionallyIID"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Exchangeability.Contractable"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Exchangeability.DeFinetti.conditionallyIID_of_contractable"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Exchangeability.Exchangeable"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Exchangeability.contractable_of_exchangeable"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Exchangeability.exchangeable_of_conditionallyIID"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 509,
+            "projection_nodes": 196,
+            "root": "lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+            "scope_root_modules": [
+              "Exchangeability.ConditionallyIID",
+              "Exchangeability.Contractability",
+              "Exchangeability.Core",
+              "Exchangeability.DeFinetti.CommonEnding",
+              "Exchangeability.DeFinetti.MartingaleHelpers",
+              "Exchangeability.DeFinetti.TheoremViaMartingale",
+              "Exchangeability.DeFinetti.ViaMartingale",
+              "Exchangeability.DeFinetti.ViaMartingale.CondExpConvergence",
+              "Exchangeability.DeFinetti.ViaMartingale.DirectingMeasure",
+              "Exchangeability.DeFinetti.ViaMartingale.Factorization",
+              "Exchangeability.DeFinetti.ViaMartingale.FiniteProduct",
+              "Exchangeability.DeFinetti.ViaMartingale.FutureFiltration",
+              "Exchangeability.DeFinetti.ViaMartingale.FutureRectangles",
+              "Exchangeability.DeFinetti.ViaMartingale.IndicatorAlgebra",
+              "Exchangeability.DeFinetti.ViaMartingale.KallenbergChain",
+              "Exchangeability.DeFinetti.ViaMartingale.LocalInfrastructure",
+              "Exchangeability.DeFinetti.ViaMartingale.PairLawEquality",
+              "Exchangeability.DeFinetti.ViaMartingale.RevFiltration",
+              "Exchangeability.DeFinetti.ViaMartingale.ShiftOperations",
+              "Exchangeability.PathSpace.CylinderHelpers",
+              "Exchangeability.PathSpace.Shift",
+              "Exchangeability.Probability.CondExp",
+              "Exchangeability.Probability.CondIndep",
+              "Exchangeability.Probability.CondIndep.Basic",
+              "Exchangeability.Probability.CondIndep.Bounded",
+              "Exchangeability.Probability.CondIndep.Bounded.Projection",
+              "Exchangeability.Probability.CondIndep.Indicator",
+              "Exchangeability.Probability.InfiniteProduct",
+              "Exchangeability.Probability.IntegrationHelpers",
+              "Exchangeability.Probability.Martingale",
+              "Exchangeability.Probability.Martingale.Convergence",
+              "Exchangeability.Probability.Martingale.Crossings",
+              "Exchangeability.Probability.Martingale.Crossings.AntitoneLimit",
+              "Exchangeability.Probability.Martingale.Crossings.Bounds",
+              "Exchangeability.Probability.Martingale.Crossings.Pathwise",
+              "Exchangeability.Probability.Martingale.Reverse",
+              "Exchangeability.Probability.MeasureKernels",
+              "Exchangeability.Probability.SigmaAlgebraHelpers",
+              "Exchangeability.Probability.TimeReversalCrossing",
+              "Exchangeability.Probability.TripleLawDropInfo",
+              "Exchangeability.Probability.TripleLawDropInfo.DropInfo",
+              "Exchangeability.Probability.TripleLawDropInfo.PairLawHelpers",
+              "Exchangeability.Tail.TailSigma",
+              "Exchangeability.Util.StrictMono"
+            ],
+            "source_authority": null,
+            "source_id": "exchangeability-martingale",
+            "source_kind": "git",
+            "source_revision": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "46fdd31bbb44042ac29b62a45ca40817e514aab0a750f3692d935b7cdf62914a",
+            "candidate_id": "exchangeability-martingale::lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "deFinetti_RyllNardzewski_equivalence",
+            "declaration_id": "lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+            "source_end_line": 157,
+            "source_id": "exchangeability-martingale",
+            "source_path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean",
+            "source_row_id": "src:Exchangeability/DeFinetti/TheoremViaMartingale.lean:127:157",
+            "source_start_line": 127
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "exchangeability-martingale",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    }
+  ]
+}
