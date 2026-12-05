@@ -1,0 +1,73 @@
+{
+  "purpose": "Retrieve the martingale proof structure of infinite-sequence exchangeability, contractability and conditional IID on standard Borel spaces, under the exact measurability and probability assumptions (#362). Complement finite Stat-Lean exchangeability; not an empirical exchangeability or conformal-coverage certificate.",
+  "producer_kind": "lean-dep-viz",
+  "required_modules": [
+    "Exchangeability.ConditionallyIID",
+    "Exchangeability.Contractability",
+    "Exchangeability.Core",
+    "Exchangeability.DeFinetti.CommonEnding",
+    "Exchangeability.DeFinetti.MartingaleHelpers",
+    "Exchangeability.DeFinetti.TheoremViaMartingale",
+    "Exchangeability.DeFinetti.ViaMartingale",
+    "Exchangeability.DeFinetti.ViaMartingale.CondExpConvergence",
+    "Exchangeability.DeFinetti.ViaMartingale.DirectingMeasure",
+    "Exchangeability.DeFinetti.ViaMartingale.Factorization",
+    "Exchangeability.DeFinetti.ViaMartingale.FiniteProduct",
+    "Exchangeability.DeFinetti.ViaMartingale.FutureFiltration",
+    "Exchangeability.DeFinetti.ViaMartingale.FutureRectangles",
+    "Exchangeability.DeFinetti.ViaMartingale.IndicatorAlgebra",
+    "Exchangeability.DeFinetti.ViaMartingale.KallenbergChain",
+    "Exchangeability.DeFinetti.ViaMartingale.LocalInfrastructure",
+    "Exchangeability.DeFinetti.ViaMartingale.PairLawEquality",
+    "Exchangeability.DeFinetti.ViaMartingale.RevFiltration",
+    "Exchangeability.DeFinetti.ViaMartingale.ShiftOperations",
+    "Exchangeability.PathSpace.CylinderHelpers",
+    "Exchangeability.PathSpace.Shift",
+    "Exchangeability.Probability.CondExp",
+    "Exchangeability.Probability.CondIndep",
+    "Exchangeability.Probability.CondIndep.Basic",
+    "Exchangeability.Probability.CondIndep.Bounded",
+    "Exchangeability.Probability.CondIndep.Bounded.Projection",
+    "Exchangeability.Probability.CondIndep.Indicator",
+    "Exchangeability.Probability.InfiniteProduct",
+    "Exchangeability.Probability.IntegrationHelpers",
+    "Exchangeability.Probability.Martingale",
+    "Exchangeability.Probability.Martingale.Convergence",
+    "Exchangeability.Probability.Martingale.Crossings",
+    "Exchangeability.Probability.Martingale.Crossings.AntitoneLimit",
+    "Exchangeability.Probability.Martingale.Crossings.Bounds",
+    "Exchangeability.Probability.Martingale.Crossings.Pathwise",
+    "Exchangeability.Probability.Martingale.Reverse",
+    "Exchangeability.Probability.MeasureKernels",
+    "Exchangeability.Probability.SigmaAlgebraHelpers",
+    "Exchangeability.Probability.TimeReversalCrossing",
+    "Exchangeability.Probability.TripleLawDropInfo",
+    "Exchangeability.Probability.TripleLawDropInfo.DropInfo",
+    "Exchangeability.Probability.TripleLawDropInfo.PairLawHelpers",
+    "Exchangeability.Tail.TailSigma",
+    "Exchangeability.Util.StrictMono"
+  ],
+  "excluded_raw_modules": {},
+  "excluded_raw_declarations": {},
+  "lexical_boundary": "104 tracked Lean paths at the exact upstream revision, including other de Finetti routes and examples as lexical material only. Typed scope is the 44 project modules in the audited martingale import closure; 52 distinct external direct import names are outside the project graph. No full repository or imported Mathlib typed coverage claimed.",
+  "witnesses": [
+    {
+      "declaration": "Exchangeability.DeFinetti.deFinetti",
+      "source_path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean",
+      "direction": "forward",
+      "neighbor": "Exchangeability.DeFinetti.conditionallyIID_of_contractable"
+    },
+    {
+      "declaration": "Exchangeability.DeFinetti.deFinetti_equivalence",
+      "source_path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean",
+      "direction": "forward",
+      "neighbor": "Exchangeability.exchangeable_of_conditionallyIID"
+    },
+    {
+      "declaration": "Exchangeability.DeFinetti.deFinetti_RyllNardzewski_equivalence",
+      "source_path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean",
+      "direction": "forward",
+      "neighbor": "Exchangeability.contractable_of_exchangeable"
+    }
+  ]
+}
