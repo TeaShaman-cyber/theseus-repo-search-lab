@@ -89,6 +89,7 @@ from .split_graph_query import SplitGraphConnection, ensure_serving_graph
 from .split_turso import materialize_split_search
 from .turso_materializer import TursoHttpClient, TursoMaterializer
 from .turso_query import connect_corpus, query_graph, search_turso_catalog
+from .workbench_freshness import checkout_identity, freshness_report
 
 
 def _emit(payload: dict[str, object], *, stream=sys.stdout) -> None:
@@ -1144,6 +1145,17 @@ def _agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog) ->
         search_catalog=lambda c, **kwargs: search_turso_catalog(c, _turso_client(args), **kwargs),
         graph_client=_agent_kusto_client)
 
+def _workbench_inventory(operation: str, catalog: AcceptedCatalog | None) -> int:
+    root = Path(__file__).resolve().parents[2]
+    if operation == "freshness":
+        result = freshness_report(root, catalog)
+        _emit(result)
+        return 0 if result["status"] == "CURRENT" else 2
+    _emit({**query_startup(catalog), "checkout": checkout_identity(root),
+           "freshness": "NOT_CHECKED; run repo-search query freshness"})
+    return 0
+
+
 def _cmd_agent_query(args: argparse.Namespace) -> int:
     if args.operation == "capabilities":
         _emit(query_capabilities())
@@ -1158,18 +1170,16 @@ def _cmd_agent_query(args: argparse.Namespace) -> int:
             raise RepoSearchError("BLOCKED_SEARCH_SNAPSHOT", "snapshot already exists")
     catalog_path = args.catalog or os.environ.get("REPO_SEARCH_CATALOG")
     if not catalog_path:
-        if args.operation == "startup":
-            _emit(query_startup(None))
-            return 0
+        if args.operation in ("startup", "freshness"):
+            return _workbench_inventory(args.operation, None)
         raise RepoSearchError("BLOCKED_QUERY_PROFILE", "set REPO_SEARCH_CATALOG or --catalog")
     args.catalog = Path(catalog_path)
     try:
         catalog = load_accepted_catalog(args.catalog)
     except (OSError, TypeError, ValueError) as exc:
         raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG", "accepted corpus catalog invalid") from exc
-    if args.operation == "startup":
-        _emit(query_startup(catalog))
-        return 0
+    if args.operation in ("startup", "freshness"):
+        return _workbench_inventory(args.operation, catalog)
     if args.operation == "corpora":
         _emit({"status": "FOUND", "availability": "NOT_CHECKED",
                "catalog_sha256": accepted_catalog_sha256(catalog),
@@ -1237,6 +1247,7 @@ def _add_agent_query(subparsers) -> None:
     parser.set_defaults(func=_cmd_agent_query)
     ops = parser.add_subparsers(dest="operation", required=True)
     ops.add_parser("startup", help=operation_help("startup"), description=operation_help("startup"))
+    ops.add_parser("freshness", help=operation_help("freshness"), description=operation_help("freshness"))
     ops.add_parser("capabilities", help=operation_help("capabilities"), description=operation_help("capabilities"))
     ops.add_parser("corpora", help=operation_help("corpora"), description=operation_help("corpora"))
     page = ops.add_parser("search-page", help=operation_help("search-page"), description=operation_help("search-page"))

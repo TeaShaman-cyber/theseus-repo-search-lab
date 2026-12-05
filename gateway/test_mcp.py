@@ -75,3 +75,51 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                                 for s in feedback_spans))
             self.assertNotIn("PRIVATE_QUERY", json.dumps(spans))
             self.assertNotIn("PRIVATE_NOTE", json.dumps(spans))
+
+    async def test_real_transport_rejects_changed_launcher_revision(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cli = root / "fixture-cli"
+            revision_file = root / "revision"
+            revision_file.write_text("a"*40)
+            cli.write_text("#!" + sys.executable + "\n"
+                           "import json,sys,pathlib\n"
+                           "revision = pathlib.Path(__file__).with_name('revision').read_text()\n"
+                           "if sys.argv[1:3] == ['query','startup']:\n"
+                           " print(json.dumps({'checkout':{'revision':revision,'clean':True,'status':'OBSERVED'}}))\n"
+                           "else:\n"
+                           " print(json.dumps({'status':'FOUND','hits':[]}))\n")
+            cli.chmod(0o700)
+            server = StdioServerParameters(
+                command=sys.executable,
+                args=["-c", ("from server import serve, observe_cli_revision; from pathlib import Path; import sys; "
+                             "p=Path(sys.argv[1]); serve(p, Path(sys.argv[2]), sys.argv[3], "
+                             "revision_probe=lambda: observe_cli_revision(p))"),
+                      str(cli), str(root / "events.sqlite"), "a"*40],
+                cwd=str(Path(__file__).resolve().parent))
+            async with Client(server, mode="legacy") as client:
+                good = await client.call_tool("repo_search", {"query": "x"})
+                self.assertEqual(good.structured_content["result"]["status"], "FOUND")
+                revision_file.write_text("b"*40)
+                bad = await client.call_tool("repo_search", {"query": "x"})
+                self.assertEqual(bad.structured_content["result"],
+                                 {"status": "UNAVAILABLE", "code": "CLI_REVISION_UNVERIFIED"})
+                revision_file.write_text("invalid")
+                bad = await client.call_tool("repo_search", {"query": "x"})
+                self.assertEqual(bad.structured_content["result"]["status"], "UNAVAILABLE")
+
+    def test_observe_cli_revision_rejects_invalid_dirty_and_unavailable_receipts(self):
+        import subprocess
+        from unittest.mock import patch
+
+        from server import observe_cli_revision
+
+        good = {"checkout": {"revision": "a"*40, "clean": True, "status": "OBSERVED"}}
+        cases = [(good, "a"*40), ({}, None), ([], None),
+                 ({"checkout": {**good["checkout"], "clean": False}}, None),
+                 ({"checkout": {**good["checkout"], "revision": "invalid"}}, None)]
+        for payload, expected in cases:
+            with self.subTest(payload=payload), patch("server.subprocess.check_output", return_value=json.dumps(payload)):
+                self.assertEqual(observe_cli_revision(Path("/fixture/cli")), expected)
+        with patch("server.subprocess.check_output", side_effect=subprocess.TimeoutExpired("private", 20)):
+            self.assertIsNone(observe_cli_revision(Path("/fixture/cli")))

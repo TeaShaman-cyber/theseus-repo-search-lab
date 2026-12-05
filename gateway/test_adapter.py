@@ -185,6 +185,28 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(journal.get("requests", "f" * 32), None)
         self.assertTrue((root / "events.sqlite").is_file())
 
+    def test_revision_guard_rejects_drift_before_or_after_query(self):
+        import subprocess
+        process = subprocess.CompletedProcess([], 0, b'{"status":"FOUND","hits":[]}', b"")
+        for revisions, executed in ((["b"*40], False), ([None], False),
+                                    (["a"*40, "b"*40], True), (["a"*40, None], True)):
+            with self.subTest(revisions=revisions), patch("adapter.subprocess.run", return_value=process) as run:
+                self.gateway.revision_probe = lambda pending=revisions: pending.pop(0)
+                reply = self.gateway.query("search", "x")
+                self.assertEqual(reply["result"], {"status": "UNAVAILABLE", "code": "CLI_REVISION_UNVERIFIED"})
+                self.assertEqual(run.called, executed)
+                trace = self.journal.get("requests", reply["request_ref"])
+                self.assertEqual(trace["failure_layer"], "CLI_RESULT")
+                self.assertEqual(trace["status"], "UNAVAILABLE")
+
+    def test_revision_guard_preserves_current_result(self):
+        import subprocess
+        process = subprocess.CompletedProcess([], 0, b'{"status":"FOUND","hits":[]}', b"")
+        self.gateway.revision_probe = lambda: "a"*40
+        with patch("adapter.subprocess.run", return_value=process):
+            reply = self.gateway.query("search", "x")
+        self.assertEqual(reply["result"], {"status": "FOUND", "hits": []})
+
 
 if __name__ == "__main__":
     unittest.main()

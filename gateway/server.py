@@ -1,5 +1,6 @@
 """Private, local stdio MCP research adapter. No network listener."""
 import argparse
+import json
 import os
 import re
 import sqlite3
@@ -128,7 +129,22 @@ def create_server(gateway):
     return mcp
 
 
-def serve(cli: Path, journal_path: Path, revision: str):
+def observe_cli_revision(cli: Path) -> str | None:
+    """Observe actual launcher startup, not the gateway's own checkout."""
+    try:
+        raw = subprocess.check_output([str(cli), "query", "startup"],
+                                      stderr=subprocess.DEVNULL, text=True, timeout=20)
+        payload = json.loads(raw)
+        checkout = payload.get("checkout")
+        if not isinstance(checkout, dict) or checkout.get("status") != "OBSERVED" or checkout.get("clean") is not True:
+            return None
+        revision = checkout.get("revision")
+        return revision if isinstance(revision, str) and re.fullmatch(r"[0-9a-f]{40}", revision) else None
+    except (OSError, ValueError, UnicodeError, AttributeError, subprocess.SubprocessError):
+        return None
+
+
+def serve(cli: Path, journal_path: Path, revision: str, *, revision_probe=None):
     """Trusted local Python entry point, also used by disposable test harnesses."""
     if not cli.is_absolute() or not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("absolute trusted CLI path and exact source revision required")
@@ -145,7 +161,8 @@ def serve(cli: Path, journal_path: Path, revision: str):
             out=stream, formatter=lambda span: span.to_json(indent=None) + "\n")))
         try:
             create_server(Gateway(journal, cli, revision,
-                                  provider.get_tracer("theseus.repo-search.gateway"))).run(transport="stdio")
+                                  provider.get_tracer("theseus.repo-search.gateway"),
+                                  revision_probe=revision_probe)).run(transport="stdio")
         finally:
             provider.shutdown()
 
@@ -156,10 +173,11 @@ def main():
     home = Path.home()
     state = home / ".local/state/theseus-repo-search-mcp"
     state.mkdir(mode=0o700, parents=True, exist_ok=True)
-    revision = subprocess.check_output(
-        ["git", "-C", str(home / "work/repo-search-cli"), "rev-parse", "HEAD"],
-        text=True, timeout=10).strip()
-    serve(home / ".local/bin/repo-search", state / "events.sqlite", revision)
+    cli = home / ".local/bin/repo-search"
+    revision = observe_cli_revision(cli)
+    if revision is None:
+        raise ValueError("installed CLI checkout identity unavailable or dirty")
+    serve(cli, state / "events.sqlite", revision, revision_probe=lambda: observe_cli_revision(cli))
 
 
 if __name__ == "__main__":

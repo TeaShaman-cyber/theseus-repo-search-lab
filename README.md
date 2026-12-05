@@ -453,6 +453,7 @@ credential boundary for untrusted remote clients.
 
 ```sh
 ./tools/repo-search query startup
+./tools/repo-search query freshness
 ./tools/repo-search query capabilities
 ./tools/repo-search query corpora
 ./tools/repo-search query discover 'permutation' --source clrs-lean
@@ -464,6 +465,18 @@ credential boundary for untrusted remote clients.
 ./tools/repo-search query path zeta23 Zeta23.XiPrime.coeffMoments_atV Zeta23.XiPrime.CoeffMoments
 ./tools/repo-search query context zeta23 Zeta23.XiPrime.coeffMoments_atV --token-budget 2000
 ```
+
+**Workbench freshness (#374).** The offline startup receipt identifies the
+executing checkout and its ordinary Git cleanliness; it never claims remote
+freshness. Before using the installed CLI as an independent comparison
+surface, run `repo-search query freshness`. This explicit read-only check
+observes canonical GitHub main, compares the checkout revision and selected
+logical catalog digest with that commit, and exits zero only for `CURRENT`.
+`STALE` identifies observed drift; `UNKNOWN` means verification was not
+possible. Neither status is a backend availability check. Do not refresh
+code or silently substitute another catalog during a query. The check is
+a point-in-time observation of a trusted worktree, not a cryptographic
+attestation of the process or a guarantee against concurrent updates.
 
 All results are JSON. Search hits carry accepted artifact identities alongside
 source IDs and provenance. `corpora` lists the catalog, not live availability;

@@ -1,0 +1,70 @@
+# Installed CLI freshness and update boundary (#374)
+
+The workbench launcher and the hosted MCP are distinct runtime surfaces.
+A current catalog in one does not prove a current code revision in the
+other. A Git checkout's existence does not establish that the launcher uses
+it. This runbook is for the existing authorized local profile, not remote
+MCP deployment or a change to corpus acceptance authority.
+
+```mermaid
+flowchart TD
+    A["Actual installed launcher: query startup"] --> B["Explicit query freshness"]
+    B --> C{"Revision and selected catalog match canonical main?"}
+    C -->|CURRENT| D["Task-relevant live lexical / graph / context checks"]
+    C -->|STALE| E["Operator verifies exact reviewed main and idle clean checkout"]
+    C -->|UNKNOWN| F["Diagnose unavailable reference or checkout"]
+    E --> G["Explicit detached checkout promotion; retain previous revision"]
+    G --> B
+    D --> H["Record runtime revision, catalog digest and result coverage"]
+    F --> B
+```
+
+## Observe
+
+```sh
+repo-search query startup
+repo-search query freshness
+```
+
+Startup observes the executing source checkout locally, including ordinary
+Git cleanliness. It still reports availability and remote freshness as
+NOT_CHECKED. Freshness contacts only the fixed canonical GitHub repository
+for its main ref; it compares the selected catalog's normalized digest to
+the catalog at that exact commit in the local Git object store. The check
+does not fetch objects, change refs, update code or connect to research
+backends. A remote head whose object is absent locally is not a successful
+catalog verification. CURRENT exits zero, STALE or UNKNOWN nonzero. An
+invalid selected catalog retains the existing structured catalog error.
+The point-in-time comparison is not a guarantee of remote health or an
+attestation against a hostile local Git configuration or concurrent writers.
+
+## Explicit operator promotion
+
+1. Reconcile the canonical development checkout against the remote main;
+   inspect the exact accepted revision, relevant QA/review gates and scope.
+2. Identify the installed launcher's target. Confirm the workbench is idle,
+   no local gateway is serving from it, and its tracked/untracked state is
+   clean. Stop/restart the local gateway through its owner if needed.
+   Preserve the old revision as a rollback target. Do not force a checkout
+   or remove unrelated files. Ignored caches are not automatically deleted.
+3. On the existing exe.dev workbench, advance the installed detached
+   checkout to the exact accepted Git commit using the shared Git object
+   store (fetch in the canonical development checkout if needed). Verify
+   the target's HEAD and status. Do not change the launcher profile,
+   accepted catalog selection, credentials or hosted aliases as a side effect.
+4. Run the actual installed launcher, not a development checkout:
+   `repo-search query freshness`. Require CURRENT, then inspect one
+   task-relevant live lexical query, Kusto reachability, and local DuckDB
+   source context on accepted identities, including coverage and omissions.
+   Record the old/new revisions, catalog digest and actual results in #374
+   or the covering operational issue. A subsequent main merge can make this
+   observation stale; recheck before current-main comparisons.
+5. Restart any local gateway on the new verified revision. The normal
+   gateway entrypoint rejects results if its pinned launcher revision is no
+   longer observed clean and unchanged before/after a query. This detects
+   persistent drift; it is not a concurrent-update lock. If any verification
+   fails, preserve the failure evidence and reconcile explicitly. Do not
+   silently return a different checkout's evidence.
+
+No query automatically installs or upgrades code. This contract does not
+replace #341 hosted catalog freshness and per-request identity qualification.
