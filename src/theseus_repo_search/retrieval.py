@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Literal
 
 from .errors import RepoSearchError, transport_phase
+from .fts_retry import FtsRetry
 from .graph import GraphResult, dependencies
 from .model import EvidenceGrade
 from .projection import (
@@ -291,7 +292,8 @@ def search(
 
 
 def search_connection(
-    conn: QueryConnection, query: str, *, limit: int = 10, mode: SearchMode = "discovery"
+    conn: QueryConnection, query: str, *, limit: int = 10, mode: SearchMode = "discovery",
+    fts_retry: FtsRetry | None = None,
 ) -> list[SearchHit]:
     if mode not in {"discovery", "evidence"}:
         raise ValueError(f"unsupported search mode: {mode}")
@@ -317,8 +319,8 @@ def search_connection(
         operator = " OR "
         match_mode = "any_terms"
     fts_query = operator.join(f'"{term}"' for term in terms)
-    with transport_phase("FTS_MATCH_RANK"):
-        rows = conn.execute(
+    def read_fts():
+        return conn.execute(
             f"SELECT s.id, s.{provenance.revision_column}, s.source_path, s.source_start_line, "
             "s.source_end_line, s.declaration_hint, s.text, bm25(sources_fts) AS rank "
             "FROM sources_fts JOIN sources s ON s.rowid = sources_fts.rowid "
@@ -326,6 +328,8 @@ def search_connection(
             "ORDER BY rank, s.source_path, s.source_start_line LIMIT ?",
             (fts_query, limit),
         ).fetchall()
+    with transport_phase("FTS_MATCH_RANK"):
+        rows = read_fts() if fts_retry is None else fts_retry.execute(read_fts)
     with transport_phase("BIND_HITS"):
         bindings = _binding_rows(conn, [str(row[5]) for row in rows if row[5] is not None],
                                  allow_qualified_hint=provenance.source_binding_policy is not None)

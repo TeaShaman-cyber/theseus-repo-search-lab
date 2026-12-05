@@ -11,6 +11,7 @@ import urllib.request
 
 from .accepted_catalog import AcceptedCatalog, AcceptedCorpus
 from .errors import RepoSearchError
+from .fts_retry import SOCKET_TIMEOUT_SECONDS
 from .http_json import request_json
 from .split_turso import split_database_name
 from .turso_materializer import TursoHttpClient, query_pipeline
@@ -45,7 +46,7 @@ class TursoGroupReader:
             method="POST",
         )
         payload = request_json(
-            request, timeout=5, transport_code="TURSO_HTTP_ERROR",
+            request, timeout=SOCKET_TIMEOUT_SECONDS, transport_code="TURSO_HTTP_ERROR",
             invalid_code="TURSO_API_INVALID_RESPONSE", service="Turso",
             follow_redirects=False, max_bytes=4*1024*1024,
             auth_code="UNAVAILABLE_TURSO_AUTH",

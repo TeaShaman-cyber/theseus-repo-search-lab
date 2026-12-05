@@ -266,6 +266,21 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(failure_rows([{**row, "transport_class": "PRIVATE"}]),
                          [{"source_id": "a", "code": "TURSO_HTTP_ERROR"}])
 
+    def test_retry_receipt_is_typed_and_excludes_private_fields(self):
+        from adapter import retry_metadata
+
+        receipt = {"source_id": "poincare-proof-endpoints", "failure_stage": "FTS_MATCH_RANK",
+                   "first_transport_class": "TIMEOUT", "first_elapsed_ms": 5000,
+                   "second_elapsed_ms": 42, "outcome": "FAILED", "second_code": "TURSO_HTTP_ERROR",
+                   "second_transport_class": "HTTP_RATE_LIMIT", "second_http_status": 429}
+        self.assertEqual(retry_metadata({**receipt, "message": "PRIVATE"}), {"lexical_retry": receipt})
+        for changes in ({"source_id": "other"}, {"failure_stage": "PRIVATE"},
+                        {"first_elapsed_ms": True}, {"second_elapsed_ms": -1},
+                        {"second_http_status": 503}, {"outcome": "RECOVERED"},
+                        {"second_code": "PRIVATE secret"}):
+            with self.subTest(changes=changes):
+                self.assertEqual(retry_metadata({**receipt, **changes}), {})
+
 
 if __name__ == "__main__":
     unittest.main()

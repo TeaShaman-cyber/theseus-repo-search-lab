@@ -27,6 +27,7 @@ from scripts.consume_accepted_release import (
 from .accepted_catalog import AcceptedCatalog, AcceptedCorpus, accepted_catalog_sha256
 from .artifact import artifact_identity, load_artifact
 from .errors import RepoSearchError
+from .fts_retry import FtsRetryReceipt
 from .json_contract import strict_json_loads
 from .projection import (
     SQLITE_PROJECTION_SCHEMA_VERSION,
@@ -98,6 +99,7 @@ class MultiCorpusResult:
     group_count: int = 0
     ranking: str | None = None
     candidate_limit_per_corpus: int | None = None
+    lexical_retry: FtsRetryReceipt | None = None
 
 
 def _candidate_id(source_id: str, hit: SearchHit) -> str:

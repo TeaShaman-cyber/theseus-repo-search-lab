@@ -39,6 +39,11 @@ class PreviewTrace:
             if record.get(key) is not None}
         attributes[ATTR+"request_ref"]=ref
         attributes[ATTR+"journal_status"]=journal_status
+        retry = record.get("lexical_retry")
+        if retry is not None:
+            attributes.update({ATTR+"lexical_retry_outcome": retry["outcome"],
+                               ATTR+"lexical_retry_first_ms": retry["first_elapsed_ms"],
+                               ATTR+"lexical_retry_second_ms": retry["second_elapsed_ms"]})
         attributes=safe_attributes({"attributes":attributes},ref)
         attributes[ATTR+"export.observed_spans"]=3
         attributes[ATTR+"export.omitted_spans"]=0

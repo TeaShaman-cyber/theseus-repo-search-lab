@@ -82,6 +82,7 @@ class PostgresJournal(FeedbackJournal):
             requests = conn.execute(
                 "SELECT record - 'lexical_observations' FROM repo_search_journal.requests WHERE record->>'status' IN "
                 "('UNKNOWN','DEGRADED','BLOCKED','UNAVAILABLE','ERROR','BLOCKED_IDENTITY') "
+                "OR jsonb_typeof(record->'lexical_retry') = 'object' "
                 "ORDER BY record->>'received_at' DESC, ref LIMIT %s", (limit,)).fetchall()
             feedback = conn.execute(
                 "SELECT record - 'notes' FROM repo_search_journal.feedback "
