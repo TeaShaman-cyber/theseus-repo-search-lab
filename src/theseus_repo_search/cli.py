@@ -1083,7 +1083,8 @@ def _multicorpus_payload(args: argparse.Namespace, result, *, catalog: AcceptedC
         "searched_corpora": result.searched_corpora,
         **({"source_filter": args.source_id, "backend": "turso"} if catalog is not None else {}),
         "unavailable_corpora": len(result.unavailable_corpora),
-        "unavailable": [asdict(item) for item in result.unavailable_corpora],
+        "unavailable": [{k: v for k, v in asdict(item).items() if v is not None}
+                        for item in result.unavailable_corpora],
         **(_grouped_payload(result, identities, args.limit) if catalog is not None else {}),
         **({"ranking": {"method": result.ranking,
                         "candidate_limit_per_corpus": result.candidate_limit_per_corpus,

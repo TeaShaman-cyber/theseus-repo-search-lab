@@ -164,3 +164,16 @@ identity and retained span inventory before claiming remote acceptance.
 Do not blindly resend an ambiguous attempt. Local state is unchanged.
 The offline tests use an isolated loopback receiver and synthetic credentials;
 they do not prove cloud ingest permissions.
+
+
+### Transport observations (#162)
+
+Failed lexical corpus rows may include a finite transport class, HTTP status
+when observed, and monotonic elapsed milliseconds for the failed worker.
+The request summary retains only validated fields, correlated by request
+and trace reference. Existing records remain readable. See
+[transport diagnostics](../docs/transport-diagnostics.md). The outer
+`failure_layer` describes the wrapper execution, not a claim that all
+corpora succeeded. A completed DEGRADED response can have failure_layer
+none. No raw HTTP body, URL, credential, query or source is copied into
+the diagnostic fields. Compact OTLP export remains unchanged.

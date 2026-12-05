@@ -90,10 +90,38 @@ def list_count(value):
     return len(value) if isinstance(value, list) else None
 
 
+IO_FAILURE_CLASSES = frozenset({
+    "TIMEOUT", "DNS", "TLS", "HTTP_DISCONNECTED", "CONNECTION_REFUSED",
+    "CONNECTION_RESET", "HTTP_PROTOCOL", "OTHER_IO",
+})
+
+
+def transport_metadata(row):
+    """Allow only internally defined classifications and bounded measurements."""
+    kind, status = row.get("transport_class"), row.get("http_status")
+    if not isinstance(kind, str):
+        return {}
+    if type(status) is int and 100 <= status <= 599:
+        expected = ("HTTP_AUTH" if status in (401, 403) else
+                    "HTTP_RATE_LIMIT" if status == 429 else
+                    "HTTP_SERVER" if status >= 500 else "HTTP_OTHER")
+        if kind != expected:
+            return {}
+        result = {"transport_class": kind, "http_status": status}
+    elif status is None and kind in IO_FAILURE_CLASSES:
+        result = {"transport_class": kind}
+    else:
+        return {}
+    elapsed = row.get("elapsed_ms")
+    if type(elapsed) is int and 0 <= elapsed <= 1_000_000_000:
+        result["elapsed_ms"] = elapsed
+    return result
+
+
 def failure_rows(value):
     if not isinstance(value, list):
         return []
-    return [{"source_id": row["source_id"], "code": row["code"]}
+    return [{"source_id": row["source_id"], "code": row["code"], **transport_metadata(row)}
             for row in value if isinstance(row, dict)
             and isinstance(row.get("source_id"), str) and SOURCE.fullmatch(row["source_id"])
             and isinstance(row.get("code"), str) and re.fullmatch(r"[A-Z][A-Z0-9_]{0,79}", row["code"])]

@@ -208,5 +208,47 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(reply["result"], {"status": "FOUND", "hits": []})
 
 
+    def test_transport_failure_metadata_is_retained_and_sanitized(self):
+        from adapter import failure_rows
+
+        rows = [
+            {"source_id": "a", "code": "TURSO_HTTP_ERROR", "transport_class": "HTTP_RATE_LIMIT",
+             "http_status": 429, "elapsed_ms": 31, "message": "PRIVATE", "token": "PRIVATE"},
+            {"source_id": "b", "code": "TURSO_HTTP_ERROR", "transport_class": "TIMEOUT",
+             "elapsed_ms": 5000},
+            {"source_id": "c", "code": "TURSO_HTTP_ERROR", "transport_class": "PRIVATE",
+             "http_status": "PRIVATE", "elapsed_ms": -1},
+            {"source_id": "d", "code": "TURSO_HTTP_ERROR", "transport_class": "HTTP_AUTH",
+             "http_status": 503, "elapsed_ms": True},
+        ]
+        expected = [
+            {"source_id": "a", "code": "TURSO_HTTP_ERROR", "transport_class": "HTTP_RATE_LIMIT",
+             "http_status": 429, "elapsed_ms": 31},
+            {"source_id": "b", "code": "TURSO_HTTP_ERROR", "transport_class": "TIMEOUT",
+             "elapsed_ms": 5000},
+            {"source_id": "c", "code": "TURSO_HTTP_ERROR"},
+            {"source_id": "d", "code": "TURSO_HTTP_ERROR"},
+        ]
+        self.assertEqual(failure_rows(rows), expected)
+        for kind, status in (("HTTP_AUTH", 401), ("HTTP_AUTH", 403), ("HTTP_SERVER", 503),
+                             ("HTTP_OTHER", 404)):
+            with self.subTest(kind=kind, status=status):
+                row = {"source_id": "a", "code": "TURSO_HTTP_ERROR",
+                       "transport_class": kind, "http_status": status, "elapsed_ms": 0}
+                self.assertEqual(failure_rows([row]), [row])
+        for bad in (True, -1, 1_000_000_001, "PRIVATE"):
+            row = {"source_id": "a", "code": "TURSO_HTTP_ERROR",
+                   "transport_class": "TIMEOUT", "elapsed_ms": bad}
+            self.assertEqual(failure_rows([row]), [{k: v for k, v in row.items() if k != "elapsed_ms"}])
+        result = {"status": "DEGRADED", "unavailable": rows, "unavailable_corpora": 4,
+                  "searched_corpora": 1, "hits": []}
+        with patch.object(self.gateway, "_execute", return_value=(result, "none", [], "NOT_OBSERVED")):
+            reply = self.gateway.query("search", "PRIVATE")
+        trace = self.journal.get("requests", reply["request_ref"])
+        self.assertEqual(trace["lexical_failures"], expected)
+        self.assertEqual(trace["status"], "DEGRADED")
+        self.assertNotIn("PRIVATE", json.dumps(trace))
+
+
 if __name__ == "__main__":
     unittest.main()
