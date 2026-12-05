@@ -31,6 +31,7 @@ OUTCOMES = ("IMPROVED", "REGRESSED", "SAME", "MIXED", "UNKNOWN")
 REF = re.compile(r"[0-9a-f]{32}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
 SOURCE = re.compile(r"[a-z0-9][a-z0-9-]{0,127}")
+ERROR_CODE = re.compile(r"[A-Z][A-Z0-9_]{0,79}")
 
 
 def now():
@@ -145,7 +146,7 @@ def failure_rows(value):
     return [{"source_id": row["source_id"], "code": row["code"], **transport_metadata(row)}
             for row in value if isinstance(row, dict)
             and isinstance(row.get("source_id"), str) and SOURCE.fullmatch(row["source_id"])
-            and isinstance(row.get("code"), str) and re.fullmatch(r"[A-Z][A-Z0-9_]{0,79}", row["code"])]
+            and isinstance(row.get("code"), str) and ERROR_CODE.fullmatch(row["code"])]
 
 
 def retry_metadata(value):
@@ -164,7 +165,7 @@ def retry_metadata(value):
     if value["outcome"] == "RECOVERED":
         if any(x is not None for x in (code, kind, status)):
             return {}
-    elif (not isinstance(code, str) or not re.fullmatch(r"[A-Z][A-Z0-9_]{0,79}", code)
+    elif (not isinstance(code, str) or not ERROR_CODE.fullmatch(code)
           or ((kind is not None or status is not None) and not transport_metadata({"transport_class": kind, "http_status": status}))):
         return {}
     return {"lexical_retry": {key: value.get(key) for key in (
@@ -303,7 +304,7 @@ def decode_cli(completed, operation, diagnostic):
             status, code = error["status"], error["code"]
             require(status in ("UNAVAILABLE", "BLOCKED", "DEGRADED", "ERROR")
                     and isinstance(code, str)
-                    and re.fullmatch(r"[A-Z][A-Z0-9_]{0,79}", code), "INVALID_ERROR")
+                    and ERROR_CODE.fullmatch(code), "INVALID_ERROR")
         except (ValueError, KeyError, TypeError):
             return {"status": "ERROR", "code": "CLI_FAILED"}, "CLI_ERROR"
         return {"status": status, "code": code}, "CLI_ERROR"
