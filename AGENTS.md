@@ -62,7 +62,11 @@ not a replacement for that scope.
 - **Research query discovery:** follow the [README command guide](README.md#unified-agent-query-cli-read-only)
   and inspect `repo-search query capabilities` or `query OP --help`. Prefer
   the installed profile on the governed workbench; use `./tools/repo-search`
-  from a checkout. Select by intent: `discover` for structural discovery and
+  from a checkout. Before an independent workbench comparison, run
+  `repo-search query freshness`; require CURRENT for a current-main claim.
+  STALE/UNKNOWN (or an old launcher without this operation) requires explicit
+  revision/catalog reconciliation, not a silent switch or automatic update.
+  Follow [workbench freshness](docs/workbench-freshness.md). Select by intent: `discover` for structural discovery and
   bounded source context, `graph-search` for graph discovery alone,
   `reach/reach-all` for known roots, `context` for source evidence, `search`
   for text only. Exact-target helpers (`path-context`, `rank-branches`,

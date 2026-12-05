@@ -68,9 +68,19 @@ invalid input, feedback replay, and local span correlation.
 For a **local** client the governed workbench launch is
 `gateway/.venv/bin/python gateway/server.py` with no path or command
 arguments. It uses the installed CLI and observes the current installed
-checkout revision at startup. The fixed owner-only state directory is
+checkout revision at startup. The installed launcher must first pass the operator's explicit freshness
+check in [the workbench runbook](../docs/workbench-freshness.md). The normal
+`server.py` entrypoint observes a clean checkout revision through the actual
+launcher startup receipt, then checks the same revision before and after each
+query. A mismatch or unavailable observation rejects the result with
+`CLI_REVISION_UNVERIFIED`; no backend stage events from an unverified result
+are credited to the pinned revision. These checks do not contact GitHub
+during queries and do not guarantee exclusion of concurrent changes; update
+only an idle workbench and restart a local gateway after a promotion.
+The fixed owner-only state directory is
 ~/.local/state/theseus-repo-search-mcp (events.sqlite, spans.jsonl).
-The trusted Python test entry point uses isolated disposable directories;
+The trusted Python test entry point uses isolated disposable directories and
+can explicitly supply a revision probe or a synthetic test identity;
 it is not exposed as an MCP operation. No server is installed or running
 persistently by this change.
 

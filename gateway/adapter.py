@@ -246,9 +246,10 @@ def decode_cli(completed, operation, diagnostic):
 
 
 class Gateway:
-    def __init__(self, journal, cli, revision, tracer=None):
+    def __init__(self, journal, cli, revision, tracer=None, *, revision_probe=None):
         self.journal, self.cli, self.revision = journal, cli, revision
         self.tracer = tracer
+        self.revision_probe = revision_probe
 
     def span(self, name, attributes):
         if self.tracer is None:
@@ -256,7 +257,20 @@ class Gateway:
         return self.tracer.start_as_current_span(name, attributes=attributes,
                                                 record_exception=False, set_status_on_exception=False)
 
+    def _revision_matches(self):
+        return self.revision_probe is None or self.revision_probe() == self.revision
+
     def _execute(self, args):
+        failure: tuple[dict[str, str], str, list[dict[str, object]], str] = ({"status": "UNAVAILABLE", "code": "CLI_REVISION_UNVERIFIED"},
+                   "CLI_RESULT", [], "NOT_OBSERVED")
+        if not self._revision_matches():
+            return failure
+        result = self._execute_unchecked(args)
+        if not self._revision_matches():
+            return failure
+        return result
+
+    def _execute_unchecked(self, args):
         enabled = args[0] in ("search", "discover", "context")
         env = dict(os.environ)
         env.pop("REPO_SEARCH_STAGE_EVENTS", None)

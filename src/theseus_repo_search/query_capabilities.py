@@ -6,6 +6,7 @@ from .accepted_catalog import AcceptedCatalog, accepted_catalog_sha256
 # Names are public CLI operations, not provider-specific commands.
 _OPERATIONS = (
     ("startup", "Compact offline architecture, catalog and verification map", (), "query startup"),
+    ("freshness", "Explicit read-only comparison of local CLI revision and catalog with canonical main (network to GitHub only)", (), "query freshness"),
     ("capabilities", "Describe research operations without connecting to any backend", (), "query capabilities"),
     ("corpora", "List accepted corpus identities (not live availability)", (), "query corpora"),
     ("search", "Find declarations or source text without graph expansion", ("turso",), "query search 'spectral measure' --limit 5"),

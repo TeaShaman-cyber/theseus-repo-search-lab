@@ -53,6 +53,10 @@ class QueryStartupTests(unittest.TestCase):
             c.split_projection_sha256 is not None for c in catalog.corpora
         ))
         self.assertEqual(payload["availability"], "NOT_CHECKED")
+        self.assertEqual(payload["checkout"]["status"], "OBSERVED")
+        self.assertEqual(payload["checkout"]["revision"], subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip())
+        self.assertIn("NOT_CHECKED", payload["freshness"])
         self.assertLess(len(result.stdout.encode()), 2000)
         self.assertEqual(result.stderr, "")
 
