@@ -1,0 +1,21 @@
+{
+  "schema": "theseus.lexical-refresh-evidence-pins.v1",
+  "source_id": "veil",
+  "baseline_release_tag": "accepted-artifact/veil/0005e0cd1aff79b2",
+  "baseline_fingerprint_sha256": "69ed6d39224cf08ca8903f1d96eba3f648650f26cbb5c2f5543bf7662a0b0d09",
+  "baseline_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+  "candidate_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
+  "repository_head": "8cef979a4dbc7e9f879cccaf82538f71a4c611b7",
+  "run_id": "47510677157",
+  "run_attempt": "1",
+  "qualification_sha256": "402ca10db2b7b084b274920dcd1ff027893cd69bd89d7ad167630fbd6daf886d",
+  "candidate_archive": {
+    "artifact_id": 15929350251,
+    "sha256": "f9d8ab7ee89eeb1a9156d2c3a6929785c0be261feb7518437fd9277ca244ce26"
+  },
+  "qualification_archive": {
+    "artifact_id": 15929375613,
+    "sha256": "49c326c430886be3e65ff3e1044ec02de9c2f44206986676ffecc800b456fc76"
+  },
+  "release_authority": "NONE"
+}

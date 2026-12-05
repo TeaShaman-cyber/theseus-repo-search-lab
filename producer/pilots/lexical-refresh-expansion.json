@@ -1,0 +1,30 @@
+{
+  "veil": {
+    "baseline_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
+    "baseline_fingerprint": "69ed6d39224cf08ca8903f1d96eba3f648650f26cbb5c2f5543bf7662a0b0d09",
+    "baseline_tag": "accepted-artifact/veil/0005e0cd1aff79b2",
+    "candidate_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
+    "added_bindings": 108,
+    "archive_sha256": "5e871c1c9f756dc4831ed38e030c01f56379bbee7797e2d856708af315556c63",
+    "receipt_sha256": "0aef9cfeee7858e31a0b30bbc7394a6bfe2902a9b9ef2b778327a2ad675417b7",
+    "source_descriptor": "producer/sources/veil.json",
+    "runner_config": "producer/runners/leandepviz-exact-names.json",
+    "coverage_plan": "producer/pilots/veil-coverage-plan.json",
+    "recovered_root": "lean:Veil.LivenessMC.enabledOfOutcomes",
+    "recovered_path": "Veil/Core/Tools/LivenessMC/LivenessMC.lean"
+  },
+  "clrs-lean": {
+    "baseline_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
+    "baseline_fingerprint": "c32a0d6ec6feb995eeced53258ff80925f38515b91a72186433dbe60d23974f0",
+    "baseline_tag": "accepted-artifact/clrs-lean/d951c431fe5caf9b",
+    "candidate_identity": "330a626b36463b97354271588e49dbbae28659b8e48e410f74a8a621e1f44034",
+    "added_bindings": 1038,
+    "archive_sha256": "c76d0ff48d5e5df9097a59334bc54a3a02e27b01a353f95b2371b7db02692709",
+    "receipt_sha256": "53d5cca1f2ff0ce8a02fd3f776cb384bba29c61d03dfcba86e62a504d54e6443",
+    "source_descriptor": "producer/sources/clrs-lean.json",
+    "runner_config": "producer/runners/leandepviz-lean436-adapted.json",
+    "coverage_plan": "producer/pilots/clrs-lean-coverage-plan.json",
+    "recovered_root": "lean:CLRS.Chapter02.mergeSortWork_zero",
+    "recovered_path": "src/CLRSLean/FourthEdition/Chapter_02/Section_02_3_Designing_Algorithms/MergeSort/Cost.lean"
+  }
+}

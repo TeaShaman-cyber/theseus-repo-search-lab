@@ -1,0 +1,38 @@
+{
+  "artifact": {
+    "identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
+    "name": "veil-lexical-refresh-candidate",
+    "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+    "source_repo": "verse-lab/veil",
+    "source_subdir": ""
+  },
+  "producer_config": {
+    "runner_config": {
+      "path": "producer/runners/leandepviz-exact-names.json",
+      "sha256": "a00239f12dc30ca8f279c4686fe05adff5753c57c5a82282e3f37ea76eb6241b"
+    },
+    "source_descriptor": {
+      "path": "producer/sources/veil.json",
+      "sha256": "2d83bf3d2ace058f37f1492ea8a3c3a61f955bc4c70845d1b2678e3026e06370"
+    }
+  },
+  "projection": {
+    "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
+    "db_sha256": "fd63a80558f36e731a78697207835b92a11db1b9fb52e74e89bbd731898a1f11",
+    "quick_check": "ok"
+  },
+  "replay": {
+    "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
+    "sha256": "b8491fa644cbfa38cf792cd603e2b4b4ce3361de299efe28acea18a28f6e1c33",
+    "status": "PASS"
+  },
+  "result": "PASS",
+  "schema": "theseus.repo-search-consumer-receipt.v2",
+  "workflow": {
+    "repository_head": "8cef979a4dbc7e9f879cccaf82538f71a4c611b7",
+    "run_attempt": "1",
+    "run_id": "47510677157",
+    "workflow_ref": "TeaShaman-cyber/theseus-repo-search-lab/.github/workflows/lexical-refresh-expansion.yml@refs/heads/main",
+    "workflow_sha": "8cef979a4dbc7e9f879cccaf82538f71a4c611b7"
+  }
+}

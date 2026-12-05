@@ -1,7 +1,7 @@
 {
-  "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
-  "catalog_sha256": "da001c5d72cb5d599f08faf40b5dc412880e8af42e935996140dcd69b4743181",
-  "fingerprint_sha256": "d08daf4fec9ba6d5caf0082b583c8243730f64a8d948d4deedaf1fc386481fed",
+  "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
+  "catalog_sha256": "ff54e9eca875ca8fe6411b1c5bda379fdd6233f9801965a3d0210e267482d9df",
+  "fingerprint_sha256": "78c173f8873b70e0651798779fcd7ba98100ffd43191728f8e730ea4fc224fdf",
   "plan": {
     "excluded_raw_declarations": {},
     "excluded_raw_modules": {},
@@ -91,21 +91,21 @@
       "nodes": 1107,
       "status": "CREATED",
       "tables": [
-        "my_db.main.rs_split_6ee1da18a8d09f4d75b642d97f3f3024_nodes",
-        "my_db.main.rs_split_6ee1da18a8d09f4d75b642d97f3f3024_edges",
-        "my_db.main.rs_split_6ee1da18a8d09f4d75b642d97f3f3024_meta"
+        "my_db.main.rs_split_c0d54a3b4017be798ee2e3ac9d95d68b_nodes",
+        "my_db.main.rs_split_c0d54a3b4017be798ee2e3ac9d95d68b_edges",
+        "my_db.main.rs_split_c0d54a3b4017be798ee2e3ac9d95d68b_meta"
       ]
     },
     "search": {
-      "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
-      "database": "repo-search-s-lentil-6ee1da18a8d09f4d",
-      "database_id": "01a24163-2001-7550-a111-cd54ed7e09a2",
-      "split_projection_sha256": "f6f00895f4dc5f24d84329fc367ffa1aab0dc9601267fed39681bad1998d332b",
-      "sqlite_bytes": 1064960,
-      "status": "REUSED"
+      "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
+      "database": "repo-search-s-lentil-c0d54a3b4017be79",
+      "database_id": "01a245b6-7301-70dd-b53f-4b4249ae08bf",
+      "split_projection_sha256": "11e04e990ed6ce2fdbcb99337eead4cd3c242a248f7a8e2582fd4f9ebf756b18",
+      "sqlite_bytes": 1069056,
+      "status": "CREATED"
     },
     "split": {
-      "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+      "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
       "edges": 7333,
       "files": {
         "edges.csv": {
@@ -117,22 +117,22 @@
           "sha256": "7ae6784da98699f7a6d59669211a01e7532c5cc413522ee98e97904787af3ead"
         },
         "search.sqlite": {
-          "bytes": 1064960,
-          "sha256": "6b750d29899e85c93008834bf6ab352b8670921e0b31e8c30b477677d852213c"
+          "bytes": 1069056,
+          "sha256": "0a4a2645593a98d9f31210bf08cc9410121bdb1d48d4f70813d5093a69f105f9"
         }
       },
-      "full_projection_fingerprint": "5b708c72defb3a0b6578da387dcf721ecbb69d101fbdb6c1368d75ced252c963",
+      "full_projection_fingerprint": "e457df8b6d5efdbeb96bd0e503cbec24ea4329ec34eeda4b7c89af7031b25643",
       "nodes": 1107,
       "profile": "repo-search-split-v1",
-      "search_projection_fingerprint": "58cf38252579065331afe9f5c4f9ecacad624389caabfd9b615ff31d0b288dd5",
-      "sources": 698
+      "search_projection_fingerprint": "7f3615f25e41e24d85bd78f16fc52a8b252ad69dab36cd5a6597158aca8784da",
+      "sources": 708
     }
   },
   "witnesses": [
     {
       "context": {
-        "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
-        "catalog_sha256": "da001c5d72cb5d599f08faf40b5dc412880e8af42e935996140dcd69b4743181",
+        "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
+        "catalog_sha256": "ff54e9eca875ca8fe6411b1c5bda379fdd6233f9801965a3d0210e267482d9df",
         "chunks": [
           {
             "declaration_hint": "iff_bad_prefix",
@@ -205,6 +205,16 @@
             "source_start_line": 90
           },
           {
+            "declaration_hint": "safetyClosure",
+            "declaration_id": "lean:Lentil.safetyClosure",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 28,
+            "source_path": "Lentil/MetaTheory/Safety.lean",
+            "source_start_line": 10
+          },
+          {
             "declaration_hint": "IsSafety",
             "declaration_id": "lean:Lentil.IsSafety",
             "distance": 1,
@@ -238,7 +248,7 @@
         "complete_within_scope": true,
         "created_from_authoritative_commit": true,
         "dependency_boundary": "internal_only",
-        "estimated_tokens": 732,
+        "estimated_tokens": 945,
         "evidence_boundary": "ELABORATED_DEPENDENCY",
         "graph_backend": "local-duckdb",
         "graph_edges": [
@@ -371,12 +381,7 @@
             "target_id": "lean:Lentil.tl_not"
           }
         ],
-        "missing_source": [
-          {
-            "declaration_id": "lean:Lentil.safetyClosure",
-            "distance": 1
-          }
-        ],
+        "missing_source": [],
         "omitted_chunks": [],
         "query": "lean:Lentil.IsSafety.iff_bad_prefix",
         "scope_root_modules": [
@@ -385,14 +390,14 @@
         "source_id": "lentil",
         "source_kind": "git",
         "source_revision": "8626b0e698f278710d6fdccb42282284381a78d9",
-        "split_projection_sha256": "f6f00895f4dc5f24d84329fc367ffa1aab0dc9601267fed39681bad1998d332b",
-        "status": "DEGRADED",
+        "split_projection_sha256": "11e04e990ed6ce2fdbcb99337eead4cd3c242a248f7a8e2582fd4f9ebf756b18",
+        "status": "FOUND",
         "target_id": "lean:Lentil.IsSafety.iff_bad_prefix",
         "token_estimate_method": "ceil(chars/4)"
       },
       "graph_search": {
         "backend": "turso+kusto",
-        "catalog_sha256": "da001c5d72cb5d599f08faf40b5dc412880e8af42e935996140dcd69b4743181",
+        "catalog_sha256": "ff54e9eca875ca8fe6411b1c5bda379fdd6233f9801965a3d0210e267482d9df",
         "graph_coverage": "selected_lexical_declaration_seeds",
         "graph_limit_per_seed": 50,
         "graph_seeds": 1,
@@ -400,7 +405,7 @@
         "graph_unavailable": [],
         "graphs": [
           {
-            "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+            "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
             "backend": "kusto",
             "candidate_id": "lentil::lean:Lentil.IsSafety.iff_bad_prefix",
             "complete_within_scope": true,
@@ -468,7 +473,7 @@
         ],
         "hits": [
           {
-            "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+            "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
             "candidate_id": "lentil::lean:Lentil.IsSafety.iff_bad_prefix",
             "created_from_authoritative_commit": true,
             "declaration_hint": "iff_bad_prefix",
@@ -498,8 +503,8 @@
     },
     {
       "context": {
-        "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
-        "catalog_sha256": "da001c5d72cb5d599f08faf40b5dc412880e8af42e935996140dcd69b4743181",
+        "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
+        "catalog_sha256": "ff54e9eca875ca8fe6411b1c5bda379fdd6233f9801965a3d0210e267482d9df",
         "chunks": [
           {
             "declaration_hint": "evalExec_congr",
@@ -633,14 +638,14 @@
         "source_id": "lentil",
         "source_kind": "git",
         "source_revision": "8626b0e698f278710d6fdccb42282284381a78d9",
-        "split_projection_sha256": "f6f00895f4dc5f24d84329fc367ffa1aab0dc9601267fed39681bad1998d332b",
+        "split_projection_sha256": "11e04e990ed6ce2fdbcb99337eead4cd3c242a248f7a8e2582fd4f9ebf756b18",
         "status": "FOUND",
         "target_id": "lean:Lentil.IteratedHomPred.evalExec_congr",
         "token_estimate_method": "ceil(chars/4)"
       },
       "graph_search": {
         "backend": "turso+kusto",
-        "catalog_sha256": "da001c5d72cb5d599f08faf40b5dc412880e8af42e935996140dcd69b4743181",
+        "catalog_sha256": "ff54e9eca875ca8fe6411b1c5bda379fdd6233f9801965a3d0210e267482d9df",
         "graph_coverage": "selected_lexical_declaration_seeds",
         "graph_limit_per_seed": 50,
         "graph_seeds": 1,
@@ -648,7 +653,7 @@
         "graph_unavailable": [],
         "graphs": [
           {
-            "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+            "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
             "backend": "kusto",
             "candidate_id": "lentil::lean:Lentil.IteratedHomPred.evalExec_congr",
             "complete_within_scope": true,
@@ -692,7 +697,7 @@
         ],
         "hits": [
           {
-            "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+            "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
             "candidate_id": "lentil::lean:Lentil.IteratedHomPred.evalExec_congr",
             "created_from_authoritative_commit": true,
             "declaration_hint": "evalExec_congr",
@@ -722,8 +727,8 @@
     },
     {
       "context": {
-        "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
-        "catalog_sha256": "da001c5d72cb5d599f08faf40b5dc412880e8af42e935996140dcd69b4743181",
+        "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
+        "catalog_sha256": "ff54e9eca875ca8fe6411b1c5bda379fdd6233f9801965a3d0210e267482d9df",
         "chunks": [
           {
             "declaration_hint": "safety_liveness_decomposition",
@@ -776,6 +781,16 @@
             "source_start_line": 42
           },
           {
+            "declaration_hint": "safetyClosure",
+            "declaration_id": "lean:Lentil.safetyClosure",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+            "source_end_line": 28,
+            "source_path": "Lentil/MetaTheory/Safety.lean",
+            "source_start_line": 10
+          },
+          {
             "declaration_hint": "safetyClosure_extensive",
             "declaration_id": "lean:Lentil.safetyClosure_extensive",
             "distance": 1,
@@ -789,7 +804,7 @@
         "complete_within_scope": true,
         "created_from_authoritative_commit": true,
         "dependency_boundary": "internal_only",
-        "estimated_tokens": 320,
+        "estimated_tokens": 533,
         "evidence_boundary": "ELABORATED_DEPENDENCY",
         "graph_backend": "local-duckdb",
         "graph_edges": [
@@ -874,12 +889,7 @@
             "target_id": "lean:Lentil.tl_implies"
           }
         ],
-        "missing_source": [
-          {
-            "declaration_id": "lean:Lentil.safetyClosure",
-            "distance": 1
-          }
-        ],
+        "missing_source": [],
         "omitted_chunks": [],
         "query": "lean:Lentil.safety_liveness_decomposition",
         "scope_root_modules": [
@@ -888,14 +898,14 @@
         "source_id": "lentil",
         "source_kind": "git",
         "source_revision": "8626b0e698f278710d6fdccb42282284381a78d9",
-        "split_projection_sha256": "f6f00895f4dc5f24d84329fc367ffa1aab0dc9601267fed39681bad1998d332b",
-        "status": "DEGRADED",
+        "split_projection_sha256": "11e04e990ed6ce2fdbcb99337eead4cd3c242a248f7a8e2582fd4f9ebf756b18",
+        "status": "FOUND",
         "target_id": "lean:Lentil.safety_liveness_decomposition",
         "token_estimate_method": "ceil(chars/4)"
       },
       "graph_search": {
         "backend": "turso+kusto",
-        "catalog_sha256": "da001c5d72cb5d599f08faf40b5dc412880e8af42e935996140dcd69b4743181",
+        "catalog_sha256": "ff54e9eca875ca8fe6411b1c5bda379fdd6233f9801965a3d0210e267482d9df",
         "graph_coverage": "selected_lexical_declaration_seeds",
         "graph_limit_per_seed": 50,
         "graph_seeds": 1,
@@ -903,7 +913,7 @@
         "graph_unavailable": [],
         "graphs": [
           {
-            "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+            "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
             "backend": "kusto",
             "candidate_id": "lentil::lean:Lentil.safety_liveness_decomposition",
             "complete_within_scope": true,
@@ -955,7 +965,7 @@
         ],
         "hits": [
           {
-            "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+            "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
             "candidate_id": "lentil::lean:Lentil.safety_liveness_decomposition",
             "created_from_authoritative_commit": true,
             "declaration_hint": "safety_liveness_decomposition",

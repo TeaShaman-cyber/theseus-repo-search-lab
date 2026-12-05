@@ -1,0 +1,39 @@
+{
+  "excluded_raw_declarations": {},
+  "excluded_raw_modules": {},
+  "lexical_boundary": "Tracked Lean files within descriptor scope (scripts/ and tests/ excluded), including lexical-only files beyond elaborated CLRSLean graph. Unbound/generated declarations retain graph evidence but do not imply a source chunk.",
+  "producer_kind": "lean-dep-viz",
+  "purpose": "Algorithm and data-structure invariants, correctness, amortized complexity, reusable formal dependencies for research. Full CLRSLean imported graph; all extracted modules and declarations retained.",
+  "required_modules": [
+    "CLRSLean.FourthEdition.Chapter_16.Section_16_4_Dynamic_Tables.Section_16_4_Mutable_Array_Tables",
+    "CLRSLean.FourthEdition.Chapter_19.Section_19_4_Analysis.InverseAckermann",
+    "CLRSLean.FourthEdition.Chapter_20.Section_20_4_Topological_Sort",
+    "CLRSLean.FourthEdition.Chapter_22.Section_22_3_Dijkstra"
+  ],
+  "witnesses": [
+    {
+      "declaration": "CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder",
+      "direction": "forward",
+      "neighbor": "CLRS.Chapter22.Graph.kahnAux_sound",
+      "source_path": "src/CLRSLean/FourthEdition/Chapter_20/Section_20_4_Topological_Sort.lean"
+    },
+    {
+      "declaration": "CLRS.Chapter24.WeightedGraph.dijkstra_extractMin_correct",
+      "direction": "forward",
+      "neighbor": "CLRS.Chapter24.WeightedGraph.walkWeight_nonneg",
+      "source_path": "src/CLRSLean/FourthEdition/Chapter_22/Section_22_3_Dijkstra.lean"
+    },
+    {
+      "declaration": "CLRS.Chapter21.Analysis.Ackermann.costedFind_amortized_le",
+      "direction": "forward",
+      "neighbor": "CLRS.Chapter21.Analysis.Ackermann.root_height_le_inverseAckermann",
+      "source_path": "src/CLRSLean/FourthEdition/Chapter_19/Section_19_4_Analysis/InverseAckermann.lean"
+    },
+    {
+      "declaration": "CLRS.Chapter17.tableOp_amortized_le_three",
+      "direction": "forward",
+      "neighbor": "CLRS.Chapter17.sharpInsert_amortized_le_three",
+      "source_path": "src/CLRSLean/FourthEdition/Chapter_16/Section_16_4_Dynamic_Tables/Section_16_4_Mutable_Array_Tables.lean"
+    }
+  ]
+}

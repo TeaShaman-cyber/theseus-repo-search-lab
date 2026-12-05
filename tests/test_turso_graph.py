@@ -82,3 +82,30 @@ class TursoGraphTests(unittest.TestCase):
                 self.assertFalse(result.found)
                 result = query_graph(conn,'context',start,depth=1,max_edges=1)
                 self.assertFalse(result['complete_within_scope'])
+
+    def test_explicit_root_only_budget_recovers_long_source_without_expanding_graph(self):
+        from hashlib import sha256
+
+        from theseus_repo_search.errors import RepoSearchError
+
+        with tempfile.TemporaryDirectory() as d:
+            db, original = test_retrieval.RetrievalTests().build_db(Path(d))
+            name = 'Zeta23.Tiny.lemmaR_tight_two'
+            long_text = original + "x" * 20000
+            with sqlite3.connect(db) as local:
+                local.execute("UPDATE sources SET text=?,content_sha256=? WHERE declaration_hint=?",
+                              (long_text, sha256(long_text.encode()).hexdigest(), 'lemmaR_tight_two'))
+                client = Mock()
+                client.query_rows.side_effect = lambda _h, _t, sql, args=(): local.execute(sql,args).fetchall()
+                conn = ReadConnection(client,'db.example','read-token')
+                ordinary = query_graph(conn,'context',name,depth=0,token_budget=4000)
+                self.assertEqual(ordinary['status'],'DEGRADED')
+                self.assertEqual(ordinary['chunks'],[])
+                self.assertEqual(ordinary['omitted_chunks'][0]['reason'],'TOKEN_BUDGET')
+                extended = query_graph(conn,'context',name,depth=0,token_budget=6000)
+                self.assertEqual(extended['status'],'FOUND')
+                self.assertEqual(extended['chunks'][0]['text'],long_text)
+                self.assertEqual(extended['graph_edges'],[])
+                for depth,budget in ((1,6000),(0,8193),(0,True),(0,6000.5)):
+                    with self.subTest(depth=depth,budget=budget),self.assertRaises(RepoSearchError):
+                        query_graph(conn,'context',name,depth=depth,token_budget=budget)

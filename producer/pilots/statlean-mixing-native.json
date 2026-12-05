@@ -1,0 +1,27 @@
+{
+  "schema": "theseus.native-shard-plan.v1",
+  "source_descriptor": "producer/sources/statlean-mixing.json",
+  "runner_config": "producer/runners/leandepviz-exact-names.json",
+  "groups": [
+    [
+      "StatLean.Bayesian.ForMathlib.TVDist",
+      "StatLean.Minimaxity.ForMathlib.TotalVariation",
+      "StatLean.PointEstimation.ForMathlib.MeasureMap",
+      "StatLean.TimeSeries.ForMathlib.Markov.Chain",
+      "StatLean.TimeSeries.ForMathlib.Markov.GeometricErgodicity",
+      "StatLean.TimeSeries.ForMathlib.Markov.HarrisTheorem",
+      "StatLean.TimeSeries.ForMathlib.Markov.IFSMinorization",
+      "StatLean.TimeSeries.ForMathlib.PosSemidefSequence",
+      "StatLean.TimeSeries.Mixing.Defs",
+      "StatLean.TimeSeries.Mixing.Inequalities",
+      "StatLean.TimeSeries.Mixing.MarkovBridge",
+      "StatLean.TimeSeries.Mixing.Relations",
+      "StatLean.TimeSeries.Models.Defs",
+      "StatLean.TimeSeries.Models.WhiteNoise",
+      "StatLean.TimeSeries.Process.Autocovariance",
+      "StatLean.TimeSeries.Process.Defs",
+      "StatLean.TimeSeries.Process.SecondOrder",
+      "StatLean.TimeSeries.Process.Stationary"
+    ]
+  ]
+}

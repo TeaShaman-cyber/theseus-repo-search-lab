@@ -64,14 +64,14 @@
     },
     {
       "source_id": "clrs-lean",
-      "release_tag": "accepted-artifact/clrs-lean/d951c431fe5caf9b",
+      "release_tag": "accepted-artifact/clrs-lean/330a626b36463b97",
       "package_asset": "clrs-lean-accepted.tar.gz",
       "receipt_asset": "clrs-lean-release-receipt.json",
       "source_descriptor": "producer/sources/clrs-lean.json",
-      "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
-      "fingerprint_sha256": "c32a0d6ec6feb995eeced53258ff80925f38515b91a72186433dbe60d23974f0",
+      "artifact_identity": "330a626b36463b97354271588e49dbbae28659b8e48e410f74a8a621e1f44034",
+      "fingerprint_sha256": "d7e4618cac460dd5311841d174e15bb7be71d862c59da5f068748cbfe7642c84",
       "runner_config": "producer/runners/leandepviz-lean436-adapted.json",
-      "split_projection_sha256": "80c4c88ecb5eca8fe41e5fbea9768fb96811e9a1a21e1feb268ac2a54c6bf2b2"
+      "split_projection_sha256": "7f3b99a1843a3dea7104df5e47724458d5259ddf4ed609718d3b165071ac6933"
     },
     {
       "source_id": "decreasing-diagrams-complete",
@@ -217,14 +217,14 @@
     },
     {
       "source_id": "lentil",
-      "release_tag": "accepted-artifact/lentil/e218b5a47666e6e0",
+      "release_tag": "accepted-artifact/lentil/547fcfcff3a8808e",
       "package_asset": "lentil-accepted.tar.gz",
       "receipt_asset": "lentil-release-receipt.json",
       "source_descriptor": "producer/sources/lentil.json",
       "runner_config": "producer/runners/leandepviz-exact-names.json",
-      "artifact_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
-      "fingerprint_sha256": "d08daf4fec9ba6d5caf0082b583c8243730f64a8d948d4deedaf1fc386481fed",
-      "split_projection_sha256": "f6f00895f4dc5f24d84329fc367ffa1aab0dc9601267fed39681bad1998d332b"
+      "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
+      "fingerprint_sha256": "78c173f8873b70e0651798779fcd7ba98100ffd43191728f8e730ea4fc224fdf",
+      "split_projection_sha256": "11e04e990ed6ce2fdbcb99337eead4cd3c242a248f7a8e2582fd4f9ebf756b18"
     },
     {
       "source_id": "mathlib-order",
@@ -452,6 +452,28 @@
       "split_projection_sha256": "85a34a09851415611bd3d90bd869e901b332564d51454072ae02f3eb824859b6"
     },
     {
+      "source_id": "statlean-conformal",
+      "release_tag": "accepted-artifact/statlean-conformal/e2e5865ff2c271d3",
+      "package_asset": "statlean-conformal-accepted.tar.gz",
+      "receipt_asset": "statlean-conformal-release-receipt.json",
+      "source_descriptor": "producer/sources/statlean-conformal.json",
+      "runner_config": "producer/runners/leandepviz-exact-names.json",
+      "artifact_identity": "e2e5865ff2c271d3102a9bd34aa395d5c7e835bb7ae592c020718c293029d0a3",
+      "fingerprint_sha256": "82e4d26a0178f119ee711b06567a9ed37acf2789c8372948dbe58c951801cb07",
+      "split_projection_sha256": "c6a900c0676a8172b67446f908407fc2c0948376c8775d1a6258bf444365dafd"
+    },
+    {
+      "source_id": "statlean-mixing",
+      "release_tag": "accepted-artifact/statlean-mixing/ff13718e3f5de99e",
+      "package_asset": "statlean-mixing-accepted.tar.gz",
+      "receipt_asset": "statlean-mixing-release-receipt.json",
+      "source_descriptor": "producer/sources/statlean-mixing.json",
+      "runner_config": "producer/runners/leandepviz-exact-names.json",
+      "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+      "fingerprint_sha256": "579a3fa2100cbabdd4b2b8f53e0ca7e24729a9c4d3eb55e6d5d8aff21a669715",
+      "split_projection_sha256": "c5da6e8c95aba065b133eb1fb18be77bd85691d03778335d3cd7b128430dd2ea"
+    },
+    {
       "source_id": "teorth-pfr",
       "release_tag": "accepted-artifact/teorth-pfr/b375f752c2a205bd",
       "package_asset": "teorth-pfr-accepted.tar.gz",
@@ -475,14 +497,14 @@
     },
     {
       "source_id": "veil",
-      "release_tag": "accepted-artifact/veil/0005e0cd1aff79b2",
+      "release_tag": "accepted-artifact/veil/81071f68ec2fbf1e",
       "package_asset": "veil-accepted.tar.gz",
       "receipt_asset": "veil-release-receipt.json",
       "source_descriptor": "producer/sources/veil.json",
       "runner_config": "producer/runners/leandepviz-exact-names.json",
-      "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
-      "fingerprint_sha256": "69ed6d39224cf08ca8903f1d96eba3f648650f26cbb5c2f5543bf7662a0b0d09",
-      "split_projection_sha256": "c3e0cc2f297f17a5fced8d25340d3815677cb0d696321a39a98fc0c0366f6596"
+      "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
+      "fingerprint_sha256": "d1a5d723f072111d4be3ed61edb66da3d84938d6acdc34c2437959af2462e318",
+      "split_projection_sha256": "d00b26843b7745fea116a3a788e249989b74ab8489ddaf6d896b8954ab1b3b82"
     },
     {
       "source_id": "zeta23",

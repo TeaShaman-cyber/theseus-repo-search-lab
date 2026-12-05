@@ -17,6 +17,8 @@ from .projection import (
 )
 from .sources import lean_module_source_path
 
+ROOT_CONTEXT_MAX_TOKENS = 8192
+
 SearchMode = Literal["discovery", "evidence"]
 SearchMatchMode = Literal["exact", "single_term", "any_terms", "all_terms"]
 

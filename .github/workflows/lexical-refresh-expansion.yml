@@ -1,0 +1,143 @@
+name: Veil and CLRS lexical refresh qualification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lexical-refresh-expansion-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PYTHONPATH: ${{ github.workspace }}/src
+  PROFILE: producer/pilots/lexical-refresh-expansion.json
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [veil, clrs-lean]
+    env:
+      SOURCE_ID: ${{ matrix.source }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Recover immutable catalog-selected baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          pin=$(jq -ce --arg source "$SOURCE_ID" '.[$source]' "$PROFILE")
+          identity=$(jq -er .baseline_identity <<< "$pin")
+          tag=$(jq -er .baseline_tag <<< "$pin")
+          fingerprint=$(jq -er .baseline_fingerprint <<< "$pin")
+          descriptor=$(jq -er .source_descriptor <<< "$pin")
+          runner=$(jq -er .runner_config <<< "$pin")
+          jq -e --arg source "$SOURCE_ID" --arg identity "$identity" --arg tag "$tag" --arg fingerprint "$fingerprint" --arg descriptor "$descriptor" --arg runner "$runner" '.corpora[]|select(.source_id==$source and .artifact_identity==$identity and .release_tag==$tag and .fingerprint_sha256==$fingerprint and .source_descriptor==$descriptor and .runner_config==$runner)' producer/accepted-corpora.json >/dev/null
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isImmutable,tagName | jq -e --arg tag "$tag" '.isImmutable and .tagName==$tag' >/dev/null
+          gh release verify "$tag" --repo "$GITHUB_REPOSITORY"
+          mkdir _release _out
+          archive="_release/${SOURCE_ID}-accepted.tar.gz"
+          receipt="_release/${SOURCE_ID}-release-receipt.json"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "${SOURCE_ID}-accepted.tar.gz" --pattern "${SOURCE_ID}-release-receipt.json" --dir _release
+          printf '%s  %s\n' "$(jq -er .archive_sha256 <<< "$pin")" "$archive" "$(jq -er .receipt_sha256 <<< "$pin")" "$receipt" | sha256sum --check
+          for asset in "$archive" "$receipt"; do gh release verify-asset "$tag" "$asset" --repo "$GITHUB_REPOSITORY"; done
+          python3 scripts/consume_accepted_release.py --archive "$archive" --receipt "$receipt" --source-descriptor "$descriptor" --runner-config "$runner" --dest _out/baseline | jq -e --arg identity "$identity" --arg fingerprint "$fingerprint" '.status=="PASS" and .artifact_identity==$identity and .fingerprint_sha256==$fingerprint'
+      - name: Normalize pinned source using verified existing raw graph
+        run: |
+          set -euo pipefail
+          pin=$(jq -ce --arg source "$SOURCE_ID" '.[$source]' "$PROFILE")
+          descriptor=$(jq -er .source_descriptor <<< "$pin")
+          runner=$(jq -er .runner_config <<< "$pin")
+          plan=$(jq -er .coverage_plan <<< "$pin")
+          baseline=$(jq -er .baseline_identity <<< "$pin")
+          candidate=$(jq -er .candidate_identity <<< "$pin")
+          added=$(jq -er .added_bindings <<< "$pin")
+          root=$(jq -er .recovered_root <<< "$pin")
+          path=$(jq -er .recovered_path <<< "$pin")
+          source_repo=$(jq -er .source_repo "$descriptor")
+          revision=$(jq -er .source_commit "$descriptor")
+          test "$(jq -r .source_subdir "$descriptor")" = ''
+          python3 scripts/producer_guard.py checkout --repo-url "https://github.com/${source_repo}.git" --commit "$revision" --dest _target/source
+          python3 scripts/producer_guard.py verify --repo-dir _target/source --expected "$revision"
+          ./tools/repo-search build-source-artifact --source "$descriptor" --source-root _target/source --source-container _target/source --raw-depgraph _out/baseline/artifact/raw-depgraph.json --raw-depgraph-receipt _out/baseline/artifact/authority-receipt.json --producer-kind lean-dep-viz --producer-tool-repo "$(jq -er .extractor_repo "$runner")" --producer-tool-commit "$(jq -er .extractor_commit "$runner")" --producer-tool-hash "$(jq -er .extractor_main_sha256 "$runner")" --out _out/candidate
+          python3 scripts/compare_lexical_refresh.py --baseline _out/baseline/artifact --candidate _out/candidate --baseline-identity "$baseline" > _out/parity.json
+          jq -e --arg identity "$candidate" --argjson added "$added" '.status=="PASS" and .candidate_identity==$identity and .added_bindings==$added and .release_authority=="NONE"' _out/parity.json
+          jq -es --arg root "$root" 'map(select(.id==$root))|length==1 and .[0].source_path==null' _out/baseline/artifact/nodes.jsonl
+          jq -es --arg root "$root" --arg path "$path" 'map(select(.id==$root))|length==1 and .[0].source_path==$path' _out/candidate/nodes.jsonl
+          python3 scripts/replay_queued_intake.py --db _out/replay.sqlite --artifact _out/candidate --descriptor "$descriptor" --runner "$runner" --out _out/replay.json
+          python3 scripts/replay_intake_coverage.py --artifact _out/candidate --db _out/replay.sqlite < "$plan" > _out/coverage.json
+          jq -e --arg identity "$candidate" '.status=="PASS" and .artifact_identity==$identity' _out/coverage.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ${{ matrix.source }}-lexical-refresh-candidate
+          path: |
+            _out/baseline/artifact/
+            _out/candidate/
+            _out/parity.json
+            _out/replay.json
+            _out/coverage.json
+          if-no-files-found: error
+          retention-days: 7
+  consume:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [veil, clrs-lean]
+    env:
+      SOURCE_ID: ${{ matrix.source }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: ${{ matrix.source }}-lexical-refresh-candidate
+          path: _download
+      - name: Independently verify candidate and rebuild source-free projection
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test ! -e _target/source
+          pin=$(jq -ce --arg source "$SOURCE_ID" '.[$source]' "$PROFILE")
+          descriptor=$(jq -er .source_descriptor <<< "$pin")
+          runner=$(jq -er .runner_config <<< "$pin")
+          plan=$(jq -er .coverage_plan <<< "$pin")
+          baseline=$(jq -er .baseline_identity <<< "$pin")
+          candidate=$(jq -er .candidate_identity <<< "$pin")
+          added=$(jq -er .added_bindings <<< "$pin")
+          root=$(jq -er .recovered_root <<< "$pin")
+          path=$(jq -er .recovered_path <<< "$pin")
+          mkdir _consumer
+          python3 scripts/compare_lexical_refresh.py --baseline _download/baseline/artifact --candidate _download/candidate --baseline-identity "$baseline" > _consumer/parity.json
+          jq -e --arg identity "$candidate" --argjson added "$added" '.status=="PASS" and .candidate_identity==$identity and .added_bindings==$added and .release_authority=="NONE"' _consumer/parity.json
+          python3 scripts/replay_queued_intake.py --db _consumer/fresh.sqlite --artifact _download/candidate --descriptor "$descriptor" --runner "$runner" --out _consumer/replay.json
+          python3 scripts/replay_intake_coverage.py --artifact _download/candidate --db _consumer/fresh.sqlite < "$plan" > _consumer/coverage.json
+          jq -e --arg identity "$candidate" '.status=="PASS" and .artifact_identity==$identity' _consumer/coverage.json
+          for receipt in parity replay coverage; do cmp "_download/$receipt.json" "_consumer/$receipt.json"; done
+          jq -es --arg root "$root" 'map(select(.id==$root))|length==1 and .[0].source_path==null' _download/baseline/artifact/nodes.jsonl
+          ./tools/repo-search context --db _consumer/fresh.sqlite --name "${root#lean:}" --depth 1 --token-budget 4000 | jq -e --arg root "$root" --arg path "$path" '(.status=="FOUND" or .status=="DEGRADED") and .target_id==$root and any(.chunks[]; .declaration_id==$root and .source_path==$path) and all(.missing_source[]; .declaration_id!=$root)'
+          python3 scripts/write_consumer_receipt.py --artifact _download/candidate --db _consumer/fresh.sqlite --replay _consumer/replay.json --source-descriptor "$descriptor" --source-descriptor-path "$descriptor" --runner-config "$runner" --runner-config-path "$runner" --artifact-name "${SOURCE_ID}-lexical-refresh-candidate" --repository-head "$GITHUB_SHA" --workflow-run-id "$GITHUB_RUN_ID" --workflow-run-attempt "$GITHUB_RUN_ATTEMPT" --workflow-ref "$GITHUB_WORKFLOW_REF" --workflow-sha "$GITHUB_WORKFLOW_SHA" --out _consumer/consumer-receipt.json
+          consumer_sha=$(sha256sum _consumer/consumer-receipt.json | cut -d' ' -f1)
+          parity_sha=$(sha256sum _consumer/parity.json | cut -d' ' -f1)
+          coverage_sha=$(sha256sum _consumer/coverage.json | cut -d' ' -f1)
+          replay_sha=$(sha256sum _consumer/replay.json | cut -d' ' -f1)
+          jq -n --arg identity "$candidate" --arg head "$GITHUB_SHA" --arg baseline "$baseline" --arg consumer "$consumer_sha" --arg parity "$parity_sha" --arg coverage "$coverage_sha" --arg replay "$replay_sha" '{schema:"theseus.lexical-refresh-qualification.v2",status:"PASS",baseline_identity:$baseline,candidate_identity:$identity,repository_head:$head,source_free_replay:true,consumer_receipt_sha256:$consumer,parity_sha256:$parity,coverage_sha256:$coverage,replay_sha256:$replay,release_authority:"NONE"}' > _consumer/qualification.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ${{ matrix.source }}-lexical-refresh-qualification
+          path: |
+            _consumer/parity.json
+            _consumer/replay.json
+            _consumer/coverage.json
+            _consumer/qualification.json
+            _consumer/consumer-receipt.json
+          if-no-files-found: error
+          retention-days: 7

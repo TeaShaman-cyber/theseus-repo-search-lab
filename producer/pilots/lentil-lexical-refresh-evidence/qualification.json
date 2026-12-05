@@ -1,0 +1,13 @@
+{
+  "schema": "theseus.lexical-refresh-qualification.v2",
+  "status": "PASS",
+  "baseline_identity": "e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a",
+  "candidate_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
+  "repository_head": "535831ac96866eaa6fb62a0f52a3c00bf5841a33",
+  "source_free_replay": true,
+  "consumer_receipt_sha256": "939bb7cfbefa11d79c79e955c93ece891fc8cfe7a7a54035c5229fa76cc74c4a",
+  "parity_sha256": "2fe087e746b200e876ae89516d12ad71573a9a501f2a1e88ce4e4ddb80993740",
+  "coverage_sha256": "3d80457deaa16a07acc04749ab9873cf84f9af91f10ade16956a7b0c7743cd4c",
+  "replay_sha256": "e27e85d8dc5cf3a391328dcfdaaed293b0d35eb22a84939cd9f8a280f5096a7e",
+  "release_authority": "NONE"
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "theseus.native-shard-plan.v1",
+  "source_descriptor": "producer/sources/statlean-conformal.json",
+  "runner_config": "producer/runners/leandepviz-exact-names.json",
+  "groups": [
+    [
+      "StatLean.MultipleTesting.Conformal.Coverage",
+      "StatLean.MultipleTesting.ForMathlib.RankUniform"
+    ]
+  ]
+}

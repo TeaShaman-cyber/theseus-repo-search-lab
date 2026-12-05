@@ -1,0 +1,11 @@
+{
+  "schema": "theseus.native-checkpoint-recovery.v1",
+  "plan": "producer/pilots/statlean-conformal-native.json",
+  "producer_head": "101f75a3301ed9424ebe852dff71eb96ae5c8cd5",
+  "run_id": 47519046588,
+  "artifact_id": 15931764023,
+  "archive_sha256": "95b1bab389257318e0506855c20fcb8d83139cfb6746c9c5c74009791bbcdf29",
+  "raw_sha256": "570123a3ce3c24181e38c9a6f5c3c4de288cc2b9468de6e87e06eae62d4e295a",
+  "receipt_sha256": "f0b4a82fde713683e6d1744e3b4c79318c464f0c60828a4c8855f6e0068f3553",
+  "artifact_identity": "e2e5865ff2c271d3102a9bd34aa395d5c7e835bb7ae592c020718c293029d0a3"
+}
