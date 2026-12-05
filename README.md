@@ -292,7 +292,14 @@ client/auth transport. Graph operations use `turso-graph` with the same catalog/
 `--source-id`, `--operation deps|rdeps|path|context`, `--name`, and `--depth`.
 For a path, also supply `--target`. Traversal has an explicit examined-edge
 budget (`--max-edges`, 1–500); context additionally caps that budget at 50 and
-source text at `--token-budget` (1–4000 estimated tokens). An exhausted graph
+source text at `--token-budget` (1–4000 estimated tokens). For a single
+long declaration, explicit CLI `context --depth 0 --token-budget 6000`
+permits up to 8192 estimated tokens, without expanding the graph or changing
+the default budget. Path-context, evidence packets and hosted MCP defaults
+retain their existing limits. Corpus coverage plans may explicitly request
+`root_context_token_budget` (4001–8192) for such a witness: independent
+depth-one graph evidence remains required, and the complete returned source
+range and digest must match the immutable recovered artifact. An exhausted graph
 budget returns `DEGRADED`, not a complete graph or a definitive no-path result.
 Context retains its deterministic whole-chunk prefix within the estimated
 text budget. `omitted_chunks` lists budget-excluded chunks with source identity,

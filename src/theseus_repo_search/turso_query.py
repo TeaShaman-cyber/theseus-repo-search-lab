@@ -16,7 +16,13 @@ from .graph import GraphResult, path_connection, traverse_connection
 from .multicorpus import MultiCorpusResult, federate_search
 from .projection import QueryConnection
 from .query_stage_events import measured
-from .retrieval import SearchHit, SearchMode, context_connection, search_connection
+from .retrieval import (
+    ROOT_CONTEXT_MAX_TOKENS,
+    SearchHit,
+    SearchMode,
+    context_connection,
+    search_connection,
+)
 from .split_projection import PROFILE
 from .split_turso import split_database_name
 from .turso_materializer import (
@@ -156,8 +162,9 @@ def query_graph(conn: QueryConnection, operation: str, name: str, *, target: str
     if operation not in {"deps", "rdeps", "context"} or target is not None:
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "invalid graph operation or unexpected target")
     if operation == "context":
-        if not 1 <= token_budget <= 4000:
-            raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "context token budget must be 1..4000")
+        ceiling = ROOT_CONTEXT_MAX_TOKENS if depth == 0 else 4000
+        if type(token_budget) is not int or not 1 <= token_budget <= ceiling:
+            raise RepoSearchError("BLOCKED_QUERY_BOUNDS", f"context token budget must be 1..{ceiling}")
         graph = traverse_connection(conn, name, depth=depth, reverse=False, max_edges=min(max_edges, 50))
         return context_connection(conn, name, graph_result=graph, token_budget=token_budget)
     return traverse_connection(conn, name, depth=depth, reverse=operation == "rdeps", max_edges=max_edges)
