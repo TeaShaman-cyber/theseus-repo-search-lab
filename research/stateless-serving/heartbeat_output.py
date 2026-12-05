@@ -1,5 +1,4 @@
 """Stage and compose separately built private Vercel heartbeat output."""
-import argparse
 import json
 import shutil
 from pathlib import Path
@@ -9,9 +8,31 @@ TRIGGER = [{"type": "schedule/v1beta"}]
 FUNCTION = Path("functions/api/heartbeat.func")
 
 
-def prepare(stage: Path, target: Path) -> None:
+def checked_path(path: Path) -> Path:
+    """Reject traversal and symlink components before any file operation."""
+    absolute = path.absolute()
+    if absolute != path.resolve(strict=True):
+        raise ValueError("noncanonical or symlink path")
+    return absolute
+
+
+def checked_tree(path: Path) -> None:
+    checked_path(path)
+    if any(p.is_symlink() or not (p.is_file() or p.is_dir()) for p in path.rglob("*")):
+        raise ValueError("nonregular or symlink tree")
+
+
+def prepare(stage: Path) -> None:
+    stage = checked_path(stage)
     if not (stage / "journal").is_dir():
         raise ValueError("heartbeat requires existing journal/OTLP runtime")
+    for name in ("src", "scripts", "canary", "journal"):
+        checked_tree(stage / name)
+    for name in ("requirements.txt", ".python-version", "canary/heartbeat_entry.py"):
+        checked_path(stage / name)
+    target = stage.with_name(stage.name + "-heartbeat")
+    if target.exists() or target.is_symlink():
+        raise ValueError("heartbeat staging destination already exists")
     target.mkdir()
     for name in ("src", "scripts", "canary", "journal"):
         shutil.copytree(stage / name, target / name,
@@ -27,9 +48,18 @@ def prepare(stage: Path, target: Path) -> None:
     (target / "vercel.json").write_text(json.dumps(config) + "\n")
 
 
-def compose(main: Path, private: Path) -> None:
+def compose(stage: Path) -> None:
     """Only import the standalone function; never import private build routes/static."""
-    config_path = main / "config.json"
+    stage = checked_path(stage)
+    main = checked_path(stage / ".vercel/output")
+    private = checked_path(stage.with_name(stage.name + "-heartbeat") / ".vercel/output")
+    config_path = checked_path(main / "config.json")
+    checked_path(private / "config.json")
+    checked_path(main / "functions")
+    api = main / "functions/api"
+    if api.exists() or api.is_symlink():
+        checked_path(api)
+    checked_tree(private / FUNCTION)
     config = json.loads(config_path.read_text())
     candidate = json.loads((private / "config.json").read_text())
     func = private / FUNCTION
@@ -54,17 +84,10 @@ def compose(main: Path, private: Path) -> None:
     config_path.write_text(json.dumps(config, indent=2) + "\n")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("prepare", "compose"))
-    parser.add_argument("main", type=Path)
-    parser.add_argument("private", type=Path)
-    args = parser.parse_args()
-    if args.operation == "prepare":
-        prepare(args.main, args.private)
-    else:
-        compose(args.main, args.private)
-
-
 if __name__ == "__main__":
-    main()
+    # The operator runs this from the already staged MCP build directory.
+    # No CLI-supplied source or destination paths are accepted.
+    import sys
+    if len(sys.argv) != 1:
+        raise SystemExit("run from the staged MCP build directory without arguments")
+    compose(Path.cwd())

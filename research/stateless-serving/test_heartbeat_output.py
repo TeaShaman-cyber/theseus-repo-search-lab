@@ -15,8 +15,9 @@ class HeartbeatOutputTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        self.main = self.root / "main"
-        self.private = self.root / "private"
+        self.stage = self.root / "main"
+        self.main = self.stage / ".vercel/output"
+        self.private = self.root / "main-heartbeat/.vercel/output"
         self.func = self.private / "functions/api/heartbeat.func"
         self.func.mkdir(parents=True)
         (self.main / "functions/python.func").mkdir(parents=True)
@@ -37,7 +38,7 @@ class HeartbeatOutputTests(unittest.TestCase):
         (self.private / "static/extra.py").write_text("not for publication")
 
     def test_preserves_routes_and_copies_only_private_function(self):
-        compose(self.main, self.private)
+        compose(self.stage)
         config = json.loads((self.main / "config.json").read_text())
         self.assertEqual(config, dict(self.main_config, schedules=SCHEDULE))
         self.assertTrue((self.main / "functions/api/heartbeat.func/api/heartbeat.py").is_file())
@@ -50,7 +51,7 @@ class HeartbeatOutputTests(unittest.TestCase):
             with self.subTest(spec=spec):
                 (self.func / ".vc-config.json").write_text(json.dumps(spec))
                 with self.assertRaises(ValueError):
-                    compose(self.main, self.private)
+                    compose(self.stage)
                 self.assertEqual(json.loads((self.main / "config.json").read_text()), self.main_config)
                 self.assertFalse((self.main / "functions/api/heartbeat.func").exists())
 
@@ -62,8 +63,8 @@ class HeartbeatOutputTests(unittest.TestCase):
         (stage / "canary/heartbeat_entry.py").write_text("# fixture")
         for name in ("requirements.txt", ".python-version", "app.py"):
             (stage / name).write_text("fixture")
-        target = self.root / "new-private"
-        prepare(stage, target)
+        target = self.root / "stage-heartbeat"
+        prepare(stage)
         config = json.loads((target / "vercel.json").read_text())
         self.assertIsNone(config["framework"])
         self.assertEqual(config["schedules"], SCHEDULE)
@@ -71,3 +72,26 @@ class HeartbeatOutputTests(unittest.TestCase):
         self.assertFalse((target / "app.py").exists())
         self.assertFalse((target / "bundle").exists())
         self.assertTrue((target / "api/heartbeat.py").is_file())
+
+    def test_refuses_symlink_source_before_copy(self):
+        stage = self.root / "stage"
+        stage.mkdir()
+        for name in ("src", "scripts", "canary", "journal"):
+            (stage / name).mkdir()
+        (stage / "canary/heartbeat_entry.py").write_text("# fixture")
+        for name in ("requirements.txt", ".python-version", "app.py", "vercel.json"):
+            (stage / name).write_text("fixture")
+        (stage / "src/escape").symlink_to(self.root / "main", target_is_directory=True)
+        with self.assertRaises(ValueError):
+            prepare(stage)
+        self.assertFalse((self.root / "stage-heartbeat").exists())
+
+    def test_refuses_output_config_symlink(self):
+        config = self.main / "config.json"
+        elsewhere = self.root / "elsewhere.json"
+        config.rename(elsewhere)
+        config.symlink_to(elsewhere)
+        with self.assertRaises(ValueError):
+            compose(self.stage)
+        self.assertEqual(json.loads(elsewhere.read_text()), self.main_config)
+        self.assertFalse((self.main / "functions/api/heartbeat.func").exists())

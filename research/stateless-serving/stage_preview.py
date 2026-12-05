@@ -86,7 +86,7 @@ def main():
     (out / "vercel.json").write_text(json.dumps(preview_config(), separators=(",", ":")) + "\n")
     if args.heartbeat:
         from heartbeat_output import prepare
-        prepare(out, out.with_name(out.name + "-heartbeat"))
+        prepare(out)
     print(json.dumps({"status": "STAGED_NOT_DEPLOYED", "files": sum(f.is_file() for f in out.rglob("*")),
                       "bytes": sum(f.stat().st_size for f in out.rglob("*") if f.is_file())}))
 

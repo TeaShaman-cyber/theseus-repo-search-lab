@@ -627,7 +627,9 @@ and 68.6.0 do not accept the upstream Python script-entrypoint schema, and
 the normal Python preset folds HTTP handlers into the main function.
 Build both trees independently with `vercel build --standalone`, using
 non-secret build settings; never pull runtime secrets into local files.
-Then use `heartbeat_output.py compose <main>/.vercel/output <private>/.vercel/output`.
+Then run `heartbeat_output.py` from the main staged build directory (no
+arguments). The sibling build and output directories are derived, not
+accepted as arbitrary CLI paths.
 It copies only the standalone private function, verifies the exact trigger
 and schedule, and preserves the main routes and static files. Never copy
 the private tree's static output. Deploy only the checked prebuilt output
