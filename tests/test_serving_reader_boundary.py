@@ -89,3 +89,40 @@ class ServingReaderTests(unittest.TestCase):
     def test_kusto_missing_reader_fails_closed(self):
         with self.assertRaises(RepoSearchError):
             KustoQueryClient("https://cluster.region.kusto.windows.net", "db", token="")
+
+    def test_transport_failure_reports_actual_stage_without_changing_coverage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db, _ = test_retrieval.RetrievalTests().build_db(Path(tmp))
+            item = self.item("fixture")
+            catalog = AcceptedCatalog("theseus.repo-search.accepted-catalog.v1",
+                                      "owner/repo", (item,))
+            with sqlite3.connect(db) as local:
+                local.execute("INSERT OR REPLACE INTO meta VALUES ('artifact_identity', ?)",
+                              (item.artifact_identity,))
+            for sql_fragment, stage in (
+                ("key='artifact_identity'", "CONNECT_IDENTITY"),
+                ("SELECT key, value FROM meta", "PROVENANCE"),
+                ("FROM nodes WHERE id = ?", "EXACT_LOOKUP"),
+                ("sources_fts MATCH", "FTS_MATCH_RANK"),
+                ("FROM nodes WHERE name IN", "BIND_HITS"),
+            ):
+                with self.subTest(stage=stage):
+                    class QueryOnly:
+                        def __init__(self, fragment):
+                            self.fragment = fragment
+
+                        def query_rows(self, host, token, sql, args=()):
+                            if self.fragment in sql:
+                                raise RepoSearchError("TURSO_HTTP_ERROR", "Turso transport failure",
+                                                      transport_class="TIMEOUT")
+                            with sqlite3.connect(db) as conn:
+                                return conn.execute(sql, args).fetchall()
+                    result = search_reader_catalog(
+                        catalog, lambda _, fragment=sql_fragment: ReadConnection(QueryOnly(fragment), "fixture.invalid", "synthetic-read"),
+                        query="moment", limit=3)
+                    self.assertEqual(result.searched_corpora, 0)
+                    failure = result.unavailable_corpora[0]
+                    self.assertEqual(failure.transport_class, "TIMEOUT")
+                    self.assertEqual(failure.failure_stage, stage)
+                    self.assertGreaterEqual(failure.stage_elapsed_ms, 0)
+                    self.assertLessEqual(failure.stage_elapsed_ms, failure.elapsed_ms)

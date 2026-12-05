@@ -7,7 +7,7 @@ from math import ceil
 from pathlib import Path
 from typing import Literal
 
-from .errors import RepoSearchError
+from .errors import RepoSearchError, transport_phase
 from .graph import GraphResult, dependencies
 from .model import EvidenceGrade
 from .projection import (
@@ -297,8 +297,10 @@ def search_connection(
         raise ValueError(f"unsupported search mode: {mode}")
     if limit <= 0:
         return []
-    provenance = read_projection_provenance(conn)
-    exact = _exact_hit(conn, query, provenance=provenance)
+    with transport_phase("PROVENANCE"):
+        provenance = read_projection_provenance(conn)
+    with transport_phase("EXACT_LOOKUP"):
+        exact = _exact_hit(conn, query, provenance=provenance)
     if exact is not None:
         return [replace(exact, query_mode=mode, match_mode="exact")]
 
@@ -315,16 +317,18 @@ def search_connection(
         operator = " OR "
         match_mode = "any_terms"
     fts_query = operator.join(f'"{term}"' for term in terms)
-    rows = conn.execute(
-        f"SELECT s.id, s.{provenance.revision_column}, s.source_path, s.source_start_line, "
-        "s.source_end_line, s.declaration_hint, s.text, bm25(sources_fts) AS rank "
-        "FROM sources_fts JOIN sources s ON s.rowid = sources_fts.rowid "
-        "WHERE sources_fts MATCH ? "
-        "ORDER BY rank, s.source_path, s.source_start_line LIMIT ?",
-        (fts_query, limit),
-    ).fetchall()
-    bindings = _binding_rows(conn, [str(row[5]) for row in rows if row[5] is not None],
-                             allow_qualified_hint=provenance.source_binding_policy is not None)
+    with transport_phase("FTS_MATCH_RANK"):
+        rows = conn.execute(
+            f"SELECT s.id, s.{provenance.revision_column}, s.source_path, s.source_start_line, "
+            "s.source_end_line, s.declaration_hint, s.text, bm25(sources_fts) AS rank "
+            "FROM sources_fts JOIN sources s ON s.rowid = sources_fts.rowid "
+            "WHERE sources_fts MATCH ? "
+            "ORDER BY rank, s.source_path, s.source_start_line LIMIT ?",
+            (fts_query, limit),
+        ).fetchall()
+    with transport_phase("BIND_HITS"):
+        bindings = _binding_rows(conn, [str(row[5]) for row in rows if row[5] is not None],
+                                 allow_qualified_hint=provenance.source_binding_policy is not None)
     return [
         SearchHit(
             declaration_id=_declaration_id_for_hit(
