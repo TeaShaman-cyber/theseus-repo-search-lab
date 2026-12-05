@@ -64,14 +64,14 @@
     },
     {
       "source_id": "clrs-lean",
-      "release_tag": "accepted-artifact/clrs-lean/d951c431fe5caf9b",
+      "release_tag": "accepted-artifact/clrs-lean/330a626b36463b97",
       "package_asset": "clrs-lean-accepted.tar.gz",
       "receipt_asset": "clrs-lean-release-receipt.json",
       "source_descriptor": "producer/sources/clrs-lean.json",
-      "artifact_identity": "d951c431fe5caf9b18b3b2abb4e93be3326bbc472387034832b5ba9eb6ec8ce7",
-      "fingerprint_sha256": "c32a0d6ec6feb995eeced53258ff80925f38515b91a72186433dbe60d23974f0",
+      "artifact_identity": "330a626b36463b97354271588e49dbbae28659b8e48e410f74a8a621e1f44034",
+      "fingerprint_sha256": "d7e4618cac460dd5311841d174e15bb7be71d862c59da5f068748cbfe7642c84",
       "runner_config": "producer/runners/leandepviz-lean436-adapted.json",
-      "split_projection_sha256": "80c4c88ecb5eca8fe41e5fbea9768fb96811e9a1a21e1feb268ac2a54c6bf2b2"
+      "split_projection_sha256": "7f3b99a1843a3dea7104df5e47724458d5259ddf4ed609718d3b165071ac6933"
     },
     {
       "source_id": "decreasing-diagrams-complete",
@@ -475,14 +475,14 @@
     },
     {
       "source_id": "veil",
-      "release_tag": "accepted-artifact/veil/0005e0cd1aff79b2",
+      "release_tag": "accepted-artifact/veil/81071f68ec2fbf1e",
       "package_asset": "veil-accepted.tar.gz",
       "receipt_asset": "veil-release-receipt.json",
       "source_descriptor": "producer/sources/veil.json",
       "runner_config": "producer/runners/leandepviz-exact-names.json",
-      "artifact_identity": "0005e0cd1aff79b2d30585a330ef76e20384ae0d8799d47f91f339eda0bb8fec",
-      "fingerprint_sha256": "69ed6d39224cf08ca8903f1d96eba3f648650f26cbb5c2f5543bf7662a0b0d09",
-      "split_projection_sha256": "c3e0cc2f297f17a5fced8d25340d3815677cb0d696321a39a98fc0c0366f6596"
+      "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
+      "fingerprint_sha256": "d1a5d723f072111d4be3ed61edb66da3d84938d6acdc34c2437959af2462e318",
+      "split_projection_sha256": "d00b26843b7745fea116a3a788e249989b74ab8489ddaf6d896b8954ab1b3b82"
     },
     {
       "source_id": "zeta23",
