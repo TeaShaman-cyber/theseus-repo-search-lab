@@ -1,7 +1,14 @@
+import contextlib
+import io
+import json
 import sqlite3
+import sys
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
-from scripts.verify_libsql_migration import compare
+from scripts.verify_libsql_migration import compare, main
 
 PIN = "a" * 64
 QUERIES = ("point", "fixed OR point", "missing")
@@ -81,17 +88,9 @@ class MigrationAcceptanceTests(unittest.TestCase):
             compare(self.source, self.target, "invalid", QUERIES)
 
     def test_cli_readonly_snapshots(self):
-        import contextlib
-        import io
-        import json
-        import sys
-        import tempfile
-        from pathlib import Path
-        from unittest.mock import patch
-        from scripts.verify_libsql_migration import main
         with tempfile.TemporaryDirectory() as directory:
             paths = [Path(directory) / name for name in ("source.sqlite", "target.sqlite")]
-            for path, db in zip(paths, (self.source, self.target)):
+            for path, db in zip(paths, (self.source, self.target), strict=True):
                 db.commit()
                 with contextlib.closing(sqlite3.connect(path)) as snapshot:
                     db.backup(snapshot)
@@ -101,6 +100,6 @@ class MigrationAcceptanceTests(unittest.TestCase):
                 main()
             self.assertEqual(json.loads(out.getvalue())["status"], "PASS")
             args[2] = args[1]
-            with patch.object(sys, "argv", args), contextlib.redirect_stderr(io.StringIO()):
-                with self.assertRaises(SystemExit):
-                    main()
+            with (patch.object(sys, "argv", args), contextlib.redirect_stderr(io.StringIO()),
+                  self.assertRaises(SystemExit)):
+                main()
