@@ -1,2 +1,4 @@
 # kind path
 pip-hashed requirements/ci-heavy.txt
+pip-hashed gateway/requirements.lock
+pip-hashed research/portable-journal/requirements.lock

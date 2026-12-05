@@ -1,0 +1,94 @@
+"""Verify and recover an exact native producer checkpoint, without Lean."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+from typing import TYPE_CHECKING
+from zipfile import ZipFile
+
+from theseus_repo_search.json_contract import strict_json_loads
+
+if TYPE_CHECKING:
+    from scripts.native_shard_plan import read_plan
+elif __package__:
+    from .native_shard_plan import read_plan
+else:
+    from native_shard_plan import read_plan
+
+MAX_BYTES = 100_000_000
+MEMBERS = {
+    "raw-depgraph.json": "raw_sha256",
+    "raw-depgraph-receipt.json": "receipt_sha256",
+}
+
+
+def validate_recovery_pins(data):
+    fields = {"schema", "plan", "producer_head", "run_id", "artifact_id",
+              "archive_sha256", "raw_sha256", "receipt_sha256", "artifact_identity"}
+    if not isinstance(data, dict) or set(data) != fields or data["schema"] != "theseus.native-checkpoint-recovery.v1":
+        raise ValueError("invalid recovery schema")
+    for key in ("run_id", "artifact_id"):
+        if type(data[key]) is not int or data[key] < 1:
+            raise ValueError(f"invalid {key}")
+    for key in ("producer_head", "archive_sha256", "raw_sha256", "receipt_sha256", "artifact_identity"):
+        length = 40 if key == "producer_head" else 64
+        if not isinstance(data[key], str) or not re.fullmatch(rf"[0-9a-f]{{{length}}}", data[key]):
+            raise ValueError(f"invalid {key}")
+    if not isinstance(data["plan"], str):
+        raise TypeError("invalid recovery plan path")
+    return data
+
+
+def read_recovery(data, root: Path):
+    root = root.resolve()
+    data = validate_recovery_pins(data)
+    plan = read_plan(root / data["plan"], root)
+    if not plan.complete_scope:
+        raise ValueError("partial checkpoint is not consumable")
+    return {**data, "source_id": plan.source.source_id,
+            "source_descriptor": plan.descriptor.relative_to(root).as_posix(),
+            "runner_config": plan.runner_path.relative_to(root).as_posix(),
+            "source_repo": plan.source.source_repo, "source_commit": plan.source.source_commit,
+            "source_subdir": plan.source.source_subdir}
+
+
+def verify_checkpoint(archive: Path, pins, out: Path) -> None:
+    if archive.stat().st_size > MAX_BYTES:
+        raise ValueError("checkpoint archive size exceeds bound")
+    if hashlib.sha256(archive.read_bytes()).hexdigest() != pins["archive_sha256"]:
+        raise ValueError("checkpoint archive digest mismatch")
+    with ZipFile(archive) as z:
+        entries = z.infolist()
+        if len(entries) != len(MEMBERS) or {i.filename for i in entries} != set(MEMBERS):
+            raise ValueError("checkpoint member inventory mismatch")
+        if any(i.file_size > MAX_BYTES or i.is_dir() for i in entries):
+            raise ValueError("checkpoint member size exceeds bound")
+        members = {name: z.read(name) for name in MEMBERS}
+    for name, body in members.items():
+        if hashlib.sha256(body).hexdigest() != pins[MEMBERS[name]]:
+            raise ValueError(f"checkpoint member digest mismatch: {name}")
+    out.mkdir()
+    for name, body in members.items():
+        (out / name).write_bytes(body)
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--extract", action="store_true")
+    args = p.parse_args()
+    root = Path.cwd()
+    pins = read_recovery(strict_json_loads(sys.stdin.read()), root)
+    if args.extract:
+        workspace = root / "_recovery"
+        verify_checkpoint(workspace / "checkpoint.zip", pins, workspace / "raw")
+    else:
+        print(json.dumps(pins, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

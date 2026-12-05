@@ -53,6 +53,19 @@ def score(cc, start, end, coverage):
     return 0, 0, "unknown", None
 
 
+def source_scope(paths):
+    """Tracked Python scope: core and the accepted serving/journal surfaces."""
+    roots = (("src",), ("scripts",), ("gateway",),
+             ("research", "stateless-serving"), ("research", "portable-journal"))
+    return sorted(
+        path for path in paths
+        if path and Path(path).suffix == ".py"
+        and any(Path(path).parts[:len(root)] == root for root in roots)
+        and "tests" not in Path(path).parts
+        and not Path(path).name.startswith("test_")
+    )
+
+
 def report(root, python_lcov):
     from crapper.languages import functions_in_file
 
@@ -66,24 +79,10 @@ def report(root, python_lcov):
         .split("\x00")
     )
     entries = []
-    sources = []
-    for path in paths:
+    sources = source_scope(paths)
+    for path in sources:
         p = Path(path)
-        if (
-            not p.parts
-            or p.parts[0] not in ("src", "scripts")
-            or p.suffix != ".py"
-        ):
-            continue
-        if (
-            "tests" in p.parts
-            or p.name.startswith("test_")
-            or p.name.endswith(".test.mjs")
-            or p.parts[:2] == ("experiments", "crap")
-        ):
-            continue
         lang = "python"
-        sources.append(path)
         cov = py.get(path)
         for f in functions_in_file(lang, (root / p).read_text(), path, str(root)):
             hit, total, kind, risk = score(f.complexity, f.start_line, f.end_line, cov)

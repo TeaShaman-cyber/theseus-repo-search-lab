@@ -1,6 +1,18 @@
 """Selection-time coverage, distinct from immutable artifact integrity."""
 from collections import Counter
 
+from .retrieval import ROOT_CONTEXT_MAX_TOKENS
+
+
+def witness_root_budget(witness):
+    """Optional extended root-only source check; ordinary graph coverage is unchanged."""
+    if "root_context_token_budget" not in witness:
+        return None
+    budget = witness["root_context_token_budget"]
+    if type(budget) is not int or not 4000 < budget <= ROOT_CONTEXT_MAX_TOKENS:
+        raise ValueError("extended root context token budget must be 4001..8192")
+    return budget
+
 
 def _text(value, label):
     if not isinstance(value, str) or not value.strip():
@@ -58,8 +70,10 @@ def coverage_report(raw, nodes, edges, sources, plan, producer_kind):
     outgoing = {(e.source_id,e.target_id) for e in edges}
     seen = set()
     for w in witnesses:
-        if not isinstance(w, dict) or set(w) != {"declaration","source_path","direction","neighbor"}:
+        fields = {"declaration", "source_path", "direction", "neighbor"}
+        if not isinstance(w, dict) or set(w) not in (fields, fields | {"root_context_token_budget"}):
             raise ValueError("witness fields mismatch")
+        witness_root_budget(w)
         key = "lean:" + _text(w["declaration"], "witness declaration")
         if key in seen:
             raise ValueError("duplicate witness")

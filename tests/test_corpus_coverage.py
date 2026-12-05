@@ -143,3 +143,146 @@ class LiveSourceRevisionTests(unittest.TestCase):
                     {"source_commit":"wrong","source_revision":"abc"}):
             with self.assertRaises(ValueError):
                 validate_source_revision(row,"abc")
+
+class ExtendedRootWitnessTests(unittest.TestCase):
+    def test_plan_explicit_root_budget_is_bounded_and_preserves_edge_requirement(self):
+        raw,n,e,s,p=fixture()
+        w=p['witnesses'][0]
+        w['root_context_token_budget']=6000
+        self.assertEqual(coverage_report(raw,n,e,s,p,'lean-dep-viz')['graph_edges'],2)
+        for bad in (True,4000,8193,6000.5,'6000'):
+            w['root_context_token_budget']=bad
+            with self.subTest(bad=bad),self.assertRaises(ValueError):
+                coverage_report(raw,n,e,s,p,'lean-dep-viz')
+        w['root_context_token_budget']=6000
+        w['neighbor']='M.c'
+        with self.assertRaisesRegex(ValueError,'witness direct dependency'):
+            coverage_report(raw,n,e,s,p,'lean-dep-viz')
+
+    def test_extended_root_requires_complete_exact_source_and_digest(self):
+        from hashlib import sha256
+
+        from scripts.check_corpus_selection import (
+            validate_context,
+            validate_extended_root_source,
+        )
+
+        text="x"*20000
+        digest=sha256(text.encode()).hexdigest()
+        w={'declaration':'M.a','source_path':'M.lean','root_context_token_budget':6000}
+        item=NS(source_id='m',artifact_identity='a',split_projection_sha256='pin')
+        chunk={'declaration_id':'lean:M.a','source_path':'M.lean','source_commit':'rev',
+               'source_start_line':2,'source_end_line':3,'distance':0,'content_sha256':digest}
+        context={'source_id':'m','artifact_identity':'a','target_id':'lean:M.a',
+                 'status':'FOUND','graph_backend':'local-duckdb','split_projection_sha256':'pin',
+                 'chunks':[chunk],'graph_edges':[],'missing_source':[],'omitted_chunks':[],
+                 'estimated_tokens':5000,'complete_within_scope':True}
+        nodes=[NS(id='lean:M.a',source_path='M.lean',source_start_line=2,source_end_line=3,source_commit='rev')]
+        sources=[NS(source_path='M.lean',source_start_line=2,source_end_line=3,source_commit='rev',
+                    text=text,content_sha256=digest)]
+        validate_context(context,w,item)
+        validate_extended_root_source(context,w,nodes,sources,'rev')
+        for change in ({'status':'DEGRADED'},{'omitted_chunks':[chunk]},{'graph_edges':[{}]},
+                       {'estimated_tokens':6001},{'chunks':[chunk,chunk]},
+                       {'missing_source':[{'declaration_id':'lean:M.a'}]},
+                       {'chunks':[{**chunk,'distance':1}]}):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                validate_context({**context,**change},w,item)
+        for change in ({'content_sha256':'0'*64},{'source_start_line':1},{'source_commit':'other'},{'source_path':'Other.lean'}):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                validate_extended_root_source({**context,'chunks':[{**chunk,**change}]},w,nodes,sources,'rev')
+        with self.assertRaisesRegex(ValueError,'source content mismatch'):
+            validate_extended_root_source({**context,'estimated_tokens':4999},w,nodes,sources,'rev')
+        for wrong_sources in ([],sources+sources):
+            with self.subTest(wrong_sources=len(wrong_sources)),self.assertRaisesRegex(ValueError,'source content mismatch'):
+                validate_extended_root_source(context,w,nodes,wrong_sources,'rev')
+
+
+    def test_capture_and_verify_extended_witness_against_real_artifact(self):
+        import json
+        import tempfile
+        from dataclasses import asdict
+        from hashlib import sha256
+        from pathlib import Path
+        from unittest.mock import patch
+
+        from scripts.check_corpus_selection import capture_live, verify_selection
+        from tests.test_intake_coverage_replay import (
+            IntakeCoverageReplayTests,
+            build_fixture,
+        )
+        from theseus_repo_search.accepted_catalog import (
+            AcceptedCatalog,
+            AcceptedCorpus,
+            accepted_catalog_sha256,
+        )
+        from theseus_repo_search.artifact import artifact_identity, load_artifact
+        from theseus_repo_search.retrieval import context
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            artifact, db = build_fixture(root)
+            manifest, _, _, _ = load_artifact(artifact)
+            item = AcceptedCorpus('fixture', 'tag', 'p', 'r', 'producer/sources/m.json',
+                                  artifact_identity(manifest), 'b'*64)
+            catalog = AcceptedCatalog('theseus.repo-search.accepted-catalog.v1',
+                                      'owner/repo', (item,))
+            catalog_path = root / 'catalog.json'
+            # Omit optional fields rather than serialize null pins.
+            catalog_path.write_text(json.dumps({
+                **asdict(catalog),
+                'corpora': [{k: v for k, v in asdict(item).items() if v is not None}],
+            }))
+            plan = IntakeCoverageReplayTests().plan()
+            w = plan['witnesses'][0]
+            target = 'lean:' + w['declaration']
+            bound = {'source_id': item.source_id, 'artifact_identity': item.artifact_identity,
+                     'catalog_sha256': accepted_catalog_sha256(catalog),
+                     'source_revision': manifest.source_revision}
+
+            def run(args):
+                if 'graph-search' in args:
+                    return {**bound, 'backend': 'turso+kusto', 'graph_status': 'FOUND',
+                            'searched_corpora': 1, 'unavailable_corpora': 0, 'graph_unavailable': [],
+                            'hits': [{**bound, 'declaration_id': target,
+                                      'source_path': w['source_path'], 'text': 'not persisted'}],
+                            'graphs': [{**bound, 'backend': 'kusto', 'root': target,
+                                        'found': True, 'status': 'FOUND', 'projection_nodes': 2,
+                                        'projection_edges': 1, 'direction': 'forward', 'depth': 1,
+                                        'producer_kind': manifest.producer.kind,
+                                        'nodes': [{'id': 'lean:' + w['neighbor'], 'depth': 1}]}]}
+                self.assertIn('context', args)
+                depth = int(args[args.index('--depth') + 1])
+                budget = int(args[args.index('--token-budget') + 1])
+                return {**context(db, target, depth=depth, token_budget=budget), **bound}
+
+            # Legacy plan still uses its ordinary dependency context.
+            with patch('scripts.check_corpus_selection.run_json', side_effect=run):
+                ordinary = capture_live(catalog_path, item, plan)
+                self.assertTrue(ordinary['witnesses'][0]['context']['graph_edges'])
+                verify_selection(item, catalog, ordinary, artifact)
+            w['root_context_token_budget'] = 6000
+            with patch('scripts.check_corpus_selection.run_json', side_effect=run):
+                receipt = capture_live(catalog_path, item, plan)
+            captured = receipt['witnesses'][0]['context']
+            self.assertEqual(captured['graph_edges'], [])
+            chunk = captured['chunks'][0]
+            expected = context(db, target, depth=0)['chunks'][0]['text']
+            self.assertNotIn('text', chunk)
+            self.assertEqual(chunk['content_sha256'], sha256(expected.encode()).hexdigest())
+            self.assertEqual(verify_selection(item, catalog, receipt, artifact)['graph_edges'], 1)
+
+            def missing_text(args):
+                result = run(args)
+                if 'context' in args:
+                    result['chunks'][0].pop('text')
+                return result
+
+            with (
+                patch('scripts.check_corpus_selection.run_json', side_effect=missing_text),
+                self.assertRaisesRegex(TypeError, 'source text missing'),
+            ):
+                capture_live(catalog_path, item, plan)
+            chunk['content_sha256'] = '0'*64
+            with self.assertRaisesRegex(ValueError, 'source content mismatch'):
+                verify_selection(item, catalog, receipt, artifact)

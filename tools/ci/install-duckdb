@@ -1,0 +1,11 @@
+#!/bin/sh
+# Same pinned native executable for prepared serving and its coverage witness.
+set -eu
+out=${1:?fresh output directory required}
+mkdir "$out"
+archive="$out/duckdb.zip"
+curl --fail --silent --show-error --location --max-time 120 --proto =https --proto-redir =https https://github.com/duckdb/duckdb/releases/download/v1.5.5/duckdb_cli-linux-amd64.zip -o "$archive"
+printf '%s  %s\n' '08c0ca117111fcede14239d0093792352befdc174218c344d232c13279643d05' "$archive" | sha256sum -c -
+unzip -q "$archive" -d "$out"
+rm "$archive"
+"$out/duckdb" --version

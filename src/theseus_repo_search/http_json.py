@@ -9,22 +9,35 @@ from .errors import RepoSearchError
 from .json_contract import strict_json_loads
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
 def request_json(
     request: urllib.request.Request, *, timeout: float,
     transport_code: str, invalid_code: str, service: str,
     allow_not_found: bool = False, allow_empty: bool = False,
+    follow_redirects: bool = True, max_bytes: int | None = None,
+    auth_code: str | None = None,
 ) -> object:
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            body = response.read()
+        open_request = (urllib.request.urlopen if follow_redirects else
+                        urllib.request.build_opener(_NoRedirect()).open)
+        with open_request(request, timeout=timeout) as response:
+            body = response.read() if max_bytes is None else response.read(max_bytes + 1)
     except urllib.error.HTTPError as exc:
         code = exc.code
         exc.close()
         if allow_not_found and code == 404:
             return None
+        if auth_code is not None and code in (401, 403):
+            raise RepoSearchError(auth_code, f"{service} HTTP {code}") from None
         raise RepoSearchError(transport_code, f"{service} HTTP {code}") from None
     except (OSError, http.client.HTTPException):
         raise RepoSearchError(transport_code, f"{service} transport failure") from None
+    if max_bytes is not None and len(body) > max_bytes:
+        raise RepoSearchError(invalid_code, f"{service} response too large")
     if not body and allow_empty:
         return {}
     try:

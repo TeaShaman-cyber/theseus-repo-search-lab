@@ -55,7 +55,7 @@ jobs:
           shellcheck --version
           jactionlint --no-online
           zizmor --offline --no-config --strict-collection .github/workflows
-          shellcheck tools/ci/* tools/dev/*
+          shellcheck tools/ci/* tools/dev/* research/portable-journal/run_fixture.sh
           tools/ci/json-lint
 
       - name: Checkout pinned JSONTestSuite corpus

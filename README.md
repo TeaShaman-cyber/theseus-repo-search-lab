@@ -55,6 +55,30 @@ defines the underlying retrieval architecture. The root [AGENTS.md](AGENTS.md)
 carries this permanent scope into agent work; Issues and PRs document delivery
 and historical decisions, not the enduring product definition.
 
+## Current project status (2026-12-05)
+
+The canonical [accepted catalog](producer/accepted-corpora.json) selects 48
+corpora/slices at this checkpoint, including updated Lentil, Veil and CLRS.
+The protected private MCP is operational. Hosted graph context uses Layerbase;
+Turso supplies lexical evidence, Kusto analytical reachability, and MotherDuck
+retains verified graph copies. Local CLI split context uses standalone DuckDB.
+Immutable GitHub releases and the selected catalog remain recovery authority.
+
+Data-only updates of the three corpora restored 1,156 source bindings while
+preserving 446,830 typed edges. Native MCP verified both catalog transitions
+without a server redeployment. See [data-generation runbook](research/stateless-serving/data-generations.md)
+and [#349](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/issues/349).
+Provider-enforced reader credentials and a bounded catalog freshness guarantee
+remain open; the observed CDN delays are not a service-level guarantee.
+
+[Current roadmap #37](https://github.com/TeaShaman-cyber/theseus-repo-search-lab/issues/37)
+and [Project #5](https://github.com/users/TeaShaman-cyber/projects/5) distinguish
+selected corpora, new source candidates, retrieval improvements, and operational
+debt. Next corpus candidates: bounded statistical formalizations (#362), timed
+and hybrid system scope (#363). These are not accepted until independent
+qualification and catalog selection. Generated declaration source links (#364)
+are separate from the completed same-line attribute repair.
+
 ## Start a mathematical search
 
 On the governed exe.dev workbench with the installed profile, use:
@@ -96,7 +120,7 @@ Hosted acceptance is phase-specific rather than one mandatory producer+consumer 
 - **Producer-affecting changes** — source revision/descriptor, extractor/toolchain pins, normalization contract, or another producer-fingerprint input require the applicable hosted producer path (generic smoke or qualified bounded producer; see the runbook). The exact producer artifact is accepted on a hosted runner and may then be promoted to an immutable accepted-artifact release.
 - **Consumer-only changes** — retrieval, projection, replay, context, receipt, or research-smoke changes may reuse an unchanged accepted producer artifact from an immutable release. The exact current consumer head must still verify the release/tag/assets and producer fingerprint, build a fresh disposable projection, and rerun the relevant consumer checks.
 
-Any later head change invalidates a hosted claim about that head. Producer reuse is allowed only while the complete producer fingerprint still matches; drift returns `REBUILD_REQUIRED`. Missing, corrupt, or unverifiable release evidence fails closed.
+Any later head change invalidates a hosted claim about that head. Ordinary producer reuse is allowed only while the complete producer fingerprint still matches; drift returns `REBUILD_REQUIRED`. The separately reviewed [lexical-only refresh route](docs/producer-efficiency.md#lentil-lexical-refresh-packaging-pilot-349) can produce a new artifact from the verified immutable baseline graph and exact pinned source without another native Lean build, provided independent hosted parity and source-free replay establish unchanged graph/authority and no lost source bindings. Packaging currently admits only the three exact reviewed generations, not arbitrary normalization changes. Missing, corrupt, or unverifiable release evidence fails closed.
 
 ## Hosted acceptance runtime routing
 
@@ -186,15 +210,18 @@ The command verifies accepted release evidence, rebuilds disposable SQLite/FTS5 
 
 ### Current storage and retired PostgreSQL experiment
 
-The active query plane uses Turso/libSQL for lexical search, standalone
-DuckDB for split graph serving, MotherDuck for durable graph projections,
-and Kusto for bounded analytical reachability. Immutable accepted GitHub
-Releases remain recovery authority. See [split projection contract](docs/split-projection.md).
+The active query plane uses Turso/libSQL for lexical search, Layerbase for
+hosted MCP graph context, standalone DuckDB for local CLI split graph serving,
+MotherDuck for additional verified graph projections, and Kusto for bounded
+analytical reachability. Immutable accepted GitHub Releases remain recovery
+authority. See [split projection contract](docs/split-projection.md) and
+[data generations](research/stateless-serving/data-generations.md).
 
 The former Neon/PostgreSQL query plane and its SQL-specific QA are
 [historical research](archive/neon-postgres/README.md), not active
-runtime dependencies or PR gates. Private MCP hosting/authentication
-(#123) remains to be verified independently of the backend choice.
+runtime dependencies or PR gates. Private authenticated MCP round trips are
+verified (#123/#341); remaining credential isolation and rotation qualification
+is tracked in #354. The isolated Layerbase graph credential remains write-capable.
 
 ### Durable Turso/libSQL projection
 
@@ -236,7 +263,7 @@ argument. A credential-injecting provider proxy may instead be selected with
 it does not replace immutable accepted releases or the versioned accepted-corpus
 catalog.
 
-For Turso and MotherDuck resource ownership, retention and verified cleanup,
+For generation-scoped cloud resource ownership, retention and verified cleanup,
 follow [cloud resource housekeeping](docs/cloud-resource-housekeeping.md).
 
 ### Read-only hosted search from the governed workbench
@@ -265,7 +292,14 @@ client/auth transport. Graph operations use `turso-graph` with the same catalog/
 `--source-id`, `--operation deps|rdeps|path|context`, `--name`, and `--depth`.
 For a path, also supply `--target`. Traversal has an explicit examined-edge
 budget (`--max-edges`, 1–500); context additionally caps that budget at 50 and
-source text at `--token-budget` (1–4000 estimated tokens). An exhausted graph
+source text at `--token-budget` (1–4000 estimated tokens). For a single
+long declaration, explicit CLI `context --depth 0 --token-budget 6000`
+permits up to 8192 estimated tokens, without expanding the graph or changing
+the default budget. Path-context, evidence packets and hosted MCP defaults
+retain their existing limits. Corpus coverage plans may explicitly request
+`root_context_token_budget` (4001–8192) for such a witness: independent
+depth-one graph evidence remains required, and the complete returned source
+range and digest must match the immutable recovered artifact. An exhausted graph
 budget returns `DEGRADED`, not a complete graph or a definitive no-path result.
 Context retains its deterministic whole-chunk prefix within the estimated
 text budget. `omitted_chunks` lists budget-excluded chunks with source identity,
@@ -350,7 +384,13 @@ outside the IEEE-754 safe range), non-NFC object keys and a leading UTF-8 BOM.
 These are policies for checked-in configuration/evidence JSON, not constraints
 on arbitrary mathematical corpus data. Formatter and assist are disabled;
 no blanket nursery preset or automatic rewriting is enabled. Review these
-experimental rules when upgrading the pinned Biome version. Run `tools/ci/json-lint` with that version of Biome on PATH. It
+experimental rules when upgrading the pinned Biome version. On local Linux
+x86_64, run `./tools/dev/install-biome` once to populate the digest-pinned
+shared cache under `~/.cache/biome/2.6.6` (honors XDG_CACHE_HOME).
+The canonical dev check verifies and selects this cache independently of PATH,
+with no download during QA; an invalid cache fails rather than falling back.
+Other platforms can use the pinned version on PATH. Run `tools/ci/json-lint`
+directly with that version of Biome on PATH. It
 checks all tracked JSON, treats warnings (including files skipped for size)
 as failures, and does not reformat or modify files. The local dev check uses
 this endpoint when Biome is installed; otherwise its original basic
@@ -445,9 +485,11 @@ Lexical and evidence queries use existing Turso read-only data-plane queries.
 Local SQLite commands remain available. Kusto executes reachability and
 structural discovery. Typed graph operations route by the selected corpus
 profile: full entries use Turso; split entries use local DuckDB for edges and
-Turso for metadata/text. MotherDuck stores verified split graphs, not warm
-query results. Private MCP hosting and feedback remain separate work
-(#123, #162). Optional lexical grouping (#159) is already available for search and graph-search.
+Turso for metadata/text. The hosted MCP uses Layerbase for those graph
+frontiers instead; MotherDuck retains verified split graphs, not warm query
+results. Private MCP and authenticated feedback journal are operational
+(#123, #162); remaining trace/credential qualification is separate. Optional
+lexical grouping (#159) is already available for search and graph-search.
 
 ### Bounded discovery: one call, inspect every stage
 
@@ -569,11 +611,51 @@ provider fallback are introduced. This is a per-operation bound, not an
 account-wide rate limiter; a future shared serving frontend must govern
 aggregate concurrency independently. Local SQLite federation remains serial.
 
+### Experimental federated coverage ranking (#303)
+
+`repo-search query search 'Monotone LipschitzWith' --limit 5 --ranking coverage`
+opts into common query-term coverage before global Top-K and optional grouping.
+Discovery only; the default `local-rank`, evidence mode, exact matches and graph
+operations retain their existing contract. The candidate budget per corpus is
+at least 20, at most 50, and never smaller than the existing flat or grouped
+budget. The response reports the actual configured budget and ranking method.
+Distinct case-folded query words are matched as literal FTS5 terms or phrases
+against each returned candidate's equally case-folded hint and text using a disposable
+in-memory index. Higher coverage wins; ties retain the existing order.
+No raw BM25 comparisons across shards, persistent index, semantic inference
+or change to source identities. Coverage is bounded by the retrieved candidates,
+not a relevance or completeness guarantee. This may read more rows than the
+default; use the default mode to avoid the extra work.
+
+### Read a fixed search result in pages (#159)
+
+Capture an explicit bounded snapshot once, then read pages locally:
+
+```sh
+repo-search query search 'Monotone LipschitzWith' --ranking coverage --candidate-budget 50 --limit 10 --snapshot snapshot.json
+repo-search query search-page snapshot.json
+repo-search query search-page snapshot.json --cursor NEXT_CURSOR
+```
+
+Replace NEXT_CURSOR with the exact returned pagination.next_cursor.
+The search budget is per corpus (1..50); limit is the fixed page size (1..50).
+Exact-text grouping, if requested, occurs across the entire captured roster
+before pagination. Every occurrence stays with its group. The snapshot
+contains the original full source evidence and query, catalog, ranking and
+coverage metadata. It is an explicit local file, mode 0600, max 32 MiB and
+10000 candidate slots; never overwrites a file. Delete it when no longer
+needed. Continuation reads the fixed roster, not the live catalog or Turso.
+Cursor includes the snapshot digest and offset, not authorization or a
+signature. It is intended for a trusted local file, not a shared service.
+A later page never claims freshly checked corpus availability. Exhausted
+means only the captured roster ended, not that every matching theorem has
+been found. The ordinary search, graph and MCP contracts are unchanged.
+
 ### Experimental grouped research results (#159)
 
 `repo-search query graph-search 'entropy' --limit 5 --grouped` (also available
 for `query search`) groups identical nonempty lexical text before global Top-K.
-It considers up to `min(50, 3 * limit)` ranked candidates per corpus; this is
+By default it considers up to `min(50, 3 * limit)` ranked candidates per corpus (the opt-in coverage ranking uses its reported larger budget); this is
 not exhaustive occurrence recall. Group order is the first ranked occurrence;
 for graph discovery a graph-bound occurrence is preferred as representative
 within each group. Exact declaration hits and textless hits stay separate.

@@ -158,5 +158,47 @@
     "path": "OAI/Combinatorics/EditDistance/Metric.lean",
     "corpus_class": "PARTIAL_PROOF_CORPUS",
     "issue": 37
+  },
+  "mathlib-order": {
+    "declaration": "OrderHom.map_lfp",
+    "path": "Mathlib/Order/FixedPoints.lean",
+    "corpus_class": "PARTIAL_PROOF_CORPUS",
+    "issue": 37
+  },
+  "nikolaou-proof-space": {
+    "declaration": "PD.Primes.E'",
+    "path": "ProofDist/Primes.lean",
+    "corpus_class": "PARTIAL_PROOF_CORPUS",
+    "issue": 37
+  },
+  "theseus-digamma": {
+    "declaration": "H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+    "path": "TheseusDigamma/Curvature.lean",
+    "corpus_class": "PARTIAL_PROOF_CORPUS",
+    "issue": 37
+  },
+  "lentil": {
+    "declaration": "Lentil.IsSafety.iff_bad_prefix",
+    "path": "Lentil/MetaTheory/Safety.lean",
+    "corpus_class": "PARTIAL_PROOF_CORPUS",
+    "issue": 320
+  },
+  "veil": {
+    "declaration": "Veil.Liveness.enabled_bridging",
+    "path": "Veil/Liveness/LentilBridge.lean",
+    "corpus_class": "PARTIAL_PROOF_CORPUS",
+    "issue": 336
+  },
+  "statlean-conformal": {
+    "declaration": "StatLean.MultipleTesting.conformal_coverage",
+    "path": "StatLean/MultipleTesting/Conformal/Coverage.lean",
+    "corpus_class": "PROOF_CORPUS",
+    "issue": 362
+  },
+  "statlean-mixing": {
+    "declaration": "StatLean.TimeSeries.abs_covariance_le_davydov",
+    "path": "StatLean/TimeSeries/Mixing/Inequalities.lean",
+    "corpus_class": "PROOF_CORPUS",
+    "issue": 362
   }
 }

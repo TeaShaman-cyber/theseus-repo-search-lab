@@ -1,0 +1,10 @@
+{
+  "schema": "theseus.lean-git-source.v2",
+  "source_id": "veil",
+  "source_repo": "verse-lab/veil",
+  "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+  "source_subdir": "",
+  "root_modules": ["Veil"],
+  "build_target": "Veil",
+  "exclude_source_prefixes": ["Benchmarks/", "Examples/", "VeilTest/", "editors/"]
+}

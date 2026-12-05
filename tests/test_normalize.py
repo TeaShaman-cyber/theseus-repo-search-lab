@@ -24,10 +24,15 @@ class NormalizeLeanDepVizTests(unittest.TestCase):
             [node.id for node in nodes],
             ["lean:Zeta23.Tiny.a", "lean:Zeta23.Tiny.b"],
         )
+        self.assertEqual([node.name for node in nodes], ["a", "b"])
+        self.assertEqual([node.kind for node in nodes], ["thm", "thm"])
+        self.assertEqual([node.module for node in nodes], ["Zeta23.Tiny", "Zeta23.Tiny"])
+        self.assertEqual([node.source_commit for node in nodes], ["abc123", "abc123"])
         self.assertEqual(len(edges), 1)
         self.assertEqual(edges[0].source_id, "lean:Zeta23.Tiny.b")
         self.assertEqual(edges[0].target_id, "lean:Zeta23.Tiny.a")
         self.assertEqual(edges[0].relation, "value_dependency")
+        self.assertEqual(edges[0].producer, "LeanDepViz@7859d91")
         self.assertEqual(
             edges[0].evidence_grade,
             EvidenceGrade.ELABORATED_VALUE_DEPENDENCY,
@@ -90,6 +95,20 @@ class NormalizeLeanDepVizTests(unittest.TestCase):
                         producer_ref="LeanDepViz@7859d91",
                     )
                 self.assertEqual(caught.exception.code, "BLOCKED_ARTIFACT_INTEGRITY")
+                self.assertIn(key, str(caught.exception))
+
+    def test_non_object_rows_report_collection_and_index(self):
+        for collection, label in (("nodes", "node[1]"), ("edges", "edge[1]")):
+            with self.subTest(collection=collection):
+                raw = self.load_fixture()
+                raw[collection][1] = None
+                with self.assertRaises(RepoSearchError) as caught:
+                    normalize_leandepviz(
+                        raw, source_commit="abc123", root_modules=("Zeta23",),
+                        producer_ref="LeanDepViz@7859d91",
+                    )
+                self.assertEqual(caught.exception.code, "BLOCKED_ARTIFACT_INTEGRITY")
+                self.assertIn(label, str(caught.exception))
 
     def test_malformed_node_fields_fail_closed_without_string_coercion(self):
         raw = self.load_fixture()
@@ -146,18 +165,17 @@ class NormalizeLeanDepVizTests(unittest.TestCase):
         self.assertIn("duplicate LeanDepViz fullName", str(caught.exception))
 
     def test_malformed_edge_fields_fail_closed(self):
-        raw = self.load_fixture()
-        raw["edges"] = [{"source": None, "target": "Zeta23.Tiny.b", "kind": "value"}]
-        with self.assertRaises(RepoSearchError) as caught:
-            normalize_leandepviz(
-                raw,
-                source_commit="abc123",
-                root_modules=("Zeta23",),
-                producer_ref="LeanDepViz@7859d91",
-            )
-        self.assertEqual(caught.exception.code, "BLOCKED_ARTIFACT_INTEGRITY")
-        self.assertIn("edge[0].source", str(caught.exception))
-
+        for field in ("source", "target", "kind"):
+            with self.subTest(field=field):
+                raw = self.load_fixture()
+                raw["edges"][0][field] = None
+                with self.assertRaises(RepoSearchError) as caught:
+                    normalize_leandepviz(
+                        raw, source_commit="abc123", root_modules=("Zeta23",),
+                        producer_ref="LeanDepViz@7859d91",
+                    )
+                self.assertEqual(caught.exception.code, "BLOCKED_ARTIFACT_INTEGRITY")
+                self.assertIn(f"edge[0].{field}", str(caught.exception))
 
     def test_unique_short_endpoint_alias_resolves_exported_top_level_name(self):
         raw = {

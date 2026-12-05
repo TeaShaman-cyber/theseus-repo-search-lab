@@ -1,0 +1,47 @@
+"""Fixed Preview deployment configuration; no management credentials."""
+from federation_tools import Federation
+from graph_bundle import GraphBundle, GraphProjectionSet
+from runtime_kusto import request_graph_client
+from runtime_layerbase import layerbase_connection, load_catalog
+
+from theseus_repo_search.accepted_catalog import load_accepted_catalog
+from theseus_repo_search.errors import RepoSearchError
+from theseus_repo_search.turso_group_reader import TursoGroupReader
+
+
+def unavailable_reader(item):
+    raise RepoSearchError("UNAVAILABLE_TURSO_AUTH", "group reader not configured")
+
+
+def configured_federation(root, env):
+    if env.get("REPO_SEARCH_GRAPH_BACKEND") == "layerbase":
+        return None  # Select a fresh snapshot after request authentication.
+    if not (root/"graphs").is_dir():
+        return None
+    catalog = load_accepted_catalog(root/"graphs/accepted-corpora.json")
+    graphs = GraphBundle(catalog,root/"graphs")
+    return _configured_reader(catalog, graphs, env, str(root/"bin/duckdb"))
+
+
+def configured_generation(catalog, manifest, open_blob, env, executable):
+    """Build a federation from one validated snapshot, without deployment-local data."""
+    graphs = GraphProjectionSet(catalog, manifest, open_blob)
+    return _configured_reader(catalog, graphs, env, executable)
+
+
+def _configured_reader(catalog, graphs, env, executable, graph_connection=None):
+    token = env.get("REPO_SEARCH_TURSO_READ_TOKEN")
+    reader = TursoGroupReader(catalog,hostname_suffix="-saymondzen.aws-eu-central-1.turso.io",
+                              token=token) if token else unavailable_reader
+    return Federation(catalog,reader,graphs=graphs,executable=executable, graph_connection=graph_connection)
+
+def request_federation(base, env, headers):
+    """Reuse static readers; keep workload identity scoped to this request."""
+    if env.get("REPO_SEARCH_GRAPH_BACKEND") == "layerbase":
+        graph_connection = layerbase_connection(env.get("REPO_SEARCH_LAYERBASE_DSN"))
+        base = _configured_reader(load_catalog(), None, env, "duckdb", graph_connection)
+    if base is None:
+        return None
+    return Federation(base.catalog, base.reader,
+                      graph_client=request_graph_client(env, headers),
+                      graphs=base.graphs, executable=base.executable, graph_connection=base.graph_connection)

@@ -35,7 +35,9 @@ else:
 
 
 def checkout_exact(repo_url: str, commit: str, dest: Path, *, quiet: bool = False) -> None:
-    if not re.fullmatch(r"[0-9a-f]{40}", commit) or not repo_url or repo_url.startswith("-"):
+    remote = re.fullmatch(r"https://github[.]com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)[.]git", repo_url)
+    if (not re.fullmatch(r"[0-9a-f]{40}", commit) or remote is None
+            or any(part in (".", "..") for part in remote.groups())):
         raise RepoSearchError("BLOCKED_SOURCE_BINDING", "invalid exact Git revision or remote")
     dest = dest.resolve()
     dest.parent.mkdir(parents=True, exist_ok=True)

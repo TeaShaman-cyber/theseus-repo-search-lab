@@ -1,0 +1,551 @@
+{
+  "artifact_identity": "e2e5865ff2c271d3102a9bd34aa395d5c7e835bb7ae592c020718c293029d0a3",
+  "catalog_sha256": "4d53c881fb0e3620755e4b4d9b9a88912fd9d4c934650deb892a7d97275bfe8f",
+  "fingerprint_sha256": "82e4d26a0178f119ee711b06567a9ed37acf2789c8372948dbe58c951801cb07",
+  "plan": {
+    "excluded_raw_declarations": {},
+    "excluded_raw_modules": {},
+    "lexical_boundary": "37 tracked Lean paths selected by existing directory exclusions; 17 declaration-bearing lexical paths, 173 source chunks at pinned revision. Exact graph scope two modules, lexical superset of MultipleTesting Conformal/ForMathlib and retained root-level files; no imported Mathlib or other StatLean dependency graph claimed.",
+    "producer_kind": "lean-dep-viz",
+    "purpose": "Retrieve exact finite-sample conformal coverage, exchangeability and rank-uniformity interfaces for dependent-residual calibration research (#362). Not a coverage guarantee for dependent or tied scores.",
+    "required_modules": [
+      "StatLean.MultipleTesting.Conformal.Coverage",
+      "StatLean.MultipleTesting.ForMathlib.RankUniform"
+    ],
+    "witnesses": [
+      {
+        "declaration": "StatLean.MultipleTesting.conformal_coverage",
+        "direction": "forward",
+        "neighbor": "StatLean.MultipleTesting.measure_rankOf_le",
+        "source_path": "StatLean/MultipleTesting/Conformal/Coverage.lean"
+      },
+      {
+        "declaration": "StatLean.MultipleTesting.measure_rankOf_le",
+        "direction": "forward",
+        "neighbor": "StatLean.MultipleTesting.Exchangeable",
+        "source_path": "StatLean/MultipleTesting/ForMathlib/RankUniform.lean"
+      },
+      {
+        "declaration": "StatLean.MultipleTesting.Exchangeable",
+        "direction": "reverse",
+        "neighbor": "StatLean.MultipleTesting.conformal_coverage",
+        "source_path": "StatLean/MultipleTesting/ForMathlib/RankUniform.lean"
+      }
+    ]
+  },
+  "plan_sha256": "0271d648ad4b3380c9c1bfe248efba12c840de64610ceecd3a0e217e97899d54",
+  "schema": "theseus.corpus-selection-coverage.v1",
+  "source_id": "statlean-conformal",
+  "split_evidence": {
+    "graph": {
+      "edges": 9,
+      "nodes": 4,
+      "status": "CREATED",
+      "tables": [
+        "my_db.main.rs_split_f0847396a812ef3c689b023eedfc259a_nodes",
+        "my_db.main.rs_split_f0847396a812ef3c689b023eedfc259a_edges",
+        "my_db.main.rs_split_f0847396a812ef3c689b023eedfc259a_meta"
+      ]
+    },
+    "search": {
+      "artifact_identity": "e2e5865ff2c271d3102a9bd34aa395d5c7e835bb7ae592c020718c293029d0a3",
+      "database": "repo-search-s-statlean-conformal-f0847396a812ef3c",
+      "database_id": "01a24633-bc01-756b-9f83-3668ada970f5",
+      "split_projection_sha256": "c6a900c0676a8172b67446f908407fc2c0948376c8775d1a6258bf444365dafd",
+      "sqlite_bytes": 454656,
+      "status": "CREATED"
+    },
+    "split": {
+      "artifact_identity": "e2e5865ff2c271d3102a9bd34aa395d5c7e835bb7ae592c020718c293029d0a3",
+      "edges": 9,
+      "files": {
+        "edges.csv": {
+          "bytes": 1217,
+          "sha256": "3a7c7066e66bec8b92ee27fb7ccfa1b4458e9215dc7682cc023d8a0cc426e3d2"
+        },
+        "nodes.csv": {
+          "bytes": 197,
+          "sha256": "36ed56c8d7fd4d775d9ae9d9919073ef4ee5c77db93ebebaef9ea4d7d19fbdc3"
+        },
+        "search.sqlite": {
+          "bytes": 454656,
+          "sha256": "f35fb07d719285d37c96b35fefbfbed9a110c851c1ececf985d55c357cbe26a9"
+        }
+      },
+      "full_projection_fingerprint": "a63cadd556529a23211f09fe058c8e1c8e387664559570193cde4720ea195207",
+      "nodes": 4,
+      "profile": "repo-search-split-v1",
+      "search_projection_fingerprint": "756a284c52735f90283dca4b7a5722ac9e69524ea35d810e1c60423ae2e08dfd",
+      "sources": 173
+    }
+  },
+  "witnesses": [
+    {
+      "context": {
+        "artifact_identity": "e2e5865ff2c271d3102a9bd34aa395d5c7e835bb7ae592c020718c293029d0a3",
+        "catalog_sha256": "4d53c881fb0e3620755e4b4d9b9a88912fd9d4c934650deb892a7d97275bfe8f",
+        "chunks": [
+          {
+            "declaration_hint": "conformal_coverage",
+            "declaration_id": "lean:StatLean.MultipleTesting.conformal_coverage",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 91,
+            "source_path": "StatLean/MultipleTesting/Conformal/Coverage.lean",
+            "source_start_line": 56
+          },
+          {
+            "declaration_hint": "rankOf",
+            "declaration_id": "lean:StatLean.MultipleTesting.rankOf",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 76,
+            "source_path": "StatLean/MultipleTesting/ForMathlib/RankUniform.lean",
+            "source_start_line": 73
+          },
+          {
+            "declaration_hint": "Exchangeable",
+            "declaration_id": "lean:StatLean.MultipleTesting.Exchangeable",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 82,
+            "source_path": "StatLean/MultipleTesting/ForMathlib/RankUniform.lean",
+            "source_start_line": 77
+          },
+          {
+            "declaration_hint": "measure_rankOf_le",
+            "declaration_id": "lean:StatLean.MultipleTesting.measure_rankOf_le",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 283,
+            "source_path": "StatLean/MultipleTesting/ForMathlib/RankUniform.lean",
+            "source_start_line": 179
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 1992,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:StatLean.MultipleTesting.conformal_coverage",
+            "target_id": "lean:StatLean.MultipleTesting.Exchangeable"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:StatLean.MultipleTesting.conformal_coverage",
+            "target_id": "lean:StatLean.MultipleTesting.rankOf"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.MultipleTesting.conformal_coverage",
+            "target_id": "lean:StatLean.MultipleTesting.Exchangeable"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.MultipleTesting.conformal_coverage",
+            "target_id": "lean:StatLean.MultipleTesting.measure_rankOf_le"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.MultipleTesting.conformal_coverage",
+            "target_id": "lean:StatLean.MultipleTesting.rankOf"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:StatLean.MultipleTesting.conformal_coverage",
+        "scope_root_modules": [
+          "StatLean.MultipleTesting.Conformal.Coverage",
+          "StatLean.MultipleTesting.ForMathlib.RankUniform"
+        ],
+        "source_id": "statlean-conformal",
+        "source_kind": "git",
+        "source_revision": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+        "split_projection_sha256": "c6a900c0676a8172b67446f908407fc2c0948376c8775d1a6258bf444365dafd",
+        "status": "FOUND",
+        "target_id": "lean:StatLean.MultipleTesting.conformal_coverage",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "4d53c881fb0e3620755e4b4d9b9a88912fd9d4c934650deb892a7d97275bfe8f",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "e2e5865ff2c271d3102a9bd34aa395d5c7e835bb7ae592c020718c293029d0a3",
+            "backend": "kusto",
+            "candidate_id": "statlean-conformal::lean:StatLean.MultipleTesting.conformal_coverage",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:StatLean.MultipleTesting.Exchangeable"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.MultipleTesting.measure_rankOf_le"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.MultipleTesting.rankOf"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 9,
+            "projection_nodes": 4,
+            "root": "lean:StatLean.MultipleTesting.conformal_coverage",
+            "scope_root_modules": [
+              "StatLean.MultipleTesting.Conformal.Coverage",
+              "StatLean.MultipleTesting.ForMathlib.RankUniform"
+            ],
+            "source_authority": null,
+            "source_id": "statlean-conformal",
+            "source_kind": "git",
+            "source_revision": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "e2e5865ff2c271d3102a9bd34aa395d5c7e835bb7ae592c020718c293029d0a3",
+            "candidate_id": "statlean-conformal::lean:StatLean.MultipleTesting.conformal_coverage",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "conformal_coverage",
+            "declaration_id": "lean:StatLean.MultipleTesting.conformal_coverage",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 91,
+            "source_id": "statlean-conformal",
+            "source_path": "StatLean/MultipleTesting/Conformal/Coverage.lean",
+            "source_row_id": "src:StatLean/MultipleTesting/Conformal/Coverage.lean:56:91",
+            "source_start_line": 56
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:StatLean.MultipleTesting.conformal_coverage",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "statlean-conformal",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "e2e5865ff2c271d3102a9bd34aa395d5c7e835bb7ae592c020718c293029d0a3",
+        "catalog_sha256": "4d53c881fb0e3620755e4b4d9b9a88912fd9d4c934650deb892a7d97275bfe8f",
+        "chunks": [
+          {
+            "declaration_hint": "measure_rankOf_le",
+            "declaration_id": "lean:StatLean.MultipleTesting.measure_rankOf_le",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 283,
+            "source_path": "StatLean/MultipleTesting/ForMathlib/RankUniform.lean",
+            "source_start_line": 179
+          },
+          {
+            "declaration_hint": "rankOf",
+            "declaration_id": "lean:StatLean.MultipleTesting.rankOf",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 76,
+            "source_path": "StatLean/MultipleTesting/ForMathlib/RankUniform.lean",
+            "source_start_line": 73
+          },
+          {
+            "declaration_hint": "Exchangeable",
+            "declaration_id": "lean:StatLean.MultipleTesting.Exchangeable",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 82,
+            "source_path": "StatLean/MultipleTesting/ForMathlib/RankUniform.lean",
+            "source_start_line": 77
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 1542,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:StatLean.MultipleTesting.measure_rankOf_le",
+            "target_id": "lean:StatLean.MultipleTesting.Exchangeable"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:StatLean.MultipleTesting.measure_rankOf_le",
+            "target_id": "lean:StatLean.MultipleTesting.rankOf"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.MultipleTesting.measure_rankOf_le",
+            "target_id": "lean:StatLean.MultipleTesting.Exchangeable"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.MultipleTesting.measure_rankOf_le",
+            "target_id": "lean:StatLean.MultipleTesting.rankOf"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:StatLean.MultipleTesting.measure_rankOf_le",
+        "scope_root_modules": [
+          "StatLean.MultipleTesting.Conformal.Coverage",
+          "StatLean.MultipleTesting.ForMathlib.RankUniform"
+        ],
+        "source_id": "statlean-conformal",
+        "source_kind": "git",
+        "source_revision": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+        "split_projection_sha256": "c6a900c0676a8172b67446f908407fc2c0948376c8775d1a6258bf444365dafd",
+        "status": "FOUND",
+        "target_id": "lean:StatLean.MultipleTesting.measure_rankOf_le",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "4d53c881fb0e3620755e4b4d9b9a88912fd9d4c934650deb892a7d97275bfe8f",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "e2e5865ff2c271d3102a9bd34aa395d5c7e835bb7ae592c020718c293029d0a3",
+            "backend": "kusto",
+            "candidate_id": "statlean-conformal::lean:StatLean.MultipleTesting.measure_rankOf_le",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:StatLean.MultipleTesting.Exchangeable"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.MultipleTesting.rankOf"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 9,
+            "projection_nodes": 4,
+            "root": "lean:StatLean.MultipleTesting.measure_rankOf_le",
+            "scope_root_modules": [
+              "StatLean.MultipleTesting.Conformal.Coverage",
+              "StatLean.MultipleTesting.ForMathlib.RankUniform"
+            ],
+            "source_authority": null,
+            "source_id": "statlean-conformal",
+            "source_kind": "git",
+            "source_revision": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "e2e5865ff2c271d3102a9bd34aa395d5c7e835bb7ae592c020718c293029d0a3",
+            "candidate_id": "statlean-conformal::lean:StatLean.MultipleTesting.measure_rankOf_le",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "measure_rankOf_le",
+            "declaration_id": "lean:StatLean.MultipleTesting.measure_rankOf_le",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 283,
+            "source_id": "statlean-conformal",
+            "source_path": "StatLean/MultipleTesting/ForMathlib/RankUniform.lean",
+            "source_row_id": "src:StatLean/MultipleTesting/ForMathlib/RankUniform.lean:179:283",
+            "source_start_line": 179
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:StatLean.MultipleTesting.measure_rankOf_le",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "statlean-conformal",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "e2e5865ff2c271d3102a9bd34aa395d5c7e835bb7ae592c020718c293029d0a3",
+        "catalog_sha256": "4d53c881fb0e3620755e4b4d9b9a88912fd9d4c934650deb892a7d97275bfe8f",
+        "chunks": [
+          {
+            "declaration_hint": "Exchangeable",
+            "declaration_id": "lean:StatLean.MultipleTesting.Exchangeable",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 82,
+            "source_path": "StatLean/MultipleTesting/ForMathlib/RankUniform.lean",
+            "source_start_line": 77
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 94,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:StatLean.MultipleTesting.Exchangeable",
+        "scope_root_modules": [
+          "StatLean.MultipleTesting.Conformal.Coverage",
+          "StatLean.MultipleTesting.ForMathlib.RankUniform"
+        ],
+        "source_id": "statlean-conformal",
+        "source_kind": "git",
+        "source_revision": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+        "split_projection_sha256": "c6a900c0676a8172b67446f908407fc2c0948376c8775d1a6258bf444365dafd",
+        "status": "FOUND",
+        "target_id": "lean:StatLean.MultipleTesting.Exchangeable",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "4d53c881fb0e3620755e4b4d9b9a88912fd9d4c934650deb892a7d97275bfe8f",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "e2e5865ff2c271d3102a9bd34aa395d5c7e835bb7ae592c020718c293029d0a3",
+            "backend": "kusto",
+            "candidate_id": "statlean-conformal::lean:StatLean.MultipleTesting.Exchangeable",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "reverse",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:StatLean.MultipleTesting.conformal_coverage"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.MultipleTesting.measure_rankOf_le"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 9,
+            "projection_nodes": 4,
+            "root": "lean:StatLean.MultipleTesting.Exchangeable",
+            "scope_root_modules": [
+              "StatLean.MultipleTesting.Conformal.Coverage",
+              "StatLean.MultipleTesting.ForMathlib.RankUniform"
+            ],
+            "source_authority": null,
+            "source_id": "statlean-conformal",
+            "source_kind": "git",
+            "source_revision": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "e2e5865ff2c271d3102a9bd34aa395d5c7e835bb7ae592c020718c293029d0a3",
+            "candidate_id": "statlean-conformal::lean:StatLean.MultipleTesting.Exchangeable",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "Exchangeable",
+            "declaration_id": "lean:StatLean.MultipleTesting.Exchangeable",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 82,
+            "source_id": "statlean-conformal",
+            "source_path": "StatLean/MultipleTesting/ForMathlib/RankUniform.lean",
+            "source_row_id": "src:StatLean/MultipleTesting/ForMathlib/RankUniform.lean:77:82",
+            "source_start_line": 77
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:StatLean.MultipleTesting.Exchangeable",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "statlean-conformal",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    }
+  ]
+}

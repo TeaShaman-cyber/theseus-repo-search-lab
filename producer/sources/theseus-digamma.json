@@ -1,0 +1,13 @@
+{
+  "schema": "theseus.lean-git-source.v2",
+  "source_id": "theseus-digamma",
+  "source_repo": "TeaShaman-cyber/theseus-math-research-lab",
+  "source_commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+  "source_subdir": "lean-calculator/probes/digamma",
+  "root_modules": [
+    "TheseusDigamma.Curvature",
+    "TheseusDigamma.Remainder"
+  ],
+  "build_target": "TheseusDigamma",
+  "exclude_source_prefixes": []
+}

@@ -12,24 +12,26 @@ from .accepted_catalog import AcceptedCatalog, AcceptedCorpus, accepted_catalog_
 from .errors import RepoSearchError
 from .http_json import request_json
 from .multicorpus import MultiCorpusHit, ordered_fanout
+from .query_stage_events import measured
 
 
-class KustoClient:
-    def __init__(self, cluster: str, database: str, *, az: str = "/home/exedev/.local/bin/az-owner"):
-        if not re.fullmatch(r"https://[a-z0-9-]+\.[a-z0-9-]+\.kusto\.windows\.net", cluster):
-            raise RepoSearchError("BLOCKED_QUERY_PROFILE", "invalid ADX cluster URL")
-        if not re.fullmatch(r"[A-Za-z0-9_-]+", database) or not Path(az).is_absolute():
-            raise RepoSearchError("BLOCKED_QUERY_PROFILE", "invalid ADX database or CLI wrapper")
-        self.cluster, self.database = cluster, database
-        try:
-            self._token = subprocess.check_output(
-                [az, "account", "get-access-token", "--resource", cluster,
-                 "--query", "accessToken", "-o", "tsv", "--only-show-errors"],
-                text=True, timeout=45,
-            ).strip()
-        except (OSError, subprocess.SubprocessError) as exc:
-            raise RepoSearchError("UNAVAILABLE_KUSTO_AUTH", "governed ADX token acquisition failed") from exc
+def _validate_target(cluster: str, database: str) -> None:
+    if not re.fullmatch(r"https://[a-z0-9-]+\.[a-z0-9-]+\.kusto\.windows\.net", cluster):
+        raise RepoSearchError("BLOCKED_QUERY_PROFILE", "invalid ADX cluster URL")
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", database):
+        raise RepoSearchError("BLOCKED_QUERY_PROFILE", "invalid ADX database")
 
+
+class KustoQueryClient:
+    """Data-plane client; caller owns credential acquisition and permission."""
+
+    def __init__(self, cluster: str, database: str, *, token: str):
+        _validate_target(cluster, database)
+        if not isinstance(token, str) or not token or any(c.isspace() for c in token):
+            raise RepoSearchError("UNAVAILABLE_KUSTO_AUTH", "missing or invalid reader authorization")
+        self.cluster, self.database, self._token = cluster, database, token
+
+    @measured("kusto.query")
     def query(self, kql: str) -> list[list[object]]:
         req = urllib.request.Request(
             self.cluster + "/v2/rest/query",
@@ -41,6 +43,23 @@ class KustoClient:
             invalid_code="UNAVAILABLE_KUSTO_QUERY", service="ADX query",
         )
         return decode_kusto_rows(frames)
+
+
+class KustoClient(KustoQueryClient):
+    @measured("kusto.connect")
+    def __init__(self, cluster: str, database: str, *, az: str = "/home/exedev/.local/bin/az-owner"):
+        _validate_target(cluster, database)
+        if not Path(az).is_absolute():
+            raise RepoSearchError("BLOCKED_QUERY_PROFILE", "invalid ADX CLI wrapper")
+        try:
+            token = subprocess.check_output(
+                [az, "account", "get-access-token", "--resource", cluster,
+                 "--query", "accessToken", "-o", "tsv", "--only-show-errors"],
+                text=True, timeout=45,
+            ).strip()
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise RepoSearchError("UNAVAILABLE_KUSTO_AUTH", "governed ADX token acquisition failed") from exc
+        super().__init__(cluster, database, token=token)
 
 
 def decode_kusto_rows(frames: object) -> list[list[object]]:
@@ -75,12 +94,7 @@ def tables(item: AcceptedCorpus) -> tuple[str, str, str]:
 READY_COLUMNS = "artifact_identity,source_revision,dependency_boundary,node_count,edge_count,root_modules,source_kind,source_authority,created_from_authoritative_source,producer_kind"
 
 
-def reach(item: AcceptedCorpus, client: KustoClient, name: str, *, depth: int = 3,
-          limit: int = 100, reverse: bool = False) -> dict[str, object]:
-    if not 1 <= len(name) <= 512 or not 1 <= depth <= 3 or not 1 <= limit <= 500:
-        raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "reach: name 1..512, depth 1..3, limit 1..500")
-    n, e, r = tables(item)
-    ready = client.query(f"{r} | project {READY_COLUMNS} | take 2")
+def _ready_metadata(item: AcceptedCorpus, ready: list[list[object]]) -> dict[str, object]:
     if (len(ready) != 1 or len(ready[0]) != 10 or ready[0][0] != item.artifact_identity
             or not all(isinstance(x, str) for x in ready[0][:3])
             or not all(type(x) is int and x >= 0 for x in ready[0][3:5])):
@@ -99,6 +113,22 @@ def reach(item: AcceptedCorpus, client: KustoClient, name: str, *, depth: int = 
         raise RepoSearchError("BLOCKED_KUSTO_IDENTITY", "invalid graph scope/provenance")
     if producer == "lexical_only":
         raise RepoSearchError("UNAVAILABLE_KUSTO_GRAPH", "corpus is lexical-only")
+    return {
+        "source_revision": revision, "dependency_boundary": boundary,
+        "scope_root_modules": roots, "source_kind": kind, "source_authority": source_authority,
+        "created_from_authoritative_source": authoritative, "producer_kind": producer,
+        "projection_nodes": nc, "projection_edges": ec,
+    }
+
+
+def reach(item: AcceptedCorpus, client: KustoQueryClient, name: str, *, depth: int = 3,
+          limit: int = 100, reverse: bool = False) -> dict[str, object]:
+    if not 1 <= len(name) <= 512 or not 1 <= depth <= 3 or not 1 <= limit <= 500:
+        raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "reach: name 1..512, depth 1..3, limit 1..500")
+    n, e, r = tables(item)
+    ready = client.query(f"{r} | project {READY_COLUMNS} | take 2")
+    metadata = _ready_metadata(item, ready)
+    nc, ec = metadata["projection_nodes"], metadata["projection_edges"]
     counts = client.query(f"print node_count=toscalar({n} | count),edge_count=toscalar({e} | count)")
     if counts != [[nc, ec]]:
         raise RepoSearchError("BLOCKED_KUSTO_IDENTITY", "ADX projection row counts drifted")
@@ -109,14 +139,12 @@ def reach(item: AcceptedCorpus, client: KustoClient, name: str, *, depth: int = 
         raise RepoSearchError("BLOCKED_KUSTO_IDENTITY", "ADX node identity is not unique")
     payload: dict[str, object] = {
         "backend": "kusto", "source_id": item.source_id, "artifact_identity": item.artifact_identity,
-        "source_revision": revision, "dependency_boundary": boundary,
-        "scope_root_modules": roots, "source_kind": kind, "source_authority": source_authority,
-        "created_from_authoritative_source": authoritative, "producer_kind": producer,
+        **metadata,
         "root": root, "direction": "reverse" if reverse else "forward",
-        "depth": depth, "projection_nodes": nc, "projection_edges": ec,
+        "depth": depth,
         "evidence": "reachability_over_indexed_typed_edges",
     }
-    preview = producer in ("olean-export-deps-preview", "source-static-deps")
+    preview = metadata["producer_kind"] in ("olean-export-deps-preview", "source-static-deps")
     if matches == [[0]]:
         return {**payload, "status": "DEGRADED" if preview else "UNKNOWN", "found": False, "nodes": [], "complete_within_scope": False}
     if ec == 0:
@@ -137,7 +165,7 @@ def reach(item: AcceptedCorpus, client: KustoClient, name: str, *, depth: int = 
             "nodes": [{"id": row[0], "depth": row[1]} for row in rows[:limit]],
             "complete_within_scope": complete}
 
-def federated_reach(catalog: AcceptedCatalog, client: KustoClient, name: str, *,
+def federated_reach(catalog: AcceptedCatalog, client: KustoQueryClient, name: str, *,
                     depth: int = 3, limit: int = 100, reverse: bool = False,
                     workers: int = 4) -> dict[str, object]:
     if not 1 <= len(name) <= 512 or not 1 <= depth <= 3 or not 1 <= limit <= 500:
@@ -165,7 +193,7 @@ def federated_reach(catalog: AcceptedCatalog, client: KustoClient, name: str, *,
             "complete_within_scope": not unavailable and not incomplete and found,
             "result_limit_per_corpus": limit}
 
-def expand_search_hits(catalog: AcceptedCatalog, client: KustoClient,
+def expand_search_hits(catalog: AcceptedCatalog, client: KustoQueryClient,
                        hits: Sequence[MultiCorpusHit], *, depth: int = 2,
                        limit: int = 30, reverse: bool = False,
                        workers: int = 4) -> dict[str, object]:

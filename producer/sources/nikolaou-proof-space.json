@@ -1,0 +1,14 @@
+{
+  "schema": "theseus.lean-git-source.v2",
+  "source_id": "nikolaou-proof-space",
+  "source_repo": "nnikolaou/Proof-space-similarity",
+  "source_commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+  "source_subdir": "",
+  "root_modules": [
+    "ProofDist.Primes",
+    "ProofDist.Sqrt2",
+    "ProofDist.Gauss"
+  ],
+  "build_target": "ProofDist",
+  "exclude_source_prefixes": []
+}

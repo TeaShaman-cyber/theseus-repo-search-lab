@@ -32,7 +32,9 @@ class DependencySecurityConsumerContractTest(unittest.TestCase):
             for line in INPUTS.read_text().splitlines()
             if line.strip() and not line.lstrip().startswith("#")
         ]
-        self.assertEqual(rows, ["pip-hashed requirements/ci-heavy.txt"])
+        self.assertEqual(rows, ["pip-hashed requirements/ci-heavy.txt",
+                                "pip-hashed gateway/requirements.lock",
+                                "pip-hashed research/portable-journal/requirements.lock"])
 
     def test_consumer_does_not_copy_shared_scanner_runtime(self):
         self.assertFalse((ROOT / "tools" / "ci" / "dependency-security").exists())

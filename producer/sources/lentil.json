@@ -1,0 +1,10 @@
+{
+  "schema": "theseus.lean-git-source.v2",
+  "source_id": "lentil",
+  "source_repo": "verse-lab/Lentil",
+  "source_commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+  "source_subdir": "",
+  "root_modules": ["Lentil"],
+  "build_target": "Lentil",
+  "exclude_source_prefixes": ["LentilApplications/", "LentilTest/"]
+}

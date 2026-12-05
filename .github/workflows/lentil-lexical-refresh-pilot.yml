@@ -1,0 +1,107 @@
+name: Lentil lexical refresh qualification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lentil-lexical-refresh-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PYTHONPATH: ${{ github.workspace }}/src
+  BASELINE_ID: e218b5a47666e6e043f3be432cda86151dc6e8a541340bce0792fc3c56ef208a
+  CANDIDATE_ID: 547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa
+  BASELINE_TAG: accepted-artifact/lentil/e218b5a47666e6e0
+  SOURCE_DESCRIPTOR: producer/sources/lentil.json
+  RUNNER_CONFIG: producer/runners/leandepviz-exact-names.json
+  COVERAGE_PLAN: producer/pilots/lentil-coverage-plan.json
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Recover immutable catalog-selected baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          jq -e --arg identity "$BASELINE_ID" --arg tag "$BASELINE_TAG" '.corpora[]|select(.source_id=="lentil" and .artifact_identity==$identity and .release_tag==$tag and .fingerprint_sha256=="d08daf4fec9ba6d5caf0082b583c8243730f64a8d948d4deedaf1fc386481fed")' producer/accepted-corpora.json >/dev/null
+          gh release view "$BASELINE_TAG" --repo "$GITHUB_REPOSITORY" --json isImmutable,tagName | jq -e --arg tag "$BASELINE_TAG" '.isImmutable and .tagName==$tag' >/dev/null
+          mkdir _release _out
+          gh release download "$BASELINE_TAG" --repo "$GITHUB_REPOSITORY" --pattern lentil-accepted.tar.gz --pattern lentil-release-receipt.json --dir _release
+          printf '%s  %s\n' 3022cc046dbab8af41651a42caaf7dbe649d8a2171196b1fa933de7c9fdb6027 _release/lentil-accepted.tar.gz db127d784da217d4329f558df6c11d7e491644528cf1dcbd8e4ee9d39b9d5045 _release/lentil-release-receipt.json | sha256sum --check
+          python3 scripts/consume_accepted_release.py --archive _release/lentil-accepted.tar.gz --receipt _release/lentil-release-receipt.json --source-descriptor "$SOURCE_DESCRIPTOR" --runner-config "$RUNNER_CONFIG" --dest _out/baseline | jq -e --arg identity "$BASELINE_ID" '.status=="PASS" and .artifact_identity==$identity'
+      - name: Normalize pinned source using verified existing raw graph
+        run: |
+          set -euo pipefail
+          source_repo=$(jq -er .source_repo "$SOURCE_DESCRIPTOR")
+          revision=$(jq -er .source_commit "$SOURCE_DESCRIPTOR")
+          test "$(jq -r .source_subdir "$SOURCE_DESCRIPTOR")" = ''
+          python3 scripts/producer_guard.py checkout --repo-url "https://github.com/${source_repo}.git" --commit "$revision" --dest _target/source
+          python3 scripts/producer_guard.py verify --repo-dir _target/source --expected "$revision"
+          ./tools/repo-search build-source-artifact --source "$SOURCE_DESCRIPTOR" --source-root _target/source --source-container _target/source --raw-depgraph _out/baseline/artifact/raw-depgraph.json --raw-depgraph-receipt _out/baseline/artifact/authority-receipt.json --producer-kind lean-dep-viz --producer-tool-repo "$(jq -er .extractor_repo "$RUNNER_CONFIG")" --producer-tool-commit "$(jq -er .extractor_commit "$RUNNER_CONFIG")" --producer-tool-hash "$(jq -er .extractor_main_sha256 "$RUNNER_CONFIG")" --out _out/candidate
+          python3 scripts/compare_lexical_refresh.py --baseline _out/baseline/artifact --candidate _out/candidate --baseline-identity "$BASELINE_ID" > _out/parity.json
+          jq -e --arg identity "$CANDIDATE_ID" '.status=="PASS" and .candidate_identity==$identity and .added_bindings==10 and .release_authority=="NONE"' _out/parity.json
+          python3 scripts/replay_queued_intake.py --db _out/replay.sqlite --artifact _out/candidate --descriptor "$SOURCE_DESCRIPTOR" --runner "$RUNNER_CONFIG" --out _out/replay.json
+          python3 scripts/replay_intake_coverage.py --artifact _out/candidate --db _out/replay.sqlite < "$COVERAGE_PLAN" > _out/coverage.json
+          jq -e --arg identity "$CANDIDATE_ID" '.status=="PASS" and .artifact_identity==$identity' _out/coverage.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: lentil-lexical-refresh-candidate
+          path: |
+            _out/baseline/artifact/
+            _out/candidate/
+            _out/parity.json
+            _out/replay.json
+            _out/coverage.json
+          if-no-files-found: error
+          retention-days: 7
+  consume:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: lentil-lexical-refresh-candidate
+          path: _download
+      - name: Independently verify candidate and rebuild source-free projection
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test ! -e _target/source
+          mkdir _consumer
+          python3 scripts/compare_lexical_refresh.py --baseline _download/baseline/artifact --candidate _download/candidate --baseline-identity "$BASELINE_ID" > _consumer/parity.json
+          jq -e --arg identity "$CANDIDATE_ID" '.status=="PASS" and .candidate_identity==$identity and .release_authority=="NONE"' _consumer/parity.json
+          python3 scripts/replay_queued_intake.py --db _consumer/fresh.sqlite --artifact _download/candidate --descriptor "$SOURCE_DESCRIPTOR" --runner "$RUNNER_CONFIG" --out _consumer/replay.json
+          python3 scripts/replay_intake_coverage.py --artifact _download/candidate --db _consumer/fresh.sqlite < "$COVERAGE_PLAN" > _consumer/coverage.json
+          jq -e --arg identity "$CANDIDATE_ID" '.status=="PASS" and .artifact_identity==$identity' _consumer/coverage.json
+          for receipt in parity replay coverage; do cmp "_download/$receipt.json" "_consumer/$receipt.json"; done
+          for declaration in Lentil.IsSafety.iff_bad_prefix Lentil.safetyClosure Lentil.safety_liveness_decomposition; do
+            ./tools/repo-search context --db _consumer/fresh.sqlite --name "$declaration" --depth 1 --token-budget 4000 | jq -e '.status=="FOUND" and (.missing_source|length)==0' >/dev/null
+          done
+          python3 scripts/write_consumer_receipt.py --artifact _download/candidate --db _consumer/fresh.sqlite --replay _consumer/replay.json --source-descriptor "$SOURCE_DESCRIPTOR" --source-descriptor-path "$SOURCE_DESCRIPTOR" --runner-config "$RUNNER_CONFIG" --runner-config-path "$RUNNER_CONFIG" --artifact-name lentil-lexical-refresh-candidate --repository-head "$GITHUB_SHA" --workflow-run-id "$GITHUB_RUN_ID" --workflow-run-attempt "$GITHUB_RUN_ATTEMPT" --workflow-ref "$GITHUB_WORKFLOW_REF" --workflow-sha "$GITHUB_WORKFLOW_SHA" --out _consumer/consumer-receipt.json
+          consumer_sha=$(sha256sum _consumer/consumer-receipt.json | cut -d' ' -f1)
+          parity_sha=$(sha256sum _consumer/parity.json | cut -d' ' -f1)
+          coverage_sha=$(sha256sum _consumer/coverage.json | cut -d' ' -f1)
+          replay_sha=$(sha256sum _consumer/replay.json | cut -d' ' -f1)
+          jq -n --arg identity "$CANDIDATE_ID" --arg head "$GITHUB_SHA" --arg baseline "$BASELINE_ID" --arg consumer "$consumer_sha" --arg parity "$parity_sha" --arg coverage "$coverage_sha" --arg replay "$replay_sha" '{schema:"theseus.lexical-refresh-qualification.v2",status:"PASS",baseline_identity:$baseline,candidate_identity:$identity,repository_head:$head,source_free_replay:true,consumer_receipt_sha256:$consumer,parity_sha256:$parity,coverage_sha256:$coverage,replay_sha256:$replay,release_authority:"NONE"}' > _consumer/qualification.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: lentil-lexical-refresh-qualification
+          path: |
+            _consumer/parity.json
+            _consumer/replay.json
+            _consumer/coverage.json
+            _consumer/qualification.json
+            _consumer/consumer-receipt.json
+          if-no-files-found: error
+          retention-days: 7

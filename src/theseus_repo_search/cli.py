@@ -77,6 +77,7 @@ from .raw_receipt import ReceiptMismatch, verify_graph_receipt
 from .retrieval import SearchHit
 from .retrieval import context as build_context
 from .retrieval import search as search_repo
+from .search_pages import create_snapshot, read_page
 from .sources import (
     bind_manifest_backed_node_sources,
     bind_node_sources,
@@ -913,7 +914,7 @@ def _turso_graph_payload(result: GraphResult | dict[str, object], conn: QueryCon
     if not payload["complete_within_scope"]:
         payload["status"] = "DEGRADED"
     if item.split_projection_sha256 is not None:
-        payload["graph_backend"] = "local-duckdb"
+        payload["graph_backend"] = getattr(conn, "graph_backend", "local-duckdb")
         payload["split_projection_sha256"] = item.split_projection_sha256
     return _compact_graph_scope({**payload, "source_id": item.source_id, "artifact_identity": item.artifact_identity,
                                  "catalog_sha256": accepted_catalog_sha256(catalog)})
@@ -1060,7 +1061,7 @@ def _grouped_payload(result, identities: dict[str, str], limit: int) -> dict[str
         "grouping": {
             "contract": "exact-lexical-text-v1",
             "occurrence_encoding": "representative_delta_v1",
-            "candidate_limit_per_corpus": min(50, 3 * limit),
+            "candidate_limit_per_corpus": result.candidate_limit_per_corpus or min(50, 3 * limit),
             "candidate_count": result.candidate_count,
             "group_count": result.group_count,
             "returned_group_count": len(result.groups),
@@ -1083,6 +1084,10 @@ def _multicorpus_payload(args: argparse.Namespace, result, *, catalog: AcceptedC
         "unavailable_corpora": len(result.unavailable_corpora),
         "unavailable": [asdict(item) for item in result.unavailable_corpora],
         **(_grouped_payload(result, identities, args.limit) if catalog is not None else {}),
+        **({"ranking": {"method": result.ranking,
+                        "candidate_limit_per_corpus": result.candidate_limit_per_corpus,
+                        "coverage": "bounded_candidates_only"}}
+           if result.ranking is not None else {}),
         "hits": [_federated_hit_payload(item, identities) for item in result.hits],
     }
 
@@ -1100,13 +1105,16 @@ def _agent_kusto_client() -> KustoClient:
     return KustoClient(cluster, database)
 
 
-def _agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog) -> dict[str, object]:
+def agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog, *, search_catalog, graph_client) -> dict[str, object]:
+    """Shared bounded lexical/structural retrieval and result contract."""
     structural = args.operation in ("graph-search", "discover")
     if structural and (not 1 <= args.limit <= 10 or not 1 <= args.depth <= 3 or not 1 <= args.graph_limit <= 50):
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "graph-search: limit 1..10, depth 1..3, graph-limit 1..50")
-    result = search_turso_catalog(catalog, _turso_client(args), query=args.query,
+    result = search_catalog(catalog, query=args.query,
                                   limit=args.limit, mode=args.mode, source_id=args.source_id,
-                                  grouped=args.grouped, prefer_graph=structural)
+                                  grouped=args.grouped, prefer_graph=structural,
+                                  **({"ranking": args.ranking} if getattr(args, "ranking", "local-rank") != "local-rank" else {}),
+                                  **({"snapshot_budget": args.candidate_budget} if getattr(args, "candidate_budget", None) is not None else {}))
     if structural:
         payload = _multicorpus_payload(args, result, catalog=catalog)
         # Preserve lexical evidence even when the graph route is unavailable.
@@ -1115,7 +1123,7 @@ def _agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog) ->
                      "graph_unavailable": []}
         else:
             try:
-                graph = expand_search_hits(catalog, _agent_kusto_client(), result.hits,
+                graph = expand_search_hits(catalog, graph_client(), result.hits,
                                            depth=args.depth, limit=args.graph_limit, reverse=args.reverse)
             except RepoSearchError as exc:
                 graph = {"graph_status": "UNAVAILABLE", "graphs": [],
@@ -1130,10 +1138,24 @@ def _agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog) ->
     return _multicorpus_payload(args, result, catalog=catalog)
 
 
+
+def _agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog) -> dict[str, object]:
+    return agent_search_payload(args, catalog,
+        search_catalog=lambda c, **kwargs: search_turso_catalog(c, _turso_client(args), **kwargs),
+        graph_client=_agent_kusto_client)
+
 def _cmd_agent_query(args: argparse.Namespace) -> int:
     if args.operation == "capabilities":
         _emit(query_capabilities())
         return 0
+    if args.operation == "search-page":
+        _emit(read_page(args.snapshot, args.cursor))
+        return 0
+    if args.operation == "search":
+        if (args.snapshot is None) != (args.candidate_budget is None):
+            raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "--snapshot and --candidate-budget must be supplied together")
+        if args.snapshot is not None and (args.snapshot.exists() or args.snapshot.is_symlink()):
+            raise RepoSearchError("BLOCKED_SEARCH_SNAPSHOT", "snapshot already exists")
     catalog_path = args.catalog or os.environ.get("REPO_SEARCH_CATALOG")
     if not catalog_path:
         if args.operation == "startup":
@@ -1197,6 +1219,8 @@ def _cmd_agent_query(args: argparse.Namespace) -> int:
                     return _error_payload(RepoSearchError("UNAVAILABLE_PROJECTION", f"SQLite projection unavailable: {exc}"))
 
             payload = compose_discovery(catalog, payload, read_context, context_limit=args.context_limit)
+        if args.operation == "search" and args.snapshot is not None:
+            payload = create_snapshot(args.snapshot, payload, args.limit)
         _emit(payload)
         return 0
     return _cmd_turso_graph(args, catalog=catalog)
@@ -1215,6 +1239,9 @@ def _add_agent_query(subparsers) -> None:
     ops.add_parser("startup", help=operation_help("startup"), description=operation_help("startup"))
     ops.add_parser("capabilities", help=operation_help("capabilities"), description=operation_help("capabilities"))
     ops.add_parser("corpora", help=operation_help("corpora"), description=operation_help("corpora"))
+    page = ops.add_parser("search-page", help=operation_help("search-page"), description=operation_help("search-page"))
+    page.add_argument("snapshot", type=Path)
+    page.add_argument("--cursor", help="exact next_cursor from the previous page; omit to replay first page")
     overlap = ops.add_parser("overlap", help=operation_help("overlap"), description=operation_help("overlap"))
     overlap.add_argument("--limit", type=int, default=20)
     overlap.add_argument("--occurrences", type=int, default=10)
@@ -1226,6 +1253,11 @@ def _add_agent_query(subparsers) -> None:
         search.add_argument("--limit", type=int, default=10 if operation == "search" else 5)
         search.add_argument("--mode", choices=("discovery", "evidence"), default="discovery")
         search.add_argument("--grouped", action="store_true", help="group exact lexical text before final limit; retain occurrence provenance")
+        if operation == "search":
+            search.add_argument("--snapshot", type=Path, help="explicit new local file for the fixed result roster")
+            search.add_argument("--candidate-budget", type=int, help="per-corpus snapshot candidate budget 1..50; limit is page size")
+            search.add_argument("--ranking", choices=("local-rank", "coverage"), default="local-rank",
+                                help="experimental common term coverage (discovery only)")
         if operation == "graph-search":
             search.add_argument("--depth", type=int, default=2)
             search.add_argument("--graph-limit", type=int, default=30)

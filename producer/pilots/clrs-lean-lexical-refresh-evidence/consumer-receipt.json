@@ -1,0 +1,38 @@
+{
+  "artifact": {
+    "identity": "330a626b36463b97354271588e49dbbae28659b8e48e410f74a8a621e1f44034",
+    "name": "clrs-lean-lexical-refresh-candidate",
+    "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+    "source_repo": "TankTechnology/CLRS-Lean",
+    "source_subdir": ""
+  },
+  "producer_config": {
+    "runner_config": {
+      "path": "producer/runners/leandepviz-lean436-adapted.json",
+      "sha256": "9834f569c484359a664391e3b015ee1e100c421b9124733094ef4b0bac872a1e"
+    },
+    "source_descriptor": {
+      "path": "producer/sources/clrs-lean.json",
+      "sha256": "0c7c9e78801ce33781c76b1c418cd67cbc8034fbbaf4d87caaa067fc305df8ff"
+    }
+  },
+  "projection": {
+    "artifact_identity": "330a626b36463b97354271588e49dbbae28659b8e48e410f74a8a621e1f44034",
+    "db_sha256": "8ba1fa88e1ec700af165a2e48bf238151b82754f9300d43333d68a6751852a64",
+    "quick_check": "ok"
+  },
+  "replay": {
+    "artifact_identity": "330a626b36463b97354271588e49dbbae28659b8e48e410f74a8a621e1f44034",
+    "sha256": "2773248ecd4ab0924c854ce380b6a16c381da4521a7d1318fc3b5b6b89b258c4",
+    "status": "PASS"
+  },
+  "result": "PASS",
+  "schema": "theseus.repo-search-consumer-receipt.v2",
+  "workflow": {
+    "repository_head": "8cef979a4dbc7e9f879cccaf82538f71a4c611b7",
+    "run_attempt": "1",
+    "run_id": "47510677157",
+    "workflow_ref": "TeaShaman-cyber/theseus-repo-search-lab/.github/workflows/lexical-refresh-expansion.yml@refs/heads/main",
+    "workflow_sha": "8cef979a4dbc7e9f879cccaf82538f71a4c611b7"
+  }
+}

@@ -21,6 +21,11 @@ EXPECTED_SOURCE_IDS = {
     "formal-conjectures-zeta-zeros",
     "formal-conjectures-riemann",
     "imperial-flt-partial",
+    "lentil",
+    "veil",
+    "mathlib-order",
+    "nikolaou-proof-space",
+    "theseus-digamma",
     "openai-euler",
     "openai-edit-distance",
     "openai-ten-proofs-sphere-packing",
@@ -53,6 +58,8 @@ EXPECTED_SOURCE_IDS = {
     "sphere-eversion-main",
     "teorth-pfr",
     "zeta23",
+    "statlean-conformal",
+    "statlean-mixing",
 }
 
 
@@ -178,7 +185,7 @@ class AcceptedCatalogTests(unittest.TestCase):
         source_ids = [entry.source_id for entry in catalog.corpora]
         self.assertEqual(set(source_ids), EXPECTED_SOURCE_IDS)
         self.assertEqual(source_ids, sorted(source_ids))
-        self.assertEqual(len(source_ids), 43)
+        self.assertEqual(len(source_ids), 50)
 
 
 if __name__ == "__main__":

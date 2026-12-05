@@ -5,15 +5,24 @@ must use separately provisioned least-privilege credentials, not platform admin.
 """
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from dataclasses import replace
 from functools import partial
+from typing import Protocol
 
 from .accepted_catalog import AcceptedCatalog, AcceptedCorpus, accepted_catalog_sha256
 from .errors import RepoSearchError
 from .graph import GraphResult, path_connection, traverse_connection
 from .multicorpus import MultiCorpusResult, federate_search
 from .projection import QueryConnection
-from .retrieval import SearchHit, SearchMode, context_connection, search_connection
+from .query_stage_events import measured
+from .retrieval import (
+    ROOT_CONTEXT_MAX_TOKENS,
+    SearchHit,
+    SearchMode,
+    context_connection,
+    search_connection,
+)
 from .split_projection import PROFILE
 from .split_turso import split_database_name
 from .turso_materializer import (
@@ -37,21 +46,32 @@ class ReadCursor:
         return list(self._rows)
 
 
+class QueryRows(Protocol):
+    def query_rows(self, hostname: str, token: str, sql: str,
+                   parameters: tuple[object, ...] = ()) -> list[tuple[object, ...]]: ...
+
+
 class ReadConnection:
-    def __init__(self, client: TursoHttpClient, hostname: str, token: str):
+    def __init__(self, client: QueryRows, hostname: str, token: str):
         self._client, self._hostname, self._token = client, hostname, token
 
+    @measured("turso.query")
     def execute(self, sql: str, parameters: tuple[object, ...] = (), /) -> ReadCursor:
         return ReadCursor(self._client.query_rows(self._hostname, self._token, sql, parameters))
 
 
+@measured("turso.connect")
 def connect_corpus(item: AcceptedCorpus, client: TursoHttpClient) -> ReadConnection:
     name = split_database_name(item) if item.split_projection_sha256 is not None else derive_database_name(item.source_id, item.artifact_identity)
     db = client.get_database(name)
     if db is None:
         raise RepoSearchError("UNAVAILABLE_TURSO_CORPUS", "identity-bound database not found")
     token = client.mint_database_token(name, expiration="5m", authorization="read-only")
-    conn = ReadConnection(client, _database_hostname(db), token)
+    return verify_corpus_connection(item, ReadConnection(client, _database_hostname(db), token))
+
+
+def verify_corpus_connection(item: AcceptedCorpus, conn: ReadConnection) -> ReadConnection:
+    """Bind any externally resolved read connection to the accepted artifact."""
     row = conn.execute("SELECT value FROM meta WHERE key='artifact_identity'").fetchone()
     if row != (item.artifact_identity,):
         raise RepoSearchError("TURSO_DATABASE_IDENTITY_MISMATCH", "database does not match accepted artifact")
@@ -68,17 +88,67 @@ def _search_one(item: AcceptedCorpus, client: TursoHttpClient, query: str, limit
     return search_connection(connect_corpus(item, client), query, limit=limit, mode=mode)
 
 
-def search_turso_catalog(catalog: AcceptedCatalog, client: TursoHttpClient, *, query: str, limit: int = 20, mode: SearchMode = "discovery", source_id: str | None = None, workers: int = 4, grouped: bool = False, prefer_graph: bool = False) -> MultiCorpusResult:
+def search_turso_catalog(catalog: AcceptedCatalog, client: TursoHttpClient, *, query: str, limit: int = 20, mode: SearchMode = "discovery", source_id: str | None = None, workers: int = 4, grouped: bool = False, prefer_graph: bool = False, ranking: str = "local-rank", snapshot_budget: int | None = None) -> MultiCorpusResult:
+    return _search_catalog(catalog, partial(_search_one, client=client), query=query, limit=limit,
+                           mode=mode, source_id=source_id, workers=workers, grouped=grouped,
+                           prefer_graph=prefer_graph, ranking=ranking, snapshot_budget=snapshot_budget)
+
+
+def search_reader_catalog(catalog: AcceptedCatalog, reader: Callable[[AcceptedCorpus], ReadConnection], *,
+                          query: str, limit: int = 20, mode: SearchMode = "discovery",
+                          source_id: str | None = None, workers: int = 4,
+                          grouped: bool = False, prefer_graph: bool = False, ranking: str = "local-rank", snapshot_budget: int | None = None) -> MultiCorpusResult:
+    """Research entry point with caller-supplied data-plane-only reader.
+
+    The provider must enforce actual read permissions; this does not issue
+    credentials or change ACLs. Identity checks remain mandatory here.
+    """
+    @measured("turso.connect")
+    def connect_reader(item: AcceptedCorpus) -> ReadConnection:
+        return verify_corpus_connection(item, reader(item))
+
+    def search_one(item, *, query, limit, mode):
+        conn = connect_reader(item)
+        return search_connection(conn, query, limit=limit, mode=mode)
+
+    return _search_catalog(catalog, search_one, query=query, limit=limit, mode=mode,
+                           source_id=source_id, workers=workers, grouped=grouped,
+                           prefer_graph=prefer_graph, ranking=ranking, snapshot_budget=snapshot_budget)
+
+
+def _search_budgets(limit: int, grouped: bool, ranking: str,
+                    snapshot_budget: int | None, corpus_count: int) -> tuple[int, int]:
+    candidate_limit = min(50, 3 * limit) if grouped else limit
+    if ranking == "coverage":
+        candidate_limit = max(candidate_limit, 20)
+    roster_limit = limit
+    if snapshot_budget is not None:
+        candidate_limit = snapshot_budget
+        roster_limit = candidate_limit * corpus_count
+        if roster_limit > 10000:
+            raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "snapshot exceeds 10000 candidate slots")
+    return candidate_limit, roster_limit
+
+
+def _search_catalog(catalog, search_one, *, query, limit, mode, source_id, workers, grouped, prefer_graph, ranking, snapshot_budget):
     if not 1 <= limit <= 50 or not 1 <= len(query) <= 512:
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "query length 1..512 and limit 1..50 required")
+    if ranking not in ("local-rank", "coverage") or (ranking == "coverage" and mode != "discovery"):
+        raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "coverage ranking requires discovery mode")
+    if snapshot_budget is not None and (type(snapshot_budget) is not int or not 1 <= snapshot_budget <= 50):
+        raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "snapshot candidate budget must be 1..50")
     selected = tuple(item for item in catalog.corpora if source_id is None or item.source_id == source_id)
     if not selected:
         raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG", "source not in accepted catalog")
-    candidate_limit = min(50, 3 * limit) if grouped else limit
-    return federate_search(
-        tuple((item.source_id, partial(_search_one, item, client, query, candidate_limit, mode)) for item in selected),
-        (), catalog_sha256=accepted_catalog_sha256(catalog), limit=limit, workers=workers, grouped=grouped, prefer_graph=prefer_graph,
+    candidate_limit, roster_limit = _search_budgets(
+        limit, grouped, ranking, snapshot_budget, len(selected),
     )
+    result = federate_search(
+        tuple((item.source_id, partial(search_one, item, query=query, limit=candidate_limit, mode=mode)) for item in selected),
+        (), catalog_sha256=accepted_catalog_sha256(catalog), limit=roster_limit, workers=workers, grouped=grouped, prefer_graph=prefer_graph,
+        coverage_query=query if ranking == "coverage" else None,
+    )
+    return replace(result, ranking=ranking, candidate_limit_per_corpus=candidate_limit) if ranking == "coverage" or snapshot_budget is not None else result
 
 
 def query_graph(conn: QueryConnection, operation: str, name: str, *, target: str | None = None,
@@ -92,8 +162,9 @@ def query_graph(conn: QueryConnection, operation: str, name: str, *, target: str
     if operation not in {"deps", "rdeps", "context"} or target is not None:
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "invalid graph operation or unexpected target")
     if operation == "context":
-        if not 1 <= token_budget <= 4000:
-            raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "context token budget must be 1..4000")
+        ceiling = ROOT_CONTEXT_MAX_TOKENS if depth == 0 else 4000
+        if type(token_budget) is not int or not 1 <= token_budget <= ceiling:
+            raise RepoSearchError("BLOCKED_QUERY_BOUNDS", f"context token budget must be 1..{ceiling}")
         graph = traverse_connection(conn, name, depth=depth, reverse=False, max_edges=min(max_edges, 50))
         return context_connection(conn, name, graph_result=graph, token_budget=token_budget)
     return traverse_connection(conn, name, depth=depth, reverse=operation == "rdeps", max_edges=max_edges)

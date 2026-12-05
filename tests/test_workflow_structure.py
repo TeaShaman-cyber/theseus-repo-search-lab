@@ -36,6 +36,48 @@ REQUIRED = (
 
 
 class WorkflowStructureTests(unittest.TestCase):
+    def test_native_worker_fetches_missing_pinned_adapter(self):
+        text = (ROOT / ".github/workflows/lean-native-shard-worker.yml").read_text()
+        branch = text.split("TeaShaman-cyber/theseus-repo-search-lab)", 1)[1]
+        fetch = 'git fetch --no-tags origin "$EXTRACTOR_COMMIT"'
+        read = 'git show "$EXTRACTOR_COMMIT:$adapter"'
+        self.assertIn(fetch, branch)
+        self.assertLess(branch.index(fetch), branch.index(read))
+
+    def test_nikolaou_worker_checks_resolved_lock_and_proof_inventory_before_checkpoint(self):
+        text = (ROOT / ".github/workflows/lean-native-shard-worker.yml").read_text()
+        lock = text.index("Resolve Nikolaou environment and verify observed H1 lock")
+        extract = text.index("Extract and bind exact graph checkpoint")
+        identities = text.index("Verify all Nikolaou theorem identities and resolved lock")
+        upload = text.index("Preserve completed metadata checkpoint")
+        self.assertLess(lock, extract)
+        self.assertLess(extract, identities)
+        self.assertLess(identities, upload)
+        self.assertIn('cmp producer/locks/nikolaou-proof-space.json "$SOURCE_ROOT/lake-manifest.json"', text[lock:extract])
+        self.assertIn('($required[0].declarations - $observed | length) == 0', text[identities:upload])
+
+    def test_native_cache_restore_respects_source_dependency_inventory(self):
+        text = (ROOT / ".github/workflows/lean-native-shard-worker.yml").read_text()
+        decision = text.split("- name: Compute pinned Mathlib archive cache key", 1)[1]
+        decision, restore = decision.split("- name: Restore source dependency cache", 1)
+        self.assertIn("any(.packages[];", decision)
+        self.assertIn("cache_required=false", decision)
+        self.assertIn("cache_required=true", decision)
+        self.assertIn("if: steps.mathlib-cache-key.outputs.cache_required == 'true'", restore)
+
+    def test_checkpoint_consumer_is_independent_and_source_free(self):
+        text = (ROOT / ".github/workflows/lean-native-checkpoint-consumer.yml").read_text()
+        producer, consumer = text.split("  consume:\n", 1)
+        self.assertIn("workflow_dispatch:", producer)
+        self.assertIn("needs: normalize", consumer)
+        self.assertIn("actions: read", producer)
+        self.assertNotIn("GH_TOKEN", consumer)
+        self.assertNotIn("producer_guard.py checkout", consumer)
+        self.assertNotIn("lake build", text)
+        self.assertIn("test ! -e _target/source", consumer)
+        self.assertIn("cmp _consumer/download/coverage.json _consumer/coverage.json", consumer)
+        self.assertIn("write_consumer_receipt.py", consumer)
+
     def test_native_single_shard_download_keeps_checkpoint_directory(self):
         text = (ROOT / ".github/workflows/lean-native-shard-producer.yml").read_text()
         merge = text.split("  merge:\n", 1)[1]

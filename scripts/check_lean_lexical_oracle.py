@@ -9,7 +9,7 @@ from theseus_repo_search.sources import _chunks_from_text
 def main():
     source, log = map(Path, sys.argv[1:])
     observed = re.findall(r"LEX_ORACLE ([\w.]+) (\d+) (\d+)", log.read_text())
-    if len(observed) != 6 or len({row[0] for row in observed}) != 6:
+    if len(observed) != 7 or len({row[0] for row in observed}) != 7:
         raise ValueError("missing or duplicate native Lean ranges")
     chunks = _chunks_from_text(source.name, source.read_text(), source_revision="oracle")
     if [c.declaration_hint for c in chunks] != [row[0] for row in observed]:

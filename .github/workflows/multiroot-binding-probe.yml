@@ -2,6 +2,10 @@ name: Native Lake multi-root source binding
 on:
   pull_request:
   workflow_dispatch:
+concurrency:
+  group: multiroot-binding-probe-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 jobs:

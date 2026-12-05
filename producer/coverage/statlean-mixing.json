@@ -1,0 +1,1065 @@
+{
+  "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+  "catalog_sha256": "758d804efcc16699140020aa53ad959f9ff52bc9ca9ffcbb139586c5b8edcb4d",
+  "fingerprint_sha256": "579a3fa2100cbabdd4b2b8f53e0ca7e24729a9c4d3eb55e6d5d8aff21a669715",
+  "plan": {
+    "excluded_raw_declarations": {},
+    "excluded_raw_modules": {},
+    "lexical_boundary": "79 tracked Lean paths, 59 declaration-bearing paths, 1069 lexical chunks. Directory-bounded superset of 18 explicit native modules; no imported Mathlib graph or full Stat-Lean graph claimed.",
+    "producer_kind": "lean-dep-viz",
+    "purpose": "Retrieve alpha/beta mixing definitions, implication, covariance and fourth-moment bounds under explicit stationarity/integrability/decay hypotheses (#362). Not empirical certification of mixing.",
+    "required_modules": [
+      "StatLean.Bayesian.ForMathlib.TVDist",
+      "StatLean.Minimaxity.ForMathlib.TotalVariation",
+      "StatLean.PointEstimation.ForMathlib.MeasureMap",
+      "StatLean.TimeSeries.ForMathlib.Markov.Chain",
+      "StatLean.TimeSeries.ForMathlib.Markov.GeometricErgodicity",
+      "StatLean.TimeSeries.ForMathlib.Markov.HarrisTheorem",
+      "StatLean.TimeSeries.ForMathlib.Markov.IFSMinorization",
+      "StatLean.TimeSeries.ForMathlib.PosSemidefSequence",
+      "StatLean.TimeSeries.Mixing.Defs",
+      "StatLean.TimeSeries.Mixing.Inequalities",
+      "StatLean.TimeSeries.Mixing.MarkovBridge",
+      "StatLean.TimeSeries.Mixing.Relations",
+      "StatLean.TimeSeries.Models.Defs",
+      "StatLean.TimeSeries.Models.WhiteNoise",
+      "StatLean.TimeSeries.Process.Autocovariance",
+      "StatLean.TimeSeries.Process.Defs",
+      "StatLean.TimeSeries.Process.SecondOrder",
+      "StatLean.TimeSeries.Process.Stationary"
+    ],
+    "witnesses": [
+      {
+        "declaration": "StatLean.TimeSeries.IsBetaMixing",
+        "direction": "forward",
+        "neighbor": "StatLean.TimeSeries.betaCoeff",
+        "source_path": "StatLean/TimeSeries/Mixing/Defs.lean"
+      },
+      {
+        "declaration": "StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+        "direction": "forward",
+        "neighbor": "StatLean.TimeSeries.IsBetaMixing",
+        "source_path": "StatLean/TimeSeries/Mixing/Relations.lean"
+      },
+      {
+        "declaration": "StatLean.TimeSeries.abs_covariance_le_davydov",
+        "direction": "forward",
+        "neighbor": "StatLean.TimeSeries.alphaMixCoeff",
+        "root_context_token_budget": 6000,
+        "source_path": "StatLean/TimeSeries/Mixing/Inequalities.lean"
+      },
+      {
+        "declaration": "StatLean.TimeSeries.moment4_partial_sum_le",
+        "direction": "forward",
+        "neighbor": "StatLean.TimeSeries.alphaCoeff",
+        "source_path": "StatLean/TimeSeries/Mixing/Inequalities.lean"
+      }
+    ]
+  },
+  "plan_sha256": "1b8e3427f2553f8c5c38520d438c8e3b921b00c2252ae6f1babc8f2d2ca304bd",
+  "schema": "theseus.corpus-selection-coverage.v1",
+  "source_id": "statlean-mixing",
+  "split_evidence": {
+    "graph": {
+      "edges": 1153,
+      "nodes": 339,
+      "status": "CREATED",
+      "tables": [
+        "my_db.main.rs_split_95027da2716679ecce10bed1a1589b30_nodes",
+        "my_db.main.rs_split_95027da2716679ecce10bed1a1589b30_edges",
+        "my_db.main.rs_split_95027da2716679ecce10bed1a1589b30_meta"
+      ]
+    },
+    "search": {
+      "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+      "database": "repo-search-s-statlean-mixing-95027da2716679ec",
+      "database_id": "01a2465a-bf01-7d6c-ae37-6943f4a7f306",
+      "split_projection_sha256": "c5da6e8c95aba065b133eb1fb18be77bd85691d03778335d3cd7b128430dd2ea",
+      "sqlite_bytes": 3444736,
+      "status": "CREATED"
+    },
+    "split": {
+      "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+      "edges": 1153,
+      "files": {
+        "edges.csv": {
+          "bytes": 152900,
+          "sha256": "5bd87bc4d501b601143b2ae97b17f9417c5cff8a3e84eca855ae812f14823953"
+        },
+        "nodes.csv": {
+          "bytes": 16558,
+          "sha256": "1a18fb1057bc11e32e164e97493dabf2e0a2c19588303d440ec5e043993959db"
+        },
+        "search.sqlite": {
+          "bytes": 3444736,
+          "sha256": "30ae9a31efa0ac36cb1b57cd9225c2a8690d0f9f1ae4bab4180265e80d22c54f"
+        }
+      },
+      "full_projection_fingerprint": "6dad336c631ae4427f40a2ac30c2abe52e015fd0b0eebc463fa5b3600a44b4e6",
+      "nodes": 339,
+      "profile": "repo-search-split-v1",
+      "search_projection_fingerprint": "ae8b63e312891a7de6bf142a5464007bf7447c42f3632e20f87d060624284afe",
+      "sources": 1069
+    }
+  },
+  "witnesses": [
+    {
+      "context": {
+        "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+        "catalog_sha256": "758d804efcc16699140020aa53ad959f9ff52bc9ca9ffcbb139586c5b8edcb4d",
+        "chunks": [
+          {
+            "declaration_hint": "IsBetaMixing",
+            "declaration_id": "lean:StatLean.TimeSeries.IsBetaMixing",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 124,
+            "source_path": "StatLean/TimeSeries/Mixing/Defs.lean",
+            "source_start_line": 121
+          },
+          {
+            "declaration_hint": "betaCoeff",
+            "declaration_id": "lean:StatLean.TimeSeries.betaCoeff",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 104,
+            "source_path": "StatLean/TimeSeries/Mixing/Defs.lean",
+            "source_start_line": 101
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 94,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.TimeSeries.IsBetaMixing",
+            "target_id": "lean:StatLean.TimeSeries.betaCoeff"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:StatLean.TimeSeries.IsBetaMixing",
+        "scope_root_modules": [
+          "StatLean.Bayesian.ForMathlib.TVDist",
+          "StatLean.Minimaxity.ForMathlib.TotalVariation",
+          "StatLean.PointEstimation.ForMathlib.MeasureMap",
+          "StatLean.TimeSeries.ForMathlib.Markov.Chain",
+          "StatLean.TimeSeries.ForMathlib.Markov.GeometricErgodicity",
+          "StatLean.TimeSeries.ForMathlib.Markov.HarrisTheorem",
+          "StatLean.TimeSeries.ForMathlib.Markov.IFSMinorization",
+          "StatLean.TimeSeries.ForMathlib.PosSemidefSequence",
+          "StatLean.TimeSeries.Mixing.Defs",
+          "StatLean.TimeSeries.Mixing.Inequalities",
+          "StatLean.TimeSeries.Mixing.MarkovBridge",
+          "StatLean.TimeSeries.Mixing.Relations",
+          "StatLean.TimeSeries.Models.Defs",
+          "StatLean.TimeSeries.Models.WhiteNoise",
+          "StatLean.TimeSeries.Process.Autocovariance",
+          "StatLean.TimeSeries.Process.Defs",
+          "StatLean.TimeSeries.Process.SecondOrder",
+          "StatLean.TimeSeries.Process.Stationary"
+        ],
+        "source_id": "statlean-mixing",
+        "source_kind": "git",
+        "source_revision": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+        "split_projection_sha256": "c5da6e8c95aba065b133eb1fb18be77bd85691d03778335d3cd7b128430dd2ea",
+        "status": "FOUND",
+        "target_id": "lean:StatLean.TimeSeries.IsBetaMixing",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "758d804efcc16699140020aa53ad959f9ff52bc9ca9ffcbb139586c5b8edcb4d",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+            "backend": "kusto",
+            "candidate_id": "statlean-mixing::lean:StatLean.TimeSeries.IsBetaMixing",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.betaCoeff"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 1153,
+            "projection_nodes": 339,
+            "root": "lean:StatLean.TimeSeries.IsBetaMixing",
+            "scope_root_modules": [
+              "StatLean.Bayesian.ForMathlib.TVDist",
+              "StatLean.Minimaxity.ForMathlib.TotalVariation",
+              "StatLean.PointEstimation.ForMathlib.MeasureMap",
+              "StatLean.TimeSeries.ForMathlib.Markov.Chain",
+              "StatLean.TimeSeries.ForMathlib.Markov.GeometricErgodicity",
+              "StatLean.TimeSeries.ForMathlib.Markov.HarrisTheorem",
+              "StatLean.TimeSeries.ForMathlib.Markov.IFSMinorization",
+              "StatLean.TimeSeries.ForMathlib.PosSemidefSequence",
+              "StatLean.TimeSeries.Mixing.Defs",
+              "StatLean.TimeSeries.Mixing.Inequalities",
+              "StatLean.TimeSeries.Mixing.MarkovBridge",
+              "StatLean.TimeSeries.Mixing.Relations",
+              "StatLean.TimeSeries.Models.Defs",
+              "StatLean.TimeSeries.Models.WhiteNoise",
+              "StatLean.TimeSeries.Process.Autocovariance",
+              "StatLean.TimeSeries.Process.Defs",
+              "StatLean.TimeSeries.Process.SecondOrder",
+              "StatLean.TimeSeries.Process.Stationary"
+            ],
+            "source_authority": null,
+            "source_id": "statlean-mixing",
+            "source_kind": "git",
+            "source_revision": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+            "candidate_id": "statlean-mixing::lean:StatLean.TimeSeries.IsBetaMixing",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "IsBetaMixing",
+            "declaration_id": "lean:StatLean.TimeSeries.IsBetaMixing",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 124,
+            "source_id": "statlean-mixing",
+            "source_path": "StatLean/TimeSeries/Mixing/Defs.lean",
+            "source_row_id": "src:StatLean/TimeSeries/Mixing/Defs.lean:121:124",
+            "source_start_line": 121
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:StatLean.TimeSeries.IsBetaMixing",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "statlean-mixing",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+        "catalog_sha256": "758d804efcc16699140020aa53ad959f9ff52bc9ca9ffcbb139586c5b8edcb4d",
+        "chunks": [
+          {
+            "declaration_hint": "StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "declaration_id": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 1206,
+            "source_path": "StatLean/TimeSeries/Mixing/Relations.lean",
+            "source_start_line": 1195
+          },
+          {
+            "declaration_hint": "alphaMixCoeff",
+            "declaration_id": "lean:StatLean.TimeSeries.alphaMixCoeff",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 59,
+            "source_path": "StatLean/TimeSeries/Mixing/Defs.lean",
+            "source_start_line": 52
+          },
+          {
+            "declaration_hint": "betaMixCoeff",
+            "declaration_id": "lean:StatLean.TimeSeries.betaMixCoeff",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 72,
+            "source_path": "StatLean/TimeSeries/Mixing/Defs.lean",
+            "source_start_line": 60
+          },
+          {
+            "declaration_hint": "alphaCoeff",
+            "declaration_id": "lean:StatLean.TimeSeries.alphaCoeff",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 100,
+            "source_path": "StatLean/TimeSeries/Mixing/Defs.lean",
+            "source_start_line": 95
+          },
+          {
+            "declaration_hint": "betaCoeff",
+            "declaration_id": "lean:StatLean.TimeSeries.betaCoeff",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 104,
+            "source_path": "StatLean/TimeSeries/Mixing/Defs.lean",
+            "source_start_line": 101
+          },
+          {
+            "declaration_hint": "IsAlphaMixing",
+            "declaration_id": "lean:StatLean.TimeSeries.IsAlphaMixing",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 120,
+            "source_path": "StatLean/TimeSeries/Mixing/Defs.lean",
+            "source_start_line": 117
+          },
+          {
+            "declaration_hint": "IsBetaMixing",
+            "declaration_id": "lean:StatLean.TimeSeries.IsBetaMixing",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 124,
+            "source_path": "StatLean/TimeSeries/Mixing/Defs.lean",
+            "source_start_line": 121
+          },
+          {
+            "declaration_hint": "alphaMixCoeff_nonneg",
+            "declaration_id": "lean:StatLean.TimeSeries.alphaMixCoeff_nonneg",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 129,
+            "source_path": "StatLean/TimeSeries/Mixing/Relations.lean",
+            "source_start_line": 124
+          },
+          {
+            "declaration_hint": "two_mul_alphaMixCoeff_le_betaMixCoeff",
+            "declaration_id": "lean:StatLean.TimeSeries.two_mul_alphaMixCoeff_le_betaMixCoeff",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 454,
+            "source_path": "StatLean/TimeSeries/Mixing/Relations.lean",
+            "source_start_line": 388
+          },
+          {
+            "declaration_hint": "sigmaLE",
+            "declaration_id": "lean:StatLean.TimeSeries.sigmaLE",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 132,
+            "source_path": "StatLean/TimeSeries/Process/Defs.lean",
+            "source_start_line": 128
+          },
+          {
+            "declaration_hint": "sigmaGE",
+            "declaration_id": "lean:StatLean.TimeSeries.sigmaGE",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 137,
+            "source_path": "StatLean/TimeSeries/Process/Defs.lean",
+            "source_start_line": 133
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 1729,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "target_id": "lean:StatLean.TimeSeries.IsAlphaMixing"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "target_id": "lean:StatLean.TimeSeries.IsBetaMixing"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "target_id": "lean:StatLean.TimeSeries.IsBetaMixing"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "target_id": "lean:StatLean.TimeSeries.alphaCoeff"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "target_id": "lean:StatLean.TimeSeries.alphaMixCoeff"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "target_id": "lean:StatLean.TimeSeries.alphaMixCoeff_nonneg"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "target_id": "lean:StatLean.TimeSeries.betaCoeff"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "target_id": "lean:StatLean.TimeSeries.betaMixCoeff"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "target_id": "lean:StatLean.TimeSeries.sigmaGE"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "target_id": "lean:StatLean.TimeSeries.sigmaLE"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "target_id": "lean:StatLean.TimeSeries.two_mul_alphaMixCoeff_le_betaMixCoeff"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+        "scope_root_modules": [
+          "StatLean.Bayesian.ForMathlib.TVDist",
+          "StatLean.Minimaxity.ForMathlib.TotalVariation",
+          "StatLean.PointEstimation.ForMathlib.MeasureMap",
+          "StatLean.TimeSeries.ForMathlib.Markov.Chain",
+          "StatLean.TimeSeries.ForMathlib.Markov.GeometricErgodicity",
+          "StatLean.TimeSeries.ForMathlib.Markov.HarrisTheorem",
+          "StatLean.TimeSeries.ForMathlib.Markov.IFSMinorization",
+          "StatLean.TimeSeries.ForMathlib.PosSemidefSequence",
+          "StatLean.TimeSeries.Mixing.Defs",
+          "StatLean.TimeSeries.Mixing.Inequalities",
+          "StatLean.TimeSeries.Mixing.MarkovBridge",
+          "StatLean.TimeSeries.Mixing.Relations",
+          "StatLean.TimeSeries.Models.Defs",
+          "StatLean.TimeSeries.Models.WhiteNoise",
+          "StatLean.TimeSeries.Process.Autocovariance",
+          "StatLean.TimeSeries.Process.Defs",
+          "StatLean.TimeSeries.Process.SecondOrder",
+          "StatLean.TimeSeries.Process.Stationary"
+        ],
+        "source_id": "statlean-mixing",
+        "source_kind": "git",
+        "source_revision": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+        "split_projection_sha256": "c5da6e8c95aba065b133eb1fb18be77bd85691d03778335d3cd7b128430dd2ea",
+        "status": "FOUND",
+        "target_id": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "758d804efcc16699140020aa53ad959f9ff52bc9ca9ffcbb139586c5b8edcb4d",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+            "backend": "kusto",
+            "candidate_id": "statlean-mixing::lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.IsAlphaMixing"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.IsBetaMixing"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.alphaCoeff"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.alphaMixCoeff"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.alphaMixCoeff_nonneg"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.betaCoeff"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.betaMixCoeff"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.sigmaGE"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.sigmaLE"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.two_mul_alphaMixCoeff_le_betaMixCoeff"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 1153,
+            "projection_nodes": 339,
+            "root": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "scope_root_modules": [
+              "StatLean.Bayesian.ForMathlib.TVDist",
+              "StatLean.Minimaxity.ForMathlib.TotalVariation",
+              "StatLean.PointEstimation.ForMathlib.MeasureMap",
+              "StatLean.TimeSeries.ForMathlib.Markov.Chain",
+              "StatLean.TimeSeries.ForMathlib.Markov.GeometricErgodicity",
+              "StatLean.TimeSeries.ForMathlib.Markov.HarrisTheorem",
+              "StatLean.TimeSeries.ForMathlib.Markov.IFSMinorization",
+              "StatLean.TimeSeries.ForMathlib.PosSemidefSequence",
+              "StatLean.TimeSeries.Mixing.Defs",
+              "StatLean.TimeSeries.Mixing.Inequalities",
+              "StatLean.TimeSeries.Mixing.MarkovBridge",
+              "StatLean.TimeSeries.Mixing.Relations",
+              "StatLean.TimeSeries.Models.Defs",
+              "StatLean.TimeSeries.Models.WhiteNoise",
+              "StatLean.TimeSeries.Process.Autocovariance",
+              "StatLean.TimeSeries.Process.Defs",
+              "StatLean.TimeSeries.Process.SecondOrder",
+              "StatLean.TimeSeries.Process.Stationary"
+            ],
+            "source_authority": null,
+            "source_id": "statlean-mixing",
+            "source_kind": "git",
+            "source_revision": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+            "candidate_id": "statlean-mixing::lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "declaration_id": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 1206,
+            "source_id": "statlean-mixing",
+            "source_path": "StatLean/TimeSeries/Mixing/Relations.lean",
+            "source_row_id": "src:StatLean/TimeSeries/Mixing/Relations.lean:1195:1206",
+            "source_start_line": 1195
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:StatLean.TimeSeries.IsBetaMixing.isAlphaMixing",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "statlean-mixing",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+        "catalog_sha256": "758d804efcc16699140020aa53ad959f9ff52bc9ca9ffcbb139586c5b8edcb4d",
+        "chunks": [
+          {
+            "content_sha256": "83bdc5e770abb9dbaa83b1a026cc6066326712c3a38c85254e01d3600e905d17",
+            "declaration_hint": "abs_covariance_le_davydov",
+            "declaration_id": "lean:StatLean.TimeSeries.abs_covariance_le_davydov",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 868,
+            "source_path": "StatLean/TimeSeries/Mixing/Inequalities.lean",
+            "source_start_line": 484
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 4957,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:StatLean.TimeSeries.abs_covariance_le_davydov",
+        "scope_root_modules": [
+          "StatLean.Bayesian.ForMathlib.TVDist",
+          "StatLean.Minimaxity.ForMathlib.TotalVariation",
+          "StatLean.PointEstimation.ForMathlib.MeasureMap",
+          "StatLean.TimeSeries.ForMathlib.Markov.Chain",
+          "StatLean.TimeSeries.ForMathlib.Markov.GeometricErgodicity",
+          "StatLean.TimeSeries.ForMathlib.Markov.HarrisTheorem",
+          "StatLean.TimeSeries.ForMathlib.Markov.IFSMinorization",
+          "StatLean.TimeSeries.ForMathlib.PosSemidefSequence",
+          "StatLean.TimeSeries.Mixing.Defs",
+          "StatLean.TimeSeries.Mixing.Inequalities",
+          "StatLean.TimeSeries.Mixing.MarkovBridge",
+          "StatLean.TimeSeries.Mixing.Relations",
+          "StatLean.TimeSeries.Models.Defs",
+          "StatLean.TimeSeries.Models.WhiteNoise",
+          "StatLean.TimeSeries.Process.Autocovariance",
+          "StatLean.TimeSeries.Process.Defs",
+          "StatLean.TimeSeries.Process.SecondOrder",
+          "StatLean.TimeSeries.Process.Stationary"
+        ],
+        "source_id": "statlean-mixing",
+        "source_kind": "git",
+        "source_revision": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+        "split_projection_sha256": "c5da6e8c95aba065b133eb1fb18be77bd85691d03778335d3cd7b128430dd2ea",
+        "status": "FOUND",
+        "target_id": "lean:StatLean.TimeSeries.abs_covariance_le_davydov",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "758d804efcc16699140020aa53ad959f9ff52bc9ca9ffcbb139586c5b8edcb4d",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+            "backend": "kusto",
+            "candidate_id": "statlean-mixing::lean:StatLean.TimeSeries.abs_covariance_le_davydov",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.abs_covariance_le_of_bounded"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.alphaMixCoeff"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 1153,
+            "projection_nodes": 339,
+            "root": "lean:StatLean.TimeSeries.abs_covariance_le_davydov",
+            "scope_root_modules": [
+              "StatLean.Bayesian.ForMathlib.TVDist",
+              "StatLean.Minimaxity.ForMathlib.TotalVariation",
+              "StatLean.PointEstimation.ForMathlib.MeasureMap",
+              "StatLean.TimeSeries.ForMathlib.Markov.Chain",
+              "StatLean.TimeSeries.ForMathlib.Markov.GeometricErgodicity",
+              "StatLean.TimeSeries.ForMathlib.Markov.HarrisTheorem",
+              "StatLean.TimeSeries.ForMathlib.Markov.IFSMinorization",
+              "StatLean.TimeSeries.ForMathlib.PosSemidefSequence",
+              "StatLean.TimeSeries.Mixing.Defs",
+              "StatLean.TimeSeries.Mixing.Inequalities",
+              "StatLean.TimeSeries.Mixing.MarkovBridge",
+              "StatLean.TimeSeries.Mixing.Relations",
+              "StatLean.TimeSeries.Models.Defs",
+              "StatLean.TimeSeries.Models.WhiteNoise",
+              "StatLean.TimeSeries.Process.Autocovariance",
+              "StatLean.TimeSeries.Process.Defs",
+              "StatLean.TimeSeries.Process.SecondOrder",
+              "StatLean.TimeSeries.Process.Stationary"
+            ],
+            "source_authority": null,
+            "source_id": "statlean-mixing",
+            "source_kind": "git",
+            "source_revision": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+            "candidate_id": "statlean-mixing::lean:StatLean.TimeSeries.abs_covariance_le_davydov",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "abs_covariance_le_davydov",
+            "declaration_id": "lean:StatLean.TimeSeries.abs_covariance_le_davydov",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 868,
+            "source_id": "statlean-mixing",
+            "source_path": "StatLean/TimeSeries/Mixing/Inequalities.lean",
+            "source_row_id": "src:StatLean/TimeSeries/Mixing/Inequalities.lean:484:868",
+            "source_start_line": 484
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:StatLean.TimeSeries.abs_covariance_le_davydov",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "statlean-mixing",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+        "catalog_sha256": "758d804efcc16699140020aa53ad959f9ff52bc9ca9ffcbb139586c5b8edcb4d",
+        "chunks": [
+          {
+            "declaration_hint": "moment4_partial_sum_le",
+            "declaration_id": "lean:StatLean.TimeSeries.moment4_partial_sum_le",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 1874,
+            "source_path": "StatLean/TimeSeries/Mixing/Inequalities.lean",
+            "source_start_line": 1782
+          },
+          {
+            "declaration_hint": "alphaCoeff",
+            "declaration_id": "lean:StatLean.TimeSeries.alphaCoeff",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 100,
+            "source_path": "StatLean/TimeSeries/Mixing/Defs.lean",
+            "source_start_line": 95
+          },
+          {
+            "declaration_hint": "alphaMixCoeff_le_one",
+            "declaration_id": "lean:StatLean.TimeSeries.alphaMixCoeff_le_one",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 135,
+            "source_path": "StatLean/TimeSeries/Mixing/Relations.lean",
+            "source_start_line": 130
+          },
+          {
+            "declaration_hint": "alphaCoeff_antitone",
+            "declaration_id": "lean:StatLean.TimeSeries.alphaCoeff_antitone",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 169,
+            "source_path": "StatLean/TimeSeries/Mixing/Relations.lean",
+            "source_start_line": 151
+          },
+          {
+            "declaration_hint": "IsStrictlyStationary",
+            "declaration_id": "lean:StatLean.TimeSeries.IsStrictlyStationary",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 80,
+            "source_path": "StatLean/TimeSeries/Process/Defs.lean",
+            "source_start_line": 72
+          },
+          {
+            "declaration_hint": "sigmaLE",
+            "declaration_id": "lean:StatLean.TimeSeries.sigmaLE",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 132,
+            "source_path": "StatLean/TimeSeries/Process/Defs.lean",
+            "source_start_line": 128
+          },
+          {
+            "declaration_hint": "sigmaGE",
+            "declaration_id": "lean:StatLean.TimeSeries.sigmaGE",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 137,
+            "source_path": "StatLean/TimeSeries/Process/Defs.lean",
+            "source_start_line": 133
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 1771,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:StatLean.TimeSeries.moment4_partial_sum_le",
+            "target_id": "lean:StatLean.TimeSeries.IsStrictlyStationary"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:StatLean.TimeSeries.moment4_partial_sum_le",
+            "target_id": "lean:StatLean.TimeSeries.alphaCoeff"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.TimeSeries.moment4_partial_sum_le",
+            "target_id": "lean:StatLean.TimeSeries.IsStrictlyStationary"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.TimeSeries.moment4_partial_sum_le",
+            "target_id": "lean:StatLean.TimeSeries.alphaCoeff"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.TimeSeries.moment4_partial_sum_le",
+            "target_id": "lean:StatLean.TimeSeries.alphaCoeff_antitone"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.TimeSeries.moment4_partial_sum_le",
+            "target_id": "lean:StatLean.TimeSeries.alphaMixCoeff_le_one"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.TimeSeries.moment4_partial_sum_le",
+            "target_id": "lean:StatLean.TimeSeries.sigmaGE"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:StatLean.TimeSeries.moment4_partial_sum_le",
+            "target_id": "lean:StatLean.TimeSeries.sigmaLE"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:StatLean.TimeSeries.moment4_partial_sum_le",
+        "scope_root_modules": [
+          "StatLean.Bayesian.ForMathlib.TVDist",
+          "StatLean.Minimaxity.ForMathlib.TotalVariation",
+          "StatLean.PointEstimation.ForMathlib.MeasureMap",
+          "StatLean.TimeSeries.ForMathlib.Markov.Chain",
+          "StatLean.TimeSeries.ForMathlib.Markov.GeometricErgodicity",
+          "StatLean.TimeSeries.ForMathlib.Markov.HarrisTheorem",
+          "StatLean.TimeSeries.ForMathlib.Markov.IFSMinorization",
+          "StatLean.TimeSeries.ForMathlib.PosSemidefSequence",
+          "StatLean.TimeSeries.Mixing.Defs",
+          "StatLean.TimeSeries.Mixing.Inequalities",
+          "StatLean.TimeSeries.Mixing.MarkovBridge",
+          "StatLean.TimeSeries.Mixing.Relations",
+          "StatLean.TimeSeries.Models.Defs",
+          "StatLean.TimeSeries.Models.WhiteNoise",
+          "StatLean.TimeSeries.Process.Autocovariance",
+          "StatLean.TimeSeries.Process.Defs",
+          "StatLean.TimeSeries.Process.SecondOrder",
+          "StatLean.TimeSeries.Process.Stationary"
+        ],
+        "source_id": "statlean-mixing",
+        "source_kind": "git",
+        "source_revision": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+        "split_projection_sha256": "c5da6e8c95aba065b133eb1fb18be77bd85691d03778335d3cd7b128430dd2ea",
+        "status": "FOUND",
+        "target_id": "lean:StatLean.TimeSeries.moment4_partial_sum_le",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "758d804efcc16699140020aa53ad959f9ff52bc9ca9ffcbb139586c5b8edcb4d",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+            "backend": "kusto",
+            "candidate_id": "statlean-mixing::lean:StatLean.TimeSeries.moment4_partial_sum_le",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.IsStrictlyStationary"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.alphaCoeff"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.alphaCoeff_antitone"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.alphaMixCoeff_le_one"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.sigmaGE"
+              },
+              {
+                "depth": 1,
+                "id": "lean:StatLean.TimeSeries.sigmaLE"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 1153,
+            "projection_nodes": 339,
+            "root": "lean:StatLean.TimeSeries.moment4_partial_sum_le",
+            "scope_root_modules": [
+              "StatLean.Bayesian.ForMathlib.TVDist",
+              "StatLean.Minimaxity.ForMathlib.TotalVariation",
+              "StatLean.PointEstimation.ForMathlib.MeasureMap",
+              "StatLean.TimeSeries.ForMathlib.Markov.Chain",
+              "StatLean.TimeSeries.ForMathlib.Markov.GeometricErgodicity",
+              "StatLean.TimeSeries.ForMathlib.Markov.HarrisTheorem",
+              "StatLean.TimeSeries.ForMathlib.Markov.IFSMinorization",
+              "StatLean.TimeSeries.ForMathlib.PosSemidefSequence",
+              "StatLean.TimeSeries.Mixing.Defs",
+              "StatLean.TimeSeries.Mixing.Inequalities",
+              "StatLean.TimeSeries.Mixing.MarkovBridge",
+              "StatLean.TimeSeries.Mixing.Relations",
+              "StatLean.TimeSeries.Models.Defs",
+              "StatLean.TimeSeries.Models.WhiteNoise",
+              "StatLean.TimeSeries.Process.Autocovariance",
+              "StatLean.TimeSeries.Process.Defs",
+              "StatLean.TimeSeries.Process.SecondOrder",
+              "StatLean.TimeSeries.Process.Stationary"
+            ],
+            "source_authority": null,
+            "source_id": "statlean-mixing",
+            "source_kind": "git",
+            "source_revision": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+            "candidate_id": "statlean-mixing::lean:StatLean.TimeSeries.moment4_partial_sum_le",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "moment4_partial_sum_le",
+            "declaration_id": "lean:StatLean.TimeSeries.moment4_partial_sum_le",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+            "source_end_line": 1874,
+            "source_id": "statlean-mixing",
+            "source_path": "StatLean/TimeSeries/Mixing/Inequalities.lean",
+            "source_row_id": "src:StatLean/TimeSeries/Mixing/Inequalities.lean:1782:1874",
+            "source_start_line": 1782
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:StatLean.TimeSeries.moment4_partial_sum_le",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "statlean-mixing",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    }
+  ]
+}
