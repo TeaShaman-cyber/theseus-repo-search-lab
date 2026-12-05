@@ -13,6 +13,7 @@ from typing import Protocol
 from .accepted_catalog import AcceptedCatalog, AcceptedCorpus, accepted_catalog_sha256
 from .errors import RepoSearchError, transport_phase
 from .graph import GraphResult, path_connection, traverse_connection
+from .lexical_observations import active_capture
 from .multicorpus import MultiCorpusResult, federate_search
 from .projection import QueryConnection
 from .query_stage_events import measured
@@ -90,7 +91,7 @@ def _search_one(item: AcceptedCorpus, client: TursoHttpClient, query: str, limit
 
 
 def search_turso_catalog(catalog: AcceptedCatalog, client: TursoHttpClient, *, query: str, limit: int = 20, mode: SearchMode = "discovery", source_id: str | None = None, workers: int = 4, grouped: bool = False, prefer_graph: bool = False, ranking: str = "local-rank", snapshot_budget: int | None = None) -> MultiCorpusResult:
-    return _search_catalog(catalog, partial(_search_one, client=client), query=query, limit=limit,
+    return _search_catalog(catalog, partial(_search_one, client=client), route="per-database", query=query, limit=limit,
                            mode=mode, source_id=source_id, workers=workers, grouped=grouped,
                            prefer_graph=prefer_graph, ranking=ranking, snapshot_budget=snapshot_budget)
 
@@ -113,7 +114,7 @@ def search_reader_catalog(catalog: AcceptedCatalog, reader: Callable[[AcceptedCo
         conn = connect_reader(item)
         return search_connection(conn, query, limit=limit, mode=mode)
 
-    return _search_catalog(catalog, search_one, query=query, limit=limit, mode=mode,
+    return _search_catalog(catalog, search_one, route="reader", query=query, limit=limit, mode=mode,
                            source_id=source_id, workers=workers, grouped=grouped,
                            prefer_graph=prefer_graph, ranking=ranking, snapshot_budget=snapshot_budget)
 
@@ -132,7 +133,7 @@ def _search_budgets(limit: int, grouped: bool, ranking: str,
     return candidate_limit, roster_limit
 
 
-def _search_catalog(catalog, search_one, *, query, limit, mode, source_id, workers, grouped, prefer_graph, ranking, snapshot_budget):
+def _search_catalog(catalog, search_one, *, route, query, limit, mode, source_id, workers, grouped, prefer_graph, ranking, snapshot_budget):
     if not 1 <= limit <= 50 or not 1 <= len(query) <= 512:
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "query length 1..512 and limit 1..50 required")
     if ranking not in ("local-rank", "coverage") or (ranking == "coverage" and mode != "discovery"):
@@ -145,8 +146,16 @@ def _search_catalog(catalog, search_one, *, query, limit, mode, source_id, worke
     candidate_limit, roster_limit = _search_budgets(
         limit, grouped, ranking, snapshot_budget, len(selected),
     )
+    capture = active_capture()
+
+    def observed_search(item):
+        if capture is None:
+            return search_one(item, query=query, limit=candidate_limit, mode=mode)
+        with capture.attempt(item.source_id, item.artifact_identity, route):
+            return search_one(item, query=query, limit=candidate_limit, mode=mode)
+
     result = federate_search(
-        tuple((item.source_id, partial(search_one, item, query=query, limit=candidate_limit, mode=mode)) for item in selected),
+        tuple((item.source_id, partial(observed_search, item)) for item in selected),
         (), catalog_sha256=accepted_catalog_sha256(catalog), limit=roster_limit, workers=workers, grouped=grouped, prefer_graph=prefer_graph,
         coverage_query=query if ranking == "coverage" else None,
     )

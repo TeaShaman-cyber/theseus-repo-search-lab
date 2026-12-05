@@ -261,7 +261,8 @@ class Journal(FeedbackJournal):
             feedback = conn.execute(
                 "SELECT record FROM feedback ORDER BY json_extract(record,'$.received_at') DESC, ref LIMIT ?",
                 (limit,)).fetchall()
-        return {"problem_requests": [json.loads(row[0]) for row in requests],
+        return {"problem_requests": [{k: v for k, v in json.loads(row[0]).items() if k != "lexical_observations"}
+                                     for row in requests],
                 "feedback": [{k: v for k, v in json.loads(row[0]).items() if k != "notes"} for row in feedback],
                 "limit_per_collection": limit}
 

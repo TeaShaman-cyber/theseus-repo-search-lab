@@ -1,13 +1,20 @@
 """Private preview journal tools; reuse the existing gateway record contract."""
+import os
 import sqlite3
 import time
 import uuid
+from contextlib import nullcontext
 from typing import Literal
 
 from adapter import now, summarize
 from mcp.types import ToolAnnotations
 from pydantic import StrictInt
 from server import guarded
+
+from theseus_repo_search.lexical_observations import (
+    capture_lexical_attempts,
+    capture_window_open,
+)
 
 READ = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True,
@@ -18,7 +25,10 @@ def record_query(journal, revision, operation, call, *args, sender=None, runtime
     from preview_trace import PreviewTrace
     trace = PreviewTrace()
     started = time.monotonic()
-    result = call(*args)
+    enabled = runtime == "federated-preview" and capture_window_open(
+        os.environ.get("REPO_SEARCH_LEXICAL_OBSERVATIONS_WINDOW"), time.time())
+    with (capture_lexical_attempts() if enabled else nullcontext(None)) as observations:
+        result = call(*args)
     query_end = trace.stamp()
     payload = result if operation != "context" or runtime != "prepared-split-preview" else {
         **result, "status": result["context"].get("status", "UNKNOWN")}
@@ -34,6 +44,8 @@ def record_query(journal, revision, operation, call, *args, sender=None, runtime
               "elapsed_ms":round((time.monotonic()-started)*1000),
               "failure_layer":"none", "stage_status":"NOT_REQUESTED",
               "stage_summary":{}, **summarize(operation,payload)}
+    if observations is not None:
+        record["lexical_observations"] = observations.receipt()
     record["trace_id"] = trace.trace_id
     if runtime not in ("prepared-split-preview","federated-preview"):
         raise ValueError("INVALID_RESEARCH_RUNTIME")

@@ -2,6 +2,7 @@
 import os
 import tempfile
 import unittest
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
@@ -47,6 +48,20 @@ class PortableJournalTests(unittest.TestCase):
         self.assertEqual({k:v for k,v in stored.items() if k!="received_at"},
                          {k:v for k,v in self.local.get("feedback", expected["feedback_ref"]).items() if k!="received_at"})
         self.assertNotIn("SYNTHETIC_NOTE", str(fresh.review(100)))
+
+    def test_detailed_observations_are_exact_ref_only(self):
+        template = self.journal.get("requests", self.request())
+        ref = uuid.uuid4().hex
+        row = {**template, "request_ref": ref,
+               "lexical_observations": {"schema": "theseus.lexical-observations.v1",
+                                        "status": "COMPLETE", "started": 1,
+                                        "attempts": [{"source_id": "fixture", "outcome": "ERROR"}]}}
+        self.assertEqual(self.journal.put("requests", ref, row), "RECORDED")
+        self.assertEqual(self.journal.get("requests", ref), row)
+        self.local.put("requests", ref, row)
+        for journal in (self.journal, self.local):
+            record = next(r for r in journal.review(100)["problem_requests"] if r["request_ref"] == ref)
+            self.assertNotIn("lexical_observations", record)
 
     def test_conflicting_record_cannot_overwrite(self):
         ref = self.request()

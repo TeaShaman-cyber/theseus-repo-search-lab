@@ -9,6 +9,7 @@ import urllib.request
 
 from .errors import RepoSearchError
 from .json_contract import strict_json_loads
+from .lexical_observations import observe_http
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -51,30 +52,36 @@ def request_json(
     follow_redirects: bool = True, max_bytes: int | None = None,
     auth_code: str | None = None,
 ) -> object:
-    try:
-        open_request = (urllib.request.urlopen if follow_redirects else
-                        urllib.request.build_opener(_NoRedirect()).open)
-        with open_request(request, timeout=timeout) as response:
-            body = response.read() if max_bytes is None else response.read(max_bytes + 1)
-    except urllib.error.HTTPError as exc:
-        code = exc.code
-        exc.close()
-        if allow_not_found and code == 404:
-            return None
-        error_code = auth_code if auth_code is not None and code in (401, 403) else transport_code
-        raise RepoSearchError(error_code, f"{service} HTTP {code}",
-                              transport_class=http_failure_class(code), http_status=code) from None
-    except (OSError, http.client.HTTPException) as exc:
-        raise RepoSearchError(transport_code, f"{service} transport failure",
-                              transport_class=io_failure_class(exc)) from None
-    if max_bytes is not None and len(body) > max_bytes:
-        raise RepoSearchError(invalid_code, f"{service} response too large")
-    if not body and allow_empty:
-        return {}
-    try:
-        value = strict_json_loads(body.decode("utf-8"))
-        if value is None:
-            raise ValueError("unexpected null response")
-        return value
-    except (UnicodeError, ValueError, RecursionError):
-        raise RepoSearchError(invalid_code, f"{service} invalid JSON response") from None
+    with observe_http(timeout) as observation:
+        try:
+            open_request = (urllib.request.urlopen if follow_redirects else
+                            urllib.request.build_opener(_NoRedirect()).open)
+            with observation.boundary("OPEN_HEADERS"):
+                response = open_request(request, timeout=timeout)
+            with response as opened, observation.boundary("READ_BODY"):
+                body = opened.read() if max_bytes is None else opened.read(max_bytes + 1)
+        except urllib.error.HTTPError as exc:
+            code = exc.code
+            observation.transport_error(http_failure_class(code), code)
+            exc.close()
+            if allow_not_found and code == 404:
+                return None
+            error_code = auth_code if auth_code is not None and code in (401, 403) else transport_code
+            raise RepoSearchError(error_code, f"{service} HTTP {code}",
+                                  transport_class=http_failure_class(code), http_status=code) from None
+        except (OSError, http.client.HTTPException) as exc:
+            observation.transport_error(io_failure_class(exc))
+            raise RepoSearchError(transport_code, f"{service} transport failure",
+                                  transport_class=io_failure_class(exc)) from None
+        if max_bytes is not None and len(body) > max_bytes:
+            raise RepoSearchError(invalid_code, f"{service} response too large")
+        if not body and allow_empty:
+            return {}
+        try:
+            with observation.boundary("DECODE_JSON"):
+                value = strict_json_loads(body.decode("utf-8"))
+                if value is None:
+                    raise ValueError("unexpected null response")
+                return value
+        except (UnicodeError, ValueError, RecursionError):
+            raise RepoSearchError(invalid_code, f"{service} invalid JSON response") from None

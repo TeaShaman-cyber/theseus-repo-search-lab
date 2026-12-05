@@ -4,6 +4,8 @@ import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 
+from .lexical_observations import observe_phase
+
 
 class RepoSearchError(RuntimeError):
     def __init__(self, code: str, message: str, *,
@@ -21,7 +23,8 @@ def transport_phase(stage: str) -> Iterator[None]:
     """Record the innermost observed phase of an existing transport error."""
     started = time.monotonic_ns()
     try:
-        yield
+        with observe_phase(stage):
+            yield
     except RepoSearchError as exc:
         if exc.transport_class is not None and exc.failure_stage is None:
             exc.failure_stage = stage

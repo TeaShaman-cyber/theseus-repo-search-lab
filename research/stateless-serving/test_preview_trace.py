@@ -1,9 +1,11 @@
 """Measured preview traces; synthetic input only."""
+import os
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"gateway"))
 from adapter import Journal
@@ -97,3 +99,42 @@ class PreviewTraceTests(unittest.TestCase):
         )
         self.assertEqual(result, "UNKNOWN")
         sender.assert_not_called()
+
+    def test_lexical_attempts_persist_only_in_exact_private_record(self):
+        from theseus_repo_search.errors import transport_phase
+        from theseus_repo_search.lexical_observations import active_capture
+
+        def query():
+            capture = active_capture()
+            with capture.attempt("fixture", "a"*64, "reader"), transport_phase("EXACT_LOOKUP"):
+                pass
+            return {"status": "UNKNOWN", "hits": [], "searched_corpora": 1}
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Journal(Path(tmp)/"events.sqlite")
+            sender = Mock(return_value={"delivery":"ACCEPTED_NOT_VERIFIED"})
+            now = int(time.time())
+            with patch.dict(os.environ, {"REPO_SEARCH_LEXICAL_OBSERVATIONS_WINDOW": f"{now-1}:{now+60}"}):
+                result = record_query(journal, "c"*40, "search", query, sender=sender,
+                                      runtime="federated-preview")
+            row = journal.get("requests", result["request_ref"])
+            self.assertEqual(row["lexical_observations"]["status"], "COMPLETE")
+            self.assertEqual(row["lexical_observations"]["attempts"][0]["outcome"], "OK")
+            self.assertNotIn("lexical_observations", result)
+            review = journal.review(1)["problem_requests"][0]
+            self.assertNotIn("lexical_observations", review)
+            self.assertNotIn(b"lexical_observations", sender.call_args.args[0])
+
+    def test_expired_or_missing_window_does_not_collect(self):
+        from theseus_repo_search.lexical_observations import active_capture
+
+        def query():
+            self.assertIsNone(active_capture())
+            return {"status": "UNKNOWN", "hits": []}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Journal(Path(tmp)/"events.sqlite")
+            for window in ("", "1000:1100", "1:999999999999"):
+                with patch.dict(os.environ, {"REPO_SEARCH_LEXICAL_OBSERVATIONS_WINDOW": window}):
+                    result = record_query(journal, "c"*40, "search", query,
+                                          runtime="federated-preview")
+                self.assertNotIn("lexical_observations", journal.get("requests", result["request_ref"]))
