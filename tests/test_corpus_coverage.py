@@ -183,12 +183,20 @@ class ExtendedRootWitnessTests(unittest.TestCase):
         validate_context(context,w,item)
         validate_extended_root_source(context,w,nodes,sources,'rev')
         for change in ({'status':'DEGRADED'},{'omitted_chunks':[chunk]},{'graph_edges':[{}]},
-                       {'estimated_tokens':6001},{'chunks':[chunk,chunk]}):
+                       {'estimated_tokens':6001},{'chunks':[chunk,chunk]},
+                       {'missing_source':[{'declaration_id':'lean:M.a'}]},
+                       {'chunks':[{**chunk,'distance':1}]}):
             with self.subTest(change=change),self.assertRaises(ValueError):
                 validate_context({**context,**change},w,item)
-        for change in ({'content_sha256':'0'*64},{'source_start_line':1},{'source_commit':'other'}):
+        for change in ({'content_sha256':'0'*64},{'source_start_line':1},{'source_commit':'other'},{'source_path':'Other.lean'}):
             with self.subTest(change=change),self.assertRaises(ValueError):
                 validate_extended_root_source({**context,'chunks':[{**chunk,**change}]},w,nodes,sources,'rev')
+        with self.assertRaisesRegex(ValueError,'source content mismatch'):
+            validate_extended_root_source({**context,'estimated_tokens':4999},w,nodes,sources,'rev')
+        for wrong_sources in ([],sources+sources):
+            with self.subTest(wrong_sources=len(wrong_sources)),self.assertRaisesRegex(ValueError,'source content mismatch'):
+                validate_extended_root_source(context,w,nodes,wrong_sources,'rev')
+
 
     def test_capture_and_verify_extended_witness_against_real_artifact(self):
         import json
