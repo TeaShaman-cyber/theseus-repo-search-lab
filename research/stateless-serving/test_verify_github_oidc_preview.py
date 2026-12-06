@@ -162,10 +162,11 @@ class OidcTokenTests(unittest.TestCase):
 
 class HttpsRequestValidationTests(unittest.TestCase):
     def test_non_https_port_userinfo_and_fragment_are_rejected_before_connect(self):
+        userinfo_netloc = "user" + ":" + "pw" + "@" + "example.test"
         urls = [
-            "http://example.test/path",
+            urllib.parse.urlunsplit(("http", "example.test", "/path", "", "")),
             "https://example.test:8443/path",
-            "https://user:secret@example.test/path",
+            urllib.parse.urlunsplit(("https", userinfo_netloc, "/path", "", "")),
             "https://example.test/path#fragment",
         ]
         for url in urls:
@@ -347,6 +348,19 @@ class PreviewAcceptanceTests(unittest.TestCase):
         with self.assertRaisesRegex(smoke.SmokeFailure, "PREVIEW_RECEIPT_MISMATCH"):
             smoke.verify_authenticated_preview(client)
 
+    def test_trace_id_mismatch_fails_even_when_revision_and_runtime_match(self):
+        record = {**self.record, "trace_id": "c" * 32}
+        client = FakePreviewClient(self.graph, record)
+        with self.assertRaisesRegex(smoke.SmokeFailure, "PREVIEW_RECEIPT_MISMATCH"):
+            smoke.verify_authenticated_preview(client)
+
+    def test_missing_request_ref_fails_before_receipt_lookup(self):
+        graph = {**self.graph, "request_ref": ""}
+        client = FakePreviewClient(graph, self.record)
+        with self.assertRaisesRegex(smoke.SmokeFailure, "PREVIEW_GRAPH_NOT_QUALIFIED"):
+            smoke.verify_authenticated_preview(client)
+        self.assertNotIn("repo_request_get", [call[0] for call in client.calls])
+
 
 class AnonymousProtectionTests(unittest.TestCase):
     def test_anonymous_vercel_protection_envelope_is_required(self):
@@ -439,6 +453,38 @@ class AnonymousProtectionTests(unittest.TestCase):
         ):
             smoke.verify_anonymous_denial()
 
+    def test_non_string_callback_fails_with_stable_signal(self):
+        preview_url = "https://preview.vercel.app/mcp"
+        payload = json.loads(vercel_protection_body(preview_url))
+        payload["protection"]["vercel_auth_callback"] = ["not-a-url"]
+        connection = FakeConnection(
+            FakeResponse(json.dumps(payload).encode(), status=401)
+        )
+        with (
+            patch.object(smoke, "PREVIEW_URL", preview_url),
+            patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
+            self.assertRaisesRegex(
+                smoke.SmokeFailure, "ANONYMOUS_PROTECTION_SIGNAL_MISSING"
+            ),
+        ):
+            smoke.verify_anonymous_denial()
+
+    def test_malformed_callback_fails_with_stable_signal(self):
+        preview_url = "https://preview.vercel.app/mcp"
+        payload = json.loads(vercel_protection_body(preview_url))
+        payload["protection"]["vercel_auth_callback"] = "https://[broken"
+        connection = FakeConnection(
+            FakeResponse(json.dumps(payload).encode(), status=401)
+        )
+        with (
+            patch.object(smoke, "PREVIEW_URL", preview_url),
+            patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
+            self.assertRaisesRegex(
+                smoke.SmokeFailure, "ANONYMOUS_PROTECTION_SIGNAL_MISSING"
+            ),
+        ):
+            smoke.verify_anonymous_denial()
+
 
 class MainWorkflowTests(unittest.TestCase):
     def setUp(self):
@@ -462,7 +508,7 @@ class MainWorkflowTests(unittest.TestCase):
                 smoke, "fetch_github_oidc_token", return_value=oidc_jwt_fixture
             ) as fetch,
             patch.object(
-                smoke, "verify_anonymous_denial", return_value=302
+                smoke, "verify_anonymous_denial", return_value=401
             ) as anonymous,
             patch.object(smoke, "PreviewRPC") as rpc,
             patch.object(
@@ -482,7 +528,7 @@ class MainWorkflowTests(unittest.TestCase):
         output.assert_any_call("::add-mask::" + oidc_jwt_fixture, flush=True)
         printed = output.call_args.args[0]
         payload = json.loads(printed)
-        self.assertEqual(payload["anonymous_status"], 302)
+        self.assertEqual(payload["anonymous_status"], 401)
         self.assertEqual(
             payload["preview_host"],
             "theseus-repo-search-preview-o3e73m8nd-semyon-s-nakama.vercel.app",

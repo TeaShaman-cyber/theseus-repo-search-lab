@@ -195,16 +195,18 @@ def verify_anonymous_denial():
         raise SmokeFailure("ANONYMOUS_PROTECTION_SIGNAL_MISSING") from exc
     protection = payload.get("protection") if isinstance(payload, dict) else None
     error = payload.get("error") if isinstance(payload, dict) else None
-    callback = urllib.parse.urlsplit(
-        protection.get("vercel_auth_callback", "")
-        if isinstance(protection, dict)
-        else ""
-    )
-    callback_targets = urllib.parse.parse_qs(callback.query).get("url", [])
+    if not isinstance(protection, dict) or not isinstance(error, dict):
+        raise SmokeFailure("ANONYMOUS_PROTECTION_SIGNAL_MISSING")
+    callback_value = protection.get("vercel_auth_callback")
+    if not isinstance(callback_value, str) or not callback_value:
+        raise SmokeFailure("ANONYMOUS_PROTECTION_SIGNAL_MISSING")
+    try:
+        callback = urllib.parse.urlsplit(callback_value)
+        callback_targets = urllib.parse.parse_qs(callback.query).get("url", [])
+    except ValueError as exc:
+        raise SmokeFailure("ANONYMOUS_PROTECTION_SIGNAL_MISSING") from exc
     if (
-        not isinstance(protection, dict)
-        or not isinstance(error, dict)
-        or protection.get("vercel_auth_enabled") is not True
+        protection.get("vercel_auth_enabled") is not True
         or protection.get("password_enabled") is not False
         or error.get("code") != "401"
         or error.get("message") != "Protected deployment"
