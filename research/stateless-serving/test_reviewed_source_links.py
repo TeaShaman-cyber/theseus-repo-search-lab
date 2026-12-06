@@ -8,11 +8,34 @@ from unittest.mock import Mock, patch
 from reviewed_source_links import reviewed_source_links
 from runtime_federation import request_federation
 
-from theseus_repo_search.accepted_catalog import load_accepted_catalog
+from theseus_repo_search.accepted_catalog import AcceptedCatalog, AcceptedCorpus
 from theseus_repo_search.errors import RepoSearchError
 
 ROOT = Path(__file__).resolve().parents[2]
-CATALOG = load_accepted_catalog(ROOT / "producer/accepted-corpora.json")
+# Historical acceptance controls must not prevent a future catalog refresh.
+# These exact artifact and split identities are from the actual-provider receipt.
+GENERATIONS = (
+    ("mathlib-order",
+     "53a4fd233b552f7c3236efb4e7e597ba59d0fd9ab95762f057b6444ce89b4042",
+     "60dd568bc052ed201bdeb3a208844160e9ced5e6567ed1d4504111638689d7d7"),
+    ("veil",
+     "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
+     "d00b26843b7745fea116a3a788e249989b74ab8489ddaf6d896b8954ab1b3b82"),
+    ("clrs-lean",
+     "330a626b36463b97354271588e49dbbae28659b8e48e410f74a8a621e1f44034",
+     "7f3b99a1843a3dea7104df5e47724458d5259ddf4ed609718d3b165071ac6933"),
+)
+CATALOG = AcceptedCatalog(
+    "theseus.repo-search.accepted-catalog.v1",
+    "example/repo",
+    tuple(
+        AcceptedCorpus(
+            sid, "fixture", "fixture.zip", "receipt.json", "descriptor.json",
+            artifact, "f" * 64, split_projection_sha256=split_pin,
+        )
+        for sid, artifact, split_pin in GENERATIONS
+    ),
+)
 
 
 class ReviewedSourceLinksTests(unittest.TestCase):
