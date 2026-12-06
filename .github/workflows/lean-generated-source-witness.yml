@@ -1,0 +1,90 @@
+name: Actual generated source range witnesses
+
+on:
+  pull_request:
+    paths:
+      - 'tests/fixtures/generated-source/VeilRangeWitness.lean'
+      - 'tests/fixtures/generated-source/CLRSRangeWitness.lean'
+      - 'producer/lean/ReadDeclarationRanges.lean'
+      - '.github/workflows/lean-generated-source-witness.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  actual-generated-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: .:src
+      ELAN_VERSION: v4.2.3
+      ELAN_SHA256: df0b2b3a439961ffcbb3985214365ffe40f49bc871df04dff268c7d8e21ca8b2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare evidence directory
+        run: mkdir -p _oracle
+      - name: Install pinned Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --proto "=https" --tlsv1.2 --output "$RUNNER_TEMP/elan.tar.gz" "https://github.com/leanprover/elan/releases/download/${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$ELAN_SHA256  $RUNNER_TEMP/elan.tar.gz" | sha256sum -c
+          mkdir -p "$RUNNER_TEMP/elan"
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP/elan"
+          "$RUNNER_TEMP/elan/elan-init" -y --no-modify-path --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Pinned Veil field witness (standalone module)
+        shell: bash
+        run: |
+          set -euo pipefail
+          probe="$RUNNER_TEMP/veil-range-probe"
+          file=Veil/Core/Tools/ModelChecker/ExecutionOutcome.lean
+          mkdir -p "$probe/$(dirname "$file")"
+          curl --fail --location --proto '=https' --tlsv1.2 --output "$probe/$file" https://raw.githubusercontent.com/verse-lab/veil/b1128cc5e0df337443b268e3c78dd2aaabf2706e/Veil/Core/Tools/ModelChecker/ExecutionOutcome.lean
+          cp tests/fixtures/generated-source/VeilRangeWitness.lean producer/lean/ReadDeclarationRanges.lean "$probe/"
+          cd "$probe"
+          echo "b49b04a8e8f90e0acabc262197d2ea5ef555607e02a85252cfc8bede8642f8d2  $file" | sha256sum --check
+          export LEAN_PATH="$PWD"
+          lean +leanprover/lean4:v4.35.0 --version
+          lean +leanprover/lean4:v4.35.0 -o "${file%.lean}.olean" "$file"
+          lean +leanprover/lean4:v4.35.0 -o ReadDeclarationRanges.olean ReadDeclarationRanges.lean
+          lean +leanprover/lean4:v4.35.0 VeilRangeWitness.lean | tee "$GITHUB_WORKSPACE/_oracle/veil-ranges.log"
+      - name: Pinned CLRS merge-sort range and equation witness
+        shell: bash
+        run: |
+          set -euo pipefail
+          source="$RUNNER_TEMP/clrs-range-source"
+          probe="$RUNNER_TEMP/clrs-range-probe"
+          mkdir -p "$probe"
+          python3 scripts/producer_guard.py checkout --repo-url https://github.com/TankTechnology/CLRS-Lean.git --commit 9352a92ba9b1d44ad1349f9e57ac31c858ec81b8 --dest "$source"
+          cp tests/fixtures/generated-source/CLRSRangeWitness.lean producer/lean/ReadDeclarationRanges.lean "$probe/"
+          cd "$source"
+          test "$(git rev-parse HEAD)" = 9352a92ba9b1d44ad1349f9e57ac31c858ec81b8
+          sha256sum --check <<'PINS' | tee "$GITHUB_WORKSPACE/_oracle/clrs-source-pins.txt"
+          bd38af52f0ae3a4f6346747dcd0ed229fb29b187550a3c5fac07703973298550  src/CLRSLean/FourthEdition/Chapter_02/Section_02_3_Designing_Algorithms/MergeSort/Definitions.lean
+          d14d3527e9cdba687dc480e4c5fb5fd2221118c31f684348dbf8a5dffd813687  src/CLRSLean/FourthEdition/Chapter_02/Section_02_3_Designing_Algorithms/MergeSort/Cost.lean
+          42fc3212b06091ff4d3bc53635cea0b52c2f168c3a5df0e4bdecc0ea024b6ecc  lake-manifest.json
+          2c290dc3675a4faf0bc03545ff71a417d2f9a7c2e60e8be80ed643fcbcc73e2d  lean-toolchain
+          PINS
+          lake exe cache get
+          lake build +CLRSLean.FourthEdition.Chapter_02.Section_02_3_Designing_Algorithms.MergeSort.Cost
+          lake env bash -s -- "$probe" <<'PROBE' | tee "$GITHUB_WORKSPACE/_oracle/clrs-ranges.log"
+          set -euo pipefail
+          cd "$1"
+          export LEAN_PATH="$PWD:$LEAN_PATH"
+          lean --version
+          lean -o ReadDeclarationRanges.olean ReadDeclarationRanges.lean
+          lean CLRSRangeWitness.lean
+          PROBE
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Retain native evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: actual-generated-source-ranges
+          path: _oracle/
+          if-no-files-found: warn
+          retention-days: 7
