@@ -18,7 +18,13 @@ def compute (n : Nat) : Nat :=
   | 0 => 0
   | n + 1 => n
 
--- Force the equation declaration to be present in the compiled environment.
+-- Request the equation during elaboration; inspect its actual imported name.
 theorem zero : compute 0 = 0 := by rw [compute.eq_def]
+
+@[expose] def exposedBody (n : Nat) : Nat := n + 1
+private def privateBody (n : Nat) : Nat := n + 1
+
+theorem exposedUse : exposedBody 0 = 1 := by rw [exposedBody.eq_def]
+private theorem privateUse : privateBody 0 = 1 := by rw [privateBody.eq_def]
 
 end RangeFixture
