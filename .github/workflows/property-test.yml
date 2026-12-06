@@ -101,7 +101,13 @@ jobs:
           d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b  lean-toolchain
           PINS
           lake exe cache get Mathlib/Order/Hom/Basic.lean Mathlib/Order/CompleteLattice/Defs.lean
-          lake env bash -c 'set -euo pipefail; cd "$1"; export LEAN_PATH="$PWD:$LEAN_PATH"; lean -o ReadDeclarationRanges.olean ReadDeclarationRanges.lean; lean MathlibRangeWitness.lean' bash "$probe" | tee "$GITHUB_WORKSPACE/_oracle/mathlib-ranges.log"
+          lake env bash -s -- "$probe" <<'PROBE' | tee "$GITHUB_WORKSPACE/_oracle/mathlib-ranges.log"
+          set -euo pipefail
+          cd "$1"
+          export LEAN_PATH="$PWD:$LEAN_PATH"
+          lean -o ReadDeclarationRanges.olean ReadDeclarationRanges.lean
+          lean MathlibRangeWitness.lean
+          PROBE
           test -z "$(git status --porcelain --untracked-files=no)"
       - name: Retain pilot evidence
         if: always() && steps.scope.outputs.run == 'true'
