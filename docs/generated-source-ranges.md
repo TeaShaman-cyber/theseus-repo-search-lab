@@ -58,8 +58,15 @@ declaration ID). Consequently, an opt-in recovered chunk that sorts earlier
 can displace a later ordinary chunk when the budget is tight; the omission is
 reported as `TOKEN_BUDGET` and the result is `DEGRADED`. This is an explicit
 tradeoff of the opt-in recovery path, not a default behavior. The three real
-pilot replays at the default 4000-token budget retained all prior chunks. This
-pilot is not automatically enabled for the hosted MCP.
+pilot replays at the default 4000-token budget retained all prior chunks.
+
+Integrity failure is query-wide and fail-closed. If a sidecar link used by the
+query fails a retrieval-time check (for example, an equation parent resolves
+to a different source row), the whole context call returns
+`BLOCKED_SOURCE_LINK_INTEGRITY`; it does not return a partial ordinary result.
+The caller must retry without both sidecar options to obtain ordinary-only
+context. Silently dropping a bad link would conceal a violated provenance
+contract. This pilot is not automatically enabled for the hosted MCP.
 
 The sidecars in `producer/pilots/generated-source-links/` were derived from
 the independently checked compiler run receipts in its `evidence/` directory.

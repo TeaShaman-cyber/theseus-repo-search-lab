@@ -391,7 +391,7 @@ class GeneratedSourceLinksTest(unittest.TestCase):
                             ),
                         )
 
-    def test_equation_link_rejects_parent_resolved_to_another_chunk(self):
+    def test_query_fails_closed_when_equation_parent_resolves_to_another_chunk(self):
         self.load()
         with sqlite3.connect(self.db) as conn:
             parent_chunk = conn.execute(
@@ -409,8 +409,16 @@ class GeneratedSourceLinksTest(unittest.TestCase):
                 ),
             )
         self.payload["links"][1]["chunk_id"] = "src:Pkg.lean:1:1:alternate"
-        with self.assertRaisesRegex(RepoSearchError, "equation parent chunk mismatch"):
-            context(self.db, self.eq, source_links=self.load())
+        ordinary_only = context(self.db, self.parent)
+        self.assertEqual(
+            [chunk["declaration_id"] for chunk in ordinary_only["chunks"]],
+            [self.parent],
+        )
+        with self.assertRaisesRegex(
+            RepoSearchError, "equation parent chunk mismatch"
+        ) as raised:
+            context(self.db, self.parent, source_links=self.load())
+        self.assertEqual(raised.exception.code, "BLOCKED_SOURCE_LINK_INTEGRITY")
 
     def test_cli_requires_sidecar_and_trusted_digest_together(self):
         cases = (
