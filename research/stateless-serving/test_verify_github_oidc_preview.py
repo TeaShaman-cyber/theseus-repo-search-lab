@@ -3,7 +3,6 @@
 import json
 import unittest
 from unittest.mock import patch
-from urllib.error import HTTPError
 
 import verify_github_oidc_preview as smoke
 
@@ -23,47 +22,90 @@ class FakeResponse:
         return self.body[:limit]
 
 
+class FakeConnection:
+    def __init__(self, response, request_error=None):
+        self.response = response
+        self.request_error = request_error
+        self.request_args = None
+        self.closed = False
+
+    def request(self, method, path, body=None, headers=None):
+        if self.request_error:
+            raise self.request_error
+        self.request_args = (method, path, body, headers)
+
+    def getresponse(self):
+        return self.response
+
+    def close(self):
+        self.closed = True
+
+
 class OidcTokenTests(unittest.TestCase):
     def test_requests_exact_audience_and_returns_short_lived_token(self):
         response = FakeResponse(
             json.dumps({"value": "header.payload.signature"}).encode()
         )
-        opener = unittest.mock.Mock()
-        opener.open.return_value = response
+        connection = FakeConnection(response)
         with patch.object(
-            smoke.urllib.request, "build_opener", return_value=opener
-        ) as build_opener:
+            smoke.http.client, "HTTPSConnection", return_value=connection
+        ) as https_connection:
             token = smoke.fetch_github_oidc_token(
                 "https://pipelines.actions.githubusercontent.com/request?api-version=2",
                 "runner-request-token",
             )
 
         self.assertEqual(token, "header.payload.signature")
-        self.assertIsInstance(build_opener.call_args.args[0], smoke.NoRedirect)
-        request = opener.open.call_args.args[0]
-        self.assertIn(
-            "audience=https%3A%2F%2Fgithub.com%2FTeaShaman-cyber", request.full_url
+        https_connection.assert_called_once_with(
+            "pipelines.actions.githubusercontent.com", port=443, timeout=10
         )
-        self.assertEqual(
-            request.get_header("Authorization"), "Bearer runner-request-token"
-        )
+        method, path, body, headers = connection.request_args
+        self.assertEqual(method, "GET")
+        self.assertIsNone(body)
+        self.assertIn("audience=https%3A%2F%2Fgithub.com%2FTeaShaman-cyber", path)
+        self.assertEqual(headers["Authorization"], "Bearer runner-request-token")
+        self.assertTrue(connection.closed)
 
     def test_non_github_endpoint_is_rejected_before_request(self):
         with (
-            patch.object(smoke.urllib.request, "build_opener") as build_opener,
+            patch.object(smoke.http.client, "HTTPSConnection") as https_connection,
             self.assertRaisesRegex(smoke.SmokeFailure, "GITHUB_OIDC_ENDPOINT_INVALID"),
         ):
             smoke.fetch_github_oidc_token(
                 "https://attacker.example/token", "request-token"
             )
-        build_opener.assert_not_called()
+        https_connection.assert_not_called()
 
     def test_non_jwt_value_is_rejected(self):
-        response = FakeResponse(b'{"value":"not-a-jwt"}')
-        opener = unittest.mock.Mock()
-        opener.open.return_value = response
+        connection = FakeConnection(FakeResponse(b'{"value":"not-a-jwt"}'))
         with (
-            patch.object(smoke.urllib.request, "build_opener", return_value=opener),
+            patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
+            self.assertRaisesRegex(smoke.SmokeFailure, "GITHUB_OIDC_TOKEN_INVALID"),
+        ):
+            smoke.fetch_github_oidc_token(
+                "https://pipelines.actions.githubusercontent.com/request",
+                "request-token",
+            )
+
+    def test_oversized_oidc_response_fails_closed(self):
+        connection = FakeConnection(FakeResponse(b"x" * 65537))
+        with (
+            patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
+            self.assertRaisesRegex(
+                smoke.SmokeFailure, "GITHUB_OIDC_TOKEN_RESPONSE_TOO_LARGE"
+            ),
+        ):
+            smoke.fetch_github_oidc_token(
+                "https://pipelines.actions.githubusercontent.com/request",
+                "request-token",
+            )
+
+    def test_oversized_jwt_fails_closed(self):
+        token = "a" * 10923 + "." + "b" * 10923 + "." + "c" * 10923
+        response = FakeResponse(json.dumps({"value": token}).encode())
+        connection = FakeConnection(response)
+        with (
+            patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
             self.assertRaisesRegex(smoke.SmokeFailure, "GITHUB_OIDC_TOKEN_INVALID"),
         ):
             smoke.fetch_github_oidc_token(
@@ -72,10 +114,11 @@ class OidcTokenTests(unittest.TestCase):
             )
 
     def test_oidc_request_failure_is_sanitized(self):
-        opener = unittest.mock.Mock()
-        opener.open.side_effect = OSError("private request token must not appear")
+        connection = FakeConnection(
+            None, request_error=OSError("private request token")
+        )
         with (
-            patch.object(smoke.urllib.request, "build_opener", return_value=opener),
+            patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
             self.assertRaisesRegex(
                 smoke.SmokeFailure, "GITHUB_OIDC_TOKEN_REQUEST_FAILED"
             ),
@@ -84,13 +127,12 @@ class OidcTokenTests(unittest.TestCase):
                 "https://pipelines.actions.githubusercontent.com/request",
                 "request-token",
             )
+        self.assertTrue(connection.closed)
 
     def test_missing_token_value_fails_closed(self):
-        response = FakeResponse(b'{"count": 0}')
-        opener = unittest.mock.Mock()
-        opener.open.return_value = response
+        connection = FakeConnection(FakeResponse(b'{"count": 0}'))
         with (
-            patch.object(smoke.urllib.request, "build_opener", return_value=opener),
+            patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
             self.assertRaisesRegex(smoke.SmokeFailure, "GITHUB_OIDC_TOKEN_INVALID"),
         ):
             smoke.fetch_github_oidc_token(
@@ -216,6 +258,26 @@ class PreviewAcceptanceTests(unittest.TestCase):
         with self.assertRaisesRegex(smoke.SmokeFailure, "PREVIEW_REVISION_MISMATCH"):
             smoke.verify_authenticated_preview(client)
 
+    def test_found_graph_with_unavailable_corpus_fails(self):
+        graph = {**self.graph, "unavailable_corpora": 1}
+        with self.assertRaisesRegex(smoke.SmokeFailure, "PREVIEW_GRAPH_NOT_QUALIFIED"):
+            smoke.verify_authenticated_preview(FakePreviewClient(graph, self.record))
+
+    def test_more_than_one_searched_corpus_fails(self):
+        graph = {**self.graph, "searched_corpora": 2}
+        with self.assertRaisesRegex(smoke.SmokeFailure, "PREVIEW_GRAPH_NOT_QUALIFIED"):
+            smoke.verify_authenticated_preview(FakePreviewClient(graph, self.record))
+
+    def test_unrecorded_journal_fails(self):
+        graph = {**self.graph, "journal_status": "NOT_RECORDED"}
+        with self.assertRaisesRegex(smoke.SmokeFailure, "PREVIEW_GRAPH_NOT_QUALIFIED"):
+            smoke.verify_authenticated_preview(FakePreviewClient(graph, self.record))
+
+    def test_malformed_trace_id_fails(self):
+        graph = {**self.graph, "trace_id": "not-a-trace"}
+        with self.assertRaisesRegex(smoke.SmokeFailure, "PREVIEW_GRAPH_NOT_QUALIFIED"):
+            smoke.verify_authenticated_preview(FakePreviewClient(graph, self.record))
+
     def test_missing_request_receipt_fails_closed(self):
         client = FakePreviewClient(self.graph, None)
         with self.assertRaisesRegex(smoke.SmokeFailure, "PREVIEW_RECEIPT_MISSING"):
@@ -230,32 +292,47 @@ class PreviewAcceptanceTests(unittest.TestCase):
 
 class AnonymousProtectionTests(unittest.TestCase):
     def test_anonymous_mcp_redirect_is_required(self):
-        class RedirectingOpener:
-            def open(self, request, timeout):
-                raise HTTPError(request.full_url, 302, "Found", {}, None)
+        connection = FakeConnection(FakeResponse(b"", status=302))
+        with (
+            patch.object(smoke, "PREVIEW_URL", "https://preview.vercel.app/mcp"),
+            patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
+        ):
+            self.assertEqual(smoke.verify_anonymous_denial(), 302)
 
-        self.assertEqual(
-            smoke.verify_anonymous_denial(
-                "https://preview.example/mcp", RedirectingOpener()
-            ),
-            302,
-        )
+        method, path, body, headers = connection.request_args
+        self.assertEqual(method, "POST")
+        self.assertEqual(path, "/mcp")
+        self.assertIn("jsonrpc", body.decode())
+        self.assertNotIn("Authorization", headers)
+        self.assertTrue(connection.closed)
+
+    def test_anonymous_non_https_target_fails_closed(self):
+        with (
+            patch.object(smoke, "PREVIEW_URL", "file:///tmp/anything"),
+            self.assertRaisesRegex(smoke.SmokeFailure, "ANONYMOUS_TARGET_INVALID"),
+        ):
+            smoke.verify_anonymous_denial()
 
     def test_anonymous_probe_transport_failure_is_sanitized(self):
-        class BrokenOpener:
-            def open(self, request, timeout):
-                raise OSError("private transport detail")
-
-        with self.assertRaisesRegex(smoke.SmokeFailure, "ANONYMOUS_PROBE_FAILED"):
-            smoke.verify_anonymous_denial("https://preview.example/mcp", BrokenOpener())
+        connection = FakeConnection(
+            None, request_error=OSError("private transport detail")
+        )
+        with (
+            patch.object(smoke, "PREVIEW_URL", "https://preview.vercel.app/mcp"),
+            patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
+            self.assertRaisesRegex(smoke.SmokeFailure, "ANONYMOUS_PROBE_FAILED"),
+        ):
+            smoke.verify_anonymous_denial()
+        self.assertTrue(connection.closed)
 
     def test_anonymous_success_is_rejected(self):
-        class OpenOpener:
-            def open(self, request, timeout):
-                return FakeResponse(b"{}", status=200)
-
-        with self.assertRaisesRegex(smoke.SmokeFailure, "ANONYMOUS_ACCESS_NOT_BLOCKED"):
-            smoke.verify_anonymous_denial("https://preview.example/mcp", OpenOpener())
+        connection = FakeConnection(FakeResponse(b"{}", status=200))
+        with (
+            patch.object(smoke, "PREVIEW_URL", "https://preview.vercel.app/mcp"),
+            patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
+            self.assertRaisesRegex(smoke.SmokeFailure, "ANONYMOUS_ACCESS_NOT_BLOCKED"),
+        ):
+            smoke.verify_anonymous_denial()
 
 
 class MainWorkflowTests(unittest.TestCase):

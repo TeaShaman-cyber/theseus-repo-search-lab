@@ -1,13 +1,12 @@
 """One bounded GitHub OIDC -> protected Preview -> Entra/ADX acceptance smoke."""
 
+import http.client
 import json
 import os
 import re
 import urllib.parse
-import urllib.request
-from urllib.error import HTTPError
 
-from preview_rpc import NoRedirect, PreviewRPC
+from preview_rpc import PreviewRPC
 
 REPOSITORY = "TeaShaman-cyber/theseus-repo-search-lab"
 REPOSITORY_ID = "1372814694"
@@ -51,6 +50,47 @@ def validate_workflow_context(
         raise SmokeFailure("WORKFLOW_SCOPE_MISMATCH")
 
 
+def _request_https(
+    url,
+    method,
+    headers,
+    body=None,
+    timeout=10,
+    max_response_bytes=65536,
+    allowed_host_suffixes=(),
+):
+    parts = urllib.parse.urlsplit(url)
+    host = parts.hostname or ""
+    try:
+        port = parts.port
+    except ValueError as exc:
+        raise SmokeFailure("HTTPS_TARGET_INVALID") from exc
+    if (
+        parts.scheme != "https"
+        or not host
+        or port not in (None, 443)
+        or parts.username
+        or parts.password
+        or parts.fragment
+        or not any(
+            host == suffix or host.endswith("." + suffix)
+            for suffix in allowed_host_suffixes
+        )
+    ):
+        raise SmokeFailure("HTTPS_TARGET_INVALID")
+
+    path = parts.path or "/"
+    if parts.query:
+        path += "?" + parts.query
+    connection = http.client.HTTPSConnection(host, port=port or 443, timeout=timeout)
+    try:
+        connection.request(method, path, body=body, headers=headers)
+        response = connection.getresponse()
+        return response.status, response.read(max_response_bytes + 1)
+    finally:
+        connection.close()
+
+
 def fetch_github_oidc_token(request_url, request_token, audience=OIDC_AUDIENCE):
     if not isinstance(request_url, str) or not request_url:
         raise SmokeFailure("GITHUB_OIDC_UNAVAILABLE")
@@ -59,11 +99,23 @@ def fetch_github_oidc_token(request_url, request_token, audience=OIDC_AUDIENCE):
 
     parts = urllib.parse.urlsplit(request_url)
     host = parts.hostname or ""
-    if parts.scheme != "https" or not (
-        host == "actions.githubusercontent.com"
-        or host.endswith(".actions.githubusercontent.com")
+    try:
+        port = parts.port
+    except ValueError as exc:
+        raise SmokeFailure("GITHUB_OIDC_ENDPOINT_INVALID") from exc
+    if (
+        parts.scheme != "https"
+        or not (
+            host == "actions.githubusercontent.com"
+            or host.endswith(".actions.githubusercontent.com")
+        )
+        or port not in (None, 443)
+        or parts.username
+        or parts.password
+        or parts.fragment
     ):
         raise SmokeFailure("GITHUB_OIDC_ENDPOINT_INVALID")
+
     query = [
         (key, value)
         for key, value in urllib.parse.parse_qsl(parts.query)
@@ -71,27 +123,21 @@ def fetch_github_oidc_token(request_url, request_token, audience=OIDC_AUDIENCE):
     ]
     query.append(("audience", audience))
     url = urllib.parse.urlunsplit(
-        (
-            parts.scheme,
-            parts.netloc,
-            parts.path,
-            urllib.parse.urlencode(query),
-            parts.fragment,
-        )
-    )
-    request = urllib.request.Request(
-        url,
-        headers={
-            "Authorization": "Bearer " + request_token,
-            "Accept": "application/json",
-        },
+        (parts.scheme, parts.netloc, parts.path, urllib.parse.urlencode(query), "")
     )
     try:
-        opener = urllib.request.build_opener(NoRedirect())
-        with opener.open(request, timeout=10) as response:
-            raw = response.read(65537)
+        status, raw = _request_https(
+            url,
+            "GET",
+            {"Authorization": "Bearer " + request_token, "Accept": "application/json"},
+            timeout=10,
+            max_response_bytes=65536,
+            allowed_host_suffixes=("actions.githubusercontent.com",),
+        )
     except Exception as exc:
         raise SmokeFailure("GITHUB_OIDC_TOKEN_REQUEST_FAILED") from exc
+    if status != 200:
+        raise SmokeFailure("GITHUB_OIDC_TOKEN_REQUEST_FAILED")
     if len(raw) > 65536:
         raise SmokeFailure("GITHUB_OIDC_TOKEN_RESPONSE_TOO_LARGE")
     try:
@@ -108,36 +154,35 @@ def fetch_github_oidc_token(request_url, request_token, audience=OIDC_AUDIENCE):
     return token
 
 
-def verify_anonymous_denial(url=PREVIEW_URL, opener=None):
-    opener = opener or urllib.request.build_opener(NoRedirect())
-    request = urllib.request.Request(
-        url,
-        method="POST",
-        headers={
-            "Accept": "application/json, text/event-stream",
-            "Content-Type": "application/json",
-        },
-        data=json.dumps(
-            {
-                "jsonrpc": "2.0",
-                "id": 1,
-                "method": "initialize",
-                "params": {
-                    "protocolVersion": "2025-11-25",
-                    "capabilities": {},
-                    "clientInfo": {"name": "anonymous-guard", "version": "1"},
-                },
-            }
-        ).encode(),
-    )
+def verify_anonymous_denial():
+    target = urllib.parse.urlsplit(PREVIEW_URL)
+    if target.scheme != "https" or not (target.hostname or "").endswith(".vercel.app"):
+        raise SmokeFailure("ANONYMOUS_TARGET_INVALID")
+    body = json.dumps(
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2025-11-25",
+                "capabilities": {},
+                "clientInfo": {"name": "anonymous-guard", "version": "1"},
+            },
+        }
+    ).encode()
     try:
-        with opener.open(request, timeout=12) as response:
-            status = getattr(response, "status", None)
-            if status is None:
-                status = response.getcode()
-    except HTTPError as exc:
-        status = exc.code
-        exc.close()
+        status, _ = _request_https(
+            PREVIEW_URL,
+            "POST",
+            {
+                "Accept": "application/json, text/event-stream",
+                "Content-Type": "application/json",
+            },
+            body=body,
+            timeout=12,
+            max_response_bytes=4096,
+            allowed_host_suffixes=("vercel.app",),
+        )
     except Exception as exc:
         raise SmokeFailure("ANONYMOUS_PROBE_FAILED") from exc
     if status != 302:
