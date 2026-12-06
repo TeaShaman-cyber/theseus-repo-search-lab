@@ -71,6 +71,20 @@ class OidcTokenTests(unittest.TestCase):
                 "request-token",
             )
 
+    def test_oidc_request_failure_is_sanitized(self):
+        opener = unittest.mock.Mock()
+        opener.open.side_effect = OSError("private request token must not appear")
+        with (
+            patch.object(smoke.urllib.request, "build_opener", return_value=opener),
+            self.assertRaisesRegex(
+                smoke.SmokeFailure, "GITHUB_OIDC_TOKEN_REQUEST_FAILED"
+            ),
+        ):
+            smoke.fetch_github_oidc_token(
+                "https://pipelines.actions.githubusercontent.com/request",
+                "request-token",
+            )
+
     def test_missing_token_value_fails_closed(self):
         response = FakeResponse(b'{"count": 0}')
         opener = unittest.mock.Mock()
@@ -202,6 +216,11 @@ class PreviewAcceptanceTests(unittest.TestCase):
         with self.assertRaisesRegex(smoke.SmokeFailure, "PREVIEW_REVISION_MISMATCH"):
             smoke.verify_authenticated_preview(client)
 
+    def test_missing_request_receipt_fails_closed(self):
+        client = FakePreviewClient(self.graph, None)
+        with self.assertRaisesRegex(smoke.SmokeFailure, "PREVIEW_RECEIPT_MISSING"):
+            smoke.verify_authenticated_preview(client)
+
     def test_trace_or_runtime_mismatch_fails(self):
         record = {**self.record, "runtime": "local"}
         client = FakePreviewClient(self.graph, record)
@@ -222,6 +241,14 @@ class AnonymousProtectionTests(unittest.TestCase):
             302,
         )
 
+    def test_anonymous_probe_transport_failure_is_sanitized(self):
+        class BrokenOpener:
+            def open(self, request, timeout):
+                raise OSError("private transport detail")
+
+        with self.assertRaisesRegex(smoke.SmokeFailure, "ANONYMOUS_PROBE_FAILED"):
+            smoke.verify_anonymous_denial("https://preview.example/mcp", BrokenOpener())
+
     def test_anonymous_success_is_rejected(self):
         class OpenOpener:
             def open(self, request, timeout):
@@ -229,6 +256,64 @@ class AnonymousProtectionTests(unittest.TestCase):
 
         with self.assertRaisesRegex(smoke.SmokeFailure, "ANONYMOUS_ACCESS_NOT_BLOCKED"):
             smoke.verify_anonymous_denial("https://preview.example/mcp", OpenOpener())
+
+
+class MainWorkflowTests(unittest.TestCase):
+    def setUp(self):
+        self.env = {
+            "GITHUB_REPOSITORY": smoke.REPOSITORY,
+            "GITHUB_REF": "refs/heads/main",
+            "GITHUB_EVENT_NAME": "workflow_dispatch",
+            "GITHUB_WORKFLOW_REF": smoke.WORKFLOW_REF,
+            "GITHUB_REPOSITORY_ID": smoke.REPOSITORY_ID,
+            "GITHUB_REPOSITORY_OWNER_ID": smoke.REPOSITORY_OWNER_ID,
+            "ACTIONS_ID_TOKEN_REQUEST_URL": "https://pipelines.actions.githubusercontent.com/request",
+            "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "runner-request-token",
+        }
+
+    def test_main_masks_short_lived_token_and_prints_sanitized_receipt(self):
+        token = "header.payload.signature"
+        receipt = {"status": "VERIFIED", "revision": smoke.EXPECTED_REVISION}
+        with (
+            patch.dict(smoke.os.environ, self.env, clear=True),
+            patch.object(smoke, "fetch_github_oidc_token", return_value=token) as fetch,
+            patch.object(
+                smoke, "verify_anonymous_denial", return_value=302
+            ) as anonymous,
+            patch.object(smoke, "PreviewRPC") as rpc,
+            patch.object(
+                smoke, "verify_authenticated_preview", return_value=receipt
+            ) as verify,
+            patch("builtins.print") as output,
+        ):
+            smoke.main()
+
+        fetch.assert_called_once_with(
+            self.env["ACTIONS_ID_TOKEN_REQUEST_URL"],
+            self.env["ACTIONS_ID_TOKEN_REQUEST_TOKEN"],
+        )
+        anonymous.assert_called_once_with()
+        rpc.assert_called_once_with(smoke.PREVIEW_URL, token)
+        verify.assert_called_once_with(rpc.return_value)
+        output.assert_any_call("::add-mask::" + token, flush=True)
+        printed = output.call_args.args[0]
+        payload = json.loads(printed)
+        self.assertEqual(payload["anonymous_status"], 302)
+        self.assertEqual(
+            payload["preview_host"],
+            "theseus-repo-search-preview-o3e73m8nd-semyon-s-nakama.vercel.app",
+        )
+        self.assertNotIn(token, printed)
+
+    def test_main_rejects_wrong_ref_before_requesting_token(self):
+        env = {**self.env, "GITHUB_REF": "refs/heads/feature"}
+        with (
+            patch.dict(smoke.os.environ, env, clear=True),
+            patch.object(smoke, "fetch_github_oidc_token") as fetch,
+            self.assertRaisesRegex(smoke.SmokeFailure, "WORKFLOW_SCOPE_MISMATCH"),
+        ):
+            smoke.main()
+        fetch.assert_not_called()
 
 
 if __name__ == "__main__":
