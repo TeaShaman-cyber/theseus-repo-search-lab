@@ -1,5 +1,6 @@
 """Offline contracts for the one-workflow GitHub OIDC Preview smoke."""
 
+import copy
 import json
 import unittest
 import urllib.parse
@@ -180,6 +181,19 @@ class HttpsRequestValidationTests(unittest.TestCase):
                 )
             connection.assert_not_called()
 
+    def test_host_outside_allowlist_is_rejected_before_connect(self):
+        with (
+            patch.object(smoke.http.client, "HTTPSConnection") as connection,
+            self.assertRaisesRegex(smoke.SmokeFailure, "HTTPS_TARGET_INVALID"),
+        ):
+            smoke._request_https(
+                "https://not-vercel.example/mcp",
+                "POST",
+                {},
+                allowed_host_suffixes=("vercel.app",),
+            )
+        connection.assert_not_called()
+
 
 class WorkflowScopeTests(unittest.TestCase):
     def test_only_exact_repository_main_dispatch_is_accepted(self):
@@ -265,7 +279,7 @@ class PreviewAcceptanceTests(unittest.TestCase):
             "runtime": "federated-preview",
         }
 
-    def test_accepts_exact_kusto_backed_graph_query_and_receipt(self):
+    def test_accepts_exact_graph_query_and_request_receipt(self):
         client = FakePreviewClient(self.graph, self.record)
         receipt = smoke.verify_authenticated_preview(client)
 
@@ -302,6 +316,12 @@ class PreviewAcceptanceTests(unittest.TestCase):
 
     def test_degraded_or_unavailable_graph_fails(self):
         graph = {**self.graph, "graph_status": "UNAVAILABLE", "graph_unavailable": True}
+        client = FakePreviewClient(graph, self.record)
+        with self.assertRaisesRegex(smoke.SmokeFailure, "PREVIEW_GRAPH_NOT_QUALIFIED"):
+            smoke.verify_authenticated_preview(client)
+
+    def test_found_graph_with_empty_graphs_fails(self):
+        graph = {**self.graph, "graphs": []}
         client = FakePreviewClient(graph, self.record)
         with self.assertRaisesRegex(smoke.SmokeFailure, "PREVIEW_GRAPH_NOT_QUALIFIED"):
             smoke.verify_authenticated_preview(client)
@@ -363,6 +383,56 @@ class PreviewAcceptanceTests(unittest.TestCase):
 
 
 class AnonymousProtectionTests(unittest.TestCase):
+    def assert_rejected_protection_payload(self, preview_url, payload):
+        connection = FakeConnection(
+            FakeResponse(json.dumps(payload).encode(), status=401)
+        )
+        with (
+            patch.object(smoke, "PREVIEW_URL", preview_url),
+            patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
+            self.assertRaisesRegex(
+                smoke.SmokeFailure, "ANONYMOUS_PROTECTION_SIGNAL_MISSING"
+            ),
+        ):
+            smoke.verify_anonymous_denial()
+
+    def test_each_vercel_protection_gate_fails_closed(self):
+        preview_url = "https://preview.vercel.app/mcp"
+        base = json.loads(vercel_protection_body(preview_url))
+        cases = []
+        payload = copy.deepcopy(base)
+        payload["protection"]["vercel_auth_enabled"] = False
+        cases.append(("vercel auth disabled", payload))
+        payload = copy.deepcopy(base)
+        payload["protection"]["password_enabled"] = True
+        cases.append(("password protection enabled", payload))
+        payload = copy.deepcopy(base)
+        payload["error"]["code"] = "403"
+        cases.append(("wrong error code", payload))
+        payload = copy.deepcopy(base)
+        payload["error"]["message"] = "Different response"
+        cases.append(("wrong error message", payload))
+        payload = copy.deepcopy(base)
+        payload["protection"]["vercel_auth_callback"] = (
+            "https://not-vercel.example/sso-api?url="
+            + urllib.parse.quote(preview_url, safe="")
+        )
+        cases.append(("wrong callback host", payload))
+        payload = copy.deepcopy(base)
+        payload["protection"]["vercel_auth_callback"] = (
+            "https://vercel.com/not-sso?url=" + urllib.parse.quote(preview_url, safe="")
+        )
+        cases.append(("wrong callback path", payload))
+        payload = copy.deepcopy(base)
+        payload["protection"]["vercel_auth_callback"] = (
+            "https://vercel.com/sso-api?url="
+            + urllib.parse.quote("https://other.vercel.app/mcp", safe="")
+        )
+        cases.append(("wrong callback target", payload))
+        for label, payload in cases:
+            with self.subTest(gate=label):
+                self.assert_rejected_protection_payload(preview_url, payload)
+
     def test_anonymous_vercel_protection_envelope_is_required(self):
         preview_url = "https://preview.vercel.app/mcp"
         connection = FakeConnection(
