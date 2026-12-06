@@ -37,3 +37,59 @@ Future work: bind compiler ranges to the exact pinned source bytes and artifact
 identity, retain the distinction between direct and inherited source relations,
 then replay the actual Veil, CLRS and Mathlib witnesses. Keep unverified links
 missing. No Lean invocation in query-time consumers.
+
+## Local consumer pilot (2026-12-06)
+
+The three exact accepted artifacts were replayed read-only. The opt-in
+`context --source-links FILE --source-links-sha256 SHA256` path supplements
+only missing ordinary bindings. It verifies the supplied digest, the Git
+artifact identity and revision in the trusted projection, exact node ID and
+module, the existing source row and its actual text hash, and line containment.
+The public CLRS equation additionally checks its parent ID and the parent's
+ordinary source row. It returns distinct `compiler_registered_range` and
+`equation_parent_range` metadata. The latter's span and selection refer to
+the parent, not the generated declaration. Neither is a proof certificate.
+No query-time Lean, graph change, new source text, or mutation of a projection
+is required. Unlisted missing declarations stay missing. For a declaration
+with an ordinary binding, that binding wins; a sidecar link only fills a
+missing binding. Recovered and ordinary chunks then share the existing
+deterministic context ordering and prefix token budget (distance, path, line,
+declaration ID). Consequently, an opt-in recovered chunk that sorts earlier
+can displace a later ordinary chunk when the budget is tight; the omission is
+reported as `TOKEN_BUDGET` and the result is `DEGRADED`. This is an explicit
+tradeoff of the opt-in recovery path, not a default behavior. The three real
+pilot replays at the default 4000-token budget retained all prior chunks.
+
+Integrity failure is query-wide and fail-closed. If a sidecar link used by the
+query fails a retrieval-time check (for example, an equation parent resolves
+to a different source row), the whole context call returns
+`BLOCKED_SOURCE_LINK_INTEGRITY`; it does not return a partial ordinary result.
+The caller must retry without both sidecar options to obtain ordinary-only
+context. Silently dropping a bad link would conceal a violated provenance
+contract. This pilot is not automatically enabled for the hosted MCP.
+
+The sidecars in `producer/pilots/generated-source-links/` were derived from
+the independently checked compiler run receipts in its `evidence/` directory.
+The receipts preserve the source-file hash and original native run references.
+A caller must independently trust the selected sidecar digest and the compiler
+evidence; a digest alone cannot authenticate a compiler run, or a forged
+projection. `source_file_sha256` is preserved as informational provenance from
+the native receipt and is checked against that receipt in the pilot fixture;
+the query consumer does not reopen or re-hash the entire source file. Runtime
+verifies the exact stored chunk bytes using `chunk_sha256`, not the original
+entire source file or compiler output. Native column coordinates are retained,
+not interpreted as byte offsets. The equation relation currently covers the
+exact reviewed public `eq_def` shape only, not arbitrary generated/private
+equation names.
+
+| Corpus | Reviewed sidecar SHA-256 | Native evidence |
+| --- | --- | --- |
+| mathlib-order | `4e024fe4a6e8b63116afa69d04ac5a9c23a81396b986e0ce38aa4cca1222d5fc` | issue #364, comment 7455892764 |
+| veil | `893d13dd204329827b4a664efab3052c50790feb2760052a478ca762bff48319` | issue #364, comment 7456259173 |
+| clrs-lean | `f407ad494a3fd4e86761ed0b7a29bcaa635bd968f865009fc4bfd939302db3c2` | issue #364, comment 7456298730 |
+
+Actual local controls: OrderHom.lfp, Veil.LivenessMC.enabledOfOutcomes and
+CLRS.Chapter02.mergeSortWork_zero: missing links 5/1/3 -> 0/0/0; graph edges
+10/3/7 preserved exactly; all previous chunks retained. 4000-token budget
+results FOUND (estimated 1221/461/817 tokens respectively). All three database
+byte digests unchanged. This is local replay evidence, not live MCP acceptance.
