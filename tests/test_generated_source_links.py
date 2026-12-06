@@ -1,11 +1,14 @@
 import hashlib
+import io
 import json
 import sqlite3
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
 
 from theseus_repo_search.artifact import artifact_identity, write_artifact
+from theseus_repo_search.cli import main
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.generated_source_links import load_source_links
 from theseus_repo_search.model import (
@@ -270,3 +273,90 @@ class GeneratedSourceLinksTest(unittest.TestCase):
                     {link.node_id for link in links.links},
                     {w["node_id"] for w in receipt.get("witnesses", [receipt])},
                 )
+
+    def test_oversize_sidecar_is_rejected_even_when_digest_matches(self):
+        raw = json.dumps(
+            {
+                "schema": "theseus.generated-source-links.v1",
+                "artifact_identity": "a" * 64,
+                "source_revision": "a" * 40,
+                "native_receipt_sha256": "b" * 64,
+                "links": [],
+                "padding": "x" * (128 * 1024),
+            }
+        ).encode()
+        self.sidecar.write_bytes(raw)
+        with self.assertRaises(RepoSearchError) as raised:
+            load_source_links(self.sidecar, expected_sha256=digest(raw))
+        self.assertEqual(raised.exception.code, "BLOCKED_SOURCE_LINK_INTEGRITY")
+        self.assertIn("exceeds size limit", str(raised.exception))
+
+    def test_equation_link_rejects_missing_parent_node(self):
+        self.load()
+        with sqlite3.connect(self.db) as conn:
+            conn.execute("DELETE FROM nodes WHERE id = ?", (self.parent,))
+        with self.assertRaisesRegex(RepoSearchError, "equation parent mismatch"):
+            context(self.db, self.eq, source_links=self.load())
+
+    def test_equation_link_rejects_parent_with_wrong_revision_or_module(self):
+        self.load()
+        for column, value in (("source_commit", "b" * 40), ("module", "Other")):
+            with self.subTest(column=column):
+                with sqlite3.connect(self.db) as conn:
+                    conn.execute(
+                        f"UPDATE nodes SET {column} = ? WHERE id = ?",
+                        (value, self.parent),
+                    )
+                try:
+                    with self.assertRaisesRegex(
+                        RepoSearchError, "equation parent mismatch"
+                    ):
+                        context(self.db, self.eq, source_links=self.load())
+                finally:
+                    with sqlite3.connect(self.db) as conn:
+                        conn.execute(
+                            f"UPDATE nodes SET {column} = ? WHERE id = ?",
+                            (
+                                self.rev if column == "source_commit" else "Pkg",
+                                self.parent,
+                            ),
+                        )
+
+    def test_equation_link_rejects_parent_resolved_to_another_chunk(self):
+        self.load()
+        with sqlite3.connect(self.db) as conn:
+            parent_chunk = conn.execute(
+                "SELECT * FROM sources WHERE id = ?", ("src:Pkg.lean:1:1",)
+            ).fetchone()
+            self.assertIsNotNone(parent_chunk)
+            conn.execute(
+                "INSERT INTO sources VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    "src:Pkg.lean:1:1:alternate",
+                    *parent_chunk[1:5],
+                    "not_compute",
+                    parent_chunk[6],
+                    parent_chunk[7],
+                ),
+            )
+        self.payload["links"][1]["chunk_id"] = "src:Pkg.lean:1:1:alternate"
+        with self.assertRaisesRegex(RepoSearchError, "equation parent chunk mismatch"):
+            context(self.db, self.eq, source_links=self.load())
+
+    def test_cli_requires_sidecar_and_trusted_digest_together(self):
+        cases = (
+            ["--source-links", str(self.sidecar)],
+            ["--source-links-sha256", "a" * 64],
+        )
+        for extra in cases:
+            with self.subTest(extra=extra):
+                stderr = io.StringIO()
+                with redirect_stderr(stderr):
+                    status = main(
+                        ["context", "--db", str(self.db), "--name", self.parent, *extra]
+                    )
+                self.assertEqual(status, 2)
+                payload = json.loads(stderr.getvalue())
+                self.assertEqual(payload["status"], "BLOCKED")
+                self.assertEqual(payload["code"], "BLOCKED_SOURCE_LINK_INTEGRITY")
+                self.assertIn("must be supplied together", payload["message"])

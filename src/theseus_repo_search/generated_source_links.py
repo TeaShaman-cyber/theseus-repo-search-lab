@@ -174,8 +174,10 @@ def load_source_links(path: Path, *, expected_sha256: str) -> SourceLinks:
     try:
         with path.open("rb") as stream:
             raw = stream.read(MAX_BYTES + 1)
-        if len(raw) > MAX_BYTES or sha256(raw).hexdigest() != _digest(expected_sha256):
-            raise ValueError("source link bytes do not match trusted pin or size limit")
+        if len(raw) > MAX_BYTES:
+            raise ValueError("source link exceeds size limit")
+        if sha256(raw).hexdigest() != _digest(expected_sha256):
+            raise ValueError("source link bytes do not match trusted pin")
         d = require_fields(
             strict_json_loads(raw.decode("utf-8")),
             "source links",
