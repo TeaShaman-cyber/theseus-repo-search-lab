@@ -59,10 +59,14 @@ the independently checked compiler run receipts in its `evidence/` directory.
 The receipts preserve the source-file hash and original native run references.
 A caller must independently trust the selected sidecar digest and the compiler
 evidence; a digest alone cannot authenticate a compiler run, or a forged
-projection. Runtime verifies the chunk bytes, not the original entire source
-file or compiler output. Native column coordinates are retained, not interpreted
-as byte offsets. The equation relation currently covers the exact reviewed
-public `eq_def` shape only, not arbitrary generated/private equation names.
+projection. `source_file_sha256` is preserved as informational provenance from
+the native receipt and is checked against that receipt in the pilot fixture;
+the query consumer does not reopen or re-hash the entire source file. Runtime
+verifies the exact stored chunk bytes using `chunk_sha256`, not the original
+entire source file or compiler output. Native column coordinates are retained,
+not interpreted as byte offsets. The equation relation currently covers the
+exact reviewed public `eq_def` shape only, not arbitrary generated/private
+equation names.
 
 | Corpus | Reviewed sidecar SHA-256 | Native evidence |
 | --- | --- | --- |

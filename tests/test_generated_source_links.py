@@ -2,12 +2,19 @@ import hashlib
 import io
 import json
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
 
-from theseus_repo_search.artifact import artifact_identity, write_artifact
+from tests.test_artifact import ARCHIVE_SHA256, write_v2_archive_fixture
+from theseus_repo_search.artifact import (
+    artifact_identity,
+    load_artifact,
+    write_artifact,
+)
 from theseus_repo_search.cli import main
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.generated_source_links import load_source_links
@@ -166,35 +173,40 @@ class GeneratedSourceLinksTest(unittest.TestCase):
 
     def test_wrong_artifact_is_rejected(self):
         self.payload["artifact_identity"] = "d" * 64
-        with self.assertRaises(RepoSearchError):
+        with self.assertRaisesRegex(
+            RepoSearchError,
+            "source links do not match projection identity and revision",
+        ):
             context(self.db, self.parent, source_links=self.load())
 
-    def test_wrong_owner_or_hash_or_span_or_parent_fails_closed(self):
-        for idx, key, value in [
-            (0, "module", "Other"),
-            (0, "chunk_sha256", "d" * 64),
+    def test_wrong_owner_or_hash_or_parent_fails_closed(self):
+        for idx, key, value, message in [
             (
                 0,
-                "span",
-                {"start_line": 99, "start_column": 0, "end_line": 99, "end_column": 5},
+                "module",
+                "Other",
+                "source link node identity, revision or owner mismatch",
             ),
-            (1, "parent_id", self.field),
+            (0, "chunk_sha256", "d" * 64, "source link chunk provenance mismatch"),
+            (1, "parent_id", self.field, "unsupported equation parent identity"),
         ]:
             with self.subTest(key=key):
                 link = self.payload["links"][idx]
                 original = link[key]
                 link[key] = value
                 try:
-                    with self.assertRaises(RepoSearchError):
+                    with self.assertRaisesRegex(RepoSearchError, message):
                         context(self.db, self.parent, source_links=self.load())
                 finally:
                     link[key] = original
 
     def test_duplicate_link_and_unpinned_bytes_rejected(self):
         self.payload["links"].append(self.payload["links"][0])
-        with self.assertRaises(RepoSearchError):
+        with self.assertRaisesRegex(RepoSearchError, "duplicate source link ID"):
             self.load()
-        with self.assertRaises(RepoSearchError):
+        with self.assertRaisesRegex(
+            RepoSearchError, "source link bytes do not match trusted pin"
+        ):
             load_source_links(self.sidecar, expected_sha256="f" * 64)
 
     def test_unlisted_missing_node_stays_missing(self):
@@ -269,9 +281,16 @@ class GeneratedSourceLinksTest(unittest.TestCase):
                 receipt = json.loads(raw)
                 self.assertEqual(links.artifact_identity, receipt["artifact_identity"])
                 self.assertEqual(links.source_revision, receipt["source_commit"])
+                witnesses = {
+                    w["node_id"]: w for w in receipt.get("witnesses", [receipt])
+                }
+                self.assertEqual({link.node_id for link in links.links}, set(witnesses))
                 self.assertEqual(
-                    {link.node_id for link in links.links},
-                    {w["node_id"] for w in receipt.get("witnesses", [receipt])},
+                    {link.node_id: link.source_file_sha256 for link in links.links},
+                    {
+                        node_id: witness["source_file_sha256"]
+                        for node_id, witness in witnesses.items()
+                    },
                 )
 
     def test_oversize_sidecar_is_rejected_even_when_digest_matches(self):
@@ -360,3 +379,176 @@ class GeneratedSourceLinksTest(unittest.TestCase):
                 self.assertEqual(payload["status"], "BLOCKED")
                 self.assertEqual(payload["code"], "BLOCKED_SOURCE_LINK_INTEGRITY")
                 self.assertIn("must be supplied together", payload["message"])
+
+    def test_archive_projection_rejects_git_source_links(self):
+        archive = Path(self.tmp.name) / "archive"
+        archive_db = Path(self.tmp.name) / "archive.sqlite"
+        write_v2_archive_fixture(archive)
+        manifest = load_artifact(archive)[0]
+        build_projection(archive, archive_db)
+        archive_payload = {
+            "schema": "theseus.generated-source-links.v1",
+            "artifact_identity": artifact_identity(manifest),
+            "source_revision": ARCHIVE_SHA256,
+            "native_receipt_sha256": "b" * 64,
+            "links": [],
+        }
+        raw = json.dumps(archive_payload).encode()
+        archive_sidecar = Path(self.tmp.name) / "archive-links.json"
+        archive_sidecar.write_bytes(raw)
+        archive_links = load_source_links(archive_sidecar, expected_sha256=digest(raw))
+        with self.assertRaisesRegex(
+            RepoSearchError,
+            "source links do not match projection identity and revision",
+        ):
+            context(archive_db, "lean:Regular.Main.demo", source_links=archive_links)
+
+    def test_link_rejects_source_path_mismatch(self):
+        self.load()
+        with sqlite3.connect(self.db) as conn:
+            conn.execute(
+                "UPDATE sources SET source_path = ? WHERE id = ?",
+                ("Other.lean", "src:Pkg.lean:2:3"),
+            )
+        with self.assertRaisesRegex(
+            RepoSearchError, "source link chunk provenance mismatch"
+        ):
+            context(self.db, self.parent, source_links=self.load())
+
+    def test_link_rejects_chunk_revision_mismatch(self):
+        self.load()
+        with sqlite3.connect(self.db) as conn:
+            conn.execute(
+                "UPDATE sources SET source_commit = ? WHERE id = ?",
+                ("b" * 40, "src:Pkg.lean:2:3"),
+            )
+        with self.assertRaisesRegex(
+            RepoSearchError, "source link chunk provenance mismatch"
+        ):
+            context(self.db, self.parent, source_links=self.load())
+
+    def test_link_cannot_replace_any_recorded_source_location(self):
+        self.load()
+        with sqlite3.connect(self.db) as conn:
+            conn.execute(
+                "UPDATE nodes SET source_path = ?, source_start_line = ?, source_end_line = ? WHERE id = ?",
+                ("Other.lean", 99, 99, self.field),
+            )
+        with self.assertRaisesRegex(
+            RepoSearchError, "source link cannot replace a recorded source location"
+        ):
+            context(self.db, self.parent, source_links=self.load())
+
+    def test_parse_rejects_reversed_range(self):
+        self.payload["links"][0]["span"] = {
+            "start_line": 3,
+            "start_column": 0,
+            "end_line": 2,
+            "end_column": 5,
+        }
+        with self.assertRaisesRegex(RepoSearchError, "reversed range"):
+            self.load()
+
+    def test_parse_rejects_selection_outside_span(self):
+        self.payload["links"][0]["span"] = {
+            "start_line": 2,
+            "start_column": 0,
+            "end_line": 2,
+            "end_column": 4,
+        }
+        self.payload["links"][0]["selection"] = {
+            "start_line": 2,
+            "start_column": 0,
+            "end_line": 2,
+            "end_column": 5,
+        }
+        with self.assertRaisesRegex(RepoSearchError, "selection outside range"):
+            self.load()
+
+    def test_parse_rejects_zero_line(self):
+        self.payload["links"][0]["span"] = {
+            "start_line": 0,
+            "start_column": 0,
+            "end_line": 1,
+            "end_column": 5,
+        }
+        with self.assertRaisesRegex(RepoSearchError, "invalid source coordinates"):
+            self.load()
+
+    def test_parse_rejects_negative_column(self):
+        self.payload["links"][0]["span"] = {
+            "start_line": 2,
+            "start_column": -1,
+            "end_line": 2,
+            "end_column": 5,
+        }
+        with self.assertRaisesRegex(RepoSearchError, "invalid source coordinates"):
+            self.load()
+
+    def test_parse_rejects_unknown_relation(self):
+        self.payload["links"][0]["relation"] = "inferred_by_name"
+        with self.assertRaisesRegex(RepoSearchError, "unknown source relation"):
+            self.load()
+
+    def test_parse_rejects_direct_range_with_parent(self):
+        self.payload["links"][0]["parent_id"] = self.parent
+        with self.assertRaisesRegex(
+            RepoSearchError, "direct range must not claim a parent"
+        ):
+            self.load()
+
+    def test_parse_rejects_malformed_equation_parent_identity(self):
+        self.payload["links"][1]["parent_id"] = "lean:Pkg.other"
+        with self.assertRaisesRegex(
+            RepoSearchError, "unsupported equation parent identity"
+        ):
+            self.load()
+
+    def test_parse_rejects_non_lean_declaration_id(self):
+        self.payload["links"][0]["node_id"] = "Pkg.Shape.mk"
+        with self.assertRaisesRegex(RepoSearchError, "expected exact Lean ID"):
+            self.load()
+
+    def test_cli_success_path_returns_source_link_metadata(self):
+        self.load()
+        pin = digest(self.sidecar.read_bytes())
+        completed = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "import sys; from theseus_repo_search.cli import main; raise SystemExit(main(sys.argv[1:]))",
+                "context",
+                "--db",
+                str(self.db),
+                "--name",
+                self.parent,
+                "--source-links",
+                str(self.sidecar),
+                "--source-links-sha256",
+                pin,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        result = json.loads(completed.stdout)
+        self.assertEqual(result["status"], "FOUND")
+        chunks = {chunk["declaration_id"]: chunk for chunk in result["chunks"]}
+        self.assertEqual(
+            chunks[self.field]["source_link"]["relation"], "compiler_registered_range"
+        )
+        self.assertEqual(
+            chunks[self.field]["source_link"]["source_file_sha256"], "c" * 64
+        )
+        self.assertEqual(
+            chunks[self.field]["source_link"]["artifact_identity"],
+            self.payload["artifact_identity"],
+        )
+
+    def test_source_file_digest_is_retained_as_receipt_provenance(self):
+        result = context(self.db, self.parent, source_links=self.load())
+        chunks = {chunk["declaration_id"]: chunk for chunk in result["chunks"]}
+        self.assertEqual(
+            chunks[self.field]["source_link"]["source_file_sha256"], "c" * 64
+        )
