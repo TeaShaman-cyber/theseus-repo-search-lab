@@ -1,4 +1,6 @@
 """Remote compact graph seam; no provider credentials in tests."""
+import hashlib
+import sqlite3
 import unittest
 from contextlib import contextmanager
 from unittest.mock import Mock, patch
@@ -8,7 +10,11 @@ from remote_frontier import RemoteGraphConnection, compact_graph_tables
 from runtime_federation import request_federation
 from test_runtime_federation import CATALOG, ITEM
 
+from tests import test_generated_source_links
+from theseus_repo_search.accepted_catalog import AcceptedCatalog, AcceptedCorpus
 from theseus_repo_search.errors import RepoSearchError
+from theseus_repo_search.split_projection import PROFILE
+from theseus_repo_search.turso_query import ReadConnection, query_graph
 
 FORWARD = ("SELECT source_id, target_id, relation, evidence_grade, producer "
            "FROM edges WHERE source_id IN (?,?) "
@@ -92,3 +98,120 @@ class RemoteFrontierTests(unittest.TestCase):
             self.assertEqual(opened, [(ITEM, verify.return_value)])
             self.assertIs(query.call_args.args[0], connection)
             graph.open_graph.assert_not_called()
+
+
+class RemoteSourceLinkContextTests(unittest.TestCase):
+    def test_hosted_remote_context_uses_only_trusted_injected_sidecar(self):
+        fixture = test_generated_source_links.GeneratedSourceLinksTest(
+            "test_recovers_exact_chunks_without_changing_graph_or_database"
+        )
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        links = fixture.load()
+        artifact = fixture.payload["artifact_identity"]
+        split_pin = "d" * 64
+        with sqlite3.connect(fixture.db) as conn:
+            conn.executemany(
+                "INSERT OR REPLACE INTO meta VALUES (?, ?)",
+                [
+                    ("projection_profile", PROFILE),
+                    ("split_projection_sha256", split_pin),
+                ],
+            )
+
+        item = AcceptedCorpus(
+            "fixture", "fixture-tag", "fixture.zip", "receipt.json",
+            "producer/sources/fixture.json", artifact, "b" * 64,
+            split_projection_sha256=split_pin,
+        )
+        catalog = AcceptedCatalog(
+            "theseus.repo-search.accepted-catalog.v1", "example/repo", (item,)
+        )
+        readonly_uri = fixture.db.as_uri() + "?mode=ro"
+
+        class SQLiteRows:
+            def query_rows(self, _hostname, _token, sql, parameters=()):
+                with sqlite3.connect(readonly_uri, uri=True) as conn:
+                    return conn.execute(sql, parameters).fetchall()
+
+        sqlite_reader = SQLiteRows()
+
+        def reader(_item):
+            return ReadConnection(sqlite_reader, "fixture", "synthetic")
+
+        layerbase_calls = []
+
+        def layerbase_rows(sql, parameters):
+            layerbase_calls.append(sql)
+            if "artifact_identity,split_projection_sha256" in sql:
+                return [(artifact, split_pin)]
+            if "FROM public." in sql and "_edges" in sql:
+                endpoint = "source_id" if "WHERE a.id IN" in sql else "target_id"
+                node_ids, limit = parameters[:-1], parameters[-1]
+                placeholders = ",".join("?" for _ in node_ids)
+                statement = (
+                    "SELECT source_id,target_id,relation,evidence_grade,producer "
+                    f"FROM edges WHERE {endpoint} IN ({placeholders}) "
+                    "ORDER BY relation,target_id,source_id,producer LIMIT ?"
+                )
+                with sqlite3.connect(readonly_uri, uri=True) as conn:
+                    return conn.execute(statement, (*node_ids, limit)).fetchall()
+            raise AssertionError("unexpected remote graph statement")
+
+        @contextmanager
+        def graph_connection(_item, search):
+            yield RemoteGraphConnection(
+                search, item, layerbase_rows, graph_backend="layerbase"
+            )
+
+        service = Federation(
+            catalog, reader, graph_connection=graph_connection
+        )
+        before_digest = hashlib.sha256(fixture.db.read_bytes()).hexdigest()
+        baseline = service.context(item.source_id, fixture.parent)
+        self.assertEqual(baseline["status"], "DEGRADED")
+        self.assertEqual(len(baseline["missing_source"]), 2)
+
+        recovered = service.context(
+            item.source_id, fixture.parent, source_links=links
+        )
+        after_digest = hashlib.sha256(fixture.db.read_bytes()).hexdigest()
+        self.assertEqual(recovered["status"], "FOUND")
+        self.assertEqual(recovered["missing_source"], [])
+        self.assertEqual(recovered["graph_backend"], "layerbase")
+        self.assertEqual(recovered["graph_edges"], baseline["graph_edges"])
+        self.assertEqual(len(recovered["graph_edges"]), 2)
+        linked = [
+            chunk for chunk in recovered["chunks"] if "source_link" in chunk
+        ]
+        self.assertEqual(
+            {chunk["declaration_id"] for chunk in linked},
+            {fixture.field, fixture.eq},
+        )
+        self.assertEqual(before_digest, after_digest)
+
+        fixture.payload["links"][1]["chunk_id"] = "src:Pkg.lean:missing"
+        bad_links = fixture.load()
+        blocked = service.context(
+            item.source_id, fixture.parent, source_links=bad_links
+        )
+        self.assertEqual(blocked["status"], "BLOCKED")
+        self.assertEqual(blocked["code"], "BLOCKED_SOURCE_LINK_INTEGRITY")
+        self.assertEqual(
+            hashlib.sha256(fixture.db.read_bytes()).hexdigest(), before_digest
+        )
+        self.assertGreaterEqual(len(layerbase_calls), 6)
+
+    def test_source_links_rejected_for_non_context_operations(self):
+        fixture = test_generated_source_links.GeneratedSourceLinksTest(
+            "test_recovers_exact_chunks_without_changing_graph_or_database"
+        )
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        links = fixture.load()
+        for operation, kwargs in [("deps", {}), ("rdeps", {}), ("path", {"target": fixture.eq})]:
+            with (
+                self.subTest(operation=operation),
+                self.assertRaisesRegex(RepoSearchError, "source links are supported only for context"),
+            ):
+                query_graph(Mock(), operation, fixture.parent, source_links=links, **kwargs)

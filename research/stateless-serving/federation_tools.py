@@ -13,6 +13,7 @@ from theseus_repo_search.cli import (
     agent_search_payload,
 )
 from theseus_repo_search.errors import RepoSearchError
+from theseus_repo_search.generated_source_links import SourceLinks
 from theseus_repo_search.helper_discovery import (
     CONTEXT_DEPTH,
     CONTEXT_MAX_EDGES,
@@ -76,14 +77,20 @@ class Federation:
             search_catalog=lambda c, **kwargs: search_reader_catalog(c,self.reader,workers=8,retry_timeout=True,**kwargs),
             graph_client=self.graph_client)
 
-    def context(self, source_id, declaration):
+    def context(self, source_id, declaration, *, source_links: SourceLinks | None = None):
+        """Run context with an optional trusted, operator-injected sidecar.
+
+        The MCP tool intentionally does not expose sidecar paths, pins or link
+        objects to callers; the default remains ordinary context only.
+        """
         try:
             item = next((x for x in self.catalog.corpora if x.source_id==source_id),None)
             if item is None:
                 raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG","source not in accepted catalog")
             with self._open_connection(item) as conn:
                 result = query_graph(conn,"context",declaration,depth=CONTEXT_DEPTH,
-                    max_edges=CONTEXT_MAX_EDGES,token_budget=CONTEXT_TOKEN_BUDGET)
+                    max_edges=CONTEXT_MAX_EDGES,token_budget=CONTEXT_TOKEN_BUDGET,
+                    source_links=source_links)
                 return _turso_graph_payload(result,conn,item,self.catalog)
         except RepoSearchError as exc:
             return _error_payload(exc)
