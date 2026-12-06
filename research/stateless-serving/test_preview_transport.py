@@ -1,10 +1,13 @@
 """Offline response validation for the historical operator transport."""
+
 import io
 import json
 import unittest
+from email.message import Message
 from unittest.mock import patch
+from urllib.error import HTTPError
 
-from preview_rpc import MAX_RESPONSE_BYTES, PreviewRPC
+from preview_rpc import MAX_ERROR_RESPONSE_BYTES, MAX_RESPONSE_BYTES, PreviewRPC
 
 
 class FixtureResponse(io.BytesIO):
@@ -13,7 +16,9 @@ class FixtureResponse(io.BytesIO):
 
 class PreviewTransportTests(unittest.TestCase):
     def setUp(self):
-        self.opener = self.enterContext(patch("urllib.request.build_opener")).return_value
+        self.opener = self.enterContext(
+            patch("urllib.request.build_opener")
+        ).return_value
         self.client = PreviewRPC("https://fixture.invalid/mcp", "fixture")
         self.enterContext(patch("builtins.print"))
 
@@ -39,8 +44,12 @@ class PreviewTransportTests(unittest.TestCase):
             self.client.rpc("fixture", {})
 
     def test_invalid_response_envelope_rejected(self):
-        for payload in ([], {"id": True}, {"id": 3, "error": {}},
-                        {"id": 4, "result": []}):
+        for payload in (
+            [],
+            {"id": True},
+            {"id": 3, "error": {}},
+            {"id": 4, "result": []},
+        ):
             with self.subTest(payload=payload):
                 self.reply(payload)
                 with self.assertRaisesRegex(ValueError, "RPC rejected"):
@@ -55,3 +64,54 @@ class PreviewTransportTests(unittest.TestCase):
         self.reply({"id": 1, "result": {"isError": True}})
         with self.assertRaisesRegex(ValueError, "MCP tool rejected"):
             self.client.call("fixture", {})
+
+    def test_http_error_emits_safe_response_diagnostics(self):
+        headers = Message()
+        headers["Content-Type"] = "application/json"
+        headers["Server"] = "Vercel"
+        headers["x-vercel-id"] = "fra1::trace-123"
+        headers["set-cookie"] = "session=must-not-leak"
+        body = json.dumps(
+            {
+                "error": {
+                    "code": "NOT_FOUND",
+                    "message": "No MCP route fixture token=message-secret Bearer other-secret",
+                },
+                "access_token": "body-secret-must-not-leak",
+            }
+        ).encode()
+        error = HTTPError(self.client.url, 404, "Not Found", headers, io.BytesIO(body))
+        self.opener.open.side_effect = error
+
+        with patch("builtins.print") as emit, self.assertRaises(HTTPError):
+            self.client.rpc("initialize", {})
+
+        diagnostic = json.dumps(emit.call_args.args)
+        self.assertIn("RPC_HTTP_ERROR", diagnostic)
+        self.assertIn("fra1::trace-123", diagnostic)
+        self.assertIn("NOT_FOUND", diagnostic)
+        self.assertNotIn("must-not-leak", diagnostic)
+        self.assertNotIn("body-secret", diagnostic)
+        self.assertNotIn("fixture", diagnostic)
+        self.assertNotIn("message-secret", diagnostic)
+        self.assertNotIn("other-secret", diagnostic)
+
+    def test_http_error_body_sample_is_bounded(self):
+        headers = Message()
+        headers["Content-Type"] = "text/plain"
+        error = HTTPError(
+            self.client.url,
+            502,
+            "Bad Gateway",
+            headers,
+            io.BytesIO(b"x" * (MAX_ERROR_RESPONSE_BYTES + 100)),
+        )
+        self.opener.open.side_effect = error
+
+        with patch("builtins.print") as emit, self.assertRaises(HTTPError):
+            self.client.rpc("initialize", {})
+
+        diagnostic = json.loads(emit.call_args.args[1])
+        self.assertEqual(diagnostic["body"]["sample_bytes"], MAX_ERROR_RESPONSE_BYTES)
+        self.assertTrue(diagnostic["body"]["truncated"])
+        self.assertLessEqual(len(diagnostic["body"]["preview"]), 160)

@@ -1,10 +1,108 @@
 """Shared transport for explicit historical Preview acceptance, never on import."""
+
+import hashlib
 import json
 import os
+import re
 import time
+import urllib.error
 import urllib.request
 
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
+MAX_ERROR_RESPONSE_BYTES = 2048
+SAFE_ERROR_HEADERS = (
+    "server",
+    "content-type",
+    "x-vercel-id",
+    "x-vercel-error",
+    "x-vercel-mitigated",
+    "x-vercel-cache",
+    "x-matched-path",
+    "cache-control",
+)
+
+
+def _safe_error_text(value, token):
+    text = str(value)
+    if token:
+        text = text.replace(token, "[REDACTED]")
+    text = re.sub(
+        r"(?i)((?:access[_-]?token|refresh[_-]?token|token|secret|password|api[_-]?key|cookie|authorization)\s*[:=]\s*)[^\s,;]+",
+        r"\1[REDACTED]",
+        text,
+    )
+    text = re.sub(r"(?i)(Bearer\s+)[^\s\"']+", r"\1[REDACTED]", text)
+    text = re.sub(
+        r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+",
+        "[JWT_REDACTED]",
+        text,
+    )
+    return text[:160]
+
+
+def _http_error_diagnostic(error, method, elapsed_ms, token):
+    try:
+        raw = error.read(MAX_ERROR_RESPONSE_BYTES + 1)
+    except (OSError, ValueError):
+        raw = b""
+    truncated = len(raw) > MAX_ERROR_RESPONSE_BYTES
+    raw = raw[:MAX_ERROR_RESPONSE_BYTES]
+    content_type = error.headers.get("content-type", "") if error.headers else ""
+    body = {
+        "sample_bytes": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "truncated": truncated,
+    }
+    if "json" in content_type.lower():
+        try:
+            payload = json.loads(raw)
+        except (TypeError, ValueError):
+            body["kind"] = "invalid-json"
+        else:
+            body["kind"] = "json"
+            if isinstance(payload, dict):
+                detail = payload.get("error")
+                if isinstance(detail, dict):
+                    body["error"] = {
+                        key: _safe_error_text(detail[key], token)
+                        for key in ("code", "message")
+                        if isinstance(detail.get(key), str)
+                    }
+                elif isinstance(detail, str):
+                    body["error"] = _safe_error_text(detail, token)
+                for key in ("code", "message", "detail", "status"):
+                    if isinstance(payload.get(key), str):
+                        body[key] = _safe_error_text(payload[key], token)
+                protection = payload.get("protection")
+                if isinstance(protection, dict):
+                    flags = {
+                        key: protection[key]
+                        for key in ("vercel_auth_enabled", "password_enabled")
+                        if isinstance(protection.get(key), bool)
+                    }
+                    if flags:
+                        body["protection"] = flags
+    elif "html" in content_type.lower():
+        body["kind"] = "html"
+    else:
+        body["kind"] = "text"
+        body["preview"] = _safe_error_text(raw.decode("utf-8", "replace"), token)
+
+    headers = {}
+    if error.headers:
+        headers = {
+            name: error.headers.get(name)
+            for name in SAFE_ERROR_HEADERS
+            if error.headers.get(name) is not None
+        }
+    return {
+        "method": method,
+        "status": error.code,
+        "reason": _safe_error_text(error.reason, token),
+        "elapsed_ms": elapsed_ms,
+        "headers": headers,
+        "body": body,
+    }
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -32,28 +130,55 @@ class PreviewRPC:
     def rpc(self, method, params):
         self.count += 1
         request = urllib.request.Request(
-            self.url, method="POST", headers=self.headers,
-            data=json.dumps({"jsonrpc": "2.0", "id": self.count,
-                             "method": method, "params": params}).encode(),
+            self.url,
+            method="POST",
+            headers=self.headers,
+            data=json.dumps(
+                {"jsonrpc": "2.0", "id": self.count, "method": method, "params": params}
+            ).encode(),
         )
         started = time.monotonic()
-        with self.opener.open(request, timeout=35) as response:
-            data = response.read(MAX_RESPONSE_BYTES + 1)
-            print("RPC", method, response.status, round((time.monotonic() - started) * 1000), flush=True)
+        try:
+            with self.opener.open(request, timeout=35) as response:
+                data = response.read(MAX_RESPONSE_BYTES + 1)
+                print(
+                    "RPC",
+                    method,
+                    response.status,
+                    round((time.monotonic() - started) * 1000),
+                    flush=True,
+                )
+        except urllib.error.HTTPError as error:
+            diagnostic = _http_error_diagnostic(
+                error,
+                method,
+                round((time.monotonic() - started) * 1000),
+                self.headers.get("x-vercel-trusted-oidc-idp-token", ""),
+            )
+            print("RPC_HTTP_ERROR", json.dumps(diagnostic, sort_keys=True), flush=True)
+            raise
         if len(data) > MAX_RESPONSE_BYTES:
             raise ValueError("RPC response too large")
         payload = json.loads(data)
-        if (not isinstance(payload, dict) or type(payload.get("id")) is not int
-                or payload["id"] != self.count or "error" in payload
-                or not isinstance(payload.get("result"), dict)):
+        if (
+            not isinstance(payload, dict)
+            or type(payload.get("id")) is not int
+            or payload["id"] != self.count
+            or "error" in payload
+            or not isinstance(payload.get("result"), dict)
+        ):
             raise ValueError("RPC rejected")
         return payload["result"]
 
     def initialize(self, name):
-        result = self.rpc("initialize", {
-            "protocolVersion": "2025-11-25", "capabilities": {},
-            "clientInfo": {"name": name, "version": "1"},
-        })
+        result = self.rpc(
+            "initialize",
+            {
+                "protocolVersion": "2025-11-25",
+                "capabilities": {},
+                "clientInfo": {"name": name, "version": "1"},
+            },
+        )
         self.headers["MCP-Protocol-Version"] = result["protocolVersion"]
         return result
 
