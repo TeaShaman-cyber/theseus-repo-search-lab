@@ -44,6 +44,12 @@ jobs:
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
           fi
+          # The actual Mathlib witness is a targeted research run, not a full corpus rebuild.
+          if [ "$EVENT" = workflow_dispatch ] || [ -n "$(git diff --name-only "$BASE" HEAD -- tests/fixtures/generated-source/MathlibRangeWitness.lean)" ]; then
+            echo "mathlib=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "mathlib=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Install pinned Lean toolchain
         if: steps.scope.outputs.run == 'true'
         shell: bash
@@ -76,6 +82,27 @@ jobs:
           lean +leanprover/lean4:v4.34.1 -o RangeFixture.olean RangeFixture.lean
           lean +leanprover/lean4:v4.34.1 -o ReadDeclarationRanges.olean ReadDeclarationRanges.lean
           lean +leanprover/lean4:v4.34.1 RangeWitness.lean | tee ../generated-source.log
+      - name: Pinned Mathlib source-range witness (two modules only)
+        if: steps.scope.outputs.mathlib == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          source="$RUNNER_TEMP/mathlib-range-source"
+          probe="$RUNNER_TEMP/mathlib-range-probe"
+          mkdir -p "$probe"
+          python3 scripts/producer_guard.py checkout --repo-url https://github.com/leanprover-community/mathlib4.git --commit d13f23b723b8a846827a245b89c10fc7d3f11612 --dest "$source"
+          cp tests/fixtures/generated-source/MathlibRangeWitness.lean producer/lean/ReadDeclarationRanges.lean "$probe/"
+          cd "$source"
+          test "$(git rev-parse HEAD)" = d13f23b723b8a846827a245b89c10fc7d3f11612
+          sha256sum --check <<'PINS' | tee "$GITHUB_WORKSPACE/_oracle/mathlib-source-pins.txt"
+          2bf35ee9dd6bd722a28c7b7fb3c6e3e535e9473955db9219e012bd63dec74c59  Mathlib/Order/Hom/Basic.lean
+          430dd22efc4d5cb84372c181fe2418307f965471071d0d780ed833f5fc8e3121  Mathlib/Order/CompleteLattice/Defs.lean
+          8f67b2cf24143ac091cdb425e886c2164b2fc2d6fbccd6db9454b697f9541a67  lake-manifest.json
+          d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b  lean-toolchain
+          PINS
+          lake exe cache get Mathlib/Order/Hom/Basic.lean Mathlib/Order/CompleteLattice/Defs.lean
+          lake env bash -c 'set -euo pipefail; cd "$1"; export LEAN_PATH="$PWD:$LEAN_PATH"; lean -o ReadDeclarationRanges.olean ReadDeclarationRanges.lean; lean MathlibRangeWitness.lean' bash "$probe" | tee "$GITHUB_WORKSPACE/_oracle/mathlib-ranges.log"
+          test -z "$(git status --porcelain --untracked-files=no)"
       - name: Retain pilot evidence
         if: always() && steps.scope.outputs.run == 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
