@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from math import ceil
 from pathlib import Path
@@ -363,8 +364,13 @@ def search_connection(
 
 
 def _context_chunk(
-    conn: QueryConnection, node_id: str, distance: int, *, provenance: ProjectionProvenance,
+    conn: QueryConnection,
+    node_id: str,
+    distance: int,
+    *,
+    provenance: ProjectionProvenance,
     source_links: SourceLinks | None = None,
+    source_links_loader: Callable[[], SourceLinks | None] | None = None,
 ):
     node_row = _node_row_by_id(
         conn, node_id, revision_column=provenance.revision_column
@@ -377,6 +383,8 @@ def _context_chunk(
         allow_qualified_hint=provenance.source_binding_policy is not None,
     )
     link_metadata = {}
+    if source_row is None and source_links is None and source_links_loader is not None:
+        source_links = source_links_loader()
     if source_row is None and source_links is not None:
         link = source_links.find(node_id)
         if link is not None:
@@ -418,17 +426,44 @@ def context(
     depth: int = 1,
     token_budget: int = 4000,
     source_links: SourceLinks | None = None,
+    source_links_loader: Callable[[], SourceLinks | None] | None = None,
 ) -> dict[str, object]:
     graph_result = dependencies(db_path, name, depth=depth)
     with sqlite3.connect(db_path) as conn:
-        return context_connection(conn, name, graph_result=graph_result, token_budget=token_budget, source_links=source_links)
+        return context_connection(
+            conn, name, graph_result=graph_result, token_budget=token_budget,
+            source_links=source_links, source_links_loader=source_links_loader,
+        )
 
 
-def context_connection(conn: QueryConnection, name: str, *, graph_result: GraphResult,
-                       token_budget: int = 4000, source_links: SourceLinks | None = None) -> dict[str, object]:
+def context_connection(
+    conn: QueryConnection,
+    name: str,
+    *,
+    graph_result: GraphResult,
+    token_budget: int = 4000,
+    source_links: SourceLinks | None = None,
+    source_links_loader: Callable[[], SourceLinks | None] | None = None,
+) -> dict[str, object]:
     provenance = read_projection_provenance(conn)
     if source_links is not None:
         source_links.verify_projection(conn, provenance.source_kind, provenance.source_revision)
+        source_links_loader = None
+
+    loaded_source_links = source_links
+    loader_called = source_links is not None or source_links_loader is None
+
+    def load_source_links() -> SourceLinks | None:
+        nonlocal loaded_source_links, loader_called
+        if not loader_called:
+            loader_called = True
+            assert source_links_loader is not None
+            loaded_source_links = source_links_loader()
+            if loaded_source_links is not None:
+                loaded_source_links.verify_projection(
+                    conn, provenance.source_kind, provenance.source_revision
+                )
+        return loaded_source_links
     target_id = _required_node_id(conn, name)
     distances: dict[str, int] = {target_id: 0}
     for edge in graph_result.edges:
@@ -445,7 +480,14 @@ def context_connection(conn: QueryConnection, name: str, *, graph_result: GraphR
     candidates = []
     missing_source = []
     for node_id, distance in sorted(distances.items(), key=lambda item: (item[1], item[0])):
-        chunk = _context_chunk(conn, node_id, distance, provenance=provenance, source_links=source_links)
+        chunk = _context_chunk(
+            conn,
+            node_id,
+            distance,
+            provenance=provenance,
+            source_links=loaded_source_links,
+            source_links_loader=load_source_links if source_links_loader is not None else None,
+        )
         if chunk is not None:
             candidates.append(chunk)
         else:

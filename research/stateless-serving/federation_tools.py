@@ -88,12 +88,14 @@ class Federation:
             item = next((x for x in self.catalog.corpora if x.source_id==source_id),None)
             if item is None:
                 raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG","source not in accepted catalog")
+            source_links_loader = None
             if source_links is None and self.source_link_reader is not None:
-                source_links = self.source_link_reader(item)
+                reader = self.source_link_reader
+                source_links_loader = lambda: reader(item)
             with self._open_connection(item) as conn:
                 result = query_graph(conn,"context",declaration,depth=CONTEXT_DEPTH,
                     max_edges=CONTEXT_MAX_EDGES,token_budget=CONTEXT_TOKEN_BUDGET,
-                    source_links=source_links)
+                    source_links=source_links, source_links_loader=source_links_loader)
                 return _turso_graph_payload(result,conn,item,self.catalog)
         except RepoSearchError as exc:
             return _error_payload(exc)

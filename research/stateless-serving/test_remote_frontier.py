@@ -197,6 +197,19 @@ class RemoteSourceLinkContextTests(unittest.TestCase):
 
         fixture.payload["links"][1]["chunk_id"] = "src:Pkg.lean:missing"
         bad_links = fixture.load()
+        reader_calls = []
+
+        def unexpected_reader(_selected):
+            reader_calls.append("called")
+            return bad_links
+
+        service.source_link_reader = unexpected_reader
+        explicit_wins = service.context(
+            item.source_id, fixture.parent, source_links=links
+        )
+        self.assertEqual(explicit_wins, recovered)
+        self.assertEqual(reader_calls, [])
+
         service.source_link_reader = lambda _selected: bad_links
         self.assertEqual(service.context(item.source_id, fixture.parent)["code"],
                          "BLOCKED_SOURCE_LINK_INTEGRITY")
@@ -218,8 +231,12 @@ class RemoteSourceLinkContextTests(unittest.TestCase):
         self.addCleanup(fixture.doCleanups)
         links = fixture.load()
         for operation, kwargs in [("deps", {}), ("rdeps", {}), ("path", {"target": fixture.eq})]:
-            with (
-                self.subTest(operation=operation),
-                self.assertRaisesRegex(RepoSearchError, "source links are supported only for context"),
+            for link_args in (
+                {"source_links": links},
+                {"source_links_loader": lambda: links},
             ):
-                query_graph(Mock(), operation, fixture.parent, source_links=links, **kwargs)
+                with (
+                    self.subTest(operation=operation, link_argument=next(iter(link_args))),
+                    self.assertRaisesRegex(RepoSearchError, "source links are supported only for context"),
+                ):
+                    query_graph(Mock(), operation, fixture.parent, **link_args, **kwargs)

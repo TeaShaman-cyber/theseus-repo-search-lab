@@ -155,6 +155,45 @@ class GeneratedSourceLinksTest(unittest.TestCase):
         )
         self.assertEqual(digest(self.db.read_bytes()), original)
 
+    def test_lazy_source_links_are_not_loaded_for_complete_ordinary_context(self):
+        calls = []
+
+        def load():
+            calls.append("load")
+            raise RepoSearchError(
+                "BLOCKED_SOURCE_LINK_INTEGRITY",
+                "corrupt optional sidecar must not block ordinary context",
+            )
+
+        result = context(
+            self.db,
+            self.parent,
+            depth=0,
+            token_budget=1000,
+            source_links_loader=load,
+        )
+        self.assertEqual(result["status"], "FOUND")
+        self.assertEqual(result["missing_source"], [])
+        self.assertEqual(calls, [])
+
+    def test_lazy_source_links_load_once_only_after_ordinary_source_is_missing(self):
+        calls = []
+
+        def load():
+            calls.append("load")
+            return self.load()
+
+        result = context(
+            self.db,
+            self.parent,
+            depth=1,
+            token_budget=1000,
+            source_links_loader=load,
+        )
+        self.assertEqual(result["status"], "FOUND")
+        self.assertEqual(result["missing_source"], [])
+        self.assertEqual(calls, ["load"])
+
     def test_budget_keeps_recovered_chunks_in_existing_omission_policy(self):
         result = context(self.db, self.parent, token_budget=6, source_links=self.load())
         self.assertEqual(result["missing_source"], [])

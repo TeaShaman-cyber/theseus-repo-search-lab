@@ -114,8 +114,13 @@ FOUND. With 4000 tokens all three return FOUND. Neither cap nor ordering
 changes here. Production/alias activation requires separately verified
 protected staging and exact deployment readback.
 
-A missing or unreadable optional sidecar falls back to ordinary context and
+The configured sidecar reader is lazy: ordinary source lookup runs first,
+and the optional sidecar is read only if a declaration has no ordinary source
+row. Contexts fully served by ordinary source rows never touch the sidecar. A
+missing or unreadable optional sidecar then falls back to ordinary context and
 logs a path-free warning. The existing context result remains authoritative:
 unresolved generated declarations appear in missing_source and produce
 DEGRADED; no source-link evidence is fabricated. A readable sidecar with a
-wrong digest, invalid format, or inconsistent provenance remains fail-closed.
+wrong digest, invalid format, or inconsistent provenance remains fail-closed
+when supplemental evidence is needed. An explicit trusted SourceLinks value
+takes precedence over the configured lazy reader.

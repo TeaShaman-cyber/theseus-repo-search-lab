@@ -119,7 +119,7 @@ class ReviewedSourceLinksTests(unittest.TestCase):
         self.assertIsNone(query.call_args.kwargs["source_links"])
         load.assert_not_called()
 
-    def test_missing_exact_generation_sidecar_returns_ordinary_degraded_context(self):
+    def test_federation_defers_missing_exact_generation_sidecar_to_lazy_reader(self):
         item = self.item("veil")
         service = Federation(
             AcceptedCatalog(CATALOG.schema, CATALOG.release_repository, (item,)),
@@ -146,11 +146,14 @@ class ReviewedSourceLinksTests(unittest.TestCase):
                 patch("reviewed_source_links.LINK_ROOT", directory),
                 patch("federation_tools.query_graph", return_value=baseline) as query,
                 patch("federation_tools._turso_graph_payload", side_effect=lambda result, *_: result),
-                self.assertLogs("reviewed_source_links", level="WARNING") as captured,
             ):
                 observed = service.context(item.source_id, "lean:Veil.root")
+                loader = query.call_args.kwargs["source_links_loader"]
+                self.assertIsNone(query.call_args.kwargs["source_links"])
+                self.assertIsNotNone(loader)
+                with self.assertLogs("reviewed_source_links", level="WARNING") as captured:
+                    self.assertIsNone(loader())
         self.assertEqual(observed, baseline)
-        self.assertIsNone(query.call_args.kwargs["source_links"])
         self.assertIn("using ordinary context", captured.output[0])
         self.assertNotIn(tmp, captured.output[0])
 
