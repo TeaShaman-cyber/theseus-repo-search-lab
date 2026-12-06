@@ -1,5 +1,6 @@
 module
 import all CLRSLean.FourthEdition.Chapter_02.Section_02_3_Designing_Algorithms.MergeSort.Cost
+import Lean
 meta import ReadDeclarationRanges
 open Lean Elab Command
 

@@ -1,5 +1,6 @@
 module
 import all Veil.Core.Tools.ModelChecker.ExecutionOutcome
+import Lean
 meta import ReadDeclarationRanges
 open Lean Elab Command
 
