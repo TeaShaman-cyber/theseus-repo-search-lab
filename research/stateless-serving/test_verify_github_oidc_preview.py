@@ -50,12 +50,12 @@ class OidcTokenTests(unittest.TestCase):
         with patch.object(
             smoke.http.client, "HTTPSConnection", return_value=connection
         ) as https_connection:
-            token = smoke.fetch_github_oidc_token(
+            oidc_jwt = smoke.fetch_github_oidc_token(
                 "https://pipelines.actions.githubusercontent.com/request?api-version=2",
                 "runner-request-token",
             )
 
-        self.assertEqual(token, "header.payload.signature")
+        self.assertEqual(oidc_jwt, "header.payload.signature")
         https_connection.assert_called_once_with(
             "pipelines.actions.githubusercontent.com", port=443, timeout=10
         )
@@ -101,8 +101,8 @@ class OidcTokenTests(unittest.TestCase):
             )
 
     def test_oversized_jwt_fails_closed(self):
-        token = "a" * 10923 + "." + "b" * 10923 + "." + "c" * 10923
-        response = FakeResponse(json.dumps({"value": token}).encode())
+        oversized_jwt_fixture = "a" * 10923 + "." + "b" * 10923 + "." + "c" * 10923
+        response = FakeResponse(json.dumps({"value": oversized_jwt_fixture}).encode())
         connection = FakeConnection(response)
         with (
             patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
@@ -268,6 +268,11 @@ class PreviewAcceptanceTests(unittest.TestCase):
         with self.assertRaisesRegex(smoke.SmokeFailure, "PREVIEW_GRAPH_NOT_QUALIFIED"):
             smoke.verify_authenticated_preview(FakePreviewClient(graph, self.record))
 
+    def test_zero_searched_corpora_fails(self):
+        graph = {**self.graph, "searched_corpora": 0}
+        with self.assertRaisesRegex(smoke.SmokeFailure, "PREVIEW_GRAPH_NOT_QUALIFIED"):
+            smoke.verify_authenticated_preview(FakePreviewClient(graph, self.record))
+
     def test_unrecorded_journal_fails(self):
         graph = {**self.graph, "journal_status": "NOT_RECORDED"}
         with self.assertRaisesRegex(smoke.SmokeFailure, "PREVIEW_GRAPH_NOT_QUALIFIED"):
@@ -349,11 +354,13 @@ class MainWorkflowTests(unittest.TestCase):
         }
 
     def test_main_masks_short_lived_token_and_prints_sanitized_receipt(self):
-        token = "header.payload.signature"
+        oidc_jwt_fixture = "header.payload.signature"
         receipt = {"status": "VERIFIED", "revision": smoke.EXPECTED_REVISION}
         with (
             patch.dict(smoke.os.environ, self.env, clear=True),
-            patch.object(smoke, "fetch_github_oidc_token", return_value=token) as fetch,
+            patch.object(
+                smoke, "fetch_github_oidc_token", return_value=oidc_jwt_fixture
+            ) as fetch,
             patch.object(
                 smoke, "verify_anonymous_denial", return_value=302
             ) as anonymous,
@@ -370,9 +377,9 @@ class MainWorkflowTests(unittest.TestCase):
             self.env["ACTIONS_ID_TOKEN_REQUEST_TOKEN"],
         )
         anonymous.assert_called_once_with()
-        rpc.assert_called_once_with(smoke.PREVIEW_URL, token)
+        rpc.assert_called_once_with(smoke.PREVIEW_URL, oidc_jwt_fixture)
         verify.assert_called_once_with(rpc.return_value)
-        output.assert_any_call("::add-mask::" + token, flush=True)
+        output.assert_any_call("::add-mask::" + oidc_jwt_fixture, flush=True)
         printed = output.call_args.args[0]
         payload = json.loads(printed)
         self.assertEqual(payload["anonymous_status"], 302)
@@ -380,7 +387,7 @@ class MainWorkflowTests(unittest.TestCase):
             payload["preview_host"],
             "theseus-repo-search-preview-o3e73m8nd-semyon-s-nakama.vercel.app",
         )
-        self.assertNotIn(token, printed)
+        self.assertNotIn(oidc_jwt_fixture, printed)
 
     def test_main_rejects_wrong_ref_before_requesting_token(self):
         env = {**self.env, "GITHUB_REF": "refs/heads/feature"}
