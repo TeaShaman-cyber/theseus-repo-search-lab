@@ -167,6 +167,23 @@ class RemoteSourceLinkContextTests(unittest.TestCase):
         service = Federation(
             catalog, reader, graph_connection=graph_connection
         )
+        ordinary_reader_calls = []
+
+        def unexpected_ordinary_reader(_selected):
+            ordinary_reader_calls.append("called")
+            raise RepoSearchError(
+                "BLOCKED_SOURCE_LINK_INTEGRITY",
+                "ordinary context must not need reviewed links",
+            )
+
+        service.source_link_reader = unexpected_ordinary_reader
+        with patch("federation_tools.CONTEXT_DEPTH", 0):
+            ordinary = service.context(item.source_id, fixture.parent)
+        self.assertEqual(ordinary["status"], "FOUND")
+        self.assertEqual(ordinary["missing_source"], [])
+        self.assertEqual(ordinary_reader_calls, [])
+        service.source_link_reader = None
+
         before_digest = hashlib.sha256(fixture.db.read_bytes()).hexdigest()
         baseline = service.context(item.source_id, fixture.parent)
         self.assertEqual(baseline["status"], "DEGRADED")
