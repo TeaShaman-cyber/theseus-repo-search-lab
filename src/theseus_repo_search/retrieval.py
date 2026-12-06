@@ -9,6 +9,7 @@ from typing import Literal
 
 from .errors import RepoSearchError, transport_phase
 from .fts_retry import FtsRetry
+from .generated_source_links import SourceLinks, resolve_link_row
 from .graph import GraphResult, dependencies
 from .model import EvidenceGrade
 from .projection import (
@@ -362,7 +363,8 @@ def search_connection(
 
 
 def _context_chunk(
-    conn: QueryConnection, node_id: str, distance: int, *, provenance: ProjectionProvenance
+    conn: QueryConnection, node_id: str, distance: int, *, provenance: ProjectionProvenance,
+    source_links: SourceLinks | None = None,
 ):
     node_row = _node_row_by_id(
         conn, node_id, revision_column=provenance.revision_column
@@ -374,9 +376,27 @@ def _context_chunk(
         require_bound_location=provenance.requires_exact_source_binding,
         allow_qualified_hint=provenance.source_binding_policy is not None,
     )
+    link_metadata = {}
+    if source_row is None and source_links is not None:
+        link = source_links.find(node_id)
+        if link is not None:
+            source_row = resolve_link_row(conn, node_row, link, provenance.source_revision)
+            if link.parent_id is not None:
+                parent = _node_row_by_id(conn, link.parent_id, revision_column=provenance.revision_column)
+                if parent is None or parent[5] != provenance.source_revision or parent[6] != link.module:
+                    raise RepoSearchError("BLOCKED_SOURCE_LINK_INTEGRITY", "equation parent mismatch")
+                parent_source = _source_row_for_node(
+                    conn, parent, revision_column=provenance.revision_column,
+                    require_bound_location=provenance.requires_exact_source_binding,
+                    allow_qualified_hint=provenance.source_binding_policy is not None,
+                )
+                if parent_source is None or parent_source != source_row:
+                    raise RepoSearchError("BLOCKED_SOURCE_LINK_INTEGRITY", "equation parent chunk mismatch")
+            link_metadata = {"source_link": source_links.metadata(link)}
     if source_row is None:
         return None
     return {
+        **link_metadata,
         "declaration_id": node_id,
         "declaration_hint": None if source_row[5] is None else str(source_row[5]),
         "source_kind": provenance.source_kind,
@@ -397,15 +417,18 @@ def context(
     *,
     depth: int = 1,
     token_budget: int = 4000,
+    source_links: SourceLinks | None = None,
 ) -> dict[str, object]:
     graph_result = dependencies(db_path, name, depth=depth)
     with sqlite3.connect(db_path) as conn:
-        return context_connection(conn, name, graph_result=graph_result, token_budget=token_budget)
+        return context_connection(conn, name, graph_result=graph_result, token_budget=token_budget, source_links=source_links)
 
 
 def context_connection(conn: QueryConnection, name: str, *, graph_result: GraphResult,
-                       token_budget: int = 4000) -> dict[str, object]:
+                       token_budget: int = 4000, source_links: SourceLinks | None = None) -> dict[str, object]:
     provenance = read_projection_provenance(conn)
+    if source_links is not None:
+        source_links.verify_projection(conn, provenance.source_kind, provenance.source_revision)
     target_id = _required_node_id(conn, name)
     distances: dict[str, int] = {target_id: 0}
     for edge in graph_result.edges:
@@ -422,7 +445,7 @@ def context_connection(conn: QueryConnection, name: str, *, graph_result: GraphR
     candidates = []
     missing_source = []
     for node_id, distance in sorted(distances.items(), key=lambda item: (item[1], item[0])):
-        chunk = _context_chunk(conn, node_id, distance, provenance=provenance)
+        chunk = _context_chunk(conn, node_id, distance, provenance=provenance, source_links=source_links)
         if chunk is not None:
             candidates.append(chunk)
         else:

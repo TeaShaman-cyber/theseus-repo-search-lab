@@ -25,6 +25,7 @@ from .artifact import (
     write_artifact,
 )
 from .errors import RepoSearchError
+from .generated_source_links import load_source_links
 from .graph import GraphResult, dependencies, reverse_dependencies
 from .graph import path as graph_path
 from .helper_discovery import (
@@ -1357,11 +1358,17 @@ def _cmd_path(args: argparse.Namespace) -> int:
 
 
 def _cmd_context(args: argparse.Namespace) -> int:
+    if (args.source_links is None) != (args.source_links_sha256 is None):
+        raise RepoSearchError("BLOCKED_SOURCE_LINK_INTEGRITY", "source link file and independently trusted SHA-256 must be supplied together")
+    links = None
+    if args.source_links is not None:
+        links = load_source_links(args.source_links, expected_sha256=args.source_links_sha256)
     payload = build_context(
         args.db,
         args.name,
         depth=args.depth,
         token_budget=args.token_budget,
+        source_links=links,
     )
     _emit(_compact_graph_scope(payload))
     return 0
@@ -1546,6 +1553,8 @@ def build_parser() -> argparse.ArgumentParser:
     context_parser.add_argument("--name", required=True)
     context_parser.add_argument("--depth", type=int, default=1)
     context_parser.add_argument("--token-budget", type=int, default=4000)
+    context_parser.add_argument("--source-links", type=Path, help="opt-in reviewed generated-source sidecar")
+    context_parser.add_argument("--source-links-sha256", help="independently trusted SHA-256 of the sidecar")
     context_parser.set_defaults(func=_cmd_context)
 
     return parser

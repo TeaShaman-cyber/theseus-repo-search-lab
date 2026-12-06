@@ -1,0 +1,30 @@
+{
+  "status": "VEIL_NATIVE_RANGE_AND_READ_ONLY_JOIN_PASS",
+  "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
+  "source_commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+  "run_id": 47640894327,
+  "artifact_id": 15983682899,
+  "archive_sha256": "6a3275e1a55599f34d25dbce637180e67b9607f8e1dac20dd2791bdfe34c415f",
+  "node_id": "lean:Veil.Transitions.successes",
+  "module": "Veil.Core.Tools.ModelChecker.ExecutionOutcome",
+  "relation": "compiler_registered_range",
+  "compiler_range": {
+    "end_column": 11,
+    "end_line": 110,
+    "start_column": 2,
+    "start_line": 110
+  },
+  "selection_range": {
+    "end_column": 11,
+    "end_line": 110,
+    "start_column": 2,
+    "start_line": 110
+  },
+  "source_path": "Veil/Core/Tools/ModelChecker/ExecutionOutcome.lean",
+  "source_file_sha256": "b49b04a8e8f90e0acabc262197d2ea5ef555607e02a85252cfc8bede8642f8d2",
+  "chunk_id": "src:Veil/Core/Tools/ModelChecker/ExecutionOutcome.lean:104:122",
+  "chunk_sha256": "0e4b0b3cd94421285c619b3554916189dc2a8abb635eb46aa39f2bab91156f19",
+  "chunk_chars": 780,
+  "db_sha256": "52a9785e14560d38b88aa96cccc2e5f01e1bbe0e2688ac950c2773053ba0a047",
+  "release_authority": "NONE"
+}
