@@ -27,6 +27,11 @@ def _safe_error_text(value, token):
     if token:
         text = text.replace(token, "[REDACTED]")
     text = re.sub(
+        r"(?i)((?:\\?[\"'])(?:access[_-]?token|refresh[_-]?token|token|client[_-]?secret|secret|password|private[_-]?key|api[_-]?key|cookie|authorization)(?:\\?[\"'])\s*[:=]\s*(?:\\?[\"']))[^\"']*(\\?[\"'])",
+        r"\1[REDACTED]\2",
+        text,
+    )
+    text = re.sub(
         r"(?i)((?:access[_-]?token|refresh[_-]?token|token|secret|password|api[_-]?key|cookie|authorization)\s*[:=]\s*)[^\s,;]+",
         r"\1[REDACTED]",
         text,

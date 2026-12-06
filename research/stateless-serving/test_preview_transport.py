@@ -75,7 +75,7 @@ class PreviewTransportTests(unittest.TestCase):
             {
                 "error": {
                     "code": "NOT_FOUND",
-                    "message": "No MCP route fixture token=message-secret Bearer other-secret",
+                    "message": 'No MCP route fixture token=message-secret Bearer other-secret {"api_key": "private-key-123"}',
                 },
                 "access_token": "body-secret-must-not-leak",
             }
@@ -95,6 +95,7 @@ class PreviewTransportTests(unittest.TestCase):
         self.assertNotIn("fixture", diagnostic)
         self.assertNotIn("message-secret", diagnostic)
         self.assertNotIn("other-secret", diagnostic)
+        self.assertNotIn("private-key-123", diagnostic)
 
     def test_http_error_body_sample_is_bounded(self):
         headers = Message()
