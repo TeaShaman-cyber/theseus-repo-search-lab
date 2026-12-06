@@ -321,14 +321,32 @@ def search_connection(
         match_mode = "any_terms"
     fts_query = operator.join(f'"{term}"' for term in terms)
     def read_fts():
-        return conn.execute(
+        # FTS5's hidden rank column enables LIMIT-aware top-K retrieval without a full sort.
+        ranked_rows = conn.execute(
             f"SELECT s.id, s.{provenance.revision_column}, s.source_path, s.source_start_line, "
-            "s.source_end_line, s.declaration_hint, s.text, bm25(sources_fts) AS rank "
+            "s.source_end_line, s.declaration_hint, s.text, sources_fts.rank AS rank "
             "FROM sources_fts JOIN sources s ON s.rowid = sources_fts.rowid "
             "WHERE sources_fts MATCH ? "
-            "ORDER BY rank, s.source_path, s.source_start_line LIMIT ?",
-            (fts_query, limit),
+            "ORDER BY sources_fts.rank LIMIT ?",
+            (fts_query, limit + 1),
         ).fetchall()
+        if (
+            len(ranked_rows) > limit
+            and ranked_rows[limit - 1][7] == ranked_rows[limit][7]
+        ):
+            # A tie crossing the K/K+1 boundary needs the original deterministic membership.
+            return conn.execute(
+                f"SELECT s.id, s.{provenance.revision_column}, s.source_path, s.source_start_line, "
+                "s.source_end_line, s.declaration_hint, s.text, bm25(sources_fts) AS rank "
+                "FROM sources_fts JOIN sources s ON s.rowid = sources_fts.rowid "
+                "WHERE sources_fts MATCH ? "
+                "ORDER BY rank, s.source_path, s.source_start_line LIMIT ?",
+                (fts_query, limit),
+            ).fetchall()
+        return sorted(
+            ranked_rows[:limit],
+            key=lambda row: (float(row[7]), str(row[2]), int(row[3])),
+        )
     with transport_phase("FTS_MATCH_RANK"):
         rows = read_fts() if fts_retry is None else fts_retry.execute(read_fts)
     with transport_phase("BIND_HITS"):
