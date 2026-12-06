@@ -1,9 +1,12 @@
 """Fixed reviewed links for exact accepted split-projection generations."""
+import logging
 from pathlib import Path
 
+from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.generated_source_links import load_source_links
 
 LINK_ROOT = Path(__file__).with_name("reviewed-links")
+_LOG = logging.getLogger(__name__)
 # (artifact identity, split projection pin, independently reviewed sidecar SHA-256)
 PINS = {
     "mathlib-order": (
@@ -28,4 +31,22 @@ def reviewed_source_links(item):
     pin = PINS.get(item.source_id)
     if pin is None or pin[:2] != (item.artifact_identity, item.split_projection_sha256):
         return None
-    return load_source_links(LINK_ROOT / (item.source_id + ".json"), expected_sha256=pin[2])
+    try:
+        return load_source_links(
+            LINK_ROOT / (item.source_id + ".json"), expected_sha256=pin[2]
+        )
+    except RepoSearchError as exc:
+        # An absent/unreadable optional sidecar must not take down ordinary
+        # context. No sidecar bytes are used; unresolved declarations remain
+        # visible through the existing degraded/missing-source contract.
+        if isinstance(exc.__cause__, OSError):
+            _LOG.warning(
+                "reviewed source-link sidecar unavailable for %s; using ordinary context",
+                item.source_id,
+            )
+            return None
+        # Integrity/format failures remain fail-closed. Never expose a path.
+        raise RepoSearchError(
+            "BLOCKED_SOURCE_LINK_INTEGRITY",
+            "reviewed source-link sidecar failed integrity validation",
+        ) from exc

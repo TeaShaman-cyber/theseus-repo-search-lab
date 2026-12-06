@@ -1,10 +1,12 @@
 """Reviewed hosted link policy, without provider IO."""
 import tempfile
 import unittest
+from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+from federation_tools import Federation
 from reviewed_source_links import reviewed_source_links
 from runtime_federation import request_federation
 
@@ -71,9 +73,86 @@ class ReviewedSourceLinksTests(unittest.TestCase):
             (directory / "veil.json").write_text("{}")
             with (
                 patch("reviewed_source_links.LINK_ROOT", directory),
-                self.assertRaisesRegex(RepoSearchError, "trusted pin"),
+                self.assertRaisesRegex(RepoSearchError, "integrity validation") as captured,
             ):
                 reviewed_source_links(self.item("veil"))
+            self.assertNotIn(str(directory), str(captured.exception))
+
+    def test_missing_or_unreadable_sidecar_falls_back_to_ordinary_context(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            (directory / "veil.json").mkdir()  # open() fails with IsADirectoryError
+            with (
+                patch("reviewed_source_links.LINK_ROOT", directory),
+                self.assertLogs("reviewed_source_links", level="WARNING") as captured,
+            ):
+                self.assertIsNone(reviewed_source_links(self.item("veil")))
+            self.assertIn("using ordinary context", captured.output[0])
+            self.assertNotIn(str(directory), captured.output[0])
+
+    def test_changed_identity_at_federation_uses_ordinary_degraded_context(self):
+        original = self.item("veil")
+        changed = replace(original, artifact_identity="a" * 64)
+        catalog = AcceptedCatalog(CATALOG.schema, CATALOG.release_repository, (changed,))
+        service = Federation(catalog, Mock(), source_link_reader=reviewed_source_links)
+
+        @contextmanager
+        def connection(_item):
+            yield Mock()
+
+        service._open_connection = connection
+        baseline = {
+            "status": "DEGRADED",
+            "missing_source": [{"declaration_id": "lean:Veil.generated", "distance": 1}],
+            "chunks": [],
+            "omitted_chunks": [],
+            "graph_edges": [],
+            "estimated_tokens": 0,
+        }
+        with (
+            patch("federation_tools.query_graph", return_value=baseline) as query,
+            patch("federation_tools._turso_graph_payload", side_effect=lambda result, *_: result),
+            patch("reviewed_source_links.load_source_links") as load,
+        ):
+            observed = service.context(changed.source_id, "lean:Veil.root")
+        self.assertEqual(observed, baseline)
+        self.assertIsNone(query.call_args.kwargs["source_links"])
+        load.assert_not_called()
+
+    def test_missing_exact_generation_sidecar_returns_ordinary_degraded_context(self):
+        item = self.item("veil")
+        service = Federation(
+            AcceptedCatalog(CATALOG.schema, CATALOG.release_repository, (item,)),
+            Mock(),
+            source_link_reader=reviewed_source_links,
+        )
+
+        @contextmanager
+        def connection(_item):
+            yield Mock()
+
+        service._open_connection = connection
+        baseline = {
+            "status": "DEGRADED",
+            "missing_source": [{"declaration_id": "lean:Veil.generated", "distance": 1}],
+            "chunks": [],
+            "omitted_chunks": [],
+            "graph_edges": [],
+            "estimated_tokens": 0,
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            with (
+                patch("reviewed_source_links.LINK_ROOT", directory),
+                patch("federation_tools.query_graph", return_value=baseline) as query,
+                patch("federation_tools._turso_graph_payload", side_effect=lambda result, *_: result),
+                self.assertLogs("reviewed_source_links", level="WARNING") as captured,
+            ):
+                observed = service.context(item.source_id, "lean:Veil.root")
+        self.assertEqual(observed, baseline)
+        self.assertIsNone(query.call_args.kwargs["source_links"])
+        self.assertIn("using ordinary context", captured.output[0])
+        self.assertNotIn(tmp, captured.output[0])
 
     def test_only_layerbase_runtime_installs_reviewed_policy(self):
         with (
@@ -83,3 +162,9 @@ class ReviewedSourceLinksTests(unittest.TestCase):
         ):
             fed = request_federation(None, {"REPO_SEARCH_GRAPH_BACKEND": "layerbase"}, ())
         self.assertEqual(len(fed.source_link_reader(self.item("veil")).links), 1)
+
+    def test_non_layerbase_runtime_does_not_install_reviewed_policy(self):
+        base = Federation(CATALOG, Mock())
+        with patch("runtime_federation.request_graph_client"):
+            fed = request_federation(base, {"REPO_SEARCH_GRAPH_BACKEND": "turso"}, ())
+        self.assertIsNone(fed.source_link_reader)
