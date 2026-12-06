@@ -93,3 +93,45 @@ CLRS.Chapter02.mergeSortWork_zero: missing links 5/1/3 -> 0/0/0; graph edges
 10/3/7 preserved exactly; all previous chunks retained. 4000-token budget
 results FOUND (estimated 1221/461/817 tokens respectively). All three database
 byte digests unchanged. This is local replay evidence, not live MCP acceptance.
+
+## Reviewed hosted activation candidate
+
+The Layerbase-backed Preview runtime selects reviewed supplemental links only
+for an exact (source ID, accepted artifact identity, split projection SHA-256)
+triple. It loads bytes from the packaged canary/reviewed-links directory with
+an independently fixed SHA-256 pin. The three packaged JSON files are exact
+copies of the producer pilot sidecars; tests enforce byte parity. They are
+included in the existing revision-bound runtime inventory. Unreviewed or
+changed catalog identities use ordinary context, without reading a stale
+sidecar. Matching but invalid sidecars fail closed. No client-supplied path,
+digest, or link object enters the public MCP schema. The same context method
+is used by discovery; structural ranking and packet operations are unchanged.
+
+The actual-provider operator replay on merged #391 recovered 9/9 links and
+preserved all 20 edges. With the hosted 1000-token cap, Mathlib has two
+TOKEN_BUDGET omissions (956 selected estimated tokens); Veil and CLRS return
+FOUND. With 4000 tokens all three return FOUND. Neither cap nor ordering
+changes here. Production/alias activation requires separately verified
+protected staging and exact deployment readback.
+
+The configured sidecar reader is lazy: ordinary source lookup runs first
+and passes the complete set of unresolved declaration IDs to a code-pinned
+index. The optional sidecar is read only if at least one miss is in that
+generation's reviewed declaration set. Unlisted misses never open the file,
+so a corrupt sidecar cannot block context that has no eligible reviewed link.
+Contexts fully served by ordinary source rows also never touch the sidecar. A
+missing or unreadable optional sidecar then falls back to ordinary context and
+logs a path-free warning. The existing context result remains authoritative:
+unresolved generated declarations appear in missing_source and produce
+DEGRADED; no source-link evidence is fabricated. A readable sidecar with a
+wrong digest, invalid format, or inconsistent provenance remains fail-closed
+when an eligible supplemental link is needed. Tests require the code-pinned
+declaration index to match the sidecar's complete node-ID set. An explicit
+trusted SourceLinks value takes precedence over the configured lazy reader.
+
+Recovered chunks enter the existing deterministic ordering and shared context
+token budget. They can displace later ordinary chunks in a bounded context;
+the omitted_chunks list records each TOKEN_BUDGET omission. This is an explicit
+shared-budget tradeoff, not an ordinary-only retry or a budget increase. In
+the actual 1000-token Mathlib replay, both omissions were reviewed supplemental
+links; all ordinary chunks from the no-sidecar baseline remained selected.

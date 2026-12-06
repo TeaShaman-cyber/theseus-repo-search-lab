@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr
+from dataclasses import replace
 from pathlib import Path
 
 from tests.test_artifact import ARCHIVE_SHA256, write_v2_archive_fixture
@@ -154,6 +155,70 @@ class GeneratedSourceLinksTest(unittest.TestCase):
             chunks[self.field]["source_link"]["relation"], "compiler_registered_range"
         )
         self.assertEqual(digest(self.db.read_bytes()), original)
+
+    def test_lazy_source_links_are_not_loaded_for_complete_ordinary_context(self):
+        calls = []
+
+        def load(_missing_node_ids):
+            calls.append("load")
+            raise RepoSearchError(
+                "BLOCKED_SOURCE_LINK_INTEGRITY",
+                "corrupt optional sidecar must not block ordinary context",
+            )
+
+        result = context(
+            self.db,
+            self.parent,
+            depth=0,
+            token_budget=1000,
+            source_links_loader=load,
+        )
+        self.assertEqual(result["status"], "FOUND")
+        self.assertEqual(result["missing_source"], [])
+        self.assertEqual(calls, [])
+
+    def test_lazy_source_links_load_once_only_after_ordinary_source_is_missing(self):
+        calls = []
+
+        def load(missing_node_ids):
+            calls.append(missing_node_ids)
+            return self.load()
+
+        result = context(
+            self.db,
+            self.parent,
+            depth=1,
+            token_budget=1000,
+            source_links_loader=load,
+        )
+        self.assertEqual(result["status"], "FOUND")
+        self.assertEqual(result["missing_source"], [])
+        self.assertEqual(calls, [frozenset({self.field, self.eq})])
+        self.assertEqual(
+            {chunk["declaration_id"] for chunk in result["chunks"] if "source_link" in chunk},
+            {self.field, self.eq},
+        )
+
+    def test_lazy_source_links_reject_projection_identity_or_revision_mismatch(self):
+        valid = self.load()
+        for invalid in (
+            replace(valid, artifact_identity="d" * 64),
+            replace(valid, source_revision="e" * 40),
+        ):
+            with (
+                self.subTest(invalid=invalid),
+                self.assertRaisesRegex(
+                    RepoSearchError,
+                    "source links do not match projection identity and revision",
+                ),
+            ):
+                context(
+                    self.db,
+                    self.parent,
+                    depth=1,
+                    token_budget=1000,
+                    source_links_loader=lambda _missing_node_ids, invalid=invalid: invalid,
+                )
 
     def test_budget_keeps_recovered_chunks_in_existing_omission_policy(self):
         result = context(self.db, self.parent, token_budget=6, source_links=self.load())
