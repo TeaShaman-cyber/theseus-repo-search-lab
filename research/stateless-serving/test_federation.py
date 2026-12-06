@@ -255,3 +255,47 @@ class FederationTests(unittest.IsolatedAsyncioTestCase):
         reader.assert_called_once_with(fixture.item)
         verify.assert_called_once()
         self.assertEqual(query.call_args.args[1:3], ("context", "lean:T"))
+
+    async def test_repo_context_schema_does_not_expose_source_link_inputs(self):
+        import httpx2 as httpx
+
+        app = create_app(None, federation=Federation(CATALOG, Mock()))
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app),
+                base_url="http://127.0.0.1:8000",
+                headers={"Accept": "application/json, text/event-stream"},
+            ) as client,
+        ):
+            initialized = await client.post(
+                "/mcp",
+                json={
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "initialize",
+                    "params": {
+                        "protocolVersion": "2025-11-25",
+                        "capabilities": {},
+                        "clientInfo": {"name": "schema-test", "version": "1"},
+                    },
+                },
+            )
+            initialized.raise_for_status()
+            client.headers["MCP-Protocol-Version"] = initialized.json()["result"]["protocolVersion"]
+            response = await client.post(
+                "/mcp",
+                json={"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
+            )
+            response.raise_for_status()
+
+        tool = next(
+            item for item in response.json()["result"]["tools"]
+            if item["name"] == "repo_context"
+        )
+        self.assertEqual(
+            set(tool["inputSchema"]["properties"]),
+            {"source_id", "declaration"},
+        )
+        self.assertNotIn("source_links", tool["inputSchema"]["properties"])
+        self.assertNotIn("source_links_sha256", tool["inputSchema"]["properties"])
