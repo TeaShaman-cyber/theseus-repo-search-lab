@@ -50,9 +50,16 @@ ordinary source row. It returns distinct `compiler_registered_range` and
 `equation_parent_range` metadata. The latter's span and selection refer to
 the parent, not the generated declaration. Neither is a proof certificate.
 No query-time Lean, graph change, new source text, or mutation of a projection
-is required. Unlisted missing declarations stay missing. Existing context
-budget and ordinary bindings take precedence. This pilot is not automatically
-enabled for the hosted MCP.
+is required. Unlisted missing declarations stay missing. For a declaration
+with an ordinary binding, that binding wins; a sidecar link only fills a
+missing binding. Recovered and ordinary chunks then share the existing
+deterministic context ordering and prefix token budget (distance, path, line,
+declaration ID). Consequently, an opt-in recovered chunk that sorts earlier
+can displace a later ordinary chunk when the budget is tight; the omission is
+reported as `TOKEN_BUDGET` and the result is `DEGRADED`. This is an explicit
+tradeoff of the opt-in recovery path, not a default behavior. The three real
+pilot replays at the default 4000-token budget retained all prior chunks. This
+pilot is not automatically enabled for the hosted MCP.
 
 The sidecars in `producer/pilots/generated-source-links/` were derived from
 the independently checked compiler run receipts in its `evidence/` directory.

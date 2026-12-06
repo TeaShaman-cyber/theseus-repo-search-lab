@@ -171,6 +171,56 @@ class GeneratedSourceLinksTest(unittest.TestCase):
             )
         )
 
+    def test_opt_in_recovery_can_displace_later_ordinary_chunk_under_shared_budget(
+        self,
+    ):
+        ordinary_id = "lean:Z.ordinary"
+        ordinary_text = "theorem ordinary : True := by trivial\n"
+        with sqlite3.connect(self.db) as conn:
+            conn.execute(
+                "INSERT INTO nodes VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (ordinary_id, "ordinary", "thm", "Z", None, None, None, self.rev),
+            )
+            conn.execute(
+                "INSERT INTO edges VALUES (?, ?, ?, ?, ?)",
+                (
+                    self.parent,
+                    ordinary_id,
+                    "value_dependency",
+                    EvidenceGrade.ELABORATED_VALUE_DEPENDENCY.value,
+                    "example/tool@abc",
+                ),
+            )
+            conn.execute(
+                "INSERT INTO sources VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    "src:Z.lean:1:1",
+                    self.rev,
+                    "Z.lean",
+                    1,
+                    1,
+                    "ordinary",
+                    ordinary_text,
+                    digest(ordinary_text.encode()),
+                ),
+            )
+
+        baseline = context(self.db, self.parent, token_budget=16)
+        self.assertEqual(
+            {chunk["declaration_id"] for chunk in baseline["chunks"]},
+            {self.parent, ordinary_id},
+        )
+
+        recovered = context(
+            self.db, self.parent, token_budget=16, source_links=self.load()
+        )
+        selected_ids = {chunk["declaration_id"] for chunk in recovered["chunks"]}
+        omitted_ids = {chunk["declaration_id"] for chunk in recovered["omitted_chunks"]}
+        self.assertIn(self.eq, selected_ids)
+        self.assertNotIn(ordinary_id, selected_ids)
+        self.assertIn(ordinary_id, omitted_ids)
+        self.assertEqual(recovered["status"], "DEGRADED")
+
     def test_wrong_artifact_is_rejected(self):
         self.payload["artifact_identity"] = "d" * 64
         with self.assertRaisesRegex(
