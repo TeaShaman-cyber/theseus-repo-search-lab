@@ -1,7 +1,6 @@
-module
-import all CLRSLean.FourthEdition.Chapter_02.Section_02_3_Designing_Algorithms.MergeSort.Cost
+import CLRSLean.FourthEdition.Chapter_02.Section_02_3_Designing_Algorithms.MergeSort.Cost
 import Lean
-meta import ReadDeclarationRanges
+import ReadDeclarationRanges
 open Lean Elab Command
 
 private def span (r : DeclarationRange) : Json := Json.mkObj [
