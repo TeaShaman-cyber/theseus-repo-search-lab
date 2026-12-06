@@ -114,13 +114,24 @@ FOUND. With 4000 tokens all three return FOUND. Neither cap nor ordering
 changes here. Production/alias activation requires separately verified
 protected staging and exact deployment readback.
 
-The configured sidecar reader is lazy: ordinary source lookup runs first,
-and the optional sidecar is read only if a declaration has no ordinary source
-row. Contexts fully served by ordinary source rows never touch the sidecar. A
+The configured sidecar reader is lazy: ordinary source lookup runs first
+and passes the complete set of unresolved declaration IDs to a code-pinned
+index. The optional sidecar is read only if at least one miss is in that
+generation's reviewed declaration set. Unlisted misses never open the file,
+so a corrupt sidecar cannot block context that has no eligible reviewed link.
+Contexts fully served by ordinary source rows also never touch the sidecar. A
 missing or unreadable optional sidecar then falls back to ordinary context and
 logs a path-free warning. The existing context result remains authoritative:
 unresolved generated declarations appear in missing_source and produce
 DEGRADED; no source-link evidence is fabricated. A readable sidecar with a
 wrong digest, invalid format, or inconsistent provenance remains fail-closed
-when supplemental evidence is needed. An explicit trusted SourceLinks value
-takes precedence over the configured lazy reader.
+when an eligible supplemental link is needed. Tests require the code-pinned
+declaration index to match the sidecar's complete node-ID set. An explicit
+trusted SourceLinks value takes precedence over the configured lazy reader.
+
+Recovered chunks enter the existing deterministic ordering and shared context
+token budget. They can displace later ordinary chunks in a bounded context;
+the omitted_chunks list records each TOKEN_BUDGET omission. This is an explicit
+shared-budget tradeoff, not an ordinary-only retry or a budget increase. In
+the actual 1000-token Mathlib replay, both omissions were reviewed supplemental
+links; all ordinary chunks from the no-sidecar baseline remained selected.

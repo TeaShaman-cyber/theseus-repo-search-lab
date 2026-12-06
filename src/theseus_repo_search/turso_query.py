@@ -173,7 +173,7 @@ def _search_catalog(catalog, search_one, *, route, query, limit, mode, source_id
 def query_graph(conn: QueryConnection, operation: str, name: str, *, target: str | None = None,
                 depth: int = 1, max_edges: int = 200, token_budget: int = 4000,
                 source_links: SourceLinks | None = None,
-                source_links_loader: Callable[[], SourceLinks | None] | None = None) -> GraphResult | dict[str, object]:
+                source_links_loader: Callable[[frozenset[str]], SourceLinks | None] | None = None) -> GraphResult | dict[str, object]:
     if not 1 <= len(name) <= 512 or not 0 <= depth <= 5 or not 1 <= max_edges <= 500:
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "invalid graph query bounds")
     if (source_links is not None or source_links_loader is not None) and operation != "context":

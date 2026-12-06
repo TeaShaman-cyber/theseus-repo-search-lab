@@ -91,7 +91,7 @@ class Federation:
             source_links_loader = None
             if source_links is None and self.source_link_reader is not None:
                 reader = self.source_link_reader
-                source_links_loader = lambda: reader(item)
+                source_links_loader = lambda missing_node_ids: reader(item, missing_node_ids)
             with self._open_connection(item) as conn:
                 result = query_graph(conn,"context",declaration,depth=CONTEXT_DEPTH,
                     max_edges=CONTEXT_MAX_EDGES,token_budget=CONTEXT_TOKEN_BUDGET,

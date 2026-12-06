@@ -169,7 +169,7 @@ class RemoteSourceLinkContextTests(unittest.TestCase):
         )
         ordinary_reader_calls = []
 
-        def unexpected_ordinary_reader(_selected):
+        def unexpected_ordinary_reader(_selected, _missing_node_ids):
             ordinary_reader_calls.append("called")
             raise RepoSearchError(
                 "BLOCKED_SOURCE_LINK_INTEGRITY",
@@ -209,14 +209,21 @@ class RemoteSourceLinkContextTests(unittest.TestCase):
 
         # The public context call has no sidecar parameters; only the trusted
         # configuration can supply them.
-        service.source_link_reader = lambda selected: links if selected == item else None
+        reader_calls = []
+
+        def reviewed_reader(selected, missing_node_ids):
+            reader_calls.append(missing_node_ids)
+            return links if selected == item else None
+
+        service.source_link_reader = reviewed_reader
         self.assertEqual(service.context(item.source_id, fixture.parent), recovered)
+        self.assertEqual(reader_calls, [frozenset({fixture.field, fixture.eq})])
 
         fixture.payload["links"][1]["chunk_id"] = "src:Pkg.lean:missing"
         bad_links = fixture.load()
         reader_calls = []
 
-        def unexpected_reader(_selected):
+        def unexpected_reader(_selected, _missing_node_ids):
             reader_calls.append("called")
             return bad_links
 
@@ -227,7 +234,7 @@ class RemoteSourceLinkContextTests(unittest.TestCase):
         self.assertEqual(explicit_wins, recovered)
         self.assertEqual(reader_calls, [])
 
-        service.source_link_reader = lambda _selected: bad_links
+        service.source_link_reader = lambda _selected, _missing_node_ids: bad_links
         self.assertEqual(service.context(item.source_id, fixture.parent)["code"],
                          "BLOCKED_SOURCE_LINK_INTEGRITY")
         blocked = service.context(
@@ -250,7 +257,7 @@ class RemoteSourceLinkContextTests(unittest.TestCase):
         for operation, kwargs in [("deps", {}), ("rdeps", {}), ("path", {"target": fixture.eq})]:
             for link_args in (
                 {"source_links": links},
-                {"source_links_loader": lambda: links},
+                {"source_links_loader": lambda _missing_node_ids: links},
             ):
                 with (
                     self.subTest(operation=operation, link_argument=next(iter(link_args))),

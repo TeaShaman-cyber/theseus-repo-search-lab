@@ -7,6 +7,25 @@ from theseus_repo_search.generated_source_links import load_source_links
 
 LINK_ROOT = Path(__file__).with_name("reviewed-links")
 _LOG = logging.getLogger(__name__)
+
+# A code-pinned declaration index lets the reader skip a sidecar when none of
+# this request's ordinary-source misses can be recovered from that manifest.
+# The sidecar remains the evidence source; tests require exact index parity.
+LINKED_NODE_IDS = {
+    "mathlib-order": frozenset({
+        "lean:CompleteLattice.toCompleteSemilatticeInf",
+        "lean:CompleteSemilatticeInf.toInfSet",
+        "lean:OrderHom.instFunLike",
+        "lean:OrderHom.instPreorder",
+        "lean:OrderHom.mk",
+    }),
+    "veil": frozenset({"lean:Veil.Transitions.successes"}),
+    "clrs-lean": frozenset({
+        "lean:CLRS.Chapter02.MergeSortExecution.mk",
+        "lean:CLRS.Chapter02.MergeSortExecution.work",
+        "lean:CLRS.Chapter02.mergeSortWithCost.eq_def",
+    }),
+}
 # (artifact identity, split projection pin, independently reviewed sidecar SHA-256)
 PINS = {
     "mathlib-order": (
@@ -27,9 +46,12 @@ PINS = {
 }
 
 
-def reviewed_source_links(item):
+def reviewed_source_links(item, missing_node_ids: frozenset[str]):
     pin = PINS.get(item.source_id)
     if pin is None or pin[:2] != (item.artifact_identity, item.split_projection_sha256):
+        return None
+    indexed_node_ids = LINKED_NODE_IDS.get(item.source_id, frozenset())
+    if not indexed_node_ids.intersection(missing_node_ids):
         return None
     try:
         return load_source_links(

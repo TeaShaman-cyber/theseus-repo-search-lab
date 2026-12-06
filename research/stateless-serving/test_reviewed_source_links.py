@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from federation_tools import Federation
-from reviewed_source_links import reviewed_source_links
+from reviewed_source_links import LINKED_NODE_IDS, reviewed_source_links
 from runtime_federation import request_federation
 
 from theseus_repo_search.accepted_catalog import AcceptedCatalog, AcceptedCorpus
@@ -48,9 +48,11 @@ class ReviewedSourceLinksTests(unittest.TestCase):
         for sid, count in (("mathlib-order", 5), ("veil", 1), ("clrs-lean", 3)):
             with self.subTest(source_id=sid):
                 item = self.item(sid)
-                links = reviewed_source_links(item)
+                expected_nodes = LINKED_NODE_IDS[sid]
+                links = reviewed_source_links(item, expected_nodes)
                 self.assertEqual(links.artifact_identity, item.artifact_identity)
                 self.assertEqual(len(links.links), count)
+                self.assertEqual({link.node_id for link in links.links}, expected_nodes)
                 self.assertEqual(
                     (Path(__file__).parent / "reviewed-links" / (sid + ".json")).read_bytes(),
                     (ROOT / "producer/pilots/generated-source-links" / (sid + ".json")).read_bytes(),
@@ -64,7 +66,7 @@ class ReviewedSourceLinksTests(unittest.TestCase):
             replace(item, source_id="unreviewed"),
         ):
             with self.subTest(item=changed), patch("reviewed_source_links.load_source_links") as load:
-                self.assertIsNone(reviewed_source_links(changed))
+                self.assertIsNone(reviewed_source_links(changed, LINKED_NODE_IDS["veil"]))
                 load.assert_not_called()
 
     def test_matching_sidecar_corruption_fails_closed(self):
@@ -75,7 +77,7 @@ class ReviewedSourceLinksTests(unittest.TestCase):
                 patch("reviewed_source_links.LINK_ROOT", directory),
                 self.assertRaisesRegex(RepoSearchError, "integrity validation") as captured,
             ):
-                reviewed_source_links(self.item("veil"))
+                reviewed_source_links(self.item("veil"), LINKED_NODE_IDS["veil"])
             self.assertNotIn(str(directory), str(captured.exception))
 
     def test_missing_or_unreadable_sidecar_falls_back_to_ordinary_context(self):
@@ -86,9 +88,20 @@ class ReviewedSourceLinksTests(unittest.TestCase):
                 patch("reviewed_source_links.LINK_ROOT", directory),
                 self.assertLogs("reviewed_source_links", level="WARNING") as captured,
             ):
-                self.assertIsNone(reviewed_source_links(self.item("veil")))
+                self.assertIsNone(reviewed_source_links(self.item("veil"), LINKED_NODE_IDS["veil"]))
             self.assertIn("using ordinary context", captured.output[0])
             self.assertNotIn(str(directory), captured.output[0])
+
+    def test_unlisted_missing_declaration_does_not_open_corrupt_reviewed_sidecar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            (directory / "veil.json").write_text("{")
+            with patch("reviewed_source_links.LINK_ROOT", directory):
+                self.assertIsNone(
+                    reviewed_source_links(
+                        self.item("veil"), frozenset({"lean:Veil.unreviewed"})
+                    )
+                )
 
     def test_changed_identity_at_federation_uses_ordinary_degraded_context(self):
         original = self.item("veil")
@@ -117,6 +130,8 @@ class ReviewedSourceLinksTests(unittest.TestCase):
             observed = service.context(changed.source_id, "lean:Veil.root")
         self.assertEqual(observed, baseline)
         self.assertIsNone(query.call_args.kwargs["source_links"])
+        loader = query.call_args.kwargs["source_links_loader"]
+        self.assertIsNone(loader(LINKED_NODE_IDS["veil"]))
         load.assert_not_called()
 
     def test_federation_defers_missing_exact_generation_sidecar_to_lazy_reader(self):
@@ -152,7 +167,7 @@ class ReviewedSourceLinksTests(unittest.TestCase):
                 self.assertIsNone(query.call_args.kwargs["source_links"])
                 self.assertIsNotNone(loader)
                 with self.assertLogs("reviewed_source_links", level="WARNING") as captured:
-                    self.assertIsNone(loader())
+                    self.assertIsNone(loader(LINKED_NODE_IDS["veil"]))
         self.assertEqual(observed, baseline)
         self.assertIn("using ordinary context", captured.output[0])
         self.assertNotIn(tmp, captured.output[0])
@@ -164,7 +179,9 @@ class ReviewedSourceLinksTests(unittest.TestCase):
             patch("runtime_federation.request_graph_client"),
         ):
             fed = request_federation(None, {"REPO_SEARCH_GRAPH_BACKEND": "layerbase"}, ())
-        self.assertEqual(len(fed.source_link_reader(self.item("veil")).links), 1)
+        self.assertEqual(
+            len(fed.source_link_reader(self.item("veil"), LINKED_NODE_IDS["veil"]).links), 1
+        )
 
     def test_non_layerbase_runtime_does_not_install_reviewed_policy(self):
         base = Federation(CATALOG, Mock())
