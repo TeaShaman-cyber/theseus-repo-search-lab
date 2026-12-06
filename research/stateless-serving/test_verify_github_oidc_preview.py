@@ -2,6 +2,7 @@
 
 import json
 import unittest
+import urllib.parse
 from unittest.mock import patch
 
 import verify_github_oidc_preview as smoke
@@ -39,6 +40,24 @@ class FakeConnection:
 
     def close(self):
         self.closed = True
+
+
+def vercel_protection_body(url):
+    callback = (
+        "https://vercel.com/sso-api?url="
+        + urllib.parse.quote(url, safe="")
+        + "&nonce=fixture-nonce"
+    )
+    return json.dumps(
+        {
+            "error": {"message": "Protected deployment", "code": "401"},
+            "protection": {
+                "vercel_auth_callback": callback,
+                "vercel_auth_enabled": True,
+                "password_enabled": False,
+            },
+        }
+    ).encode()
 
 
 class OidcTokenTests(unittest.TestCase):
@@ -141,6 +160,26 @@ class OidcTokenTests(unittest.TestCase):
             )
 
 
+class HttpsRequestValidationTests(unittest.TestCase):
+    def test_non_https_port_userinfo_and_fragment_are_rejected_before_connect(self):
+        urls = [
+            "http://example.test/path",
+            "https://example.test:8443/path",
+            "https://user:secret@example.test/path",
+            "https://example.test/path#fragment",
+        ]
+        for url in urls:
+            with (
+                self.subTest(url=url),
+                patch.object(smoke.http.client, "HTTPSConnection") as connection,
+                self.assertRaisesRegex(smoke.SmokeFailure, "HTTPS_TARGET_INVALID"),
+            ):
+                smoke._request_https(
+                    url, "GET", {}, allowed_host_suffixes=("example.test",)
+                )
+            connection.assert_not_called()
+
+
 class WorkflowScopeTests(unittest.TestCase):
     def test_only_exact_repository_main_dispatch_is_accepted(self):
         smoke.validate_workflow_context(
@@ -237,6 +276,20 @@ class PreviewAcceptanceTests(unittest.TestCase):
             [call[0] for call in client.calls],
             ["initialize", "tools/list", "repo_graph_search", "repo_request_get"],
         )
+        graph_args = next(
+            args for name, args in client.calls if name == "repo_graph_search"
+        )
+        self.assertEqual(
+            graph_args,
+            {
+                "source_id": "theseus-digamma",
+                "query": smoke.QUERY,
+                "mode": "evidence",
+                "limit": 5,
+                "depth": 1,
+                "graph_limit": 30,
+            },
+        )
 
     def test_missing_graph_tool_fails_before_query(self):
         client = FakePreviewClient(self.graph, self.record, tools=("repo_request_get",))
@@ -296,14 +349,22 @@ class PreviewAcceptanceTests(unittest.TestCase):
 
 
 class AnonymousProtectionTests(unittest.TestCase):
-    def test_anonymous_mcp_redirect_is_required(self):
-        connection = FakeConnection(FakeResponse(b"", status=302))
+    def test_anonymous_vercel_protection_envelope_is_required(self):
+        preview_url = "https://preview.vercel.app/mcp"
+        connection = FakeConnection(
+            FakeResponse(vercel_protection_body(preview_url), status=401)
+        )
         with (
-            patch.object(smoke, "PREVIEW_URL", "https://preview.vercel.app/mcp"),
-            patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
+            patch.object(smoke, "PREVIEW_URL", preview_url),
+            patch.object(
+                smoke.http.client, "HTTPSConnection", return_value=connection
+            ) as https_connection,
         ):
-            self.assertEqual(smoke.verify_anonymous_denial(), 302)
+            self.assertEqual(smoke.verify_anonymous_denial(), 401)
 
+        https_connection.assert_called_once_with(
+            "preview.vercel.app", port=443, timeout=12
+        )
         method, path, body, headers = connection.request_args
         self.assertEqual(method, "POST")
         self.assertEqual(path, "/mcp")
@@ -330,12 +391,51 @@ class AnonymousProtectionTests(unittest.TestCase):
             smoke.verify_anonymous_denial()
         self.assertTrue(connection.closed)
 
+    def test_anonymous_non_401_redirect_is_rejected(self):
+        preview_url = "https://preview.vercel.app/mcp"
+        connection = FakeConnection(
+            FakeResponse(vercel_protection_body(preview_url), status=302)
+        )
+        with (
+            patch.object(smoke, "PREVIEW_URL", preview_url),
+            patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
+            self.assertRaisesRegex(smoke.SmokeFailure, "ANONYMOUS_ACCESS_NOT_BLOCKED"),
+        ):
+            smoke.verify_anonymous_denial()
+
     def test_anonymous_success_is_rejected(self):
-        connection = FakeConnection(FakeResponse(b"{}", status=200))
+        preview_url = "https://preview.vercel.app/mcp"
+        connection = FakeConnection(
+            FakeResponse(vercel_protection_body(preview_url), status=200)
+        )
+        with (
+            patch.object(smoke, "PREVIEW_URL", preview_url),
+            patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
+            self.assertRaisesRegex(smoke.SmokeFailure, "ANONYMOUS_ACCESS_NOT_BLOCKED"),
+        ):
+            smoke.verify_anonymous_denial()
+
+    def test_anonymous_response_larger_than_bound_fails(self):
+        connection = FakeConnection(FakeResponse(b"x" * 4097, status=401))
         with (
             patch.object(smoke, "PREVIEW_URL", "https://preview.vercel.app/mcp"),
             patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
-            self.assertRaisesRegex(smoke.SmokeFailure, "ANONYMOUS_ACCESS_NOT_BLOCKED"),
+            self.assertRaisesRegex(
+                smoke.SmokeFailure, "ANONYMOUS_PROBE_RESPONSE_TOO_LARGE"
+            ),
+        ):
+            smoke.verify_anonymous_denial()
+
+    def test_missing_vercel_protection_signal_fails(self):
+        connection = FakeConnection(
+            FakeResponse(json.dumps({"error": {"code": "401"}}).encode(), status=401)
+        )
+        with (
+            patch.object(smoke, "PREVIEW_URL", "https://preview.vercel.app/mcp"),
+            patch.object(smoke.http.client, "HTTPSConnection", return_value=connection),
+            self.assertRaisesRegex(
+                smoke.SmokeFailure, "ANONYMOUS_PROTECTION_SIGNAL_MISSING"
+            ),
         ):
             smoke.verify_anonymous_denial()
 

@@ -171,7 +171,7 @@ def verify_anonymous_denial():
         }
     ).encode()
     try:
-        status, _ = _request_https(
+        status, raw = _request_https(
             PREVIEW_URL,
             "POST",
             {
@@ -185,8 +185,35 @@ def verify_anonymous_denial():
         )
     except Exception as exc:
         raise SmokeFailure("ANONYMOUS_PROBE_FAILED") from exc
-    if status != 302:
+    if len(raw) > 4096:
+        raise SmokeFailure("ANONYMOUS_PROBE_RESPONSE_TOO_LARGE")
+    if status != 401:
         raise SmokeFailure("ANONYMOUS_ACCESS_NOT_BLOCKED")
+    try:
+        payload = json.loads(raw)
+    except (TypeError, ValueError) as exc:
+        raise SmokeFailure("ANONYMOUS_PROTECTION_SIGNAL_MISSING") from exc
+    protection = payload.get("protection") if isinstance(payload, dict) else None
+    error = payload.get("error") if isinstance(payload, dict) else None
+    callback = urllib.parse.urlsplit(
+        protection.get("vercel_auth_callback", "")
+        if isinstance(protection, dict)
+        else ""
+    )
+    callback_targets = urllib.parse.parse_qs(callback.query).get("url", [])
+    if (
+        not isinstance(protection, dict)
+        or not isinstance(error, dict)
+        or protection.get("vercel_auth_enabled") is not True
+        or protection.get("password_enabled") is not False
+        or error.get("code") != "401"
+        or error.get("message") != "Protected deployment"
+        or callback.scheme != "https"
+        or callback.hostname != "vercel.com"
+        or callback.path != "/sso-api"
+        or callback_targets != [PREVIEW_URL]
+    ):
+        raise SmokeFailure("ANONYMOUS_PROTECTION_SIGNAL_MISSING")
     return status
 
 
