@@ -93,3 +93,23 @@ CLRS.Chapter02.mergeSortWork_zero: missing links 5/1/3 -> 0/0/0; graph edges
 10/3/7 preserved exactly; all previous chunks retained. 4000-token budget
 results FOUND (estimated 1221/461/817 tokens respectively). All three database
 byte digests unchanged. This is local replay evidence, not live MCP acceptance.
+
+## Reviewed hosted activation candidate
+
+The Layerbase-backed Preview runtime selects reviewed supplemental links only
+for an exact (source ID, accepted artifact identity, split projection SHA-256)
+triple. It loads bytes from the packaged canary/reviewed-links directory with
+an independently fixed SHA-256 pin. The three packaged JSON files are exact
+copies of the producer pilot sidecars; tests enforce byte parity. They are
+included in the existing revision-bound runtime inventory. Unreviewed or
+changed catalog identities use ordinary context, without reading a stale
+sidecar. Matching but invalid sidecars fail closed. No client-supplied path,
+digest, or link object enters the public MCP schema. The same context method
+is used by discovery; structural ranking and packet operations are unchanged.
+
+The actual-provider operator replay on merged #391 recovered 9/9 links and
+preserved all 20 edges. With the hosted 1000-token cap, Mathlib has two
+TOKEN_BUDGET omissions (956 selected estimated tokens); Veil and CLRS return
+FOUND. With 4000 tokens all three return FOUND. Neither cap nor ordering
+changes here. Production/alias activation requires separately verified
+protected staging and exact deployment readback.

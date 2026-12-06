@@ -190,8 +190,16 @@ class RemoteSourceLinkContextTests(unittest.TestCase):
         )
         self.assertEqual(before_digest, after_digest)
 
+        # The public context call has no sidecar parameters; only the trusted
+        # configuration can supply them.
+        service.source_link_reader = lambda selected: links if selected == item else None
+        self.assertEqual(service.context(item.source_id, fixture.parent), recovered)
+
         fixture.payload["links"][1]["chunk_id"] = "src:Pkg.lean:missing"
         bad_links = fixture.load()
+        service.source_link_reader = lambda _selected: bad_links
+        self.assertEqual(service.context(item.source_id, fixture.parent)["code"],
+                         "BLOCKED_SOURCE_LINK_INTEGRITY")
         blocked = service.context(
             item.source_id, fixture.parent, source_links=bad_links
         )

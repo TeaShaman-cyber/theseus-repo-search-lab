@@ -48,12 +48,13 @@ def graph_unconfigured():
 
 
 class Federation:
-    def __init__(self, catalog, reader, graph_client=graph_unconfigured, *, graphs=None, executable="duckdb", graph_connection=None):
+    def __init__(self, catalog, reader, graph_client=graph_unconfigured, *, graphs=None, executable="duckdb", graph_connection=None, source_link_reader=None):
         self.catalog = catalog
         self.reader = reader
         self.graph_client = graph_client
         self.graphs, self.executable = graphs, executable
         self.graph_connection = graph_connection
+        self.source_link_reader = source_link_reader
 
     @contextmanager
     def _open_connection(self, item):
@@ -81,12 +82,14 @@ class Federation:
         """Run context with an optional trusted, operator-injected sidecar.
 
         The MCP tool intentionally does not expose sidecar paths, pins or link
-        objects to callers; the default remains ordinary context only.
+        objects to callers; only a configured trusted reader may supply links.
         """
         try:
             item = next((x for x in self.catalog.corpora if x.source_id==source_id),None)
             if item is None:
                 raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG","source not in accepted catalog")
+            if source_links is None and self.source_link_reader is not None:
+                source_links = self.source_link_reader(item)
             with self._open_connection(item) as conn:
                 result = query_graph(conn,"context",declaration,depth=CONTEXT_DEPTH,
                     max_edges=CONTEXT_MAX_EDGES,token_budget=CONTEXT_TOKEN_BUDGET,
