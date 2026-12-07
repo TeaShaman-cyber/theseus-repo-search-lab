@@ -98,8 +98,8 @@ byte digests unchanged. This is local replay evidence, not live MCP acceptance.
 
 The Layerbase-backed Preview runtime selects reviewed supplemental links only
 for an exact (source ID, accepted artifact identity, split projection SHA-256)
-triple. It loads bytes from the packaged canary/reviewed-links directory with
-an independently fixed SHA-256 pin. The three packaged JSON files are exact
+triple. It loads bytes from the packaged src/theseus_repo_search/reviewed-links directory with
+an independently fixed SHA-256 pin. The packaged JSON files are exact
 copies of the producer pilot sidecars; tests enforce byte parity. They are
 included in the existing revision-bound runtime inventory. Unreviewed or
 changed catalog identities use ordinary context, without reading a stale
@@ -147,3 +147,13 @@ of `Tagged.cancel` at depth 1 / 4000 tokens: DEGRADED → FOUND, missing-source
 1 → 0, all 24 graph edges and previous chunks preserved, graph bytes unchanged.
 The hosted runtime pin is a candidate; deployment and its 1000-token context
 budget require independent live verification. No corpus rebuild or authority change.
+
+## Shared accepted-context reader
+
+The governed CLI `query context` and the existing Layerbase-backed MCP context
+route use one exact-generation reviewed reader in the core package. The reader
+opens a sidecar only when the ordinary retrieval has a matching missing node.
+The packaged assets and original producer pilots remain byte-identical.
+No automatic activation is added to arbitrary local database contexts or to
+other graph operations. This is a consumer integration change; hosted
+activation still requires a separate deployment and readback.

@@ -109,3 +109,37 @@ class TursoGraphTests(unittest.TestCase):
                 for depth,budget in ((1,6000),(0,8193),(0,True),(0,6000.5)):
                     with self.subTest(depth=depth,budget=budget),self.assertRaises(RepoSearchError):
                         query_graph(conn,'context',name,depth=depth,token_budget=budget)
+
+    def test_accepted_cli_context_lazy_reviewed_links(self):
+        from theseus_repo_search import cli
+        from theseus_repo_search.accepted_catalog import AcceptedCatalog, AcceptedCorpus
+
+        root = Path(__file__).resolve().parents[1]
+        # Freeze the reviewed generation independently of future catalog refreshes.
+        item = AcceptedCorpus(
+            "openai-matrix-exponent", "fixture", "fixture.tar.gz", "receipt.json", "descriptor.json",
+            "db43e3627eeb6d8ffb1c2a1b8db69c46eea2cc354994d2205429d3259e5f78b0", "f" * 64,
+            split_projection_sha256="6c848a462e1d9d26ba440ce44e0ad062e9a1470d90e907a1811fee10dcd591ea",
+        )
+        catalog = AcceptedCatalog("theseus.repo-search.accepted-catalog.v1", "example/repo", (item,))
+        args = cli.build_parser().parse_args([
+            "turso-graph", "--catalog", str(root / "producer/accepted-corpora.json"),
+            "--organization", "example", "--source-id", item.source_id,
+            "--operation", "context", "--name", "Tagged.cancel",
+        ])
+        with (
+            patch.object(cli, "ensure_serving_graph", return_value=Path("fixture.duckdb")),
+            patch.object(cli.SplitGraphConnection, "__enter__"),
+            patch.object(cli.SplitGraphConnection, "__exit__", return_value=False),
+            patch.object(cli, "_turso_client"),
+            patch.object(cli, "connect_corpus"),
+            patch.object(cli, "query_graph", return_value={}) as query,
+            patch.object(cli, "_turso_graph_payload", return_value={}),
+        ):
+            cli._turso_graph_query_payload(args, catalog=catalog)
+        loader = query.call_args.kwargs.get("source_links_loader")
+        self.assertIsNotNone(loader)
+        self.assertIsNone(loader(frozenset({"lean:unreviewed"})))
+        links = loader(frozenset({"lean:OAI.LinearAlgebra.MatrixExponent.Wire.bit"}))
+        self.assertEqual(links.artifact_identity, item.artifact_identity)
+        self.assertEqual(len(links.links), 1)

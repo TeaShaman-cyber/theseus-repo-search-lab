@@ -1,12 +1,12 @@
 """Fixed Preview deployment configuration; no management credentials."""
 from federation_tools import Federation
 from graph_bundle import GraphBundle, GraphProjectionSet
-from reviewed_source_links import reviewed_source_links
 from runtime_kusto import request_graph_client
 from runtime_layerbase import layerbase_connection, load_catalog
 
 from theseus_repo_search.accepted_catalog import load_accepted_catalog
 from theseus_repo_search.errors import RepoSearchError
+from theseus_repo_search.reviewed_source_links import reviewed_source_links
 from theseus_repo_search.turso_group_reader import TursoGroupReader
 
 
