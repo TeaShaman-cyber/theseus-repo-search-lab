@@ -58,25 +58,38 @@ jobs:
             TeaShaman-cyber/theseus-repo-search-lab)
               curl --fail --location --proto "=https" --tlsv1.2 \
                 --output "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" "https://raw.githubusercontent.com/cameronfreer/LeanDepViz/7859d91f89b37c9193d9a09709a58be6d98f94d6/LeanDepViz/Main.lean"
-              adapter=scripts/adapt_leandepviz_lean436.py
-              if [ "$(cat _out/runner.txt)" = producer/runners/leandepviz-exact-names.json ]; then
-                adapter=scripts/adapt_leandepviz_exact_names.py
-              fi
-              # A checkout of the current branch need not contain historical
-              # producer commits, especially after squash or branch retirement.
-              if ! git cat-file -e "$EXTRACTOR_COMMIT^{commit}" 2>/dev/null; then
-                git fetch --no-tags origin "$EXTRACTOR_COMMIT"
-              fi
-              git show "$EXTRACTOR_COMMIT:$adapter" > "$RUNNER_TEMP/adapt-extractor.py"
-              if [ "$adapter" = scripts/adapt_leandepviz_lean436.py ]; then
-                cmp "$RUNNER_TEMP/adapt-extractor.py" "$adapter"
-              fi
-              python3 "$RUNNER_TEMP/adapt-extractor.py" --input "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" --output "$RUNNER_TEMP/LeanDepVizMain.lean"
-              if [ "$adapter" = scripts/adapt_leandepviz_exact_names.py ]; then
-                # Preserve the accepted historical executable pin; the maintained
-                # pure adapter must reproduce its exact output.
-                python3 -c 'import sys; from scripts.adapt_leandepviz_exact_names import adapt_source; sys.stdout.buffer.write(adapt_source(sys.stdin.buffer.read()))' < "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" > "$RUNNER_TEMP/exact-maintained.lean"
-                cmp "$RUNNER_TEMP/LeanDepVizMain.lean" "$RUNNER_TEMP/exact-maintained.lean"
+              if [ "$(cat _out/runner.txt)" = producer/runners/leandepviz-exact-names-streaming.json ]; then
+                # Reconstruct only from the fixed producer commit, including its imports.
+                if ! git cat-file -e "$EXTRACTOR_COMMIT^{commit}" 2>/dev/null; then
+                  git fetch --no-tags origin "$EXTRACTOR_COMMIT"
+                fi
+                pinned="$RUNNER_TEMP/streaming-adapter"
+                mkdir -p "$pinned/scripts"
+                for name in adapt_leandepviz_lean436.py adapt_leandepviz_exact_names.py diagnose_leandepviz_stack.py stream_leandepviz_json.py; do
+                  git show "$EXTRACTOR_COMMIT:scripts/$name" > "$pinned/scripts/$name"
+                done
+                (cd "$pinned" && PYTHONPATH="$pinned:$pinned/scripts" python3 -c 'import sys; from scripts.adapt_leandepviz_exact_names import adapt_source; from stream_leandepviz_json import producer_candidate; sys.stdout.buffer.write(producer_candidate(adapt_source(sys.stdin.buffer.read())))') < "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" > "$RUNNER_TEMP/LeanDepVizMain.lean"
+              else
+                adapter=scripts/adapt_leandepviz_lean436.py
+                if [ "$(cat _out/runner.txt)" = producer/runners/leandepviz-exact-names.json ]; then
+                  adapter=scripts/adapt_leandepviz_exact_names.py
+                fi
+                # A checkout of the current branch need not contain historical
+                # producer commits, especially after squash or branch retirement.
+                if ! git cat-file -e "$EXTRACTOR_COMMIT^{commit}" 2>/dev/null; then
+                  git fetch --no-tags origin "$EXTRACTOR_COMMIT"
+                fi
+                git show "$EXTRACTOR_COMMIT:$adapter" > "$RUNNER_TEMP/adapt-extractor.py"
+                if [ "$adapter" = scripts/adapt_leandepviz_lean436.py ]; then
+                  cmp "$RUNNER_TEMP/adapt-extractor.py" "$adapter"
+                fi
+                python3 "$RUNNER_TEMP/adapt-extractor.py" --input "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" --output "$RUNNER_TEMP/LeanDepVizMain.lean"
+                if [ "$adapter" = scripts/adapt_leandepviz_exact_names.py ]; then
+                  # Preserve the accepted historical executable pin; the maintained
+                  # pure adapter must reproduce its exact output.
+                  python3 -c 'import sys; from scripts.adapt_leandepviz_exact_names import adapt_source; sys.stdout.buffer.write(adapt_source(sys.stdin.buffer.read()))' < "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" > "$RUNNER_TEMP/exact-maintained.lean"
+                  cmp "$RUNNER_TEMP/LeanDepVizMain.lean" "$RUNNER_TEMP/exact-maintained.lean"
+                fi
               fi
               ;;
             *) echo "Unsupported extractor route" >&2; exit 2 ;;
