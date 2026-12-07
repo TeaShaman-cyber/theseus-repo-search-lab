@@ -260,6 +260,17 @@
       "runner_config": "producer/runners/leandepviz-exact-names.json"
     },
     {
+      "source_id": "mathlib-foundations",
+      "release_tag": "accepted-artifact/mathlib-foundations/bbe764800500ce3c",
+      "package_asset": "mathlib-foundations-accepted.tar.gz",
+      "receipt_asset": "mathlib-foundations-release-receipt.json",
+      "source_descriptor": "producer/sources/mathlib-foundations.json",
+      "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+      "fingerprint_sha256": "dc82c3cfd9f0da75fe259025ce16b7b984fa1c6601e618549af3195daa46a035",
+      "split_projection_sha256": "370a292dc16fce7c0ee1d3718274fabba0571163548660e4bf3dcbec8a69cc9b",
+      "runner_config": "producer/runners/leandepviz-exact-names.json"
+    },
+    {
       "source_id": "mathlib-order",
       "release_tag": "accepted-artifact/mathlib-order/53a4fd233b552f7c",
       "package_asset": "mathlib-order-accepted.tar.gz",
