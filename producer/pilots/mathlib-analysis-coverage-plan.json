@@ -1,0 +1,19 @@
+{
+  "purpose": "Mathlib full-library expansion measurement; Analysis lexical domains, bounded exact graph pilot roots, downstream canaries (#399).",
+  "producer_kind": "lean-dep-viz",
+  "required_modules": [
+    "Mathlib.Analysis.InnerProductSpace.Basic",
+    "Mathlib.Analysis.InnerProductSpace.Defs"
+  ],
+  "excluded_raw_modules": {},
+  "excluded_raw_declarations": {},
+  "lexical_boundary": "810 tracked library paths in the selected domains; 818 eligible total Lean paths including unavoidable standalone root files under existing directory-prefix contract. No full graph coverage claimed. Verify actual emitted modules and imported nodes before final coverage acceptance. Other domains remain in expansion inventory, not permanently discarded.",
+  "witnesses": [
+    {
+      "declaration": "abs_real_inner_le_norm",
+      "source_path": "Mathlib/Analysis/InnerProductSpace/Basic.lean",
+      "direction": "forward",
+      "neighbor": "norm_inner_le_norm"
+    }
+  ]
+}

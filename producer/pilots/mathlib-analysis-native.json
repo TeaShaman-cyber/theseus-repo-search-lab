@@ -1,0 +1,11 @@
+{
+  "schema": "theseus.native-shard-plan.v1",
+  "source_descriptor": "producer/sources/mathlib-analysis.json",
+  "runner_config": "producer/runners/leandepviz-exact-names.json",
+  "groups": [
+    [
+      "Mathlib.Analysis.InnerProductSpace.Basic",
+      "Mathlib.Analysis.InnerProductSpace.Defs"
+    ]
+  ]
+}

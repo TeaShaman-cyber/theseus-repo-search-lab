@@ -1,0 +1,34 @@
+{
+  "purpose": "Mathlib full-library expansion measurement; Data, Logic, Order lexical domains, bounded exact graph pilot roots, downstream canaries (#399).",
+  "producer_kind": "lean-dep-viz",
+  "required_modules": [
+    "Mathlib.Data.Set.Basic",
+    "Mathlib.Logic.Function.Basic",
+    "Mathlib.Logic.Relator",
+    "Mathlib.Order.Defs.Unbundled",
+    "Mathlib.Order.Lattice"
+  ],
+  "excluded_raw_modules": {},
+  "excluded_raw_declarations": {},
+  "lexical_boundary": "1023 tracked library paths in the selected domains; 1031 eligible total Lean paths including unavoidable standalone root files under existing directory-prefix contract. No full graph coverage claimed. Verify actual emitted modules and imported nodes before final coverage acceptance. Other domains remain in expansion inventory, not permanently discarded.",
+  "witnesses": [
+    {
+      "declaration": "Function.FactorsThrough.extend_apply",
+      "source_path": "Mathlib/Logic/Function/Basic.lean",
+      "direction": "forward",
+      "neighbor": "Function.FactorsThrough"
+    },
+    {
+      "declaration": "Set.union_self",
+      "source_path": "Mathlib/Data/Set/Basic.lean",
+      "direction": "forward",
+      "neighbor": "Set.union"
+    },
+    {
+      "declaration": "sup_idem",
+      "source_path": "Mathlib/Order/Lattice.lean",
+      "direction": "forward",
+      "neighbor": "SemilatticeSup"
+    }
+  ]
+}
