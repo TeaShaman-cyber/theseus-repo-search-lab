@@ -214,6 +214,20 @@
     "source_hint": "Radix.Memory.Buffer.readU8_writeU8_eq",
     "issue": 397
   },
+  "lnsym-memory": {
+    "declaration": "Memory.read_bytes_write_bytes_same",
+    "path": "Arm/Memory/MemoryProofs.lean",
+    "source_hint": "Memory.read_bytes_write_bytes_same",
+    "corpus_class": "PROOF_CORPUS",
+    "issue": 397
+  },
+  "bignum-memory": {
+    "declaration": "Bignum.ByteList.length_ofNatLE",
+    "path": "Bignum/Memory/Lemmas.lean",
+    "source_hint": "length_ofNatLE",
+    "corpus_class": "PROOF_CORPUS",
+    "issue": 397
+  },
   "mathlib-foundations": {
     "declaration": "Function.FactorsThrough.extend_apply",
     "path": "Mathlib/Logic/Function/Basic.lean",

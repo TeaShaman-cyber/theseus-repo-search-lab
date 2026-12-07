@@ -1,0 +1,11 @@
+{
+  "run_id": 47736283537,
+  "artifact_id": 16024431139,
+  "archive_sha256": "1bd42cb5202969fd91eaa80de831f0139e3704bf16c04db9597d464fc1196efe",
+  "producer_head": "738cd629a0b2f42597a9499ecb800bffdf761ad2",
+  "schema": "theseus.native-checkpoint-recovery.v1",
+  "plan": "producer/pilots/bignum-memory-native.json",
+  "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+  "raw_sha256": "ead821569c2941b450196520fd29622d4d345f060a2f24b4885a8953290ba874",
+  "receipt_sha256": "075446ed58f714d2fc6baec90f40a04ff1efc0ab68d7be6a12f8e18524bd05a7"
+}
