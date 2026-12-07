@@ -1,0 +1,42 @@
+{
+  "purpose": "64-bit address separation and noninterference; retain explicit region assumptions (#397).",
+  "producer_kind": "lean-dep-viz",
+  "required_modules": [
+    "Arm.Attr",
+    "Arm.BVDecideEnums",
+    "Arm.BitVec",
+    "Arm.FromMathlib",
+    "Arm.Map",
+    "Arm.Memory.MemoryProofs",
+    "Arm.Memory.Separate",
+    "Arm.Memory.SeparateProofs",
+    "Arm.MinTheory",
+    "Arm.State",
+    "Tactics.Attr",
+    "Tactics.BvOmegaBench",
+    "Tactics.Simp"
+  ],
+  "excluded_raw_modules": {},
+  "excluded_raw_declarations": {},
+  "lexical_boundary": "162 of 214 tracked Lean paths eligible; exclude Tests/, AWSLCELFTests/, Benchmarks/, Doc/. Internal typed scope is the audited project import closure; external dependencies are outside graph. Actual source chunks, declaration-bearing modules and any re-export-only modules must be confirmed from producer output.",
+  "witnesses": [
+    {
+      "declaration": "Memory.read_bytes_write_bytes_same",
+      "source_path": "Arm/Memory/MemoryProofs.lean",
+      "direction": "forward",
+      "neighbor": "Memory.write_bytes"
+    },
+    {
+      "declaration": "read_mem_bytes_of_write_mem_bytes_same",
+      "source_path": "Arm/Memory/MemoryProofs.lean",
+      "direction": "forward",
+      "neighbor": "Memory.read_bytes_write_bytes_same"
+    },
+    {
+      "declaration": "write_mem_bytes_of_write_mem_bytes_commute",
+      "source_path": "Arm/Memory/MemoryProofs.lean",
+      "direction": "forward",
+      "neighbor": "mem_separate"
+    }
+  ]
+}
