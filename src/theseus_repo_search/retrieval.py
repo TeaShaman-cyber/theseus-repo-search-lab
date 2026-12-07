@@ -299,11 +299,19 @@ def _lexical_declaration_ids(conn: QueryConnection, rows, provenance: Projection
     pending = [index for index, row in enumerate(rows)
                if ids[index] is None and isinstance(row[5], str) and "." in row[5]
                and not bindings.get(row[5])]
-    qualified = _binding_rows(conn, [rows[index][5] for index in pending], allow_qualified_hint=True)
+    keys = list(dict.fromkeys("lean:" + rows[index][5] for index in pending))
+    qualified = {key: [] for key in keys}
+    for start in range(0, len(keys), _BINDING_BATCH_SIZE):
+        batch = keys[start:start + _BINDING_BATCH_SIZE]
+        placeholders = ",".join("?" for _ in batch)
+        for candidate in conn.execute(
+            "SELECT id, source_path, source_start_line, source_end_line "
+            f"FROM nodes WHERE id IN ({placeholders}) ORDER BY id", tuple(batch)
+        ):
+            qualified[candidate[0]].append(candidate)
     for index in pending:
         row = rows[index]
-        candidates = [candidate for candidate in qualified[row[5]] if candidate[0] == "lean:" + row[5]]
-        ids[index] = resolve(row, candidates, exact=True)
+        ids[index] = resolve(row, qualified["lean:" + row[5]], exact=True)
     return ids
 
 
