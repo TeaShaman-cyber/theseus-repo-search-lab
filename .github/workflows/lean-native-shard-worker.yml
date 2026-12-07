@@ -68,7 +68,7 @@ jobs:
                 for name in adapt_leandepviz_lean436.py adapt_leandepviz_exact_names.py diagnose_leandepviz_stack.py stream_leandepviz_json.py; do
                   git show "$EXTRACTOR_COMMIT:scripts/$name" > "$pinned/scripts/$name"
                 done
-                (cd "$pinned" && PYTHONPATH="$pinned:$pinned/scripts" python3 -c 'import sys; from scripts.adapt_leandepviz_exact_names import adapt_source; from stream_leandepviz_json import producer_candidate; sys.stdout.buffer.write(producer_candidate(adapt_source(sys.stdin.buffer.read())))') < "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" > "$RUNNER_TEMP/LeanDepVizMain.lean"
+                (cd "$pinned" && PYTHONPATH="$pinned:$pinned/scripts" python3 -c 'import sys; from scripts.adapt_leandepviz_exact_names import adapt_source; from scripts.stream_leandepviz_json import producer_candidate; sys.stdout.buffer.write(producer_candidate(adapt_source(sys.stdin.buffer.read())))') < "$RUNNER_TEMP/LeanDepVizMain.upstream.lean" > "$RUNNER_TEMP/LeanDepVizMain.lean"
               else
                 adapter=scripts/adapt_leandepviz_lean436.py
                 if [ "$(cat _out/runner.txt)" = producer/runners/leandepviz-exact-names.json ]; then
