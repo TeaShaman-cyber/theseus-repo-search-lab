@@ -91,3 +91,26 @@ class BatchBindingTests(unittest.TestCase):
 
         with sqlite3.connect(":memory:") as conn:
             self.assertEqual(_binding_rows(conn, [], allow_qualified_hint=True), {})
+
+    def test_legacy_qualified_recovery_requires_exact_coordinates(self):
+        with tempfile.TemporaryDirectory() as d:
+            db, _ = test_retrieval.RetrievalTests().build_db(Path(d))
+            target = "lean:Zeta23.Tiny.lemmaR_tight_two"
+            with sqlite3.connect(db) as conn:
+                conn.execute("UPDATE sources SET declaration_hint=? WHERE declaration_hint=?",
+                             (target.removeprefix("lean:"), "lemmaR_tight_two"))
+                conn.execute("INSERT INTO sources_fts(sources_fts) VALUES('rebuild')")
+                for path, lo, hi, expected in (
+                    ("Zeta23/Tiny.lean", 1, 2, target),
+                    (None, None, None, None),
+                    ("Other.lean", 1, 2, None),
+                    ("Zeta23/Tiny.lean", 1, 1, None),
+                    ("Zeta23/Tiny.lean", 2, 2, None),
+                ):
+                    with self.subTest(path=path, lo=lo, hi=hi):
+                        conn.execute("UPDATE nodes SET source_path=?,source_start_line=?,source_end_line=? WHERE id=?",
+                                     (path, lo, hi, target))
+                        hits = search_connection(conn, "rank trace tightness", limit=1)
+                        self.assertEqual(len(hits), 1)
+                        self.assertEqual(hits[0].declaration_id, expected)
+                        self.assertEqual(hits[0].source_row_id, "src:Zeta23/Tiny.lean:1:2")
