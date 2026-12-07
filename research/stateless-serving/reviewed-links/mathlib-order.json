@@ -1,0 +1,118 @@
+{
+  "artifact_identity": "53a4fd233b552f7c3236efb4e7e597ba59d0fd9ab95762f057b6444ce89b4042",
+  "links": [
+    {
+      "chunk_id": "src:Mathlib/Order/CompleteLattice/Defs.lean:135:165",
+      "chunk_sha256": "7f274d268c78082e40d862d13888261d15477dbf9317a2412a56bc88e8b46707",
+      "module": "Mathlib.Order.CompleteLattice.Defs",
+      "node_id": "lean:CompleteLattice.toCompleteSemilatticeInf",
+      "parent_id": null,
+      "relation": "compiler_registered_range",
+      "selection": {
+        "end_column": 28,
+        "end_line": 138,
+        "start_column": 4,
+        "start_line": 138
+      },
+      "source_file_sha256": "430dd22efc4d5cb84372c181fe2418307f965471071d0d780ed833f5fc8e3121",
+      "source_path": "Mathlib/Order/CompleteLattice/Defs.lean",
+      "span": {
+        "end_column": 44,
+        "end_line": 138,
+        "start_column": 0,
+        "start_line": 137
+      }
+    },
+    {
+      "chunk_id": "src:Mathlib/Order/CompleteLattice/Defs.lean:70:78",
+      "chunk_sha256": "de75c8df9c7610d7e0a106b63000fe1da4aa69ec1004290550afce5389f127f6",
+      "module": "Mathlib.Order.CompleteLattice.Defs",
+      "node_id": "lean:CompleteSemilatticeInf.toInfSet",
+      "parent_id": null,
+      "relation": "compiler_registered_range",
+      "selection": {
+        "end_column": 73,
+        "end_line": 70,
+        "start_column": 65,
+        "start_line": 70
+      },
+      "source_file_sha256": "430dd22efc4d5cb84372c181fe2418307f965471071d0d780ed833f5fc8e3121",
+      "source_path": "Mathlib/Order/CompleteLattice/Defs.lean",
+      "span": {
+        "end_column": 44,
+        "end_line": 72,
+        "start_column": 0,
+        "start_line": 70
+      }
+    },
+    {
+      "chunk_id": "src:Mathlib/Order/Hom/Basic.lean:218:236",
+      "chunk_sha256": "9d43c3ca47075e538dd673e323c800742a247e571ae5202877620f888f36c513",
+      "module": "Mathlib.Order.Hom.Basic",
+      "node_id": "lean:OrderHom.instFunLike",
+      "parent_id": null,
+      "relation": "compiler_registered_range",
+      "selection": {
+        "end_column": 8,
+        "end_line": 229,
+        "start_column": 0,
+        "start_line": 229
+      },
+      "source_file_sha256": "2bf35ee9dd6bd722a28c7b7fb3c6e3e535e9473955db9219e012bd63dec74c59",
+      "source_path": "Mathlib/Order/Hom/Basic.lean",
+      "span": {
+        "end_column": 51,
+        "end_line": 231,
+        "start_column": 0,
+        "start_line": 228
+      }
+    },
+    {
+      "chunk_id": "src:Mathlib/Order/Hom/Basic.lean:294:308",
+      "chunk_sha256": "507e12a2c289eb706685b5acffeb68bbaff10bf7357607427236a12df1365dfd",
+      "module": "Mathlib.Order.Hom.Basic",
+      "node_id": "lean:OrderHom.instPreorder",
+      "parent_id": null,
+      "relation": "compiler_registered_range",
+      "selection": {
+        "end_column": 8,
+        "end_line": 302,
+        "start_column": 0,
+        "start_line": 302
+      },
+      "source_file_sha256": "2bf35ee9dd6bd722a28c7b7fb3c6e3e535e9473955db9219e012bd63dec74c59",
+      "source_path": "Mathlib/Order/Hom/Basic.lean",
+      "span": {
+        "end_column": 48,
+        "end_line": 303,
+        "start_column": 0,
+        "start_line": 301
+      }
+    },
+    {
+      "chunk_id": "src:Mathlib/Order/Hom/Basic.lean:80:89",
+      "chunk_sha256": "ba98d79f341e79e9d616cbfaa02740544cc4d6be38f119b3d2a9f447db81c1c7",
+      "module": "Mathlib.Order.Hom.Basic",
+      "node_id": "lean:OrderHom.mk",
+      "parent_id": null,
+      "relation": "compiler_registered_range",
+      "selection": {
+        "end_column": 18,
+        "end_line": 82,
+        "start_column": 10,
+        "start_line": 82
+      },
+      "source_file_sha256": "2bf35ee9dd6bd722a28c7b7fb3c6e3e535e9473955db9219e012bd63dec74c59",
+      "source_path": "Mathlib/Order/Hom/Basic.lean",
+      "span": {
+        "end_column": 18,
+        "end_line": 82,
+        "start_column": 10,
+        "start_line": 82
+      }
+    }
+  ],
+  "native_receipt_sha256": "f4d667abb54d31fe01035977d347fdf7bc24655f8f2587c76f9e2eefad3f8062",
+  "schema": "theseus.generated-source-links.v1",
+  "source_revision": "d13f23b723b8a846827a245b89c10fc7d3f11612"
+}

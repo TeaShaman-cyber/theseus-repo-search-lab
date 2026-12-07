@@ -1,0 +1,30 @@
+{
+  "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
+  "links": [
+    {
+      "chunk_id": "src:Veil/Core/Tools/ModelChecker/ExecutionOutcome.lean:104:122",
+      "chunk_sha256": "0e4b0b3cd94421285c619b3554916189dc2a8abb635eb46aa39f2bab91156f19",
+      "module": "Veil.Core.Tools.ModelChecker.ExecutionOutcome",
+      "node_id": "lean:Veil.Transitions.successes",
+      "parent_id": null,
+      "relation": "compiler_registered_range",
+      "selection": {
+        "end_column": 11,
+        "end_line": 110,
+        "start_column": 2,
+        "start_line": 110
+      },
+      "source_file_sha256": "b49b04a8e8f90e0acabc262197d2ea5ef555607e02a85252cfc8bede8642f8d2",
+      "source_path": "Veil/Core/Tools/ModelChecker/ExecutionOutcome.lean",
+      "span": {
+        "end_column": 11,
+        "end_line": 110,
+        "start_column": 2,
+        "start_line": 110
+      }
+    }
+  ],
+  "native_receipt_sha256": "3571ab6b0ec31e21dde6455988ff55b4440e9bd29b6a0aa27ccca0ea1f3058d4",
+  "schema": "theseus.generated-source-links.v1",
+  "source_revision": "b1128cc5e0df337443b268e3c78dd2aaabf2706e"
+}
