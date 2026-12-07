@@ -10,5 +10,18 @@
   "byte_identical": true,
   "full_node_and_typed_edge_multiset_parity": true,
   "target_lean_version": "4.34.1",
-  "target_status": "PENDING"
+  "target_status": "SERIALIZATION_OVERFLOW_REPRODUCED",
+  "target_run": 47865063659,
+  "target_artifact": 16081853944,
+  "target_archive_sha256": "0c7932b4b8a516bdfbbc442f9f3579e139ef8f1f5cf57d6f2c3b33a74ecd2a10",
+  "target_control_sha256": "fe78f41b099236c654b34eb0725551cbf67f54a014db654c20ff24aef40af817",
+  "target_build_nodes": 211071,
+  "target_build_edges": 5603210,
+  "target_filtered_nodes": 102218,
+  "target_filtered_edges": 2025537,
+  "last_marker": "JSON_START",
+  "exit_code": 134,
+  "streaming_candidate_sha256": "3326a109067f64ba07d92791f8773c77574e0efbfe209387b025210edd0d1402",
+  "streaming_control_ordered_json_value_parity": true,
+  "streaming_target_status": "PENDING"
 }
