@@ -1,5 +1,6 @@
 """Offline response validation for the historical operator transport."""
 
+import http.client
 import io
 import json
 import unittest
@@ -71,11 +72,16 @@ class PreviewTransportTests(unittest.TestCase):
         headers["Server"] = "Vercel"
         headers["x-vercel-id"] = "fra1::trace-123"
         headers["set-cookie"] = "session=must-not-leak"
+        headers["x-vercel-error"] = "authorization: Bearer header-credential"
         body = json.dumps(
             {
                 "error": {
                     "code": "NOT_FOUND",
-                    "message": 'No MCP route fixture token=message-secret Bearer other-secret {"api_key": "private-key-123"}',
+                    "message": (
+                        "No MCP route fixture token=message-secret Bearer other-secret "
+                        '{"api_key": "private-key-123"} password="alpha beta" '
+                        "authorization: Bearer credential-tail"
+                    ),
                 },
                 "access_token": "body-secret-must-not-leak",
             }
@@ -96,6 +102,54 @@ class PreviewTransportTests(unittest.TestCase):
         self.assertNotIn("message-secret", diagnostic)
         self.assertNotIn("other-secret", diagnostic)
         self.assertNotIn("private-key-123", diagnostic)
+        self.assertNotIn("alpha", diagnostic)
+        self.assertNotIn("beta", diagnostic)
+        self.assertNotIn("credential-tail", diagnostic)
+        self.assertNotIn("header-credential", diagnostic)
+
+    def test_incomplete_error_body_read_preserves_http_error(self):
+        headers = Message()
+        headers["Content-Type"] = "text/plain"
+
+        class BrokenBody:
+            def read(self, size=-1):
+                raise http.client.IncompleteRead(b"partial diagnostic")
+
+            def close(self):
+                pass
+
+        error = HTTPError(self.client.url, 502, "Bad Gateway", headers, BrokenBody())
+        self.opener.open.side_effect = error
+
+        with patch("builtins.print") as emit, self.assertRaises(HTTPError):
+            self.client.rpc("initialize", {})
+
+        diagnostic = json.loads(emit.call_args.args[1])
+        self.assertTrue(diagnostic["body"]["read_error"])
+        self.assertEqual(diagnostic["body"]["preview"], "partial diagnostic")
+
+    def test_deeply_nested_json_error_preserves_http_error(self):
+        headers = Message()
+        headers["Content-Type"] = "application/json"
+        error = HTTPError(
+            self.client.url,
+            502,
+            "Bad Gateway",
+            headers,
+            io.BytesIO(b'{"error": "nested"}'),
+        )
+        self.opener.open.side_effect = error
+
+        with (
+            patch("preview_rpc.json.loads", side_effect=RecursionError("nested JSON")),
+            patch("builtins.print") as emit,
+            self.assertRaises(HTTPError) as caught,
+        ):
+            self.client.rpc("initialize", {})
+
+        self.assertIs(caught.exception, error)
+        diagnostic = json.loads(emit.call_args.args[1])
+        self.assertEqual(diagnostic["body"]["kind"], "invalid-json")
 
     def test_http_error_body_sample_is_bounded(self):
         headers = Message()

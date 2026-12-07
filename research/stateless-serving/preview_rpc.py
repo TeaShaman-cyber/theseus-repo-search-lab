@@ -1,6 +1,7 @@
 """Shared transport for explicit historical Preview acceptance, never on import."""
 
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -22,34 +23,74 @@ SAFE_ERROR_HEADERS = (
 )
 
 
+_SECRET_ASSIGNMENT_KEY = (
+    r"(?:access[_-]?token|refresh[_-]?token|token|client[_-]?secret|secret|"
+    r"password|private[_-]?key|api[_-]?key|cookie|authorization)"
+)
+_QUOTED_SECRET_ASSIGNMENT = re.compile(
+    r"""(?ix)
+    (?P<prefix>(?:\\?["'])?"""
+    + _SECRET_ASSIGNMENT_KEY
+    + r"""(?:\\?["'])?\s*[:=]\s*)
+    (?P<quote>\\?["'])
+    .*?
+    (?P=quote)
+    """
+)
+_UNQUOTED_SECRET_ASSIGNMENT = re.compile(
+    r"""(?ix)
+    (?P<prefix>(?:\\?["'])?"""
+    + _SECRET_ASSIGNMENT_KEY
+    + r"""(?:\\?["'])?\s*[:=]\s*)
+    (?!\\?["'])
+    (?P<value>[^,;\r\n}\]]+)
+    """
+)
+
+
 def _safe_error_text(value, token):
     text = str(value)
     if token:
         text = text.replace(token, "[REDACTED]")
     text = re.sub(
-        r"(?i)((?:\\?[\"'])(?:access[_-]?token|refresh[_-]?token|token|client[_-]?secret|secret|password|private[_-]?key|api[_-]?key|cookie|authorization)(?:\\?[\"'])\s*[:=]\s*(?:\\?[\"']))[^\"']*(\\?[\"'])",
-        r"\1[REDACTED]\2",
+        r"(?i)\b(Bearer|Basic)\s+[^,\s\"']+",
+        r"\1 [REDACTED]",
         text,
     )
-    text = re.sub(
-        r"(?i)((?:access[_-]?token|refresh[_-]?token|token|secret|password|api[_-]?key|cookie|authorization)\s*[:=]\s*)[^\s,;]+",
-        r"\1[REDACTED]",
-        text,
-    )
-    text = re.sub(r"(?i)(Bearer\s+)[^\s\"']+", r"\1[REDACTED]", text)
     text = re.sub(
         r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+",
         "[JWT_REDACTED]",
+        text,
+    )
+    text = _QUOTED_SECRET_ASSIGNMENT.sub(
+        lambda match: (
+            match.group("prefix")
+            + match.group("quote")
+            + "[REDACTED]"
+            + match.group("quote")
+        ),
+        text,
+    )
+    text = _UNQUOTED_SECRET_ASSIGNMENT.sub(
+        lambda match: match.group("prefix") + "[REDACTED]",
         text,
     )
     return text[:160]
 
 
 def _http_error_diagnostic(error, method, elapsed_ms, token):
+    read_error = False
     try:
         raw = error.read(MAX_ERROR_RESPONSE_BYTES + 1)
-    except (OSError, ValueError):
+    except http.client.IncompleteRead as exc:
+        raw = exc.partial or b""
+        read_error = True
+    except (OSError, ValueError, http.client.HTTPException):
         raw = b""
+        read_error = True
+    if not isinstance(raw, bytes):
+        raw = b""
+    raw = raw[: MAX_ERROR_RESPONSE_BYTES + 1]
     truncated = len(raw) > MAX_ERROR_RESPONSE_BYTES
     raw = raw[:MAX_ERROR_RESPONSE_BYTES]
     content_type = error.headers.get("content-type", "") if error.headers else ""
@@ -58,10 +99,12 @@ def _http_error_diagnostic(error, method, elapsed_ms, token):
         "sha256": hashlib.sha256(raw).hexdigest(),
         "truncated": truncated,
     }
+    if read_error:
+        body["read_error"] = True
     if "json" in content_type.lower():
         try:
             payload = json.loads(raw)
-        except (TypeError, ValueError):
+        except (RecursionError, TypeError, ValueError):
             body["kind"] = "invalid-json"
         else:
             body["kind"] = "json"
@@ -96,7 +139,7 @@ def _http_error_diagnostic(error, method, elapsed_ms, token):
     headers = {}
     if error.headers:
         headers = {
-            name: error.headers.get(name)
+            name: _safe_error_text(error.headers.get(name), token)
             for name in SAFE_ERROR_HEADERS
             if error.headers.get(name) is not None
         }
