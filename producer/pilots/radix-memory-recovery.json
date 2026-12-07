@@ -1,0 +1,11 @@
+{
+  "schema": "theseus.native-checkpoint-recovery.v1",
+  "plan": "producer/pilots/radix-memory-native.json",
+  "producer_head": "e9bfbd9ff99db7e784c37acdc7578502636e6163",
+  "run_id": 47726399852,
+  "artifact_id": 16019623556,
+  "archive_sha256": "bdb594f7ea14c1b1071e637601233eba69f8ade2c5f06603c4f98ec2bd12dbc5",
+  "raw_sha256": "d36aee9ff8e1dd631724a82b1769065e17b94775ba291c75199b01e8e44515e1",
+  "receipt_sha256": "faf01a242ec9a7f2f5b1b565c1c459831024bce41ad1f7f193bb9212956449f7",
+  "artifact_identity": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1"
+}
