@@ -452,6 +452,17 @@
       "runner_config": "producer/runners/leandepviz-lean436-adapted.json"
     },
     {
+      "source_id": "radix-memory",
+      "release_tag": "accepted-artifact/radix-memory/f13437f3923c572f",
+      "package_asset": "radix-memory-accepted.tar.gz",
+      "receipt_asset": "radix-memory-release-receipt.json",
+      "source_descriptor": "producer/sources/radix-memory.json",
+      "artifact_identity": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1",
+      "fingerprint_sha256": "597aabe4e3ffd8e4e5b96ed4634ceeee06e555f1544df4ee9740e51706ece3e1",
+      "split_projection_sha256": "da46f5824a514fa2bd5790f5088aa1e1e676562f6813b4f145f129e88119fc07",
+      "runner_config": "producer/runners/leandepviz-exact-names.json"
+    },
+    {
       "source_id": "sphere-eversion-main",
       "release_tag": "accepted-artifact/sphere-eversion-main/37e76b8ebaecb87a",
       "package_asset": "sphere-eversion-main-accepted.tar.gz",
