@@ -213,5 +213,12 @@
     "corpus_class": "PROOF_CORPUS",
     "source_hint": "Radix.Memory.Buffer.readU8_writeU8_eq",
     "issue": 397
+  },
+  "mathlib-foundations": {
+    "declaration": "Function.FactorsThrough.extend_apply",
+    "path": "Mathlib/Logic/Function/Basic.lean",
+    "source_hint": "Function.FactorsThrough.extend_apply",
+    "corpus_class": "PROOF_CORPUS",
+    "issue": 399
   }
 }

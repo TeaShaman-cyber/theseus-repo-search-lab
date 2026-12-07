@@ -4,8 +4,10 @@
   "runner_config": "producer/runners/leandepviz-exact-names.json",
   "groups": [
     [
-      "Mathlib.Analysis.InnerProductSpace.Basic",
       "Mathlib.Analysis.InnerProductSpace.Defs"
+    ],
+    [
+      "Mathlib.Analysis.InnerProductSpace.Basic"
     ]
   ]
 }
