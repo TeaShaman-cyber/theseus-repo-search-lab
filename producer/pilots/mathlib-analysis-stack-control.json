@@ -1,0 +1,14 @@
+{
+  "scope": "diagnostic-only, no accepted producer authority",
+  "lean_version": "4.28.0",
+  "root": "Init.Data.Nat.Basic",
+  "original_sha256": "2ca3df9e080bafe8b6a8572e5440314870f32df17471e9f33a896428a4890ae7",
+  "instrumented_sha256": "2b235746d9c30cc0b7896db86824223398eb043afc2ac78a0a50047cbacfd8f8",
+  "graph_sha256": "90e30c341d599158df798b752750a05195d86c62f4e4a40362bdd234df0659eb",
+  "nodes": 4188,
+  "edges": 35989,
+  "byte_identical": true,
+  "full_node_and_typed_edge_multiset_parity": true,
+  "target_lean_version": "4.34.1",
+  "target_status": "PENDING"
+}
