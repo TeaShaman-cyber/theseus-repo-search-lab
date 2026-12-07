@@ -1,0 +1,817 @@
+{
+  "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+  "catalog_sha256": "9b37667e2fd3ac1ed9ea300418e0f9dc5398a167c160cf0a4710e30fd1b6c9cd",
+  "fingerprint_sha256": "dc82c3cfd9f0da75fe259025ce16b7b984fa1c6601e618549af3195daa46a035",
+  "plan": {
+    "excluded_raw_declarations": {},
+    "excluded_raw_modules": {
+      "Mathlib.Basic.ExistsUnique": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Basic.IsEmpty.Basic": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Basic.IsEmpty.Defs": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Basic.Logic.Basic": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Basic.Nonempty": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Basic.Nontrivial.Defs": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Basic.Unique": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.Bool.Basic": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.FunLike.Basic": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.FunLike.Embedding": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.FunLike.Equiv": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.Int.Notation": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.Int.Order.Basic": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.Nat.Basic": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.Nat.Init": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.Nat.Notation": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.Ordering.Basic": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.Quot": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.SProd": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.Set.CoeSort": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.Set.Defs": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.Set.Operations": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.String.Defs": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Data.Subtype": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Init": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Lean.ContextInfo": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Lean.Elab.InfoTree": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Lean.Elab.Tactic.Meta": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Lean.Elab.Term": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Lean.Environment": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Lean.Expr.Basic": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Lean.Linter": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Lean.Meta": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Lean.Meta.CongrTheorems": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Lean.Meta.Simp": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Lean.Name": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Lean.PrettyPrinter.Delaborator": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Logic.Equiv.Defs": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Logic.Function.Conjugate": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Logic.Function.Defs": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Logic.Function.Iterate": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Logic.Function.ULift": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Logic.Pairwise": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Logic.Relation": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Order.Basic": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Order.BoundedOrder.Basic": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Order.BoundedOrder.Lattice": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Order.Compare": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Order.Defs.LinearOrder": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Order.Defs.PartialOrder": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Order.Defs.Prop": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Order.Disjoint": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Order.Max": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Order.Monotone.Basic": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Order.Monotone.Defs": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Order.Notation": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Order.OrderDual": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Order.PropInstances": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Order.RelClasses": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Order.ULift": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.AdaptationNote": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Attr.Register": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Basic": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.ByCases": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Choose": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Coe": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.CongrExclamation": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Contrapose": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Conv": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Convert": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Core": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.CrossRefAttribute": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.DeclarationNames": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Eqns": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.ExtendDoc": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.ExtractGoal": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.FBinop": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.FastInstance": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.GCongr": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.GCongr.Core": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.GCongr.ForwardAttr": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.GRewrite.Core": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.GRewrite.Elab": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Hint": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Inhabit": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Lemma": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Lift": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.AuxLemma": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.DeprecatedSyntaxLinter": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.DirectoryDependency": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.DocPrime": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.DocString": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.EmptyLine": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.FlexibleLinter": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.GlobalAttributeIn": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.HashCommandLinter": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.HaveILetI": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.Header": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.InternalConstructor": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.Lint": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.Multigoal": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.OldObtain": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.PrivateModule": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.Style": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.TacticDocumentation": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.UnusedInstancesInType": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.UnusedTactic": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.UnusedTacticExtension": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Linter.Whitespace": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.MinImports": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.MkIffOfInductiveProp": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.PPWithUniv": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Push": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Push.Attr": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Relation.Rfl": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.ScopedNS": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.SetNotationForOrder": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.SimpRw": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Simps.Basic": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Simps.NotationClass": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.SplitIfs": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Spread": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.TacticAnalysis": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.TacticAnalysis.Declarations": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.ToDual": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.ToExpr": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Translate.Attributes": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Translate.Core": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Translate.GuessName": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Translate.Reorder": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Translate.TagUnfoldBoundary": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Translate.ToDual": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Translate.UnfoldBoundary": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.TypeStar": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Tactic.Use": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Util.AddRelatedDecl": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Util.AtLocation": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Util.CodeActions.BinderPlicity": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Util.Notation3": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Util.ParseCommand": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded.",
+      "Mathlib.Util.WithWeakNamespace": "Imported module outside the measured five graph roots; remains in full-library expansion inventory, not permanently excluded."
+    },
+    "lexical_boundary": "1023 tracked library paths in the selected domains; 1031 eligible total Lean paths including unavoidable standalone root files under existing directory-prefix contract. No full graph coverage claimed. Verify actual emitted modules and imported nodes before final coverage acceptance. Other domains remain in expansion inventory, not permanently discarded. Observed 950 source paths with chunks; 141 imported modules outside pilot scope explicitly recorded. Set.union_self is retained, but its direct dependencies are outside the pilot graph; use Set.union_eq_left -> sup_eq_left as additional in-scope witness. Full-library graph coverage remains open.",
+    "producer_kind": "lean-dep-viz",
+    "purpose": "Mathlib full-library expansion measurement; Data, Logic, Order lexical domains, bounded exact graph pilot roots, downstream canaries (#399).",
+    "required_modules": [
+      "Mathlib.Data.Set.Basic",
+      "Mathlib.Logic.Function.Basic",
+      "Mathlib.Logic.Relator",
+      "Mathlib.Order.Defs.Unbundled",
+      "Mathlib.Order.Lattice"
+    ],
+    "witnesses": [
+      {
+        "declaration": "Function.FactorsThrough.extend_apply",
+        "direction": "forward",
+        "neighbor": "Function.FactorsThrough",
+        "source_path": "Mathlib/Logic/Function/Basic.lean"
+      },
+      {
+        "declaration": "Set.union_eq_left",
+        "direction": "forward",
+        "neighbor": "sup_eq_left",
+        "source_path": "Mathlib/Data/Set/Basic.lean"
+      },
+      {
+        "declaration": "sup_idem",
+        "direction": "forward",
+        "neighbor": "SemilatticeSup",
+        "source_path": "Mathlib/Order/Lattice.lean"
+      }
+    ]
+  },
+  "plan_sha256": "6275513450583e7f830f44bbd358abb9561c7067115040b7116f6a2b407afe2a",
+  "schema": "theseus.corpus-selection-coverage.v1",
+  "source_id": "mathlib-foundations",
+  "split_evidence": {
+    "graph": {
+      "edges": 4055,
+      "nodes": 1135,
+      "status": "CREATED",
+      "tables": [
+        "my_db.main.rs_split_49929705450adff3d8e514f4a993304e_nodes",
+        "my_db.main.rs_split_49929705450adff3d8e514f4a993304e_edges",
+        "my_db.main.rs_split_49929705450adff3d8e514f4a993304e_meta"
+      ]
+    },
+    "search": {
+      "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+      "database": "repo-search-s-mathlib-foundations-49929705450adff3",
+      "database_id": "01a24f46-5501-70cf-85db-171b8f29c276",
+      "split_projection_sha256": "370a292dc16fce7c0ee1d3718274fabba0571163548660e4bf3dcbec8a69cc9b",
+      "sqlite_bytes": 25444352,
+      "status": "CREATED"
+    },
+    "split": {
+      "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+      "edges": 4055,
+      "files": {
+        "edges.csv": {
+          "bytes": 540429,
+          "sha256": "8750953afc9ee7d8930d633968db1a8d4b1b3f75c29b133073c9f295c8a35936"
+        },
+        "nodes.csv": {
+          "bytes": 34654,
+          "sha256": "49d71d6ba4a014f2f160839168a78ec823e896e57531ff26d6014eee8ada3654"
+        },
+        "search.sqlite": {
+          "bytes": 25444352,
+          "sha256": "604fb936091f5fe0324163fb92cc818d6a63ed990fb7105c840a2fc0e0756243"
+        }
+      },
+      "full_projection_fingerprint": "0f52eb0a621617b4245a888da772a1f9a49fc3df158fe348518cac44aadfd694",
+      "nodes": 1135,
+      "profile": "repo-search-split-v1",
+      "search_projection_fingerprint": "f51a2585664e9ee49ad3090ccd35e5c134b739404c8bf66a87847cfb4eb8d71a",
+      "sources": 36480
+    }
+  },
+  "witnesses": [
+    {
+      "context": {
+        "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+        "catalog_sha256": "9b37667e2fd3ac1ed9ea300418e0f9dc5398a167c160cf0a4710e30fd1b6c9cd",
+        "chunks": [
+          {
+            "declaration_hint": "Function.FactorsThrough.extend_apply",
+            "declaration_id": "lean:Function.FactorsThrough.extend_apply",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+            "source_end_line": 857,
+            "source_path": "Mathlib/Logic/Function/Basic.lean",
+            "source_start_line": 850
+          },
+          {
+            "declaration_hint": "extend",
+            "declaration_id": "lean:Function.extend",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+            "source_end_line": 837,
+            "source_path": "Mathlib/Logic/Function/Basic.lean",
+            "source_start_line": 822
+          },
+          {
+            "declaration_hint": "FactorsThrough",
+            "declaration_id": "lean:Function.FactorsThrough",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+            "source_end_line": 841,
+            "source_path": "Mathlib/Logic/Function/Basic.lean",
+            "source_start_line": 838
+          },
+          {
+            "declaration_hint": "extend_def",
+            "declaration_id": "lean:Function.extend_def",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+            "source_end_line": 846,
+            "source_path": "Mathlib/Logic/Function/Basic.lean",
+            "source_start_line": 842
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 387,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Function.FactorsThrough.extend_apply",
+            "target_id": "lean:Function.FactorsThrough"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Function.FactorsThrough.extend_apply",
+            "target_id": "lean:Function.extend"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Function.FactorsThrough.extend_apply",
+            "target_id": "lean:Function.FactorsThrough"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Function.FactorsThrough.extend_apply",
+            "target_id": "lean:Function.extend"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Function.FactorsThrough.extend_apply",
+            "target_id": "lean:Function.extend_def"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:Function.FactorsThrough.extend_apply",
+        "scope_root_modules": [
+          "Mathlib.Data.Set.Basic",
+          "Mathlib.Logic.Function.Basic",
+          "Mathlib.Logic.Relator",
+          "Mathlib.Order.Defs.Unbundled",
+          "Mathlib.Order.Lattice"
+        ],
+        "source_id": "mathlib-foundations",
+        "source_kind": "git",
+        "source_revision": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+        "split_projection_sha256": "370a292dc16fce7c0ee1d3718274fabba0571163548660e4bf3dcbec8a69cc9b",
+        "status": "FOUND",
+        "target_id": "lean:Function.FactorsThrough.extend_apply",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "9b37667e2fd3ac1ed9ea300418e0f9dc5398a167c160cf0a4710e30fd1b6c9cd",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+            "backend": "kusto",
+            "candidate_id": "mathlib-foundations::lean:Function.FactorsThrough.extend_apply",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Function.FactorsThrough"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Function.extend"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Function.extend_def"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 4055,
+            "projection_nodes": 1135,
+            "root": "lean:Function.FactorsThrough.extend_apply",
+            "scope_root_modules": [
+              "Mathlib.Data.Set.Basic",
+              "Mathlib.Logic.Function.Basic",
+              "Mathlib.Logic.Relator",
+              "Mathlib.Order.Defs.Unbundled",
+              "Mathlib.Order.Lattice"
+            ],
+            "source_authority": null,
+            "source_id": "mathlib-foundations",
+            "source_kind": "git",
+            "source_revision": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+            "candidate_id": "mathlib-foundations::lean:Function.FactorsThrough.extend_apply",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "Function.FactorsThrough.extend_apply",
+            "declaration_id": "lean:Function.FactorsThrough.extend_apply",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+            "source_end_line": 857,
+            "source_id": "mathlib-foundations",
+            "source_path": "Mathlib/Logic/Function/Basic.lean",
+            "source_row_id": "src:Mathlib/Logic/Function/Basic.lean:850:857",
+            "source_start_line": 850
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Function.FactorsThrough.extend_apply",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "mathlib-foundations",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+        "catalog_sha256": "9b37667e2fd3ac1ed9ea300418e0f9dc5398a167c160cf0a4710e30fd1b6c9cd",
+        "chunks": [
+          {
+            "declaration_hint": "union_eq_left",
+            "declaration_id": "lean:Set.union_eq_left",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+            "source_end_line": 680,
+            "source_path": "Mathlib/Data/Set/Basic.lean",
+            "source_start_line": 677
+          },
+          {
+            "declaration_hint": "instDistribLattice",
+            "declaration_id": "lean:Set.instDistribLattice",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+            "source_end_line": 82,
+            "source_path": "Mathlib/Data/Set/Basic.lean",
+            "source_start_line": 76
+          },
+          {
+            "declaration_hint": "sup_eq_left",
+            "declaration_id": "lean:sup_eq_left",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+            "source_end_line": 178,
+            "source_path": "Mathlib/Order/Lattice.lean",
+            "source_start_line": 175
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 96,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Set.union_eq_left",
+            "target_id": "lean:DistribLattice.toLattice"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Set.union_eq_left",
+            "target_id": "lean:Lattice.toSemilatticeSup"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Set.union_eq_left",
+            "target_id": "lean:Set.instDistribLattice"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Set.union_eq_left",
+            "target_id": "lean:sup_eq_left"
+          }
+        ],
+        "missing_source": [
+          {
+            "declaration_id": "lean:DistribLattice.toLattice",
+            "distance": 1
+          },
+          {
+            "declaration_id": "lean:Lattice.toSemilatticeSup",
+            "distance": 1
+          }
+        ],
+        "omitted_chunks": [],
+        "query": "lean:Set.union_eq_left",
+        "scope_root_modules": [
+          "Mathlib.Data.Set.Basic",
+          "Mathlib.Logic.Function.Basic",
+          "Mathlib.Logic.Relator",
+          "Mathlib.Order.Defs.Unbundled",
+          "Mathlib.Order.Lattice"
+        ],
+        "source_id": "mathlib-foundations",
+        "source_kind": "git",
+        "source_revision": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+        "split_projection_sha256": "370a292dc16fce7c0ee1d3718274fabba0571163548660e4bf3dcbec8a69cc9b",
+        "status": "DEGRADED",
+        "target_id": "lean:Set.union_eq_left",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "9b37667e2fd3ac1ed9ea300418e0f9dc5398a167c160cf0a4710e30fd1b6c9cd",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+            "backend": "kusto",
+            "candidate_id": "mathlib-foundations::lean:Set.union_eq_left",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:DistribLattice.toLattice"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Lattice.toSemilatticeSup"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Set.instDistribLattice"
+              },
+              {
+                "depth": 1,
+                "id": "lean:sup_eq_left"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 4055,
+            "projection_nodes": 1135,
+            "root": "lean:Set.union_eq_left",
+            "scope_root_modules": [
+              "Mathlib.Data.Set.Basic",
+              "Mathlib.Logic.Function.Basic",
+              "Mathlib.Logic.Relator",
+              "Mathlib.Order.Defs.Unbundled",
+              "Mathlib.Order.Lattice"
+            ],
+            "source_authority": null,
+            "source_id": "mathlib-foundations",
+            "source_kind": "git",
+            "source_revision": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+            "candidate_id": "mathlib-foundations::lean:Set.union_eq_left",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "union_eq_left",
+            "declaration_id": "lean:Set.union_eq_left",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+            "source_end_line": 680,
+            "source_id": "mathlib-foundations",
+            "source_path": "Mathlib/Data/Set/Basic.lean",
+            "source_row_id": "src:Mathlib/Data/Set/Basic.lean:677:680",
+            "source_start_line": 677
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Set.union_eq_left",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "mathlib-foundations",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+        "catalog_sha256": "9b37667e2fd3ac1ed9ea300418e0f9dc5398a167c160cf0a4710e30fd1b6c9cd",
+        "chunks": [
+          {
+            "declaration_hint": "sup_idem",
+            "declaration_id": "lean:sup_idem",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+            "source_end_line": 239,
+            "source_path": "Mathlib/Order/Lattice.lean",
+            "source_start_line": 234
+          },
+          {
+            "declaration_hint": "SemilatticeSup",
+            "declaration_id": "lean:SemilatticeSup",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+            "source_end_line": 82,
+            "source_path": "Mathlib/Order/Lattice.lean",
+            "source_start_line": 61
+          },
+          {
+            "declaration_hint": "SemilatticeSup.toMax",
+            "declaration_id": "lean:SemilatticeSup.toMax",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+            "source_end_line": 105,
+            "source_path": "Mathlib/Order/Lattice.lean",
+            "source_start_line": 96
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 372,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:sup_idem",
+            "target_id": "lean:SemilatticeSup"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:sup_idem",
+            "target_id": "lean:SemilatticeSup.toMax"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:sup_idem",
+            "target_id": "lean:SemilatticeSup"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:sup_idem",
+            "target_id": "lean:SemilatticeSup.toMax"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:sup_idem",
+            "target_id": "lean:SemilatticeSup.toPartialOrder"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:sup_idem",
+            "target_id": "lean:sup_of_le_left"
+          }
+        ],
+        "missing_source": [
+          {
+            "declaration_id": "lean:SemilatticeSup.toPartialOrder",
+            "distance": 1
+          },
+          {
+            "declaration_id": "lean:sup_of_le_left",
+            "distance": 1
+          }
+        ],
+        "omitted_chunks": [],
+        "query": "lean:sup_idem",
+        "scope_root_modules": [
+          "Mathlib.Data.Set.Basic",
+          "Mathlib.Logic.Function.Basic",
+          "Mathlib.Logic.Relator",
+          "Mathlib.Order.Defs.Unbundled",
+          "Mathlib.Order.Lattice"
+        ],
+        "source_id": "mathlib-foundations",
+        "source_kind": "git",
+        "source_revision": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+        "split_projection_sha256": "370a292dc16fce7c0ee1d3718274fabba0571163548660e4bf3dcbec8a69cc9b",
+        "status": "DEGRADED",
+        "target_id": "lean:sup_idem",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "9b37667e2fd3ac1ed9ea300418e0f9dc5398a167c160cf0a4710e30fd1b6c9cd",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+            "backend": "kusto",
+            "candidate_id": "mathlib-foundations::lean:sup_idem",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:SemilatticeSup"
+              },
+              {
+                "depth": 1,
+                "id": "lean:SemilatticeSup.toMax"
+              },
+              {
+                "depth": 1,
+                "id": "lean:SemilatticeSup.toPartialOrder"
+              },
+              {
+                "depth": 1,
+                "id": "lean:sup_of_le_left"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 4055,
+            "projection_nodes": 1135,
+            "root": "lean:sup_idem",
+            "scope_root_modules": [
+              "Mathlib.Data.Set.Basic",
+              "Mathlib.Logic.Function.Basic",
+              "Mathlib.Logic.Relator",
+              "Mathlib.Order.Defs.Unbundled",
+              "Mathlib.Order.Lattice"
+            ],
+            "source_authority": null,
+            "source_id": "mathlib-foundations",
+            "source_kind": "git",
+            "source_revision": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+            "candidate_id": "mathlib-foundations::lean:sup_idem",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "sup_idem",
+            "declaration_id": "lean:sup_idem",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+            "source_end_line": 239,
+            "source_id": "mathlib-foundations",
+            "source_path": "Mathlib/Order/Lattice.lean",
+            "source_row_id": "src:Mathlib/Order/Lattice.lean:234:239",
+            "source_start_line": 234
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:sup_idem",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "mathlib-foundations",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    }
+  ]
+}
