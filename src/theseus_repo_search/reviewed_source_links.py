@@ -2,8 +2,9 @@
 import logging
 from pathlib import Path
 
-from theseus_repo_search.errors import RepoSearchError
-from theseus_repo_search.generated_source_links import load_source_links
+from .accepted_catalog import AcceptedCorpus
+from .errors import RepoSearchError
+from .generated_source_links import SourceLinks, load_source_links
 
 LINK_ROOT = Path(__file__).with_name("reviewed-links")
 _LOG = logging.getLogger(__name__)
@@ -52,7 +53,7 @@ PINS = {
 }
 
 
-def reviewed_source_links(item, missing_node_ids: frozenset[str]):
+def reviewed_source_links(item: AcceptedCorpus, missing_node_ids: frozenset[str]) -> SourceLinks | None:
     pin = PINS.get(item.source_id)
     if pin is None or pin[:2] != (item.artifact_identity, item.split_projection_sha256):
         return None

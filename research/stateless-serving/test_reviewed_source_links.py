@@ -7,11 +7,14 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from federation_tools import Federation
-from reviewed_source_links import LINKED_NODE_IDS, reviewed_source_links
 from runtime_federation import request_federation
 
 from theseus_repo_search.accepted_catalog import AcceptedCatalog, AcceptedCorpus
 from theseus_repo_search.errors import RepoSearchError
+from theseus_repo_search.reviewed_source_links import (
+    LINKED_NODE_IDS,
+    reviewed_source_links,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 # Historical acceptance controls must not prevent a future catalog refresh.
@@ -57,7 +60,7 @@ class ReviewedSourceLinksTests(unittest.TestCase):
                 self.assertEqual(len(links.links), count)
                 self.assertEqual({link.node_id for link in links.links}, expected_nodes)
                 self.assertEqual(
-                    (Path(__file__).parent / "reviewed-links" / (sid + ".json")).read_bytes(),
+                    (ROOT / "src/theseus_repo_search/reviewed-links" / (sid + ".json")).read_bytes(),
                     (ROOT / "producer/pilots/generated-source-links" / (sid + ".json")).read_bytes(),
                 )
 
@@ -68,7 +71,7 @@ class ReviewedSourceLinksTests(unittest.TestCase):
             replace(item, split_projection_sha256="b" * 64),
             replace(item, source_id="unreviewed"),
         ):
-            with self.subTest(item=changed), patch("reviewed_source_links.load_source_links") as load:
+            with self.subTest(item=changed), patch("theseus_repo_search.reviewed_source_links.load_source_links") as load:
                 self.assertIsNone(reviewed_source_links(changed, LINKED_NODE_IDS["veil"]))
                 load.assert_not_called()
 
@@ -77,7 +80,7 @@ class ReviewedSourceLinksTests(unittest.TestCase):
             directory = Path(tmp)
             (directory / "veil.json").write_text("{}")
             with (
-                patch("reviewed_source_links.LINK_ROOT", directory),
+                patch("theseus_repo_search.reviewed_source_links.LINK_ROOT", directory),
                 self.assertRaisesRegex(RepoSearchError, "integrity validation") as captured,
             ):
                 reviewed_source_links(self.item("veil"), LINKED_NODE_IDS["veil"])
@@ -88,8 +91,8 @@ class ReviewedSourceLinksTests(unittest.TestCase):
             directory = Path(tmp)
             (directory / "veil.json").mkdir()  # open() fails with IsADirectoryError
             with (
-                patch("reviewed_source_links.LINK_ROOT", directory),
-                self.assertLogs("reviewed_source_links", level="WARNING") as captured,
+                patch("theseus_repo_search.reviewed_source_links.LINK_ROOT", directory),
+                self.assertLogs("theseus_repo_search.reviewed_source_links", level="WARNING") as captured,
             ):
                 self.assertIsNone(reviewed_source_links(self.item("veil"), LINKED_NODE_IDS["veil"]))
             self.assertIn("using ordinary context", captured.output[0])
@@ -99,7 +102,7 @@ class ReviewedSourceLinksTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             (directory / "veil.json").write_text("{")
-            with patch("reviewed_source_links.LINK_ROOT", directory):
+            with patch("theseus_repo_search.reviewed_source_links.LINK_ROOT", directory):
                 self.assertIsNone(
                     reviewed_source_links(
                         self.item("veil"), frozenset({"lean:Veil.unreviewed"})
@@ -128,7 +131,7 @@ class ReviewedSourceLinksTests(unittest.TestCase):
         with (
             patch("federation_tools.query_graph", return_value=baseline) as query,
             patch("federation_tools._turso_graph_payload", side_effect=lambda result, *_: result),
-            patch("reviewed_source_links.load_source_links") as load,
+            patch("theseus_repo_search.reviewed_source_links.load_source_links") as load,
         ):
             observed = service.context(changed.source_id, "lean:Veil.root")
         self.assertEqual(observed, baseline)
@@ -161,7 +164,7 @@ class ReviewedSourceLinksTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             with (
-                patch("reviewed_source_links.LINK_ROOT", directory),
+                patch("theseus_repo_search.reviewed_source_links.LINK_ROOT", directory),
                 patch("federation_tools.query_graph", return_value=baseline) as query,
                 patch("federation_tools._turso_graph_payload", side_effect=lambda result, *_: result),
             ):
@@ -169,7 +172,7 @@ class ReviewedSourceLinksTests(unittest.TestCase):
                 loader = query.call_args.kwargs["source_links_loader"]
                 self.assertIsNone(query.call_args.kwargs["source_links"])
                 self.assertIsNotNone(loader)
-                with self.assertLogs("reviewed_source_links", level="WARNING") as captured:
+                with self.assertLogs("theseus_repo_search.reviewed_source_links", level="WARNING") as captured:
                     self.assertIsNone(loader(LINKED_NODE_IDS["veil"]))
         self.assertEqual(observed, baseline)
         self.assertIn("using ordinary context", captured.output[0])

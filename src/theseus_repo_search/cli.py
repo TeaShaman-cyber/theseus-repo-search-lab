@@ -8,6 +8,7 @@ import subprocess
 import sys
 from contextlib import nullcontext
 from dataclasses import asdict
+from functools import partial
 from hashlib import sha256
 from pathlib import Path
 
@@ -78,6 +79,7 @@ from .raw_receipt import ReceiptMismatch, verify_graph_receipt
 from .retrieval import SearchHit
 from .retrieval import context as build_context
 from .retrieval import search as search_repo
+from .reviewed_source_links import reviewed_source_links
 from .search_pages import create_snapshot, read_page
 from .sources import (
     bind_manifest_backed_node_sources,
@@ -1018,7 +1020,9 @@ def _turso_graph_query_payload(args: argparse.Namespace, *, catalog: AcceptedCat
                                               source_token_budget=args.token_budget, max_bytes=args.max_bytes)
         else:
             result = query_graph(conn, args.operation, args.name, target=args.target, depth=args.depth,
-                                 max_edges=args.max_edges, token_budget=args.token_budget)
+                                 max_edges=args.max_edges, token_budget=args.token_budget,
+                                 source_links_loader=(partial(reviewed_source_links, item)
+                                                      if args.operation == "context" else None))
             payload = _turso_graph_payload(result, conn, item, catalog)
     return payload
 
