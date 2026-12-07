@@ -1,8 +1,8 @@
 """Instrument the exact failing extractor, without changing accepted producer pins."""
 from __future__ import annotations
 
-import sys
 import hashlib
+import sys
 
 PIN = "2ca3df9e080bafe8b6a8572e5440314870f32df17471e9f33a896428a4890ae7"
 
