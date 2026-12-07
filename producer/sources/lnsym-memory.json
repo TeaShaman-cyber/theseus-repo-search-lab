@@ -1,0 +1,29 @@
+{
+  "schema": "theseus.lean-git-source.v2",
+  "source_id": "lnsym-memory",
+  "source_repo": "leanprover/LNSym",
+  "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+  "source_subdir": "",
+  "root_modules": [
+    "Arm.Attr",
+    "Arm.BVDecideEnums",
+    "Arm.BitVec",
+    "Arm.FromMathlib",
+    "Arm.Map",
+    "Arm.Memory.MemoryProofs",
+    "Arm.Memory.Separate",
+    "Arm.Memory.SeparateProofs",
+    "Arm.MinTheory",
+    "Arm.State",
+    "Tactics.Attr",
+    "Tactics.BvOmegaBench",
+    "Tactics.Simp"
+  ],
+  "build_target": "Arm.Memory.MemoryProofs",
+  "exclude_source_prefixes": [
+    "AWSLCELFTests/",
+    "Benchmarks/",
+    "Doc/",
+    "Tests/"
+  ]
+}
