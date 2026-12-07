@@ -18,7 +18,7 @@
   ],
   "excluded_raw_modules": {},
   "excluded_raw_declarations": {},
-  "lexical_boundary": "162 of 214 tracked Lean paths eligible; exclude Tests/, AWSLCELFTests/, Benchmarks/, Doc/. Internal typed scope is the audited project import closure; external dependencies are outside graph. Actual source chunks, declaration-bearing modules and any re-export-only modules must be confirmed from producer output.",
+  "lexical_boundary": "162 of 214 tracked Lean paths eligible; exclude Tests/, AWSLCELFTests/, Benchmarks/, Doc/. Internal typed scope is the audited project import closure; external dependencies are outside graph. Actual source chunks, declaration-bearing modules and any re-export-only modules must be confirmed from producer output. Observed 132 source paths with chunks, 13 declaration-bearing graph modules.",
   "witnesses": [
     {
       "declaration": "Memory.read_bytes_write_bytes_same",

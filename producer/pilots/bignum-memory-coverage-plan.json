@@ -2,7 +2,6 @@
   "purpose": "Little-endian byte sequences, concatenation and address-width-aware memory (#397).",
   "producer_kind": "lean-dep-viz",
   "required_modules": [
-    "Bignum.BitVec",
     "Bignum.BitVec.Basic",
     "Bignum.BitVec.Lemmas",
     "Bignum.BitVec.MatchBV",
@@ -11,7 +10,7 @@
   ],
   "excluded_raw_modules": {},
   "excluded_raw_declarations": {},
-  "lexical_boundary": "31 of 41 tracked Lean paths eligible; exclude BignumTest/. Internal typed scope is the audited project import closure; external dependencies are outside graph. Actual source chunks and any re-export-only modules must be confirmed from producer output.",
+  "lexical_boundary": "31 of 41 tracked Lean paths eligible; exclude BignumTest/. Internal typed scope is the audited project import closure; external dependencies are outside graph. Actual source chunks and any re-export-only modules must be confirmed from producer output. Observed 24 source paths with chunks, 5 declaration-bearing graph modules. Bignum.BitVec is an import-only shim (three public imports, no declarations); kept in build/extraction roots, not required as a graph module. No raw node excluded.",
   "witnesses": [
     {
       "declaration": "Bignum.ByteList.length_ofNatLE",
