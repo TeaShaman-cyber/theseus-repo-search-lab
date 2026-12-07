@@ -167,6 +167,23 @@ class RemoteSourceLinkContextTests(unittest.TestCase):
         service = Federation(
             catalog, reader, graph_connection=graph_connection
         )
+        ordinary_reader_calls = []
+
+        def unexpected_ordinary_reader(_selected, _missing_node_ids):
+            ordinary_reader_calls.append("called")
+            raise RepoSearchError(
+                "BLOCKED_SOURCE_LINK_INTEGRITY",
+                "ordinary context must not need reviewed links",
+            )
+
+        service.source_link_reader = unexpected_ordinary_reader
+        with patch("federation_tools.CONTEXT_DEPTH", 0):
+            ordinary = service.context(item.source_id, fixture.parent)
+        self.assertEqual(ordinary["status"], "FOUND")
+        self.assertEqual(ordinary["missing_source"], [])
+        self.assertEqual(ordinary_reader_calls, [])
+        service.source_link_reader = None
+
         before_digest = hashlib.sha256(fixture.db.read_bytes()).hexdigest()
         baseline = service.context(item.source_id, fixture.parent)
         self.assertEqual(baseline["status"], "DEGRADED")
@@ -190,8 +207,36 @@ class RemoteSourceLinkContextTests(unittest.TestCase):
         )
         self.assertEqual(before_digest, after_digest)
 
+        # The public context call has no sidecar parameters; only the trusted
+        # configuration can supply them.
+        reader_calls = []
+
+        def reviewed_reader(selected, missing_node_ids):
+            reader_calls.append(missing_node_ids)
+            return links if selected == item else None
+
+        service.source_link_reader = reviewed_reader
+        self.assertEqual(service.context(item.source_id, fixture.parent), recovered)
+        self.assertEqual(reader_calls, [frozenset({fixture.field, fixture.eq})])
+
         fixture.payload["links"][1]["chunk_id"] = "src:Pkg.lean:missing"
         bad_links = fixture.load()
+        reader_calls = []
+
+        def unexpected_reader(_selected, _missing_node_ids):
+            reader_calls.append("called")
+            return bad_links
+
+        service.source_link_reader = unexpected_reader
+        explicit_wins = service.context(
+            item.source_id, fixture.parent, source_links=links
+        )
+        self.assertEqual(explicit_wins, recovered)
+        self.assertEqual(reader_calls, [])
+
+        service.source_link_reader = lambda _selected, _missing_node_ids: bad_links
+        self.assertEqual(service.context(item.source_id, fixture.parent)["code"],
+                         "BLOCKED_SOURCE_LINK_INTEGRITY")
         blocked = service.context(
             item.source_id, fixture.parent, source_links=bad_links
         )
@@ -210,8 +255,12 @@ class RemoteSourceLinkContextTests(unittest.TestCase):
         self.addCleanup(fixture.doCleanups)
         links = fixture.load()
         for operation, kwargs in [("deps", {}), ("rdeps", {}), ("path", {"target": fixture.eq})]:
-            with (
-                self.subTest(operation=operation),
-                self.assertRaisesRegex(RepoSearchError, "source links are supported only for context"),
+            for link_args in (
+                {"source_links": links},
+                {"source_links_loader": lambda _missing_node_ids: links},
             ):
-                query_graph(Mock(), operation, fixture.parent, source_links=links, **kwargs)
+                with (
+                    self.subTest(operation=operation, link_argument=next(iter(link_args))),
+                    self.assertRaisesRegex(RepoSearchError, "source links are supported only for context"),
+                ):
+                    query_graph(Mock(), operation, fixture.parent, **link_args, **kwargs)

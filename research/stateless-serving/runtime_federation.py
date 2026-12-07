@@ -1,6 +1,7 @@
 """Fixed Preview deployment configuration; no management credentials."""
 from federation_tools import Federation
 from graph_bundle import GraphBundle, GraphProjectionSet
+from reviewed_source_links import reviewed_source_links
 from runtime_kusto import request_graph_client
 from runtime_layerbase import layerbase_connection, load_catalog
 
@@ -44,4 +45,5 @@ def request_federation(base, env, headers):
         return None
     return Federation(base.catalog, base.reader,
                       graph_client=request_graph_client(env, headers),
-                      graphs=base.graphs, executable=base.executable, graph_connection=base.graph_connection)
+                      graphs=base.graphs, executable=base.executable, graph_connection=base.graph_connection,
+                      source_link_reader=(reviewed_source_links if env.get("REPO_SEARCH_GRAPH_BACKEND") == "layerbase" else base.source_link_reader))
