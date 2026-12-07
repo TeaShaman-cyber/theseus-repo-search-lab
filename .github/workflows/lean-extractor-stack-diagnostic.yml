@@ -1,11 +1,6 @@
 name: Lean extractor stack phase diagnostic
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - ".github/workflows/lean-extractor-stack-diagnostic.yml"
-      - "scripts/diagnose_leandepviz_stack.py"
-      - "scripts/stream_leandepviz_json.py"
 permissions:
   contents: read
 jobs:

@@ -23,5 +23,20 @@
   "exit_code": 134,
   "streaming_candidate_sha256": "3326a109067f64ba07d92791f8773c77574e0efbfe209387b025210edd0d1402",
   "streaming_control_ordered_json_value_parity": true,
-  "streaming_target_status": "PENDING"
+  "streaming_target_status": "PASS_DIAGNOSTIC_ONLY",
+  "streaming_target_run": 47876227100,
+  "streaming_target_artifact": 16086533854,
+  "streaming_target_archive_sha256": "58f8d355ab1dd621a0a9015ef79fda2914864c0db47e63b287bf230ec7e43613",
+  "streaming_target_result": {
+    "nodes": 102218,
+    "edges": 2025537,
+    "sha256": "2f8033bf35aa6dd7f21fac0ab55d4c33a4e050270ce201572531719074282f60",
+    "bytes": 197549990,
+    "authority": "DIAGNOSTIC_ONLY"
+  },
+  "streaming_target_exit_code": 0,
+  "producer_candidate_sha256": "9402f151a88581edfa8a91bddb3288de95195a9ee3e688b52123b9ddaed1d823",
+  "producer_candidate_local_lean": "4.28.0",
+  "producer_candidate_ordered_graph_parity": true,
+  "producer_candidate_target_status": "NOT_QUALIFIED"
 }

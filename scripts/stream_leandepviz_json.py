@@ -1,13 +1,13 @@
 """Diagnostic-only streaming serialization for the pinned LeanDepViz extractor."""
 from __future__ import annotations
 
+import hashlib
 import sys
 
-from diagnose_leandepviz_stack import instrument
+from diagnose_leandepviz_stack import PIN, instrument
 
 
-def streaming(source: bytes) -> bytes:
-    text = instrument(source).decode("utf-8")
+def replace_serializer(text: str) -> str:
     start = text.index("private def graphToJson (g : Graph) : String :=")
     end = text.index("\nstructure Options where", start)
     original = text[start:end]
@@ -38,11 +38,26 @@ def streaming(source: bytes) -> bytes:
         '    handle.putStr "]}"\n'
         "    handle.flush\n"
     )
-    text = text[:start] + replacement + text[end:]
+    return text[:start] + replacement + text[end:]
+
+
+def streaming(source: bytes) -> bytes:
+    text = replace_serializer(instrument(source).decode("utf-8"))
     old = '    diagnosticMark "JSON_START"\n    let json := graphToJson graph\n    diagnosticMark s!"JSON_DONE {json.utf8ByteSize}"\n    IO.FS.writeFile jsonPath json\n    diagnosticMark "WRITE_DONE"'
     if text.count(old) != 1:
         raise ValueError("unexpected JSON serialization anchor")
     return text.replace(old, '    diagnosticMark "STREAM_JSON_START"\n    writeGraphJson graph jsonPath\n    diagnosticMark "STREAM_JSON_DONE"\n    diagnosticMark "WRITE_DONE"', 1).encode("utf-8")
+
+
+def producer_candidate(source: bytes) -> bytes:
+    """Change only JSON serialization, without diagnostic traversal or new authority."""
+    if hashlib.sha256(source).hexdigest() != PIN:
+        raise ValueError("unexpected extractor bytes")
+    text = replace_serializer(source.decode("utf-8"))
+    old = "    let json := graphToJson graph\n    IO.FS.writeFile jsonPath json"
+    if text.count(old) != 1:
+        raise ValueError("unexpected producer serialization anchor")
+    return text.replace(old, "    writeGraphJson graph jsonPath", 1).encode("utf-8")
 
 
 if __name__ == "__main__":
