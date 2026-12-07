@@ -17,6 +17,9 @@ ROOT = Path(__file__).resolve().parents[2]
 # Historical acceptance controls must not prevent a future catalog refresh.
 # These exact artifact and split identities are from the actual-provider receipt.
 GENERATIONS = (
+    ("openai-matrix-exponent",
+     "db43e3627eeb6d8ffb1c2a1b8db69c46eea2cc354994d2205429d3259e5f78b0",
+     "6c848a462e1d9d26ba440ce44e0ad062e9a1470d90e907a1811fee10dcd591ea"),
     ("mathlib-order",
      "53a4fd233b552f7c3236efb4e7e597ba59d0fd9ab95762f057b6444ce89b4042",
      "60dd568bc052ed201bdeb3a208844160e9ced5e6567ed1d4504111638689d7d7"),
@@ -45,7 +48,7 @@ class ReviewedSourceLinksTests(unittest.TestCase):
         return next(item for item in CATALOG.corpora if item.source_id == source_id)
 
     def test_exact_reviewed_corpus_bytes(self):
-        for sid, count in (("mathlib-order", 5), ("veil", 1), ("clrs-lean", 3)):
+        for sid, count in (("mathlib-order", 5), ("veil", 1), ("clrs-lean", 3), ("openai-matrix-exponent", 1)):
             with self.subTest(source_id=sid):
                 item = self.item(sid)
                 expected_nodes = LINKED_NODE_IDS[sid]
