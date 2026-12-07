@@ -1,0 +1,15 @@
+{
+  "schema": "theseus.native-shard-plan.v1",
+  "source_descriptor": "producer/sources/bignum-memory.json",
+  "runner_config": "producer/runners/leandepviz-exact-names.json",
+  "groups": [
+    [
+      "Bignum.BitVec",
+      "Bignum.BitVec.Basic",
+      "Bignum.BitVec.Lemmas",
+      "Bignum.BitVec.MatchBV",
+      "Bignum.Memory.Basic",
+      "Bignum.Memory.Lemmas"
+    ]
+  ]
+}

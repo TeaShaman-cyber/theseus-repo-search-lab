@@ -1,0 +1,14 @@
+{
+  "schema": "theseus.native-shard-plan.v1",
+  "source_descriptor": "producer/sources/mathlib-foundations.json",
+  "runner_config": "producer/runners/leandepviz-exact-names.json",
+  "groups": [
+    [
+      "Mathlib.Data.Set.Basic",
+      "Mathlib.Logic.Function.Basic",
+      "Mathlib.Logic.Relator",
+      "Mathlib.Order.Defs.Unbundled",
+      "Mathlib.Order.Lattice"
+    ]
+  ]
+}

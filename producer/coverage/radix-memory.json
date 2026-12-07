@@ -1,0 +1,1016 @@
+{
+  "artifact_identity": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1",
+  "catalog_sha256": "fa3a2bf0239545df466aba5f0cce89ec40861513b871dc66a4076c86101c3483",
+  "fingerprint_sha256": "597aabe4e3ffd8e4e5b96ed4634ceeee06e555f1544df4ee9740e51706ece3e1",
+  "plan": {
+    "excluded_raw_declarations": {},
+    "excluded_raw_modules": {},
+    "lexical_boundary": "109 of 188 tracked Lean paths eligible after tests/ and examples/ exclusion; normalized replay contains source chunks from 83 paths, including all 14 required graph modules. Typed roots are the audited internal import closure of Radix.Memory.Lemmas and Radix.Bytes.Lemmas. Mathlib.Data.BitVec external direct import remains outside internal graph. Retained source paths outside those roots are lexical evidence only; no full repository coverage claimed.",
+    "producer_kind": "lean-dep-viz",
+    "purpose": "Byte-buffer read/write invariants and endian conversion; exact Radix project dependency scope, not full architecture memory or proof certification (#397).",
+    "required_modules": [
+      "Radix.Bit.Ops",
+      "Radix.Bytes.Lemmas",
+      "Radix.Bytes.Order",
+      "Radix.Bytes.Slice",
+      "Radix.Bytes.Spec",
+      "Radix.Memory.Layout",
+      "Radix.Memory.Lemmas",
+      "Radix.Memory.Model",
+      "Radix.Memory.Ptr",
+      "Radix.Memory.Spec",
+      "Radix.Word.Int",
+      "Radix.Word.Size",
+      "Radix.Word.Spec",
+      "Radix.Word.UInt"
+    ],
+    "witnesses": [
+      {
+        "declaration": "Radix.Memory.Buffer.readU8_writeU8_eq",
+        "direction": "forward",
+        "neighbor": "Radix.Memory.Buffer.writeU8",
+        "source_path": "Radix/Memory/Lemmas.lean"
+      },
+      {
+        "declaration": "Radix.Memory.Buffer.readU8_writeU8_ne",
+        "direction": "forward",
+        "neighbor": "Radix.Memory.Buffer.readU8",
+        "source_path": "Radix/Memory/Lemmas.lean"
+      },
+      {
+        "declaration": "Radix.UInt32.toBigEndian_fromBigEndian",
+        "direction": "forward",
+        "neighbor": "Radix.UInt32.bswap_bswap",
+        "source_path": "Radix/Bytes/Lemmas.lean"
+      }
+    ]
+  },
+  "plan_sha256": "50b099b20b19059ffb0a15904427a5bd7e089787d05a17e947cb8cbc87de9fcf",
+  "schema": "theseus.corpus-selection-coverage.v1",
+  "source_id": "radix-memory",
+  "split_evidence": {
+    "graph": {
+      "edges": 5166,
+      "nodes": 1160,
+      "status": "CREATED",
+      "tables": [
+        "my_db.main.rs_split_aed7b26dc9d1cb61b83b9b044cf08fe6_nodes",
+        "my_db.main.rs_split_aed7b26dc9d1cb61b83b9b044cf08fe6_edges",
+        "my_db.main.rs_split_aed7b26dc9d1cb61b83b9b044cf08fe6_meta"
+      ]
+    },
+    "search": {
+      "artifact_identity": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1",
+      "database": "repo-search-s-radix-memory-aed7b26dc9d1cb61",
+      "database_id": "01a24e4f-f401-749c-9fd8-5eecc1621495",
+      "split_projection_sha256": "da46f5824a514fa2bd5790f5088aa1e1e676562f6813b4f145f129e88119fc07",
+      "sqlite_bytes": 4517888,
+      "status": "CREATED"
+    },
+    "split": {
+      "artifact_identity": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1",
+      "edges": 5166,
+      "files": {
+        "edges.csv": {
+          "bytes": 687928,
+          "sha256": "b440243fb5d4071837d45fedc66e11b7ed9a3b9e3f4fe9db762ccb9b1a944a7e"
+        },
+        "nodes.csv": {
+          "bytes": 43138,
+          "sha256": "5a55a184dd3e52b2e9bc40b580513a2f10387223bf1a71837a30ee826d461d57"
+        },
+        "search.sqlite": {
+          "bytes": 4517888,
+          "sha256": "b2b63c72ab9b5b864c89bd0802bc5de1bf03801d950e4ca6547e4e8e4d75cf5f"
+        }
+      },
+      "full_projection_fingerprint": "a845aae53ea5f6a428643702346faacc47ee00728be5bf72885a22efeb5bae55",
+      "nodes": 1160,
+      "profile": "repo-search-split-v1",
+      "search_projection_fingerprint": "10a1b20c2ea21f1122878e012090ba087cb846cc7d2475820a0d1aa05e39d62e",
+      "sources": 4584
+    }
+  },
+  "witnesses": [
+    {
+      "context": {
+        "artifact_identity": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1",
+        "catalog_sha256": "fa3a2bf0239545df466aba5f0cce89ec40861513b871dc66a4076c86101c3483",
+        "chunks": [
+          {
+            "declaration_hint": "Radix.Memory.Buffer.readU8_writeU8_eq",
+            "declaration_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 88,
+            "source_path": "Radix/Memory/Lemmas.lean",
+            "source_start_line": 75
+          },
+          {
+            "declaration_hint": "Buffer",
+            "declaration_id": "lean:Radix.Memory.Buffer",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 38,
+            "source_path": "Radix/Memory/Model.lean",
+            "source_start_line": 29
+          },
+          {
+            "declaration_hint": "readU8",
+            "declaration_id": "lean:Radix.Memory.Buffer.readU8",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 66,
+            "source_path": "Radix/Memory/Model.lean",
+            "source_start_line": 60
+          },
+          {
+            "declaration_hint": "writeU8",
+            "declaration_id": "lean:Radix.Memory.Buffer.writeU8",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 71,
+            "source_path": "Radix/Memory/Model.lean",
+            "source_start_line": 67
+          },
+          {
+            "declaration_hint": "UInt8",
+            "declaration_id": "lean:Radix.UInt8",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 39,
+            "source_path": "Radix/Word/UInt.lean",
+            "source_start_line": 31
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 339,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "target_id": "lean:Radix.Memory.Buffer"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "target_id": "lean:Radix.Memory.Buffer.bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "target_id": "lean:Radix.Memory.Buffer.mk"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "target_id": "lean:Radix.Memory.Buffer.readU8"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "target_id": "lean:Radix.Memory.Buffer.writeU8"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "target_id": "lean:Radix.UInt8"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "target_id": "lean:Radix.UInt8.val"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "target_id": "lean:Radix.Memory.Buffer"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "target_id": "lean:Radix.Memory.Buffer.bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "target_id": "lean:Radix.Memory.Buffer.mk"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "target_id": "lean:Radix.Memory.Buffer.readU8"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "target_id": "lean:Radix.Memory.Buffer.writeU8"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "target_id": "lean:Radix.UInt8"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "target_id": "lean:Radix.UInt8.mk"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "target_id": "lean:Radix.UInt8.val"
+          }
+        ],
+        "missing_source": [
+          {
+            "declaration_id": "lean:Radix.Memory.Buffer.bytes",
+            "distance": 1
+          },
+          {
+            "declaration_id": "lean:Radix.Memory.Buffer.mk",
+            "distance": 1
+          },
+          {
+            "declaration_id": "lean:Radix.UInt8.mk",
+            "distance": 1
+          },
+          {
+            "declaration_id": "lean:Radix.UInt8.val",
+            "distance": 1
+          }
+        ],
+        "omitted_chunks": [],
+        "query": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+        "scope_root_modules": [
+          "Radix.Bit.Ops",
+          "Radix.Bytes.Lemmas",
+          "Radix.Bytes.Order",
+          "Radix.Bytes.Slice",
+          "Radix.Bytes.Spec",
+          "Radix.Memory.Layout",
+          "Radix.Memory.Lemmas",
+          "Radix.Memory.Model",
+          "Radix.Memory.Ptr",
+          "Radix.Memory.Spec",
+          "Radix.Word.Int",
+          "Radix.Word.Size",
+          "Radix.Word.Spec",
+          "Radix.Word.UInt"
+        ],
+        "source_id": "radix-memory",
+        "source_kind": "git",
+        "source_revision": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+        "split_projection_sha256": "da46f5824a514fa2bd5790f5088aa1e1e676562f6813b4f145f129e88119fc07",
+        "status": "DEGRADED",
+        "target_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "fa3a2bf0239545df466aba5f0cce89ec40861513b871dc66a4076c86101c3483",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1",
+            "backend": "kusto",
+            "candidate_id": "radix-memory::lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Radix.Memory.Buffer"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.Memory.Buffer.bytes"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.Memory.Buffer.mk"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.Memory.Buffer.readU8"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.Memory.Buffer.writeU8"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.UInt8"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.UInt8.mk"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.UInt8.val"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 5166,
+            "projection_nodes": 1160,
+            "root": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "scope_root_modules": [
+              "Radix.Bit.Ops",
+              "Radix.Bytes.Lemmas",
+              "Radix.Bytes.Order",
+              "Radix.Bytes.Slice",
+              "Radix.Bytes.Spec",
+              "Radix.Memory.Layout",
+              "Radix.Memory.Lemmas",
+              "Radix.Memory.Model",
+              "Radix.Memory.Ptr",
+              "Radix.Memory.Spec",
+              "Radix.Word.Int",
+              "Radix.Word.Size",
+              "Radix.Word.Spec",
+              "Radix.Word.UInt"
+            ],
+            "source_authority": null,
+            "source_id": "radix-memory",
+            "source_kind": "git",
+            "source_revision": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1",
+            "candidate_id": "radix-memory::lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "Radix.Memory.Buffer.readU8_writeU8_eq",
+            "declaration_id": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 88,
+            "source_id": "radix-memory",
+            "source_path": "Radix/Memory/Lemmas.lean",
+            "source_row_id": "src:Radix/Memory/Lemmas.lean:75:88",
+            "source_start_line": 75
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Radix.Memory.Buffer.readU8_writeU8_eq",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "radix-memory",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1",
+        "catalog_sha256": "fa3a2bf0239545df466aba5f0cce89ec40861513b871dc66a4076c86101c3483",
+        "chunks": [
+          {
+            "declaration_hint": "Radix.Memory.Buffer.readU8_writeU8_ne",
+            "declaration_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 147,
+            "source_path": "Radix/Memory/Lemmas.lean",
+            "source_start_line": 133
+          },
+          {
+            "declaration_hint": "Buffer",
+            "declaration_id": "lean:Radix.Memory.Buffer",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 38,
+            "source_path": "Radix/Memory/Model.lean",
+            "source_start_line": 29
+          },
+          {
+            "declaration_hint": "readU8",
+            "declaration_id": "lean:Radix.Memory.Buffer.readU8",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 66,
+            "source_path": "Radix/Memory/Model.lean",
+            "source_start_line": 60
+          },
+          {
+            "declaration_hint": "writeU8",
+            "declaration_id": "lean:Radix.Memory.Buffer.writeU8",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 71,
+            "source_path": "Radix/Memory/Model.lean",
+            "source_start_line": 67
+          },
+          {
+            "declaration_hint": "UInt8",
+            "declaration_id": "lean:Radix.UInt8",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 39,
+            "source_path": "Radix/Word/UInt.lean",
+            "source_start_line": 31
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 364,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "target_id": "lean:Radix.Memory.Buffer"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "target_id": "lean:Radix.Memory.Buffer.bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "target_id": "lean:Radix.Memory.Buffer.mk"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "target_id": "lean:Radix.Memory.Buffer.readU8"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "target_id": "lean:Radix.Memory.Buffer.writeU8"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "target_id": "lean:Radix.UInt8"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "target_id": "lean:Radix.UInt8.val"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "target_id": "lean:Radix.Memory.Buffer"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "target_id": "lean:Radix.Memory.Buffer.bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "target_id": "lean:Radix.Memory.Buffer.mk"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "target_id": "lean:Radix.Memory.Buffer.readU8"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "target_id": "lean:Radix.Memory.Buffer.writeU8"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "target_id": "lean:Radix.UInt8"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "target_id": "lean:Radix.UInt8.mk"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "target_id": "lean:Radix.UInt8.val"
+          }
+        ],
+        "missing_source": [
+          {
+            "declaration_id": "lean:Radix.Memory.Buffer.bytes",
+            "distance": 1
+          },
+          {
+            "declaration_id": "lean:Radix.Memory.Buffer.mk",
+            "distance": 1
+          },
+          {
+            "declaration_id": "lean:Radix.UInt8.mk",
+            "distance": 1
+          },
+          {
+            "declaration_id": "lean:Radix.UInt8.val",
+            "distance": 1
+          }
+        ],
+        "omitted_chunks": [],
+        "query": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+        "scope_root_modules": [
+          "Radix.Bit.Ops",
+          "Radix.Bytes.Lemmas",
+          "Radix.Bytes.Order",
+          "Radix.Bytes.Slice",
+          "Radix.Bytes.Spec",
+          "Radix.Memory.Layout",
+          "Radix.Memory.Lemmas",
+          "Radix.Memory.Model",
+          "Radix.Memory.Ptr",
+          "Radix.Memory.Spec",
+          "Radix.Word.Int",
+          "Radix.Word.Size",
+          "Radix.Word.Spec",
+          "Radix.Word.UInt"
+        ],
+        "source_id": "radix-memory",
+        "source_kind": "git",
+        "source_revision": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+        "split_projection_sha256": "da46f5824a514fa2bd5790f5088aa1e1e676562f6813b4f145f129e88119fc07",
+        "status": "DEGRADED",
+        "target_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "fa3a2bf0239545df466aba5f0cce89ec40861513b871dc66a4076c86101c3483",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1",
+            "backend": "kusto",
+            "candidate_id": "radix-memory::lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Radix.Memory.Buffer"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.Memory.Buffer.bytes"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.Memory.Buffer.mk"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.Memory.Buffer.readU8"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.Memory.Buffer.writeU8"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.UInt8"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.UInt8.mk"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.UInt8.val"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 5166,
+            "projection_nodes": 1160,
+            "root": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "scope_root_modules": [
+              "Radix.Bit.Ops",
+              "Radix.Bytes.Lemmas",
+              "Radix.Bytes.Order",
+              "Radix.Bytes.Slice",
+              "Radix.Bytes.Spec",
+              "Radix.Memory.Layout",
+              "Radix.Memory.Lemmas",
+              "Radix.Memory.Model",
+              "Radix.Memory.Ptr",
+              "Radix.Memory.Spec",
+              "Radix.Word.Int",
+              "Radix.Word.Size",
+              "Radix.Word.Spec",
+              "Radix.Word.UInt"
+            ],
+            "source_authority": null,
+            "source_id": "radix-memory",
+            "source_kind": "git",
+            "source_revision": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1",
+            "candidate_id": "radix-memory::lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "Radix.Memory.Buffer.readU8_writeU8_ne",
+            "declaration_id": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 147,
+            "source_id": "radix-memory",
+            "source_path": "Radix/Memory/Lemmas.lean",
+            "source_row_id": "src:Radix/Memory/Lemmas.lean:133:147",
+            "source_start_line": 133
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Radix.Memory.Buffer.readU8_writeU8_ne",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "radix-memory",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1",
+        "catalog_sha256": "fa3a2bf0239545df466aba5f0cce89ec40861513b871dc66a4076c86101c3483",
+        "chunks": [
+          {
+            "declaration_hint": "Radix.UInt32.toBigEndian_fromBigEndian",
+            "declaration_id": "lean:Radix.UInt32.toBigEndian_fromBigEndian",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 128,
+            "source_path": "Radix/Bytes/Lemmas.lean",
+            "source_start_line": 122
+          },
+          {
+            "declaration_hint": "Radix.UInt32.bswap_bswap",
+            "declaration_id": "lean:Radix.UInt32.bswap_bswap",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 121,
+            "source_path": "Radix/Bytes/Lemmas.lean",
+            "source_start_line": 115
+          },
+          {
+            "declaration_hint": "Radix.UInt32.toBigEndian",
+            "declaration_id": "lean:Radix.UInt32.toBigEndian",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 139,
+            "source_path": "Radix/Bytes/Order.lean",
+            "source_start_line": 135
+          },
+          {
+            "declaration_hint": "Radix.UInt32.fromBigEndian",
+            "declaration_id": "lean:Radix.UInt32.fromBigEndian",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 144,
+            "source_path": "Radix/Bytes/Order.lean",
+            "source_start_line": 140
+          },
+          {
+            "declaration_hint": "UInt32",
+            "declaration_id": "lean:Radix.UInt32",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 119,
+            "source_path": "Radix/Word/UInt.lean",
+            "source_start_line": 111
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 230,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.UInt32.toBigEndian_fromBigEndian",
+            "target_id": "lean:Radix.UInt32"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.UInt32.toBigEndian_fromBigEndian",
+            "target_id": "lean:Radix.UInt32.fromBigEndian"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Radix.UInt32.toBigEndian_fromBigEndian",
+            "target_id": "lean:Radix.UInt32.toBigEndian"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.UInt32.toBigEndian_fromBigEndian",
+            "target_id": "lean:Radix.UInt32"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.UInt32.toBigEndian_fromBigEndian",
+            "target_id": "lean:Radix.UInt32.bswap_bswap"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.UInt32.toBigEndian_fromBigEndian",
+            "target_id": "lean:Radix.UInt32.fromBigEndian"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Radix.UInt32.toBigEndian_fromBigEndian",
+            "target_id": "lean:Radix.UInt32.toBigEndian"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:Radix.UInt32.toBigEndian_fromBigEndian",
+        "scope_root_modules": [
+          "Radix.Bit.Ops",
+          "Radix.Bytes.Lemmas",
+          "Radix.Bytes.Order",
+          "Radix.Bytes.Slice",
+          "Radix.Bytes.Spec",
+          "Radix.Memory.Layout",
+          "Radix.Memory.Lemmas",
+          "Radix.Memory.Model",
+          "Radix.Memory.Ptr",
+          "Radix.Memory.Spec",
+          "Radix.Word.Int",
+          "Radix.Word.Size",
+          "Radix.Word.Spec",
+          "Radix.Word.UInt"
+        ],
+        "source_id": "radix-memory",
+        "source_kind": "git",
+        "source_revision": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+        "split_projection_sha256": "da46f5824a514fa2bd5790f5088aa1e1e676562f6813b4f145f129e88119fc07",
+        "status": "FOUND",
+        "target_id": "lean:Radix.UInt32.toBigEndian_fromBigEndian",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "fa3a2bf0239545df466aba5f0cce89ec40861513b871dc66a4076c86101c3483",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1",
+            "backend": "kusto",
+            "candidate_id": "radix-memory::lean:Radix.UInt32.toBigEndian_fromBigEndian",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Radix.UInt32"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.UInt32.bswap_bswap"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.UInt32.fromBigEndian"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Radix.UInt32.toBigEndian"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 5166,
+            "projection_nodes": 1160,
+            "root": "lean:Radix.UInt32.toBigEndian_fromBigEndian",
+            "scope_root_modules": [
+              "Radix.Bit.Ops",
+              "Radix.Bytes.Lemmas",
+              "Radix.Bytes.Order",
+              "Radix.Bytes.Slice",
+              "Radix.Bytes.Spec",
+              "Radix.Memory.Layout",
+              "Radix.Memory.Lemmas",
+              "Radix.Memory.Model",
+              "Radix.Memory.Ptr",
+              "Radix.Memory.Spec",
+              "Radix.Word.Int",
+              "Radix.Word.Size",
+              "Radix.Word.Spec",
+              "Radix.Word.UInt"
+            ],
+            "source_authority": null,
+            "source_id": "radix-memory",
+            "source_kind": "git",
+            "source_revision": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1",
+            "candidate_id": "radix-memory::lean:Radix.UInt32.toBigEndian_fromBigEndian",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "Radix.UInt32.toBigEndian_fromBigEndian",
+            "declaration_id": "lean:Radix.UInt32.toBigEndian_fromBigEndian",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+            "source_end_line": 128,
+            "source_id": "radix-memory",
+            "source_path": "Radix/Bytes/Lemmas.lean",
+            "source_row_id": "src:Radix/Bytes/Lemmas.lean:122:128",
+            "source_start_line": 122
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Radix.UInt32.toBigEndian_fromBigEndian",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "radix-memory",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    }
+  ]
+}

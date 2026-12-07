@@ -1,0 +1,28 @@
+{
+  "schema": "theseus.lean-git-source.v2",
+  "source_id": "radix-memory",
+  "source_repo": "Provenance-Works/Radix",
+  "source_commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+  "source_subdir": "",
+  "root_modules": [
+    "Radix.Bit.Ops",
+    "Radix.Bytes.Lemmas",
+    "Radix.Bytes.Order",
+    "Radix.Bytes.Slice",
+    "Radix.Bytes.Spec",
+    "Radix.Memory.Layout",
+    "Radix.Memory.Lemmas",
+    "Radix.Memory.Model",
+    "Radix.Memory.Ptr",
+    "Radix.Memory.Spec",
+    "Radix.Word.Int",
+    "Radix.Word.Size",
+    "Radix.Word.Spec",
+    "Radix.Word.UInt"
+  ],
+  "build_target": "Radix.Memory.Lemmas",
+  "exclude_source_prefixes": [
+    "examples/",
+    "tests/"
+  ]
+}

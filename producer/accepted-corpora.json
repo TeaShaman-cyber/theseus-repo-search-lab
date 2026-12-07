@@ -63,6 +63,17 @@
       "split_projection_sha256": "951d7d24d20db5ff9be38553cc1ce52daf7d3b9523c42afcad31912f416176b8"
     },
     {
+      "source_id": "bignum-memory",
+      "release_tag": "accepted-artifact/bignum-memory/10f94f6f5564a529",
+      "package_asset": "bignum-memory-accepted.tar.gz",
+      "receipt_asset": "bignum-memory-release-receipt.json",
+      "source_descriptor": "producer/sources/bignum-memory.json",
+      "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+      "fingerprint_sha256": "3de90616bf1201b9c477a6ca9d99ae021afd3b7fdee3a66abf28540b3cea4ae0",
+      "split_projection_sha256": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+      "runner_config": "producer/runners/leandepviz-exact-names.json"
+    },
+    {
       "source_id": "clrs-lean",
       "release_tag": "accepted-artifact/clrs-lean/330a626b36463b97",
       "package_asset": "clrs-lean-accepted.tar.gz",
@@ -236,6 +247,28 @@
       "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
       "fingerprint_sha256": "78c173f8873b70e0651798779fcd7ba98100ffd43191728f8e730ea4fc224fdf",
       "split_projection_sha256": "11e04e990ed6ce2fdbcb99337eead4cd3c242a248f7a8e2582fd4f9ebf756b18"
+    },
+    {
+      "source_id": "lnsym-memory",
+      "release_tag": "accepted-artifact/lnsym-memory/c61922339c135325",
+      "package_asset": "lnsym-memory-accepted.tar.gz",
+      "receipt_asset": "lnsym-memory-release-receipt.json",
+      "source_descriptor": "producer/sources/lnsym-memory.json",
+      "artifact_identity": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+      "fingerprint_sha256": "71efdea7c52c9a132529233b31f8231d6918cd82880dbe3f456705f6a832562d",
+      "split_projection_sha256": "7cf748795a57a1eb50348404a25d484b7935ab3545d47d6c9eae1785d78b5c8d",
+      "runner_config": "producer/runners/leandepviz-exact-names.json"
+    },
+    {
+      "source_id": "mathlib-foundations",
+      "release_tag": "accepted-artifact/mathlib-foundations/bbe764800500ce3c",
+      "package_asset": "mathlib-foundations-accepted.tar.gz",
+      "receipt_asset": "mathlib-foundations-release-receipt.json",
+      "source_descriptor": "producer/sources/mathlib-foundations.json",
+      "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+      "fingerprint_sha256": "dc82c3cfd9f0da75fe259025ce16b7b984fa1c6601e618549af3195daa46a035",
+      "split_projection_sha256": "370a292dc16fce7c0ee1d3718274fabba0571163548660e4bf3dcbec8a69cc9b",
+      "runner_config": "producer/runners/leandepviz-exact-names.json"
     },
     {
       "source_id": "mathlib-order",
@@ -450,6 +483,17 @@
       "fingerprint_sha256": "e2793678112cdb9b853a2eab44b4cc4b5e62962e5f69a9f98b9446198af4ade5",
       "split_projection_sha256": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827",
       "runner_config": "producer/runners/leandepviz-lean436-adapted.json"
+    },
+    {
+      "source_id": "radix-memory",
+      "release_tag": "accepted-artifact/radix-memory/f13437f3923c572f",
+      "package_asset": "radix-memory-accepted.tar.gz",
+      "receipt_asset": "radix-memory-release-receipt.json",
+      "source_descriptor": "producer/sources/radix-memory.json",
+      "artifact_identity": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1",
+      "fingerprint_sha256": "597aabe4e3ffd8e4e5b96ed4634ceeee06e555f1544df4ee9740e51706ece3e1",
+      "split_projection_sha256": "da46f5824a514fa2bd5790f5088aa1e1e676562f6813b4f145f129e88119fc07",
+      "runner_config": "producer/runners/leandepviz-exact-names.json"
     },
     {
       "source_id": "sphere-eversion-main",

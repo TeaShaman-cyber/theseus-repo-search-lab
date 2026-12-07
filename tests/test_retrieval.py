@@ -1,3 +1,4 @@
+import sqlite3
 import tempfile
 import unittest
 from dataclasses import asdict, replace
@@ -19,9 +20,19 @@ from theseus_repo_search.model import (
     SourceChunk,
 )
 from theseus_repo_search.projection import build_projection
-from theseus_repo_search.retrieval import context, search
+from theseus_repo_search.retrieval import context, search, search_connection
 
 COMMIT = "abc123"
+
+
+class RecordingConnection:
+    def __init__(self, inner):
+        self.inner = inner
+        self.statements = []
+
+    def execute(self, sql, parameters=(), /):
+        self.statements.append((sql, parameters))
+        return self.inner.execute(sql, parameters)
 
 
 class RetrievalTests(unittest.TestCase):
@@ -107,6 +118,146 @@ class RetrievalTests(unittest.TestCase):
         )
         build_projection(artifact, db)
         return db, target_text
+
+    def build_rank_tie_db(self, root: Path, paths: tuple[str, ...]) -> Path:
+        artifact = root / "rank-tie-artifact"
+        db = root / "rank-tie-projection.db"
+        text = "ranktie shared token\n"
+        sources = [
+            SourceChunk(
+                id=f"src:{path}:1:1",
+                source_commit=COMMIT,
+                source_path=path,
+                source_start_line=1,
+                source_end_line=1,
+                declaration_hint=None,
+                text=text,
+                content_sha256=sha256(text.encode()).hexdigest(),
+            )
+            for path in paths
+        ]
+        write_artifact(
+            artifact,
+            nodes=[],
+            edges=[],
+            sources=sources,
+            source_repo="example/repo",
+            source_commit=COMMIT,
+            source_subdir="",
+            producer=ProducerPin(
+                kind="lean-dep-viz",
+                tool_repo="cameronfreer/LeanDepViz",
+                tool_commit="deadbeef",
+                tool_hash="f" * 64,
+            ),
+            scope=ArtifactScope(
+                root_modules=("Pkg",), dependency_boundary="internal_only"
+            ),
+            created_from_authoritative_commit=False,
+        )
+        build_projection(artifact, db)
+        with sqlite3.connect(db) as conn:
+            source_ids = conn.execute(
+                "SELECT id FROM sources ORDER BY rowid"
+            ).fetchall()
+            for index, (source_id,) in enumerate(source_ids, start=1):
+                conn.execute(
+                    "UPDATE sources SET rowid=? WHERE id=?", (-index, source_id)
+                )
+            for index, (source_id,) in enumerate(reversed(source_ids), start=1):
+                conn.execute(
+                    "UPDATE sources SET rowid=? WHERE id=?", (index, source_id)
+                )
+            conn.execute("INSERT INTO sources_fts(sources_fts) VALUES('rebuild')")
+        return db
+
+    def test_rank_fast_path_uses_fts5_internal_ordering_without_temp_sort(self):
+        with tempfile.TemporaryDirectory() as d:
+            db, _ = self.build_db(Path(d))
+            with sqlite3.connect(db) as inner:
+                conn = RecordingConnection(inner)
+                hits = search_connection(conn, "rank trace tightness", limit=1)
+                self.assertEqual(len(hits), 1)
+                fts_statements = [
+                    (sql, parameters)
+                    for sql, parameters in conn.statements
+                    if "sources_fts MATCH ?" in sql
+                ]
+                self.assertEqual(len(fts_statements), 1)
+                sql, parameters = fts_statements[0]
+                self.assertIn("sources_fts.rank AS rank", sql)
+                self.assertNotIn("bm25(sources_fts)", sql)
+                plan = inner.execute(
+                    "EXPLAIN QUERY PLAN " + sql, parameters
+                ).fetchall()
+                details = [str(row[3]) for row in plan]
+                self.assertFalse(
+                    any("USE TEMP B-TREE FOR ORDER BY" in detail for detail in details),
+                    details,
+                )
+                original_rows = inner.execute(
+                    "SELECT s.id, bm25(sources_fts) AS rank "
+                    "FROM sources_fts JOIN sources s ON s.rowid = sources_fts.rowid "
+                    "WHERE sources_fts MATCH ? "
+                    "ORDER BY rank, s.source_path, s.source_start_line LIMIT ?",
+                    (parameters[0], 1),
+                ).fetchall()
+                self.assertEqual(
+                    [(hit.source_row_id, hit.score) for hit in hits],
+                    [(str(row[0]), float(row[1])) for row in original_rows],
+                )
+
+    def test_rank_fast_path_sorts_ties_inside_top_k_by_source_location(self):
+        paths = ("Pkg/Z.lean", "Pkg/Y.lean", "Pkg/X.lean")
+        with tempfile.TemporaryDirectory() as d:
+            db = self.build_rank_tie_db(Path(d), paths)
+            with sqlite3.connect(db) as conn:
+                fast_rows = conn.execute(
+                    "SELECT s.source_path, sources_fts.rank "
+                    "FROM sources_fts JOIN sources s ON s.rowid=sources_fts.rowid "
+                    "WHERE sources_fts MATCH ? "
+                    "ORDER BY sources_fts.rank LIMIT 4",
+                    ('"ranktie"',),
+                ).fetchall()
+            self.assertEqual(len(fast_rows), 3)
+            self.assertEqual(len({row[1] for row in fast_rows}), 1)
+            self.assertNotEqual([row[0] for row in fast_rows], sorted(paths))
+
+            hits = search(db, "ranktie", limit=3)
+
+            self.assertEqual([hit.source_path for hit in hits], sorted(paths))
+
+    def test_rank_fast_path_falls_back_when_tie_crosses_top_k_boundary(self):
+        paths = ("Pkg/D.lean", "Pkg/C.lean", "Pkg/B.lean", "Pkg/A.lean")
+        with tempfile.TemporaryDirectory() as d:
+            db = self.build_rank_tie_db(Path(d), paths)
+            with sqlite3.connect(db) as conn:
+                fast_rows = conn.execute(
+                    "SELECT s.source_path, sources_fts.rank "
+                    "FROM sources_fts JOIN sources s ON s.rowid=sources_fts.rowid "
+                    "WHERE sources_fts MATCH ? "
+                    "ORDER BY sources_fts.rank LIMIT 4",
+                    ('"ranktie"',),
+                ).fetchall()
+            self.assertEqual(len(fast_rows), 4)
+            self.assertEqual(fast_rows[2][1], fast_rows[3][1])
+            self.assertNotIn("Pkg/A.lean", [row[0] for row in fast_rows[:3]])
+
+            with sqlite3.connect(db) as inner:
+                conn = RecordingConnection(inner)
+                hits = search_connection(conn, "ranktie", limit=3)
+                fts_statements = [
+                    sql
+                    for sql, _ in conn.statements
+                    if "sources_fts MATCH ?" in sql
+                ]
+            self.assertEqual(len(fts_statements), 2)
+            self.assertIn("sources_fts.rank AS rank", fts_statements[0])
+            self.assertIn("bm25(sources_fts)", fts_statements[1])
+            self.assertEqual(
+                [hit.source_path for hit in hits],
+                ["Pkg/A.lean", "Pkg/B.lean", "Pkg/C.lean"],
+            )
 
     def test_v2_retrieval_exposes_generic_archive_provenance_without_git_terms(self):
         with tempfile.TemporaryDirectory() as d:

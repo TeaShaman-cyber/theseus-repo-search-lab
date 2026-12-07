@@ -1,0 +1,749 @@
+{
+  "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+  "catalog_sha256": "817bc0b9886c63a861ad0a38141c50c66d5ac56c40da6dd3efebb75582af4e4a",
+  "fingerprint_sha256": "3de90616bf1201b9c477a6ca9d99ae021afd3b7fdee3a66abf28540b3cea4ae0",
+  "plan": {
+    "excluded_raw_declarations": {},
+    "excluded_raw_modules": {},
+    "lexical_boundary": "31 of 41 tracked Lean paths eligible; exclude BignumTest/. Internal typed scope is the audited project import closure; external dependencies are outside graph. Actual source chunks and any re-export-only modules must be confirmed from producer output. Observed 24 source paths with chunks, 5 declaration-bearing graph modules. Bignum.BitVec is an import-only shim (three public imports, no declarations); kept in build/extraction roots, not required as a graph module. No raw node excluded.",
+    "producer_kind": "lean-dep-viz",
+    "purpose": "Little-endian byte sequences, concatenation and address-width-aware memory (#397).",
+    "required_modules": [
+      "Bignum.BitVec.Basic",
+      "Bignum.BitVec.Lemmas",
+      "Bignum.BitVec.MatchBV",
+      "Bignum.Memory.Basic",
+      "Bignum.Memory.Lemmas"
+    ],
+    "witnesses": [
+      {
+        "declaration": "Bignum.ByteList.length_ofNatLE",
+        "direction": "forward",
+        "neighbor": "Bignum.ByteList.ofNatLE",
+        "source_path": "Bignum/Memory/Lemmas.lean"
+      },
+      {
+        "declaration": "Bignum.Memory.readBytesLE_add",
+        "direction": "forward",
+        "neighbor": "Bignum.Memory.readBytesLE",
+        "source_path": "Bignum/Memory/Lemmas.lean"
+      },
+      {
+        "declaration": "Bignum.Memory.writeBytesLE_append",
+        "direction": "forward",
+        "neighbor": "Bignum.Memory.writeBytesLE",
+        "source_path": "Bignum/Memory/Lemmas.lean"
+      }
+    ]
+  },
+  "plan_sha256": "16b57ec152bc9fb4348e22fa0da3e93f0d1d9a4e49e2a441b7dfc3cb8666b7c8",
+  "schema": "theseus.corpus-selection-coverage.v1",
+  "source_id": "bignum-memory",
+  "split_evidence": {
+    "graph": {
+      "edges": 703,
+      "nodes": 153,
+      "status": "CREATED",
+      "tables": [
+        "my_db.main.rs_split_6fead0c35c5379b040dce33c94a88a27_nodes",
+        "my_db.main.rs_split_6fead0c35c5379b040dce33c94a88a27_edges",
+        "my_db.main.rs_split_6fead0c35c5379b040dce33c94a88a27_meta"
+      ]
+    },
+    "search": {
+      "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+      "database": "repo-search-s-bignum-memory-6fead0c35c5379b0",
+      "database_id": "01a24e76-7901-7bdc-aa35-b6fbc1291f8d",
+      "split_projection_sha256": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+      "sqlite_bytes": 380928,
+      "status": "CREATED"
+    },
+    "split": {
+      "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+      "edges": 703,
+      "files": {
+        "edges.csv": {
+          "bytes": 92261,
+          "sha256": "4ff061b30408771d2d10634b40b27d927babb300687580fc8893a6c9c0ed85b1"
+        },
+        "nodes.csv": {
+          "bytes": 6171,
+          "sha256": "7581d70e67fa7fbc799a935597ec4876093074296e4f462743f6ecede9556ca3"
+        },
+        "search.sqlite": {
+          "bytes": 380928,
+          "sha256": "82f004a00d0574a987f5b832005829cd3201bd6a26b55fa940631261c9c4efad"
+        }
+      },
+      "full_projection_fingerprint": "550c07f6b646d1fd865155890b41127d163e2ac9a7a2f3a871002fa51fd18804",
+      "nodes": 153,
+      "profile": "repo-search-split-v1",
+      "search_projection_fingerprint": "14730c4caef01748593e27ed07e537750ce596e3c37b83e5b5eb4b78239e677c",
+      "sources": 499
+    }
+  },
+  "witnesses": [
+    {
+      "context": {
+        "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+        "catalog_sha256": "817bc0b9886c63a861ad0a38141c50c66d5ac56c40da6dd3efebb75582af4e4a",
+        "chunks": [
+          {
+            "declaration_hint": "length_ofNatLE",
+            "declaration_id": "lean:Bignum.ByteList.length_ofNatLE",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 85,
+            "source_path": "Bignum/Memory/Lemmas.lean",
+            "source_start_line": 81
+          },
+          {
+            "declaration_hint": "ByteList",
+            "declaration_id": "lean:Bignum.ByteList",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 19,
+            "source_path": "Bignum/Memory/Basic.lean",
+            "source_start_line": 13
+          },
+          {
+            "declaration_hint": "ofNatLE",
+            "declaration_id": "lean:Bignum.ByteList.ofNatLE",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 34,
+            "source_path": "Bignum/Memory/Basic.lean",
+            "source_start_line": 26
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 130,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Bignum.ByteList.length_ofNatLE",
+            "target_id": "lean:Bignum.ByteList.ofNatLE"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Bignum.ByteList.length_ofNatLE",
+            "target_id": "lean:Bignum.ByteList"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Bignum.ByteList.length_ofNatLE",
+            "target_id": "lean:Bignum.ByteList.ofNatLE"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:Bignum.ByteList.length_ofNatLE",
+        "scope_root_modules": [
+          "Bignum.BitVec",
+          "Bignum.BitVec.Basic",
+          "Bignum.BitVec.Lemmas",
+          "Bignum.BitVec.MatchBV",
+          "Bignum.Memory.Basic",
+          "Bignum.Memory.Lemmas"
+        ],
+        "source_id": "bignum-memory",
+        "source_kind": "git",
+        "source_revision": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+        "split_projection_sha256": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+        "status": "FOUND",
+        "target_id": "lean:Bignum.ByteList.length_ofNatLE",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "817bc0b9886c63a861ad0a38141c50c66d5ac56c40da6dd3efebb75582af4e4a",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+            "backend": "kusto",
+            "candidate_id": "bignum-memory::lean:Bignum.ByteList.length_ofNatLE",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Bignum.ByteList"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Bignum.ByteList.ofNatLE"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 703,
+            "projection_nodes": 153,
+            "root": "lean:Bignum.ByteList.length_ofNatLE",
+            "scope_root_modules": [
+              "Bignum.BitVec",
+              "Bignum.BitVec.Basic",
+              "Bignum.BitVec.Lemmas",
+              "Bignum.BitVec.MatchBV",
+              "Bignum.Memory.Basic",
+              "Bignum.Memory.Lemmas"
+            ],
+            "source_authority": null,
+            "source_id": "bignum-memory",
+            "source_kind": "git",
+            "source_revision": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+            "candidate_id": "bignum-memory::lean:Bignum.ByteList.length_ofNatLE",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "length_ofNatLE",
+            "declaration_id": "lean:Bignum.ByteList.length_ofNatLE",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 85,
+            "source_id": "bignum-memory",
+            "source_path": "Bignum/Memory/Lemmas.lean",
+            "source_row_id": "src:Bignum/Memory/Lemmas.lean:81:85",
+            "source_start_line": 81
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Bignum.ByteList.length_ofNatLE",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "bignum-memory",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+        "catalog_sha256": "817bc0b9886c63a861ad0a38141c50c66d5ac56c40da6dd3efebb75582af4e4a",
+        "chunks": [
+          {
+            "declaration_hint": "readBytesLE_add",
+            "declaration_id": "lean:Bignum.Memory.readBytesLE_add",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 248,
+            "source_path": "Bignum/Memory/Lemmas.lean",
+            "source_start_line": 237
+          },
+          {
+            "declaration_hint": "ByteList",
+            "declaration_id": "lean:Bignum.ByteList",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 19,
+            "source_path": "Bignum/Memory/Basic.lean",
+            "source_start_line": 13
+          },
+          {
+            "declaration_hint": "Memory",
+            "declaration_id": "lean:Bignum.Memory",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 109,
+            "source_path": "Bignum/Memory/Basic.lean",
+            "source_start_line": 103
+          },
+          {
+            "declaration_hint": "readBytesLE",
+            "declaration_id": "lean:Bignum.Memory.readBytesLE",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 127,
+            "source_path": "Bignum/Memory/Basic.lean",
+            "source_start_line": 118
+          },
+          {
+            "declaration_hint": "readBytesLE_zero",
+            "declaration_id": "lean:Bignum.Memory.readBytesLE_zero",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 226,
+            "source_path": "Bignum/Memory/Lemmas.lean",
+            "source_start_line": 222
+          },
+          {
+            "declaration_hint": "readBytesLE_succ",
+            "declaration_id": "lean:Bignum.Memory.readBytesLE_succ",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 231,
+            "source_path": "Bignum/Memory/Lemmas.lean",
+            "source_start_line": 227
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 319,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Bignum.Memory.readBytesLE_add",
+            "target_id": "lean:Bignum.ByteList"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Bignum.Memory.readBytesLE_add",
+            "target_id": "lean:Bignum.Memory"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Bignum.Memory.readBytesLE_add",
+            "target_id": "lean:Bignum.Memory.readBytesLE"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Bignum.Memory.readBytesLE_add",
+            "target_id": "lean:Bignum.ByteList"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Bignum.Memory.readBytesLE_add",
+            "target_id": "lean:Bignum.Memory"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Bignum.Memory.readBytesLE_add",
+            "target_id": "lean:Bignum.Memory.readBytesLE"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Bignum.Memory.readBytesLE_add",
+            "target_id": "lean:Bignum.Memory.readBytesLE_succ"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Bignum.Memory.readBytesLE_add",
+            "target_id": "lean:Bignum.Memory.readBytesLE_zero"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:Bignum.Memory.readBytesLE_add",
+        "scope_root_modules": [
+          "Bignum.BitVec",
+          "Bignum.BitVec.Basic",
+          "Bignum.BitVec.Lemmas",
+          "Bignum.BitVec.MatchBV",
+          "Bignum.Memory.Basic",
+          "Bignum.Memory.Lemmas"
+        ],
+        "source_id": "bignum-memory",
+        "source_kind": "git",
+        "source_revision": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+        "split_projection_sha256": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+        "status": "FOUND",
+        "target_id": "lean:Bignum.Memory.readBytesLE_add",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "817bc0b9886c63a861ad0a38141c50c66d5ac56c40da6dd3efebb75582af4e4a",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+            "backend": "kusto",
+            "candidate_id": "bignum-memory::lean:Bignum.Memory.readBytesLE_add",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Bignum.ByteList"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Bignum.Memory"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Bignum.Memory.readBytesLE"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Bignum.Memory.readBytesLE_succ"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Bignum.Memory.readBytesLE_zero"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 703,
+            "projection_nodes": 153,
+            "root": "lean:Bignum.Memory.readBytesLE_add",
+            "scope_root_modules": [
+              "Bignum.BitVec",
+              "Bignum.BitVec.Basic",
+              "Bignum.BitVec.Lemmas",
+              "Bignum.BitVec.MatchBV",
+              "Bignum.Memory.Basic",
+              "Bignum.Memory.Lemmas"
+            ],
+            "source_authority": null,
+            "source_id": "bignum-memory",
+            "source_kind": "git",
+            "source_revision": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+            "candidate_id": "bignum-memory::lean:Bignum.Memory.readBytesLE_add",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "readBytesLE_add",
+            "declaration_id": "lean:Bignum.Memory.readBytesLE_add",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 248,
+            "source_id": "bignum-memory",
+            "source_path": "Bignum/Memory/Lemmas.lean",
+            "source_row_id": "src:Bignum/Memory/Lemmas.lean:237:248",
+            "source_start_line": 237
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Bignum.Memory.readBytesLE_add",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "bignum-memory",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+        "catalog_sha256": "817bc0b9886c63a861ad0a38141c50c66d5ac56c40da6dd3efebb75582af4e4a",
+        "chunks": [
+          {
+            "declaration_hint": "writeBytesLE_append",
+            "declaration_id": "lean:Bignum.Memory.writeBytesLE_append",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 362,
+            "source_path": "Bignum/Memory/Lemmas.lean",
+            "source_start_line": 348
+          },
+          {
+            "declaration_hint": "ByteList",
+            "declaration_id": "lean:Bignum.ByteList",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 19,
+            "source_path": "Bignum/Memory/Basic.lean",
+            "source_start_line": 13
+          },
+          {
+            "declaration_hint": "Memory",
+            "declaration_id": "lean:Bignum.Memory",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 109,
+            "source_path": "Bignum/Memory/Basic.lean",
+            "source_start_line": 103
+          },
+          {
+            "declaration_hint": "writeBytesLE",
+            "declaration_id": "lean:Bignum.Memory.writeBytesLE",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 153,
+            "source_path": "Bignum/Memory/Basic.lean",
+            "source_start_line": 141
+          },
+          {
+            "declaration_hint": "writeBytesLE_zero",
+            "declaration_id": "lean:Bignum.Memory.writeBytesLE_zero",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 311,
+            "source_path": "Bignum/Memory/Lemmas.lean",
+            "source_start_line": 306
+          },
+          {
+            "declaration_hint": "writeBytesLE_succ_cons",
+            "declaration_id": "lean:Bignum.Memory.writeBytesLE_succ_cons",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 338,
+            "source_path": "Bignum/Memory/Lemmas.lean",
+            "source_start_line": 334
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 407,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Bignum.Memory.writeBytesLE_append",
+            "target_id": "lean:Bignum.ByteList"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Bignum.Memory.writeBytesLE_append",
+            "target_id": "lean:Bignum.Memory"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Bignum.Memory.writeBytesLE_append",
+            "target_id": "lean:Bignum.Memory.writeBytesLE"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Bignum.Memory.writeBytesLE_append",
+            "target_id": "lean:Bignum.ByteList"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Bignum.Memory.writeBytesLE_append",
+            "target_id": "lean:Bignum.Memory"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Bignum.Memory.writeBytesLE_append",
+            "target_id": "lean:Bignum.Memory.writeBytesLE"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Bignum.Memory.writeBytesLE_append",
+            "target_id": "lean:Bignum.Memory.writeBytesLE_succ_cons"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Bignum.Memory.writeBytesLE_append",
+            "target_id": "lean:Bignum.Memory.writeBytesLE_zero"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:Bignum.Memory.writeBytesLE_append",
+        "scope_root_modules": [
+          "Bignum.BitVec",
+          "Bignum.BitVec.Basic",
+          "Bignum.BitVec.Lemmas",
+          "Bignum.BitVec.MatchBV",
+          "Bignum.Memory.Basic",
+          "Bignum.Memory.Lemmas"
+        ],
+        "source_id": "bignum-memory",
+        "source_kind": "git",
+        "source_revision": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+        "split_projection_sha256": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+        "status": "FOUND",
+        "target_id": "lean:Bignum.Memory.writeBytesLE_append",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "817bc0b9886c63a861ad0a38141c50c66d5ac56c40da6dd3efebb75582af4e4a",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+            "backend": "kusto",
+            "candidate_id": "bignum-memory::lean:Bignum.Memory.writeBytesLE_append",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Bignum.ByteList"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Bignum.Memory"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Bignum.Memory.writeBytesLE"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Bignum.Memory.writeBytesLE_succ_cons"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Bignum.Memory.writeBytesLE_zero"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 703,
+            "projection_nodes": 153,
+            "root": "lean:Bignum.Memory.writeBytesLE_append",
+            "scope_root_modules": [
+              "Bignum.BitVec",
+              "Bignum.BitVec.Basic",
+              "Bignum.BitVec.Lemmas",
+              "Bignum.BitVec.MatchBV",
+              "Bignum.Memory.Basic",
+              "Bignum.Memory.Lemmas"
+            ],
+            "source_authority": null,
+            "source_id": "bignum-memory",
+            "source_kind": "git",
+            "source_revision": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+            "candidate_id": "bignum-memory::lean:Bignum.Memory.writeBytesLE_append",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "writeBytesLE_append",
+            "declaration_id": "lean:Bignum.Memory.writeBytesLE_append",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+            "source_end_line": 362,
+            "source_id": "bignum-memory",
+            "source_path": "Bignum/Memory/Lemmas.lean",
+            "source_row_id": "src:Bignum/Memory/Lemmas.lean:348:362",
+            "source_start_line": 348
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Bignum.Memory.writeBytesLE_append",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "bignum-memory",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    }
+  ]
+}
