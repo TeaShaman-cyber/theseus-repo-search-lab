@@ -1,0 +1,33 @@
+{
+  "accepted_archive_sha256": "84d446e36ed55d9c258d62abe2ab9e7dacf736a9750e546af1a78d6ec91a243c",
+  "archive_sha256": "13e715cceae1122496c5a856dd00ca62e252e814a4011dd45b5c791a4832f783",
+  "artifact_id": 16074385717,
+  "artifact_identity": "db43e3627eeb6d8ffb1c2a1b8db69c46eea2cc354994d2205429d3259e5f78b0",
+  "chunk_chars": 55,
+  "chunk_id": "src:OAI/LinearAlgebra/MatrixExponent/Network.lean:13:17",
+  "chunk_sha256": "0f8d345a7e7c55d6a45550a809fde8e5d8762ee2c1ef00b7eaf19dff696972e1",
+  "compiler_range": {
+    "end_column": 7,
+    "end_line": 15,
+    "start_column": 2,
+    "start_line": 15
+  },
+  "db_scope": "local verified split graph",
+  "db_sha256": "be1c5c7bf745223643de13009e1f38d505c51775cb212f8bb5fe7ecd1a093508",
+  "module": "OAI.LinearAlgebra.MatrixExponent.Network",
+  "native_constructor_parent": "lean:OAI.LinearAlgebra.MatrixExponent.Wire",
+  "node_id": "lean:OAI.LinearAlgebra.MatrixExponent.Wire.bit",
+  "relation": "compiler_registered_range",
+  "release_authority": "NONE",
+  "run_id": 47848777136,
+  "selection_range": {
+    "end_column": 7,
+    "end_line": 15,
+    "start_column": 4,
+    "start_line": 15
+  },
+  "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+  "source_file_sha256": "23c0b3a1fd27ce01fd44b65a7eabd1ba0a61f6106f860ce2d9eb9a15bab2821e",
+  "source_path": "OAI/LinearAlgebra/MatrixExponent/Network.lean",
+  "status": "MATRIX_NATIVE_RANGE_AND_READ_ONLY_JOIN_PASS"
+}

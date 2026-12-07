@@ -5,9 +5,18 @@ on:
     paths:
       - 'tests/fixtures/generated-source/VeilRangeWitness.lean'
       - 'tests/fixtures/generated-source/CLRSRangeWitness.lean'
+      - 'tests/fixtures/generated-source/MatrixExponentRangeWitness.lean'
       - 'producer/lean/ReadDeclarationRanges.lean'
       - '.github/workflows/lean-generated-source-witness.yml'
   workflow_dispatch:
+    inputs:
+      witness:
+        description: Native range witness selection
+        type: choice
+        options:
+          - all
+          - matrix-exponent
+        default: all
 
 permissions:
   contents: read
@@ -37,6 +46,7 @@ jobs:
           "$RUNNER_TEMP/elan/elan-init" -y --no-modify-path --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Pinned Veil field witness (standalone module)
+        if: github.event_name != 'workflow_dispatch' || inputs.witness == 'all'
         shell: bash
         run: |
           set -euo pipefail
@@ -53,6 +63,7 @@ jobs:
           lean +leanprover/lean4:v4.35.0 -o ReadDeclarationRanges.olean ReadDeclarationRanges.lean
           lean +leanprover/lean4:v4.35.0 VeilRangeWitness.lean | tee "$GITHUB_WORKSPACE/_oracle/veil-ranges.log"
       - name: Pinned CLRS merge-sort range and equation witness
+        if: github.event_name != 'workflow_dispatch' || inputs.witness == 'all'
         shell: bash
         run: |
           set -euo pipefail
@@ -78,6 +89,33 @@ jobs:
           lean --version
           lean -o ReadDeclarationRanges.olean ReadDeclarationRanges.lean
           lean CLRSRangeWitness.lean
+          PROBE
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Pinned Matrix Exponent constructor witness
+        shell: bash
+        run: |
+          set -euo pipefail
+          source="$RUNNER_TEMP/matrix-range-source"
+          probe="$RUNNER_TEMP/matrix-range-probe"
+          mkdir -p "$probe"
+          python3 scripts/producer_guard.py checkout --repo-url https://github.com/openai/math.git --commit 3344da59991ed94f9ba711217b29c1d760badfa6 --dest "$source"
+          cp tests/fixtures/generated-source/MatrixExponentRangeWitness.lean producer/lean/ReadDeclarationRanges.lean "$probe/"
+          cd "$source/lean"
+          test "$(git rev-parse HEAD)" = 3344da59991ed94f9ba711217b29c1d760badfa6
+          sha256sum --check <<'PINS' | tee "$GITHUB_WORKSPACE/_oracle/matrix-source-pins.txt"
+          23c0b3a1fd27ce01fd44b65a7eabd1ba0a61f6106f860ce2d9eb9a15bab2821e  OAI/LinearAlgebra/MatrixExponent/Network.lean
+          d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b  lean-toolchain
+          b0848e3682e0e50761a717d4ea92a40321db8d695a22d3790b3e8b8b13814168  lake-manifest.json
+          PINS
+          lake exe cache get
+          lake build +OAI.LinearAlgebra.MatrixExponent.Network
+          lake env bash -s -- "$probe" <<'PROBE' | tee "$GITHUB_WORKSPACE/_oracle/matrix-ranges.log"
+          set -euo pipefail
+          cd "$1"
+          export LEAN_PATH="$PWD:$LEAN_PATH"
+          lean --version
+          lean -o ReadDeclarationRanges.olean ReadDeclarationRanges.lean
+          lean MatrixExponentRangeWitness.lean
           PROBE
           test -z "$(git status --porcelain --untracked-files=no)"
       - name: Retain native evidence

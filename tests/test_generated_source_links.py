@@ -384,6 +384,7 @@ class GeneratedSourceLinksTest(unittest.TestCase):
         pins = {
             "mathlib-order": "4e024fe4a6e8b63116afa69d04ac5a9c23a81396b986e0ce38aa4cca1222d5fc",
             "veil": "893d13dd204329827b4a664efab3052c50790feb2760052a478ca762bff48319",
+            "openai-matrix-exponent": "a8bf87119124817587fcdf05d8814c77297ccda290b8c11c747999050fca6410",
             "clrs-lean": "f407ad494a3fd4e86761ed0b7a29bcaa635bd968f865009fc4bfd939302db3c2",
         }
         for source_id, pin in pins.items():

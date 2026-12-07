@@ -135,3 +135,15 @@ the omitted_chunks list records each TOKEN_BUDGET omission. This is an explicit
 shared-budget tradeoff, not an ordinary-only retry or a budget increase. In
 the actual 1000-token Mathlib replay, both omissions were reviewed supplemental
 links; all ordinary chunks from the no-sidecar baseline remained selected.
+
+## Matrix Exponent constructor follow-up
+
+Independent compiler run 47848777136 identifies the exact `Wire.bit` constructor,
+its `Wire` inductive parent and a direct range at line 15, columns 2–7.
+The immutable accepted source chunk `Network.lean:13:17` contains the exact
+pinned source bytes. The reviewed sidecar uses `compiler_registered_range`,
+not an equation-parent fallback. Actual read-only Turso/local graph replay
+of `Tagged.cancel` at depth 1 / 4000 tokens: DEGRADED → FOUND, missing-source
+1 → 0, all 24 graph edges and previous chunks preserved, graph bytes unchanged.
+The hosted runtime pin is a candidate; deployment and its 1000-token context
+budget require independent live verification. No corpus rebuild or authority change.
