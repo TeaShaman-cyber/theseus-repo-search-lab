@@ -300,7 +300,7 @@ def _lexical_declaration_ids(conn: QueryConnection, rows, provenance: Projection
                if ids[index] is None and isinstance(row[5], str) and "." in row[5]
                and not bindings.get(row[5])]
     keys = list(dict.fromkeys("lean:" + rows[index][5] for index in pending))
-    qualified = {key: [] for key in keys}
+    qualified: dict[str, list[tuple]] = {key: [] for key in keys}
     for start in range(0, len(keys), _BINDING_BATCH_SIZE):
         batch = keys[start:start + _BINDING_BATCH_SIZE]
         placeholders = ",".join("?" for _ in batch)
