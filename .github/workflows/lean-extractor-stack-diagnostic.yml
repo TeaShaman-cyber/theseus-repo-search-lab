@@ -40,12 +40,12 @@ jobs:
           lake env lean --version | tee "$GITHUB_WORKSPACE/_diagnostic/lean-version.txt"
           for variant in Original Diagnostic Streaming; do
             lake env lean -s 262144 -j 1 "$RUNNER_TEMP/$variant.lean"
-            lake env lean -s 262144 -j 1 --run "$RUNNER_TEMP/$variant.lean" --roots Init.Data.Nat.Basic --include-prefix Init.Data.Nat.Basic --json-out "$RUNNER_TEMP/$variant-control.json" > "$RUNNER_TEMP/$variant-control.log" 2>&1
+            lake env lean -s 262144 -j 1 --run "$RUNNER_TEMP/$variant.lean" --roots Init.Data.Nat.Basic --include-prefix Init.Data.Nat.Basic --json-out "$RUNNER_TEMP/$variant-control.json" > "$GITHUB_WORKSPACE/_diagnostic/$variant-control.log" 2>&1
           done
           cmp "$RUNNER_TEMP/Original-control.json" "$RUNNER_TEMP/Diagnostic-control.json"
           python3 -c 'import json,sys; assert json.load(open(sys.argv[1])) == json.load(open(sys.argv[2]))' "$RUNNER_TEMP/Original-control.json" "$RUNNER_TEMP/Streaming-control.json"
           sha256sum "$RUNNER_TEMP/Original-control.json" "$RUNNER_TEMP/Diagnostic-control.json" > "$GITHUB_WORKSPACE/_diagnostic/control-sha256.txt"
-          tail -n 12 "$RUNNER_TEMP/Diagnostic-control.log" > "$GITHUB_WORKSPACE/_diagnostic/control-tail.txt"
+          tail -n 12 "$GITHUB_WORKSPACE/_diagnostic/Diagnostic-control.log" > "$GITHUB_WORKSPACE/_diagnostic/control-tail.txt"
       - name: Build exact failing root
         shell: bash
         run: |

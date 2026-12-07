@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import sys
 
-from diagnose_leandepviz_stack import PIN, instrument
+from scripts.diagnose_leandepviz_stack import PIN, instrument
 
 
 def replace_serializer(text: str) -> str:
