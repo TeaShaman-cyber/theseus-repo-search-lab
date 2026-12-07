@@ -32,7 +32,7 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           curl --fail --location --proto '=https' --tlsv1.2 --output "$RUNNER_TEMP/upstream.lean" https://raw.githubusercontent.com/cameronfreer/LeanDepViz/7859d91f89b37c9193d9a09709a58be6d98f94d6/LeanDepViz/Main.lean
           python3 -c 'import sys; from scripts.adapt_leandepviz_exact_names import adapt_source; sys.stdout.buffer.write(adapt_source(sys.stdin.buffer.read()))' < "$RUNNER_TEMP/upstream.lean" > "$RUNNER_TEMP/Original.lean"
-          python3 scripts/diagnose_leandepviz_stack.py --input "$RUNNER_TEMP/Original.lean" --output "$RUNNER_TEMP/Diagnostic.lean"
+          python3 scripts/diagnose_leandepviz_stack.py < "$RUNNER_TEMP/Original.lean" > "$RUNNER_TEMP/Diagnostic.lean"
           sha256sum "$RUNNER_TEMP/Original.lean" "$RUNNER_TEMP/Diagnostic.lean" > _diagnostic/extractor-sha256.txt
       - name: Same-toolchain control and exact graph parity
         shell: bash

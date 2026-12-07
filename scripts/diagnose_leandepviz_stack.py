@@ -1,9 +1,8 @@
 """Instrument the exact failing extractor, without changing accepted producer pins."""
 from __future__ import annotations
 
-import argparse
+import sys
 import hashlib
-from pathlib import Path
 
 PIN = "2ca3df9e080bafe8b6a8572e5440314870f32df17471e9f33a896428a4890ae7"
 
@@ -62,8 +61,6 @@ private def gatherNode (env : Environment) (name : Name) (ci : ConstantInfo) : I
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-    args.output.write_bytes(instrument(args.input.read_bytes()))
+    if len(sys.argv) != 1:
+        raise SystemExit("read exact extractor from stdin; write diagnostic source to stdout")
+    sys.stdout.buffer.write(instrument(sys.stdin.buffer.read(1024 * 1024 + 1)))
