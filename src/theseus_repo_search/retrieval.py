@@ -282,6 +282,39 @@ def _declaration_id_for_hit(
     return ids[0] if len(ids) == 1 else None
 
 
+def _lexical_declaration_ids(conn: QueryConnection, rows, provenance: ProjectionProvenance) -> list[str | None]:
+    """Keep the original bindings; recover legacy qualified hints only by exact coordinates."""
+    bindings = _binding_rows(conn, [str(row[5]) for row in rows if row[5] is not None],
+                             allow_qualified_hint=provenance.source_binding_policy is not None)
+    def resolve(row, candidates, *, exact):
+        return _declaration_id_for_hit(candidates, source_path=str(row[2]),
+                                       source_start_line=int(row[3]), source_end_line=int(row[4]),
+                                       require_exact_binding=exact)
+    ids = [resolve(row, bindings.get(row[5], []), exact=provenance.requires_exact_source_binding)
+           for row in rows]
+    if not provenance.is_legacy_git or provenance.source_binding_policy is not None:
+        return ids
+    # A short-name candidate (including an ambiguous one) retains its old
+    # semantics. Never run the legacy path/name fallback on newly found IDs.
+    pending = [index for index, row in enumerate(rows)
+               if ids[index] is None and isinstance(row[5], str) and "." in row[5]
+               and not bindings.get(row[5])]
+    keys = list(dict.fromkeys("lean:" + rows[index][5] for index in pending))
+    qualified: dict[str, list[tuple]] = {key: [] for key in keys}
+    for start in range(0, len(keys), _BINDING_BATCH_SIZE):
+        batch = keys[start:start + _BINDING_BATCH_SIZE]
+        placeholders = ",".join("?" for _ in batch)
+        for candidate in conn.execute(
+            "SELECT id, source_path, source_start_line, source_end_line "
+            f"FROM nodes WHERE id IN ({placeholders}) ORDER BY id", tuple(batch)
+        ):
+            qualified[candidate[0]].append(candidate)
+    for index in pending:
+        row = rows[index]
+        ids[index] = resolve(row, qualified["lean:" + row[5]], exact=True)
+    return ids
+
+
 def search(
     db_path: Path,
     query: str,
@@ -351,17 +384,10 @@ def search_connection(
     with transport_phase("FTS_MATCH_RANK"):
         rows = read_fts() if fts_retry is None else fts_retry.execute(read_fts)
     with transport_phase("BIND_HITS"):
-        bindings = _binding_rows(conn, [str(row[5]) for row in rows if row[5] is not None],
-                                 allow_qualified_hint=provenance.source_binding_policy is not None)
+        declaration_ids = _lexical_declaration_ids(conn, rows, provenance)
     return [
         SearchHit(
-            declaration_id=_declaration_id_for_hit(
-                bindings.get(row[5], []),
-                source_path=str(row[2]),
-                source_start_line=int(row[3]),
-                source_end_line=int(row[4]),
-                require_exact_binding=provenance.requires_exact_source_binding,
-            ),
+            declaration_id=declaration_id,
             declaration_hint=None if row[5] is None else str(row[5]),
             source_kind=provenance.source_kind,
             source_revision=str(row[1]),
@@ -377,7 +403,7 @@ def search_connection(
             match_mode=match_mode,
             source_row_id=str(row[0]),
         )
-        for row in rows
+        for row, declaration_id in zip(rows, declaration_ids, strict=True)
     ]
 
 
