@@ -19,7 +19,7 @@
   ],
   "excluded_raw_modules": {},
   "excluded_raw_declarations": {},
-  "lexical_boundary": "109 of 188 tracked Lean paths retained; tests/ and examples/ excluded to avoid unrelated application/test hits; typed roots are the 14 project modules in the audited import closure of Radix.Memory.Lemmas and Radix.Bytes.Lemmas. Mathlib.Data.BitVec external direct import remains outside internal graph. Other retained source paths are lexical-only unless bound by the exact extractor.",
+  "lexical_boundary": "109 of 188 tracked Lean paths eligible after tests/ and examples/ exclusion; normalized replay contains source chunks from 83 paths, including all 14 required graph modules. Typed roots are the audited internal import closure of Radix.Memory.Lemmas and Radix.Bytes.Lemmas. Mathlib.Data.BitVec external direct import remains outside internal graph. Retained source paths outside those roots are lexical evidence only; no full repository coverage claimed.",
   "witnesses": [
     {
       "declaration": "Radix.Memory.Buffer.readU8_writeU8_eq",

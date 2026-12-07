@@ -206,5 +206,12 @@
     "path": "Exchangeability/DeFinetti/TheoremViaMartingale.lean",
     "corpus_class": "PROOF_CORPUS",
     "issue": 362
+  },
+  "radix-memory": {
+    "declaration": "Radix.Memory.Buffer.readU8_writeU8_eq",
+    "path": "Radix/Memory/Lemmas.lean",
+    "corpus_class": "PROOF_CORPUS",
+    "source_hint": "Radix.Memory.Buffer.readU8_writeU8_eq",
+    "issue": 397
   }
 }
