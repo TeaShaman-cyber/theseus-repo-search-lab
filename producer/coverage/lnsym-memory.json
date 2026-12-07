@@ -1,0 +1,1172 @@
+{
+  "artifact_identity": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+  "catalog_sha256": "817bc0b9886c63a861ad0a38141c50c66d5ac56c40da6dd3efebb75582af4e4a",
+  "fingerprint_sha256": "71efdea7c52c9a132529233b31f8231d6918cd82880dbe3f456705f6a832562d",
+  "plan": {
+    "excluded_raw_declarations": {},
+    "excluded_raw_modules": {},
+    "lexical_boundary": "162 of 214 tracked Lean paths eligible; exclude Tests/, AWSLCELFTests/, Benchmarks/, Doc/. Internal typed scope is the audited project import closure; external dependencies are outside graph. Actual source chunks, declaration-bearing modules and any re-export-only modules must be confirmed from producer output. Observed 132 source paths with chunks, 13 declaration-bearing graph modules.",
+    "producer_kind": "lean-dep-viz",
+    "purpose": "64-bit address separation and noninterference; retain explicit region assumptions (#397).",
+    "required_modules": [
+      "Arm.Attr",
+      "Arm.BVDecideEnums",
+      "Arm.BitVec",
+      "Arm.FromMathlib",
+      "Arm.Map",
+      "Arm.Memory.MemoryProofs",
+      "Arm.Memory.Separate",
+      "Arm.Memory.SeparateProofs",
+      "Arm.MinTheory",
+      "Arm.State",
+      "Tactics.Attr",
+      "Tactics.BvOmegaBench",
+      "Tactics.Simp"
+    ],
+    "witnesses": [
+      {
+        "declaration": "Memory.read_bytes_write_bytes_same",
+        "direction": "forward",
+        "neighbor": "Memory.write_bytes",
+        "source_path": "Arm/Memory/MemoryProofs.lean"
+      },
+      {
+        "declaration": "read_mem_bytes_of_write_mem_bytes_same",
+        "direction": "forward",
+        "neighbor": "Memory.read_bytes_write_bytes_same",
+        "source_path": "Arm/Memory/MemoryProofs.lean"
+      },
+      {
+        "declaration": "write_mem_bytes_of_write_mem_bytes_commute",
+        "direction": "forward",
+        "neighbor": "mem_separate",
+        "source_path": "Arm/Memory/MemoryProofs.lean"
+      }
+    ]
+  },
+  "plan_sha256": "fc56c9b6d777aca5fe95661c3482956ea9339261536a600a08e7e9df630df1c8",
+  "schema": "theseus.corpus-selection-coverage.v1",
+  "source_id": "lnsym-memory",
+  "split_evidence": {
+    "graph": {
+      "edges": 2944,
+      "nodes": 617,
+      "status": "CREATED",
+      "tables": [
+        "my_db.main.rs_split_f443fed916b793dde185656e50463261_nodes",
+        "my_db.main.rs_split_f443fed916b793dde185656e50463261_edges",
+        "my_db.main.rs_split_f443fed916b793dde185656e50463261_meta"
+      ]
+    },
+    "search": {
+      "artifact_identity": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+      "database": "repo-search-s-lnsym-memory-f443fed916b793dd",
+      "database_id": "01a24e76-a601-7efd-b54d-c864354ae476",
+      "split_projection_sha256": "7cf748795a57a1eb50348404a25d484b7935ab3545d47d6c9eae1785d78b5c8d",
+      "sqlite_bytes": 3117056,
+      "status": "CREATED"
+    },
+    "split": {
+      "artifact_identity": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+      "edges": 2944,
+      "files": {
+        "edges.csv": {
+          "bytes": 391287,
+          "sha256": "8fe365f0863da9a738ab7867bd93bbdd0602aa7db3ca40a08107c061b2857e79"
+        },
+        "nodes.csv": {
+          "bytes": 19382,
+          "sha256": "30f96b3ad635b88e56af4884f3bf9e4c61c8433c04da918c20adbe0d6a0a246f"
+        },
+        "search.sqlite": {
+          "bytes": 3117056,
+          "sha256": "13b0619c3a018ab830b2bc593ddecb45c6c6792c846d0f6aa4d6906f4c4f2b4f"
+        }
+      },
+      "full_projection_fingerprint": "7294353743b681fe3d9aed8d3e139d2aa02619c334724fe40d316999656c3561",
+      "nodes": 617,
+      "profile": "repo-search-split-v1",
+      "search_projection_fingerprint": "adb07718197f8b4fc64f77dbcd860d99b1ec259af63ea12380da25247f131cf8",
+      "sources": 1981
+    }
+  },
+  "witnesses": [
+    {
+      "context": {
+        "artifact_identity": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+        "catalog_sha256": "817bc0b9886c63a861ad0a38141c50c66d5ac56c40da6dd3efebb75582af4e4a",
+        "chunks": [
+          {
+            "declaration_hint": "Memory.read_bytes_write_bytes_same",
+            "declaration_id": "lean:Memory.read_bytes_write_bytes_same",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 131,
+            "source_path": "Arm/Memory/MemoryProofs.lean",
+            "source_start_line": 105
+          },
+          {
+            "declaration_hint": "read_write_same",
+            "declaration_id": "lean:Memory.read_write_same",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 24,
+            "source_path": "Arm/Memory/MemoryProofs.lean",
+            "source_start_line": 21
+          },
+          {
+            "declaration_hint": "Memory.read_write_bytes_different",
+            "declaration_id": "lean:Memory.read_write_bytes_different",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 83,
+            "source_path": "Arm/Memory/MemoryProofs.lean",
+            "source_start_line": 57
+          },
+          {
+            "declaration_hint": "mem_separate",
+            "declaration_id": "lean:mem_separate",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 88,
+            "source_path": "Arm/Memory/Separate.lean",
+            "source_start_line": 82
+          },
+          {
+            "declaration_hint": "mem_separate_contiguous_regions",
+            "declaration_id": "lean:mem_separate_contiguous_regions",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 288,
+            "source_path": "Arm/Memory/SeparateProofs.lean",
+            "source_start_line": 282
+          },
+          {
+            "declaration_hint": "Memory",
+            "declaration_id": "lean:Memory",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 143,
+            "source_path": "Arm/State.lean",
+            "source_start_line": 136
+          },
+          {
+            "declaration_hint": "Memory.read",
+            "declaration_id": "lean:Memory.read",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 838,
+            "source_path": "Arm/State.lean",
+            "source_start_line": 816
+          },
+          {
+            "declaration_hint": "Memory.write",
+            "declaration_id": "lean:Memory.write",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 860,
+            "source_path": "Arm/State.lean",
+            "source_start_line": 853
+          },
+          {
+            "declaration_hint": "read_bytes",
+            "declaration_id": "lean:Memory.read_bytes",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 879,
+            "source_path": "Arm/State.lean",
+            "source_start_line": 866
+          },
+          {
+            "declaration_hint": "write_bytes",
+            "declaration_id": "lean:Memory.write_bytes",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 1015,
+            "source_path": "Arm/State.lean",
+            "source_start_line": 1003
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 1255,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Memory.read_bytes_write_bytes_same",
+            "target_id": "lean:Memory"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Memory.read_bytes_write_bytes_same",
+            "target_id": "lean:Memory.read_bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:Memory.read_bytes_write_bytes_same",
+            "target_id": "lean:Memory.write_bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Memory.read_bytes_write_bytes_same",
+            "target_id": "lean:Memory"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Memory.read_bytes_write_bytes_same",
+            "target_id": "lean:Memory.read"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Memory.read_bytes_write_bytes_same",
+            "target_id": "lean:Memory.read_bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Memory.read_bytes_write_bytes_same",
+            "target_id": "lean:Memory.read_write_bytes_different"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Memory.read_bytes_write_bytes_same",
+            "target_id": "lean:Memory.read_write_same"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Memory.read_bytes_write_bytes_same",
+            "target_id": "lean:Memory.write"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Memory.read_bytes_write_bytes_same",
+            "target_id": "lean:Memory.write_bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Memory.read_bytes_write_bytes_same",
+            "target_id": "lean:mem_separate"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:Memory.read_bytes_write_bytes_same",
+            "target_id": "lean:mem_separate_contiguous_regions"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:Memory.read_bytes_write_bytes_same",
+        "scope_root_modules": [
+          "Arm.Attr",
+          "Arm.BVDecideEnums",
+          "Arm.BitVec",
+          "Arm.FromMathlib",
+          "Arm.Map",
+          "Arm.Memory.MemoryProofs",
+          "Arm.Memory.Separate",
+          "Arm.Memory.SeparateProofs",
+          "Arm.MinTheory",
+          "Arm.State",
+          "Tactics.Attr",
+          "Tactics.BvOmegaBench",
+          "Tactics.Simp"
+        ],
+        "source_id": "lnsym-memory",
+        "source_kind": "git",
+        "source_revision": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+        "split_projection_sha256": "7cf748795a57a1eb50348404a25d484b7935ab3545d47d6c9eae1785d78b5c8d",
+        "status": "FOUND",
+        "target_id": "lean:Memory.read_bytes_write_bytes_same",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "817bc0b9886c63a861ad0a38141c50c66d5ac56c40da6dd3efebb75582af4e4a",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+            "backend": "kusto",
+            "candidate_id": "lnsym-memory::lean:Memory.read_bytes_write_bytes_same",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:Memory"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Memory.read"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Memory.read_bytes"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Memory.read_write_bytes_different"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Memory.read_write_same"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Memory.write"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Memory.write_bytes"
+              },
+              {
+                "depth": 1,
+                "id": "lean:mem_separate"
+              },
+              {
+                "depth": 1,
+                "id": "lean:mem_separate_contiguous_regions"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 2944,
+            "projection_nodes": 617,
+            "root": "lean:Memory.read_bytes_write_bytes_same",
+            "scope_root_modules": [
+              "Arm.Attr",
+              "Arm.BVDecideEnums",
+              "Arm.BitVec",
+              "Arm.FromMathlib",
+              "Arm.Map",
+              "Arm.Memory.MemoryProofs",
+              "Arm.Memory.Separate",
+              "Arm.Memory.SeparateProofs",
+              "Arm.MinTheory",
+              "Arm.State",
+              "Tactics.Attr",
+              "Tactics.BvOmegaBench",
+              "Tactics.Simp"
+            ],
+            "source_authority": null,
+            "source_id": "lnsym-memory",
+            "source_kind": "git",
+            "source_revision": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+            "candidate_id": "lnsym-memory::lean:Memory.read_bytes_write_bytes_same",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "Memory.read_bytes_write_bytes_same",
+            "declaration_id": "lean:Memory.read_bytes_write_bytes_same",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 131,
+            "source_id": "lnsym-memory",
+            "source_path": "Arm/Memory/MemoryProofs.lean",
+            "source_row_id": "src:Arm/Memory/MemoryProofs.lean:105:131",
+            "source_start_line": 105
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:Memory.read_bytes_write_bytes_same",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "lnsym-memory",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+        "catalog_sha256": "817bc0b9886c63a861ad0a38141c50c66d5ac56c40da6dd3efebb75582af4e4a",
+        "chunks": [
+          {
+            "declaration_hint": "read_mem_bytes_of_write_mem_bytes_same",
+            "declaration_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 142,
+            "source_path": "Arm/Memory/MemoryProofs.lean",
+            "source_start_line": 132
+          },
+          {
+            "declaration_hint": "Memory.read_bytes_write_bytes_same",
+            "declaration_id": "lean:Memory.read_bytes_write_bytes_same",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 131,
+            "source_path": "Arm/Memory/MemoryProofs.lean",
+            "source_start_line": 105
+          },
+          {
+            "declaration_hint": "ArmState",
+            "declaration_id": "lean:ArmState",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 168,
+            "source_path": "Arm/State.lean",
+            "source_start_line": 144
+          },
+          {
+            "declaration_hint": "read_mem_bytes",
+            "declaration_id": "lean:read_mem_bytes",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 698,
+            "source_path": "Arm/State.lean",
+            "source_start_line": 687
+          },
+          {
+            "declaration_hint": "write_mem_bytes",
+            "declaration_id": "lean:write_mem_bytes",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 712,
+            "source_path": "Arm/State.lean",
+            "source_start_line": 704
+          },
+          {
+            "declaration_hint": "read_bytes",
+            "declaration_id": "lean:Memory.read_bytes",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 879,
+            "source_path": "Arm/State.lean",
+            "source_start_line": 866
+          },
+          {
+            "declaration_hint": "Memory.State.read_mem_bytes_eq_mem_read_bytes",
+            "declaration_id": "lean:Memory.State.read_mem_bytes_eq_mem_read_bytes",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 887,
+            "source_path": "Arm/State.lean",
+            "source_start_line": 880
+          },
+          {
+            "declaration_hint": "write_bytes",
+            "declaration_id": "lean:Memory.write_bytes",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 1015,
+            "source_path": "Arm/State.lean",
+            "source_start_line": 1003
+          },
+          {
+            "declaration_hint": "write_mem_bytes_eq_mem_write_bytes",
+            "declaration_id": "lean:Memory.write_mem_bytes_eq_mem_write_bytes",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 1027,
+            "source_path": "Arm/State.lean",
+            "source_start_line": 1019
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 1169,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "target_id": "lean:ArmState"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "target_id": "lean:read_mem_bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "target_id": "lean:write_mem_bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "target_id": "lean:ArmState"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "target_id": "lean:ArmState.mem"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "target_id": "lean:ArmState.mk"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "target_id": "lean:ArmState.program"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "target_id": "lean:Memory.State.read_mem_bytes_eq_mem_read_bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "target_id": "lean:Memory.read_bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "target_id": "lean:Memory.read_bytes_write_bytes_same"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "target_id": "lean:Memory.write_bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "target_id": "lean:Memory.write_mem_bytes_eq_mem_write_bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "target_id": "lean:read_mem_bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "target_id": "lean:write_mem_bytes"
+          }
+        ],
+        "missing_source": [
+          {
+            "declaration_id": "lean:ArmState.mem",
+            "distance": 1
+          },
+          {
+            "declaration_id": "lean:ArmState.mk",
+            "distance": 1
+          },
+          {
+            "declaration_id": "lean:ArmState.program",
+            "distance": 1
+          }
+        ],
+        "omitted_chunks": [],
+        "query": "lean:read_mem_bytes_of_write_mem_bytes_same",
+        "scope_root_modules": [
+          "Arm.Attr",
+          "Arm.BVDecideEnums",
+          "Arm.BitVec",
+          "Arm.FromMathlib",
+          "Arm.Map",
+          "Arm.Memory.MemoryProofs",
+          "Arm.Memory.Separate",
+          "Arm.Memory.SeparateProofs",
+          "Arm.MinTheory",
+          "Arm.State",
+          "Tactics.Attr",
+          "Tactics.BvOmegaBench",
+          "Tactics.Simp"
+        ],
+        "source_id": "lnsym-memory",
+        "source_kind": "git",
+        "source_revision": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+        "split_projection_sha256": "7cf748795a57a1eb50348404a25d484b7935ab3545d47d6c9eae1785d78b5c8d",
+        "status": "DEGRADED",
+        "target_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "817bc0b9886c63a861ad0a38141c50c66d5ac56c40da6dd3efebb75582af4e4a",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+            "backend": "kusto",
+            "candidate_id": "lnsym-memory::lean:read_mem_bytes_of_write_mem_bytes_same",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:ArmState"
+              },
+              {
+                "depth": 1,
+                "id": "lean:ArmState.mem"
+              },
+              {
+                "depth": 1,
+                "id": "lean:ArmState.mk"
+              },
+              {
+                "depth": 1,
+                "id": "lean:ArmState.program"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Memory.State.read_mem_bytes_eq_mem_read_bytes"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Memory.read_bytes"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Memory.read_bytes_write_bytes_same"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Memory.write_bytes"
+              },
+              {
+                "depth": 1,
+                "id": "lean:Memory.write_mem_bytes_eq_mem_write_bytes"
+              },
+              {
+                "depth": 1,
+                "id": "lean:read_mem_bytes"
+              },
+              {
+                "depth": 1,
+                "id": "lean:write_mem_bytes"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 2944,
+            "projection_nodes": 617,
+            "root": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "scope_root_modules": [
+              "Arm.Attr",
+              "Arm.BVDecideEnums",
+              "Arm.BitVec",
+              "Arm.FromMathlib",
+              "Arm.Map",
+              "Arm.Memory.MemoryProofs",
+              "Arm.Memory.Separate",
+              "Arm.Memory.SeparateProofs",
+              "Arm.MinTheory",
+              "Arm.State",
+              "Tactics.Attr",
+              "Tactics.BvOmegaBench",
+              "Tactics.Simp"
+            ],
+            "source_authority": null,
+            "source_id": "lnsym-memory",
+            "source_kind": "git",
+            "source_revision": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+            "candidate_id": "lnsym-memory::lean:read_mem_bytes_of_write_mem_bytes_same",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "read_mem_bytes_of_write_mem_bytes_same",
+            "declaration_id": "lean:read_mem_bytes_of_write_mem_bytes_same",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 142,
+            "source_id": "lnsym-memory",
+            "source_path": "Arm/Memory/MemoryProofs.lean",
+            "source_row_id": "src:Arm/Memory/MemoryProofs.lean:132:142",
+            "source_start_line": 132
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:read_mem_bytes_of_write_mem_bytes_same",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "lnsym-memory",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    },
+    {
+      "context": {
+        "artifact_identity": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+        "catalog_sha256": "817bc0b9886c63a861ad0a38141c50c66d5ac56c40da6dd3efebb75582af4e4a",
+        "chunks": [
+          {
+            "declaration_hint": "write_mem_bytes_of_write_mem_bytes_commute",
+            "declaration_id": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "distance": 0,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 262,
+            "source_path": "Arm/Memory/MemoryProofs.lean",
+            "source_start_line": 224
+          },
+          {
+            "declaration_hint": "write_mem_of_write_mem_bytes_commute",
+            "declaration_id": "lean:write_mem_of_write_mem_bytes_commute",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 223,
+            "source_path": "Arm/Memory/MemoryProofs.lean",
+            "source_start_line": 191
+          },
+          {
+            "declaration_hint": "mem_separate",
+            "declaration_id": "lean:mem_separate",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 88,
+            "source_path": "Arm/Memory/Separate.lean",
+            "source_start_line": 82
+          },
+          {
+            "declaration_hint": "mem_subset",
+            "declaration_id": "lean:mem_subset",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 111,
+            "source_path": "Arm/Memory/Separate.lean",
+            "source_start_line": 89
+          },
+          {
+            "declaration_hint": "mem_subset_same_region_lemma",
+            "declaration_id": "lean:mem_subset_same_region_lemma",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 249,
+            "source_path": "Arm/Memory/SeparateProofs.lean",
+            "source_start_line": 241
+          },
+          {
+            "declaration_hint": "mem_separate_first_address_separate",
+            "declaration_id": "lean:mem_separate_first_address_separate",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 281,
+            "source_path": "Arm/Memory/SeparateProofs.lean",
+            "source_start_line": 276
+          },
+          {
+            "declaration_hint": "mem_separate_for_subset1",
+            "declaration_id": "lean:mem_separate_for_subset1",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 318,
+            "source_path": "Arm/Memory/SeparateProofs.lean",
+            "source_start_line": 313
+          },
+          {
+            "declaration_hint": "ArmState",
+            "declaration_id": "lean:ArmState",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 168,
+            "source_path": "Arm/State.lean",
+            "source_start_line": 144
+          },
+          {
+            "declaration_hint": "write_mem",
+            "declaration_id": "lean:write_mem",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 703,
+            "source_path": "Arm/State.lean",
+            "source_start_line": 699
+          },
+          {
+            "declaration_hint": "write_mem_bytes",
+            "declaration_id": "lean:write_mem_bytes",
+            "distance": 1,
+            "evidence_grade": "LEXICAL_HIT",
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 712,
+            "source_path": "Arm/State.lean",
+            "source_start_line": 704
+          }
+        ],
+        "complete_within_scope": true,
+        "created_from_authoritative_commit": true,
+        "dependency_boundary": "internal_only",
+        "estimated_tokens": 1612,
+        "evidence_boundary": "ELABORATED_DEPENDENCY",
+        "graph_backend": "local-duckdb",
+        "graph_edges": [
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "target_id": "lean:ArmState"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "target_id": "lean:mem_separate"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_TYPE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "type_dependency",
+            "source_id": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "target_id": "lean:write_mem_bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "target_id": "lean:ArmState"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "target_id": "lean:mem_separate"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "target_id": "lean:mem_separate_first_address_separate"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "target_id": "lean:mem_separate_for_subset1"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "target_id": "lean:mem_subset"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "target_id": "lean:mem_subset_same_region_lemma"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "target_id": "lean:write_mem"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "target_id": "lean:write_mem_bytes"
+          },
+          {
+            "depth": 1,
+            "evidence_grade": "ELABORATED_VALUE_DEPENDENCY",
+            "producer": "TeaShaman-cyber/theseus-repo-search-lab@7dc87fca8a26a5960f13d35d23243a0d647bec45",
+            "relation": "value_dependency",
+            "source_id": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "target_id": "lean:write_mem_of_write_mem_bytes_commute"
+          }
+        ],
+        "missing_source": [],
+        "omitted_chunks": [],
+        "query": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+        "scope_root_modules": [
+          "Arm.Attr",
+          "Arm.BVDecideEnums",
+          "Arm.BitVec",
+          "Arm.FromMathlib",
+          "Arm.Map",
+          "Arm.Memory.MemoryProofs",
+          "Arm.Memory.Separate",
+          "Arm.Memory.SeparateProofs",
+          "Arm.MinTheory",
+          "Arm.State",
+          "Tactics.Attr",
+          "Tactics.BvOmegaBench",
+          "Tactics.Simp"
+        ],
+        "source_id": "lnsym-memory",
+        "source_kind": "git",
+        "source_revision": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+        "split_projection_sha256": "7cf748795a57a1eb50348404a25d484b7935ab3545d47d6c9eae1785d78b5c8d",
+        "status": "FOUND",
+        "target_id": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+        "token_estimate_method": "ceil(chars/4)"
+      },
+      "graph_search": {
+        "backend": "turso+kusto",
+        "catalog_sha256": "817bc0b9886c63a861ad0a38141c50c66d5ac56c40da6dd3efebb75582af4e4a",
+        "graph_coverage": "selected_lexical_declaration_seeds",
+        "graph_limit_per_seed": 50,
+        "graph_seeds": 1,
+        "graph_status": "FOUND",
+        "graph_unavailable": [],
+        "graphs": [
+          {
+            "artifact_identity": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+            "backend": "kusto",
+            "candidate_id": "lnsym-memory::lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "complete_within_scope": true,
+            "created_from_authoritative_source": true,
+            "dependency_boundary": "internal_only",
+            "depth": 1,
+            "direction": "forward",
+            "evidence": "reachability_over_indexed_typed_edges",
+            "found": true,
+            "nodes": [
+              {
+                "depth": 1,
+                "id": "lean:ArmState"
+              },
+              {
+                "depth": 1,
+                "id": "lean:mem_separate"
+              },
+              {
+                "depth": 1,
+                "id": "lean:mem_separate_first_address_separate"
+              },
+              {
+                "depth": 1,
+                "id": "lean:mem_separate_for_subset1"
+              },
+              {
+                "depth": 1,
+                "id": "lean:mem_subset"
+              },
+              {
+                "depth": 1,
+                "id": "lean:mem_subset_same_region_lemma"
+              },
+              {
+                "depth": 1,
+                "id": "lean:write_mem"
+              },
+              {
+                "depth": 1,
+                "id": "lean:write_mem_bytes"
+              },
+              {
+                "depth": 1,
+                "id": "lean:write_mem_of_write_mem_bytes_commute"
+              }
+            ],
+            "producer_kind": "lean-dep-viz",
+            "projection_edges": 2944,
+            "projection_nodes": 617,
+            "root": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "scope_root_modules": [
+              "Arm.Attr",
+              "Arm.BVDecideEnums",
+              "Arm.BitVec",
+              "Arm.FromMathlib",
+              "Arm.Map",
+              "Arm.Memory.MemoryProofs",
+              "Arm.Memory.Separate",
+              "Arm.Memory.SeparateProofs",
+              "Arm.MinTheory",
+              "Arm.State",
+              "Tactics.Attr",
+              "Tactics.BvOmegaBench",
+              "Tactics.Simp"
+            ],
+            "source_authority": null,
+            "source_id": "lnsym-memory",
+            "source_kind": "git",
+            "source_revision": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "status": "FOUND"
+          }
+        ],
+        "hits": [
+          {
+            "artifact_identity": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+            "candidate_id": "lnsym-memory::lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "created_from_authoritative_commit": true,
+            "declaration_hint": "write_mem_bytes_of_write_mem_bytes_commute",
+            "declaration_id": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+            "evidence_grade": "LEXICAL_HIT",
+            "local_rank": 1,
+            "match_mode": "exact",
+            "query_mode": "evidence",
+            "score": 0.0,
+            "source_commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+            "source_end_line": 262,
+            "source_id": "lnsym-memory",
+            "source_path": "Arm/Memory/MemoryProofs.lean",
+            "source_row_id": "src:Arm/Memory/MemoryProofs.lean:224:262",
+            "source_start_line": 224
+          }
+        ],
+        "lexical_status": "FOUND",
+        "query": "lean:write_mem_bytes_of_write_mem_bytes_commute",
+        "query_mode": "evidence",
+        "searched_corpora": 1,
+        "source_filter": "lnsym-memory",
+        "status": "FOUND",
+        "unavailable": [],
+        "unavailable_corpora": 0
+      }
+    }
+  ]
+}

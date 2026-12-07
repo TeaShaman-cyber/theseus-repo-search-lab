@@ -63,6 +63,17 @@
       "split_projection_sha256": "951d7d24d20db5ff9be38553cc1ce52daf7d3b9523c42afcad31912f416176b8"
     },
     {
+      "source_id": "bignum-memory",
+      "release_tag": "accepted-artifact/bignum-memory/10f94f6f5564a529",
+      "package_asset": "bignum-memory-accepted.tar.gz",
+      "receipt_asset": "bignum-memory-release-receipt.json",
+      "source_descriptor": "producer/sources/bignum-memory.json",
+      "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+      "fingerprint_sha256": "3de90616bf1201b9c477a6ca9d99ae021afd3b7fdee3a66abf28540b3cea4ae0",
+      "split_projection_sha256": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+      "runner_config": "producer/runners/leandepviz-exact-names.json"
+    },
+    {
       "source_id": "clrs-lean",
       "release_tag": "accepted-artifact/clrs-lean/330a626b36463b97",
       "package_asset": "clrs-lean-accepted.tar.gz",
@@ -236,6 +247,17 @@
       "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
       "fingerprint_sha256": "78c173f8873b70e0651798779fcd7ba98100ffd43191728f8e730ea4fc224fdf",
       "split_projection_sha256": "11e04e990ed6ce2fdbcb99337eead4cd3c242a248f7a8e2582fd4f9ebf756b18"
+    },
+    {
+      "source_id": "lnsym-memory",
+      "release_tag": "accepted-artifact/lnsym-memory/c61922339c135325",
+      "package_asset": "lnsym-memory-accepted.tar.gz",
+      "receipt_asset": "lnsym-memory-release-receipt.json",
+      "source_descriptor": "producer/sources/lnsym-memory.json",
+      "artifact_identity": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+      "fingerprint_sha256": "71efdea7c52c9a132529233b31f8231d6918cd82880dbe3f456705f6a832562d",
+      "split_projection_sha256": "7cf748795a57a1eb50348404a25d484b7935ab3545d47d6c9eae1785d78b5c8d",
+      "runner_config": "producer/runners/leandepviz-exact-names.json"
     },
     {
       "source_id": "mathlib-order",
