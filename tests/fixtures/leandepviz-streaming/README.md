@@ -1,0 +1,2 @@
+Exact upstream test fixture: [cameronfreer/LeanDepViz](https://github.com/cameronfreer/LeanDepViz/tree/7859d91f89b37c9193d9a09709a58be6d98f94d6), `LeanDepViz/Main.lean`, MIT; original LICENSE retained. Used offline to verify pinned transformations, not an accepted graph artifact.
+The gzip fixture preserves the exact upstream bytes, including whitespace. Decompress with `gzip -dc Main.lean.gz`. SHA-256 of decompressed bytes: `7051af16c579dc425859442bbe7b647eaea78a581ddf685c5951c2b7bf28ceed`.

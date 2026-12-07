@@ -1,0 +1,88 @@
+name: Lean extractor stack phase diagnostic
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stack-phase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONPATH: .:src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare pinned source and diagnostic extractor
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _diagnostic
+          python3 scripts/producer_guard.py checkout --repo-url https://github.com/leanprover-community/mathlib4.git --commit d13f23b723b8a846827a245b89c10fc7d3f11612 --dest _target/source
+          python3 scripts/producer_guard.py verify --repo-dir _target/source --expected d13f23b723b8a846827a245b89c10fc7d3f11612
+          curl --fail --location --proto '=https' --tlsv1.2 --output "$RUNNER_TEMP/elan.tar.gz" https://github.com/leanprover/elan/releases/download/v4.2.3/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo "df0b2b3a439961ffcbb3985214365ffe40f49bc871df04dff268c7d8e21ca8b2  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/elan"
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP/elan"
+          "$RUNNER_TEMP/elan/elan-init" -y --no-modify-path --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          curl --fail --location --proto '=https' --tlsv1.2 --output "$RUNNER_TEMP/upstream.lean" https://raw.githubusercontent.com/cameronfreer/LeanDepViz/7859d91f89b37c9193d9a09709a58be6d98f94d6/LeanDepViz/Main.lean
+          python3 -c 'import sys; from scripts.adapt_leandepviz_exact_names import adapt_source; sys.stdout.buffer.write(adapt_source(sys.stdin.buffer.read()))' < "$RUNNER_TEMP/upstream.lean" > "$RUNNER_TEMP/Original.lean"
+          python3 scripts/diagnose_leandepviz_stack.py < "$RUNNER_TEMP/Original.lean" > "$RUNNER_TEMP/Diagnostic.lean"
+          python3 scripts/stream_leandepviz_json.py < "$RUNNER_TEMP/Original.lean" > "$RUNNER_TEMP/Streaming.lean"
+          sha256sum "$RUNNER_TEMP/Original.lean" "$RUNNER_TEMP/Diagnostic.lean" "$RUNNER_TEMP/Streaming.lean" > _diagnostic/extractor-sha256.txt
+      - name: Same-toolchain control and exact graph parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd _target/source
+          ulimit -s 262144
+          lake env lean --version | tee "$GITHUB_WORKSPACE/_diagnostic/lean-version.txt"
+          for variant in Original Diagnostic Streaming; do
+            lake env lean -s 262144 -j 1 "$RUNNER_TEMP/$variant.lean"
+            lake env lean -s 262144 -j 1 --run "$RUNNER_TEMP/$variant.lean" --roots Init.Data.Nat.Basic --include-prefix Init.Data.Nat.Basic --json-out "$RUNNER_TEMP/$variant-control.json" > "$GITHUB_WORKSPACE/_diagnostic/$variant-control.log" 2>&1
+          done
+          cmp "$RUNNER_TEMP/Original-control.json" "$RUNNER_TEMP/Diagnostic-control.json"
+          python3 -c 'import json,sys; assert json.load(open(sys.argv[1])) == json.load(open(sys.argv[2]))' "$RUNNER_TEMP/Original-control.json" "$RUNNER_TEMP/Streaming-control.json"
+          sha256sum "$RUNNER_TEMP/Original-control.json" "$RUNNER_TEMP/Diagnostic-control.json" > "$GITHUB_WORKSPACE/_diagnostic/control-sha256.txt"
+          tail -n 12 "$GITHUB_WORKSPACE/_diagnostic/Diagnostic-control.log" > "$GITHUB_WORKSPACE/_diagnostic/control-tail.txt"
+      - name: Build exact failing root
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -s 262144
+          python3 scripts/producer_guard.py run --cwd _target/source -- lake build +Mathlib.Analysis.InnerProductSpace.Defs
+          python3 scripts/producer_guard.py run --cwd _target/source -- lake --no-build build +Mathlib.Analysis.InnerProductSpace.Defs
+      - name: Test streaming serialization with unchanged graph scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -s 262144
+          set +e
+          (cd _target/source && lake env lean -s 262144 -j 1 --run "$RUNNER_TEMP/Streaming.lean" --roots Mathlib.Analysis.InnerProductSpace.Defs --include-prefix Mathlib.Analysis.InnerProductSpace.Basic,Mathlib.Analysis.InnerProductSpace.Defs --json-out "$RUNNER_TEMP/diagnostic-only.json") > _diagnostic/trace.log 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > _diagnostic/exit-code.txt
+          tail -n 100 _diagnostic/trace.log | tee _diagnostic/trace-tail.txt
+          gzip -n _diagnostic/trace.log
+          test "$code" -eq 0
+          python3 - "$RUNNER_TEMP/diagnostic-only.json" <<'PYTHON' > _diagnostic/streaming-result.json
+          import json, sys, hashlib
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          with p.open('rb') as f:
+              digest = hashlib.file_digest(f, 'sha256').hexdigest()
+          with p.open() as f:
+              graph = json.load(f)
+          result = {'nodes': len(graph['nodes']), 'edges': len(graph['edges']), 'sha256': digest, 'bytes': p.stat().st_size, 'authority': 'DIAGNOSTIC_ONLY'}
+          print(json.dumps(result, indent=2))
+          assert (result['nodes'], result['edges']) == (102218, 2025537)
+          PYTHON
+      - name: Preserve diagnostic evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: stack-phase-diagnostic-only
+          path: _diagnostic/
+          if-no-files-found: error
+          retention-days: 7
