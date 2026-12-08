@@ -404,11 +404,16 @@ artifacts are not part of this tracked-JSON lint scope.
 
 ## Unified agent query CLI (read-only)
 
-Use the installed `repo-search` launcher on the governed workbench, or
-`./tools/repo-search` from a checkout. Start with `query startup` for the
-offline architecture and catalog map; `query capabilities` lists all supported
-operations, examples and provider routes, and `query OP --help` gives exact
-arguments. These commands do not verify provider availability.
+Research consumers on the governed exe.dev workbench use only the installed
+`"$HOME/.local/bin/repo-search"` launcher. At the start or resumption of an
+extended CLI query batch, run `"$HOME/.local/bin/repo-search" query freshness`
+and require exit zero and `CURRENT` before querying with that same launcher.
+Use `query startup` for the offline architecture and catalog map; `query
+capabilities` lists supported operations and `query OP --help` gives exact
+arguments. These commands do not verify provider availability. Relative
+`./tools/repo-search` is for deliberate development or pinned replay in a
+specified checkout, not a substitute consumer route. See the [operator
+runbook](docs/workbench-freshness.md).
 
 Choose the operation by research intent:
 
@@ -429,8 +434,9 @@ Choose the operation by research intent:
 Do not choose exact-target operations before obtaining the necessary corpus
 and declaration IDs. They are not automatic follow-ups for every search.
 
-The installed workbench launcher supplies its authorized profile. For a separate
-checkout, configure the authorized connection profile once:
+The installed workbench launcher supplies its authorized profile. Only for a
+deliberate development checkout or pinned replay, configure the authorized
+connection profile once:
 
 ```sh
 export REPO_SEARCH_TURSO_ORGANIZATION='<your organization>'
@@ -452,24 +458,24 @@ arguments, logs or source. This workbench route is not an agent-facing
 credential boundary for untrusted remote clients.
 
 ```sh
-./tools/repo-search query startup
-./tools/repo-search query freshness
-./tools/repo-search query capabilities
-./tools/repo-search query corpora
-./tools/repo-search query discover 'permutation' --source clrs-lean
-./tools/repo-search query graph-search 'spectral measure' --limit 5 --depth 2
-./tools/repo-search query search 'spectral measure' --limit 5
-./tools/repo-search query search 'coeffMoments_atV' --source zeta23
-./tools/repo-search query deps zeta23 Zeta23.XiPrime.coeffMoments_atV
-./tools/repo-search query rdeps zeta23 Zeta23.XiPrime.GzMoments
-./tools/repo-search query path zeta23 Zeta23.XiPrime.coeffMoments_atV Zeta23.XiPrime.CoeffMoments
-./tools/repo-search query context zeta23 Zeta23.XiPrime.coeffMoments_atV --token-budget 2000
+"$HOME/.local/bin/repo-search" query startup
+"$HOME/.local/bin/repo-search" query freshness
+"$HOME/.local/bin/repo-search" query capabilities
+"$HOME/.local/bin/repo-search" query corpora
+"$HOME/.local/bin/repo-search" query discover 'permutation' --source clrs-lean
+"$HOME/.local/bin/repo-search" query graph-search 'spectral measure' --limit 5 --depth 2
+"$HOME/.local/bin/repo-search" query search 'spectral measure' --limit 5
+"$HOME/.local/bin/repo-search" query search 'coeffMoments_atV' --source zeta23
+"$HOME/.local/bin/repo-search" query deps zeta23 Zeta23.XiPrime.coeffMoments_atV
+"$HOME/.local/bin/repo-search" query rdeps zeta23 Zeta23.XiPrime.GzMoments
+"$HOME/.local/bin/repo-search" query path zeta23 Zeta23.XiPrime.coeffMoments_atV Zeta23.XiPrime.CoeffMoments
+"$HOME/.local/bin/repo-search" query context zeta23 Zeta23.XiPrime.coeffMoments_atV --token-budget 2000
 ```
 
 **Workbench freshness (#374).** The offline startup receipt identifies the
 executing checkout and its ordinary Git cleanliness; it never claims remote
 freshness. Before using the installed CLI as an independent comparison
-surface, run `repo-search query freshness`. This explicit read-only check
+surface, run `"$HOME/.local/bin/repo-search" query freshness`. This explicit read-only check
 observes canonical GitHub main, compares the checkout revision and selected
 logical catalog digest with that commit, and exits zero only for `CURRENT`.
 `STALE` identifies observed drift; `UNKNOWN` means verification was not
