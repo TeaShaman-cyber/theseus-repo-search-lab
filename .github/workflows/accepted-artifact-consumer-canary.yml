@@ -61,13 +61,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 scripts/consume_accepted_release.py \
-            --archive "_release/$PACKAGE_ASSET" \
-            --receipt "_release/$RECEIPT_ASSET" \
-            --source-descriptor "$SOURCE_DESCRIPTOR" \
-            --runner-config producer/runner.json \
-            --dest _consumer/release \
-            --out _consumer/release-consumer-verification.json
+          mkdir _release/consume
+          cp "_release/$PACKAGE_ASSET" _release/consume/accepted.tar.gz
+          cp "_release/$RECEIPT_ASSET" _release/consume/release-receipt.json
+          cp "$SOURCE_DESCRIPTOR" _release/consume/source-descriptor.json
+          cp producer/runner.json _release/consume/runner.json
+          (cd _release/consume && python3 "$GITHUB_WORKSPACE/scripts/consume_accepted_release.py")
+          mkdir -p _consumer
+          mv _release/consume/verified _consumer/release
+          mv _release/consume/verification.json _consumer/release-consumer-verification.json
 
       - name: Build fresh disposable projection
         shell: bash

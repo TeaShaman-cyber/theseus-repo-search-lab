@@ -355,53 +355,32 @@ def verify_and_extract_release(
         raise ReleaseEvidenceInvalid(f"RELEASE_EVIDENCE_INVALID: {exc}") from exc
 
 
-def _workspace_path(value: str, workspace: Path) -> Path:
-    """Resolve CLI paths against the operator-selected working directory."""
-    candidate = Path(value)
-    resolved = (workspace / candidate).resolve()
-    if resolved == workspace or not resolved.is_relative_to(workspace):
-        raise argparse.ArgumentTypeError("path outside release workspace")
-    if candidate.is_symlink():
-        raise argparse.ArgumentTypeError("release workspace path must not be a symlink")
-    return resolved
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Verify and extract an immutable accepted-artifact release package"
+        description="Verify a release using fixed files in a private working directory"
     )
-    workspace = Path.cwd().resolve()
-
-    def workspace_path(value: str) -> Path:
-        return _workspace_path(value, workspace)
-
-    parser.add_argument("--archive", type=workspace_path, required=True)
-    parser.add_argument("--receipt", type=workspace_path, required=True)
-    parser.add_argument("--source-descriptor", type=workspace_path, required=True)
-    parser.add_argument("--runner-config", type=workspace_path, required=True)
-    parser.add_argument("--dest", type=workspace_path, required=True)
-    parser.add_argument("--out", type=workspace_path)
-    args = parser.parse_args()
-    inputs = (args.archive, args.receipt, args.source_descriptor, args.runner_config)
-    if any(path == args.dest or path.is_relative_to(args.dest) for path in inputs):
-        parser.error("release destination overlaps an input")
-    if args.out is not None and (args.out in inputs or args.out == args.dest
-                                 or args.out.is_relative_to(args.dest)):
-        parser.error("verification receipt overlaps release input or destination")
-    if args.out is not None and args.out.exists():
+    parser.parse_args()
+    archive = Path("accepted.tar.gz")
+    receipt = Path("release-receipt.json")
+    descriptor = Path("source-descriptor.json")
+    runner = Path("runner.json")
+    dest = Path("verified")
+    output = Path("verification.json")
+    for path in (archive, receipt, descriptor, runner):
+        if path.is_symlink() or not path.is_file():
+            raise ReleaseEvidenceInvalid(f"RELEASE_EVIDENCE_INVALID: expected regular input {path}")
+    if output.exists() or output.is_symlink():
         parser.error("verification receipt already exists")
     result = verify_and_extract_release(
-        archive=args.archive,
-        receipt=args.receipt,
-        source_descriptor=args.source_descriptor,
-        runner_config=args.runner_config,
-        dest=args.dest,
+        archive=archive,
+        receipt=receipt,
+        source_descriptor=descriptor,
+        runner_config=runner,
+        dest=dest,
     )
     encoded = _canonical_json_line(result)
-    if args.out is not None:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        with args.out.open("xb") as output:
-            output.write(encoded)
+    with output.open("xb") as stream:
+        stream.write(encoded)
     print(encoded.decode("utf-8").rstrip())
     return 0
 

@@ -45,7 +45,13 @@ jobs:
           gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "${SOURCE_ID}-accepted.tar.gz" --pattern "${SOURCE_ID}-release-receipt.json" --dir _release
           printf '%s  %s\n' "$(jq -er .archive_sha256 <<< "$pin")" "$archive" "$(jq -er .receipt_sha256 <<< "$pin")" "$receipt" | sha256sum --check
           for asset in "$archive" "$receipt"; do gh release verify-asset "$tag" "$asset" --repo "$GITHUB_REPOSITORY"; done
-          python3 scripts/consume_accepted_release.py --archive "$archive" --receipt "$receipt" --source-descriptor "$descriptor" --runner-config "$runner" --dest _out/baseline | jq -e --arg identity "$identity" --arg fingerprint "$fingerprint" '.status=="PASS" and .artifact_identity==$identity and .fingerprint_sha256==$fingerprint'
+          mkdir _release/consume
+          cp "$archive" _release/consume/accepted.tar.gz
+          cp "$receipt" _release/consume/release-receipt.json
+          cp "$descriptor" _release/consume/source-descriptor.json
+          cp "$runner" _release/consume/runner.json
+          (cd _release/consume && python3 "$GITHUB_WORKSPACE/scripts/consume_accepted_release.py") | jq -e --arg identity "$identity" --arg fingerprint "$fingerprint" '.status=="PASS" and .artifact_identity==$identity and .fingerprint_sha256==$fingerprint'
+          mv _release/consume/verified _out/baseline
       - name: Normalize pinned source using verified existing raw graph
         run: |
           set -euo pipefail

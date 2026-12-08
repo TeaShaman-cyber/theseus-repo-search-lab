@@ -43,36 +43,36 @@ jobs:
           set -euo pipefail
           cp "$SOURCE_DESCRIPTOR" _release/drifted-source.json
           printf '\n' >> _release/drifted-source.json
+          mkdir _release/drift-work
+          cp "_release/$PACKAGE_ASSET" _release/drift-work/accepted.tar.gz
+          cp "_release/$RECEIPT_ASSET" _release/drift-work/release-receipt.json
+          cp _release/drifted-source.json _release/drift-work/source-descriptor.json
+          cp producer/runner.json _release/drift-work/runner.json
           set +e
-          python3 scripts/consume_accepted_release.py \
-            --archive "_release/$PACKAGE_ASSET" \
-            --receipt "_release/$RECEIPT_ASSET" \
-            --source-descriptor _release/drifted-source.json \
-            --runner-config producer/runner.json \
-            --dest _negative/drift >_release/drift.out 2>&1
+          (cd _release/drift-work && python3 "$GITHUB_WORKSPACE/scripts/consume_accepted_release.py") >_release/drift.out 2>&1
           rc=$?
           set -e
           test "$rc" -ne 0
           grep -q 'REBUILD_REQUIRED' _release/drift.out
-          test ! -e _negative/drift
+          test ! -e _release/drift-work/verified
           printf 'negative_control=REBUILD_REQUIRED\n'
 
       - name: Missing release evidence fails closed
         shell: bash
         run: |
           set -euo pipefail
+          mkdir _release/missing-work
+          # Missing package control: no missing-package.tar.gz is staged.
+          cp "_release/$RECEIPT_ASSET" _release/missing-work/release-receipt.json
+          cp "$SOURCE_DESCRIPTOR" _release/missing-work/source-descriptor.json
+          cp producer/runner.json _release/missing-work/runner.json
           set +e
-          python3 scripts/consume_accepted_release.py \
-            --archive _release/missing-package.tar.gz \
-            --receipt "_release/$RECEIPT_ASSET" \
-            --source-descriptor "$SOURCE_DESCRIPTOR" \
-            --runner-config producer/runner.json \
-            --dest _negative/missing >_release/missing.out 2>&1
+          (cd _release/missing-work && python3 "$GITHUB_WORKSPACE/scripts/consume_accepted_release.py") >_release/missing.out 2>&1
           rc=$?
           set -e
           test "$rc" -ne 0
           grep -q 'RELEASE_EVIDENCE_INVALID' _release/missing.out
-          test ! -e _negative/missing
+          test ! -e _release/missing-work/verified
           printf 'negative_control=RELEASE_EVIDENCE_INVALID\n'
 
       - name: Unverifiable release tag has no fallback
