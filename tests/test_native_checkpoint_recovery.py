@@ -1,11 +1,13 @@
 import hashlib
+import io
 import json
 import shutil
+import struct
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
 
 from scripts.native_checkpoint_recovery import (
     read_recovery,
@@ -228,3 +230,58 @@ class CheckpointRecoveryTests(unittest.TestCase):
                 verify_checkpoint(archive, pins, out)
             self.assertFalse(out.exists())
             self.assertEqual(list(root.glob(".checkpoint-*")), [])
+
+    def test_forged_member_size_rejected_without_publication(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            archive = root / "checkpoint.zip"
+            raw, receipt = b"x" * 2048, b"{}"
+            with ZipFile(archive, "w", compression=ZIP_DEFLATED) as z:
+                z.writestr("raw-depgraph.json", raw)
+                z.writestr("raw-depgraph-receipt.json", receipt)
+            # Forge the raw member's declared uncompressed length in both
+            # headers. Keep the actual compressed bytes and original CRC.
+            with ZipFile(archive) as z:
+                self.assertEqual(z.infolist()[0].filename, "raw-depgraph.json")
+                central = z.start_dir
+                local = z.infolist()[0].header_offset
+            data = bytearray(archive.read_bytes())
+            struct.pack_into("<I", data, local + 22, 16)
+            struct.pack_into("<I", data, central + 24, 16)
+            archive.write_bytes(data)
+            pins = {k: hashlib.sha256(v).hexdigest() for k, v in (
+                ("archive_sha256", data), ("raw_sha256", raw),
+                ("receipt_sha256", receipt))}
+            # The standard ZIP reader checks CRC before returning a forged
+            # truncated member. The archive digest alone is insufficient.
+            with (
+                patch("scripts.native_checkpoint_recovery.MAX_RAW_BYTES", 1024),
+                self.assertRaises((BadZipFile, ValueError)),
+            ):
+                verify_checkpoint(archive, pins, root / "out")
+            self.assertFalse((root / "out").exists())
+            self.assertEqual(list(root.glob(".checkpoint-*")), [])
+
+    def test_stream_length_is_checked_independently_of_zip_metadata(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            archive, pins = self.fixture(root)
+            original_open = ZipFile.open
+            for payload, reason in ((b"x" * 64, "member size"), (b"", "digest mismatch")):
+                with self.subTest(reason=reason):
+                    # ZipExtFile normally caps returned bytes at its advertised
+                    # length. Inject inconsistent stream output at that boundary
+                    # to exercise the verifier's own defense-in-depth checks.
+                    def inconsistent_stream(z, entry, *args, payload=payload, **kwargs):
+                        if entry.filename == "raw-depgraph.json":
+                            return io.BytesIO(payload)
+                        return original_open(z, entry, *args, **kwargs)
+
+                    with (
+                        patch.object(ZipFile, "open", inconsistent_stream),
+                        patch("scripts.native_checkpoint_recovery.MAX_RAW_BYTES", 32),
+                        self.assertRaisesRegex(ValueError, reason),
+                    ):
+                        verify_checkpoint(archive, pins, root / "out")
+                    self.assertFalse((root / "out").exists())
+                    self.assertEqual(list(root.glob(".checkpoint-*")), [])
