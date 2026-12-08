@@ -38,5 +38,27 @@
   "producer_candidate_sha256": "9402f151a88581edfa8a91bddb3288de95195a9ee3e688b52123b9ddaed1d823",
   "producer_candidate_local_lean": "4.28.0",
   "producer_candidate_ordered_graph_parity": true,
-  "producer_candidate_target_status": "NOT_QUALIFIED"
+  "producer_candidate_target_status": "PASS_NATIVE_TARGET_QUALIFICATION",
+  "producer_candidate_target_qualification": {
+    "previous_status": "NOT_QUALIFIED",
+    "run_id": 47925096554,
+    "producer_head": "35f24ce5626a4705db2054d0a08ad2b90cdae7ff",
+    "artifact_id": 16111650144,
+    "archive_sha256": "ee48885847ac4d53b57168566d70bec2a14ad3e681cedf673d63cc27750e6487",
+    "raw_sha256": "74f3eca35c04449005ee97b58bf1d2182d418faf4325f01c4ce609733968add0",
+    "receipt_sha256": "a8c6bcef62891e00480154fc51903abc38d9b95e59c787ed34dd7a37e3e024da",
+    "extractor_commit": "358531900d590a7d3fbb4a205607a5e92f979f06",
+    "source_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+    "lean_version": "4.34.1",
+    "root_modules": [
+      "Mathlib.Analysis.InnerProductSpace.Defs",
+      "Mathlib.Analysis.InnerProductSpace.Basic"
+    ],
+    "raw_nodes": 106638,
+    "raw_edges": 2174574,
+    "defs_shard_matches_diagnostic_sha256": true,
+    "accepted_runner_pr": 412,
+    "accepted_runner_commit": "08a7e63052ae1f7e434e4bb9553471e997f13d7b",
+    "scope": "Native execution and exact Defs diagnostic digest parity only; full failed-original graph parity unavailable. Does not confer corpus acceptance or catalog selection."
+  }
 }
