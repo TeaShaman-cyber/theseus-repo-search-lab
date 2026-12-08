@@ -19,12 +19,26 @@ flowchart TD
     F --> B
 ```
 
-## Observe
+## Observe — one consumer route
+
+On the governed exe.dev workbench, the sole current-main consumer entry
+point is `"$HOME/.local/bin/repo-search"`. Before starting or resuming an
+extended query batch, verify that exact executable and use it for all
+queries in the batch:
 
 ```sh
-repo-search query startup
-repo-search query freshness
+"$HOME/.local/bin/repo-search" query freshness
+"$HOME/.local/bin/repo-search" query startup
 ```
+
+Require exit zero and CURRENT before task queries. Record revision and
+catalog digest; recheck after observed main/catalog changes. Never select
+`./tools/repo-search` in an arbitrary checkout as a replacement consumer
+route. Development and historical replay may use their own explicit pins;
+those results are not current-main consumer evidence. A failed preflight
+is route drift/unavailability, not a mathematical miss. Preserve healthy
+MCP evidence and reconcile the canonical launcher through the operator
+procedure below; do not reset or delete other worktrees.
 
 Startup observes the executing source checkout locally, including ordinary
 Git cleanliness. It still reports availability and remote freshness as
@@ -53,7 +67,7 @@ attestation against a hostile local Git configuration or concurrent writers.
    the target's HEAD and status. Do not change the launcher profile,
    accepted catalog selection, credentials or hosted aliases as a side effect.
 4. Run the actual installed launcher, not a development checkout:
-   `repo-search query freshness`. Require CURRENT, then inspect one
+   `"$HOME/.local/bin/repo-search" query freshness`. Require CURRENT, then inspect one
    task-relevant live lexical query, Kusto reachability, and local DuckDB
    source context on accepted identities, including coverage and omissions.
    Record the old/new revisions, catalog digest and actual results in #374
