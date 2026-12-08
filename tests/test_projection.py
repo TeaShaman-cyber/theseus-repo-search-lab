@@ -116,6 +116,18 @@ class ProjectionTests(unittest.TestCase):
             raw_depgraph=raw,
         )
 
+    def test_batched_json_rows_preserve_exact_digest_at_boundaries(self):
+        for size in (0, 1, 255, 256, 257, 513):
+            with self.subTest(size=size):
+                rows = [
+                    ("src:α/数学.lean:" + str(i), 'quote"\\line\n', None, i)
+                    for i in range(size)
+                ]
+                expected = sha256(projection_module._canonical_json(rows)).hexdigest()
+                digest = sha256()
+                projection_module._hash_json_rows(digest, iter(rows), batch_size=256)
+                self.assertEqual(digest.hexdigest(), expected)
+
     def test_projection_fingerprint_matches_legacy_digest_without_materializing_payload(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
