@@ -282,6 +282,6 @@ class CheckpointRecoveryTests(unittest.TestCase):
                         patch("scripts.native_checkpoint_recovery.MAX_RAW_BYTES", 32),
                         self.assertRaisesRegex(ValueError, reason),
                     ):
-                        verify_checkpoint(archive, pins, root / "out")
+                        verify_checkpoint(archive, {**pins, "raw_sha256": hashlib.sha256(payload).hexdigest()}, root / "out")
                     self.assertFalse((root / "out").exists())
                     self.assertEqual(list(root.glob(".checkpoint-*")), [])
