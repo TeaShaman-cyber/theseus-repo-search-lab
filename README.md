@@ -81,15 +81,17 @@ are separate from the completed same-line attribute repair.
 
 ## Start a mathematical search
 
-On the governed exe.dev workbench with the installed profile, use:
+On the governed exe.dev workbench, use the installed consumer launcher.
+Proceed with the research query only after freshness returns CURRENT:
 
 ```sh
-repo-search query startup
-repo-search query discover 'permutation' --source clrs-lean
+"$HOME/.local/bin/repo-search" query freshness
+"$HOME/.local/bin/repo-search" query startup
+"$HOME/.local/bin/repo-search" query discover 'permutation' --source clrs-lean
 ```
 
-From a repository checkout, use `./tools/repo-search` instead of
-`repo-search`; see [connection setup and the complete command guide](#unified-agent-query-cli-read-only).
+Do not substitute a checkout-local launcher for consumer queries. Development
+and pinned replay are separate routes; see [the complete command guide](#unified-agent-query-cli-read-only).
 Startup is offline orientation, not a live health check. Discovery combines
 lexical search, bounded graph expansion and up to two exact source contexts.
 Inspect the returned statuses and omissions before drawing conclusions. For
@@ -191,7 +193,7 @@ rebuild merely because these optimizations were discovered.
 
 ## Lexical search modes
 
-`repo-search query search` defaults to `--mode discovery`: multi-term lexical search may use broad OR matching and reports such hits as `CANDIDATE`. Use `--mode evidence` when all query terms must match the same source chunk; qualifying hits report `FOUND`. Exact declaration lookup remains `FOUND` in either mode.
+`"$HOME/.local/bin/repo-search" query search` defaults to `--mode discovery`: multi-term lexical search may use broad OR matching and reports such hits as `CANDIDATE`. Use `--mode evidence` when all query terms must match the same source chunk; qualifying hits report `FOUND`. Exact declaration lookup remains `FOUND` in either mode.
 
 ### Recoverable multi-corpus search
 
