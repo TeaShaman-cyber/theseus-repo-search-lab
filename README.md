@@ -521,7 +521,7 @@ For different bounds or reverse/grouped graph discovery, call `graph-search`
 and `context` explicitly. There is no automatic mode switch or retry.
 
 ```sh
-./tools/repo-search query discover 'integral_cell' --source zeta23 --mode evidence --context-limit 1
+"$HOME/.local/bin/repo-search" query discover 'integral_cell' --source zeta23 --mode evidence --context-limit 1
 ```
 
 Read the JSON in this order:
@@ -551,10 +551,10 @@ database in the same environment profile:
 ```sh
 export REPO_SEARCH_KUSTO_CLUSTER='https://<cluster>.<region>.kusto.windows.net'
 export REPO_SEARCH_KUSTO_DATABASE=repository_search
-./tools/repo-search query reach zeta23 Zeta23.XiPrime.coeffMoments_atV --depth 3 --limit 100
-./tools/repo-search query reach zeta23 Zeta23.XiPrime.coeffMoments_atV --reverse
-./tools/repo-search query reach-all Zeta23.XiPrime.coeffMoments_atV --depth 2
-./tools/repo-search query graph-search finite --limit 9 --depth 2 --graph-limit 30
+"$HOME/.local/bin/repo-search" query reach zeta23 Zeta23.XiPrime.coeffMoments_atV --depth 3 --limit 100
+"$HOME/.local/bin/repo-search" query reach zeta23 Zeta23.XiPrime.coeffMoments_atV --reverse
+"$HOME/.local/bin/repo-search" query reach-all Zeta23.XiPrime.coeffMoments_atV --depth 2
+"$HOME/.local/bin/repo-search" query graph-search finite --limit 9 --depth 2 --graph-limit 30
 ```
 
 Use the exact declaration ID from search. Reach returns unique reachable
@@ -597,8 +597,8 @@ authority. No new cluster or database is required.
 ### Cross-corpus overlap and noise filtering
 
 ```sh
-./tools/repo-search query overlap --limit 20
-./tools/repo-search query overlap --raw --limit 20
+"$HOME/.local/bin/repo-search" query overlap --limit 20
+"$HOME/.local/bin/repo-search" query overlap --raw --limit 20
 ```
 
 This read-only Turso catalog scan groups **short declaration names**, not
@@ -632,7 +632,7 @@ aggregate concurrency independently. Local SQLite federation remains serial.
 
 ### Experimental federated coverage ranking (#303)
 
-`repo-search query search 'Monotone LipschitzWith' --limit 5 --ranking coverage`
+`"$HOME/.local/bin/repo-search" query search 'Monotone LipschitzWith' --limit 5 --ranking coverage`
 opts into common query-term coverage before global Top-K and optional grouping.
 Discovery only; the default `local-rank`, evidence mode, exact matches and graph
 operations retain their existing contract. The candidate budget per corpus is
@@ -651,9 +651,9 @@ default; use the default mode to avoid the extra work.
 Capture an explicit bounded snapshot once, then read pages locally:
 
 ```sh
-repo-search query search 'Monotone LipschitzWith' --ranking coverage --candidate-budget 50 --limit 10 --snapshot snapshot.json
-repo-search query search-page snapshot.json
-repo-search query search-page snapshot.json --cursor NEXT_CURSOR
+"$HOME/.local/bin/repo-search" query search 'Monotone LipschitzWith' --ranking coverage --candidate-budget 50 --limit 10 --snapshot snapshot.json
+"$HOME/.local/bin/repo-search" query search-page snapshot.json
+"$HOME/.local/bin/repo-search" query search-page snapshot.json --cursor NEXT_CURSOR
 ```
 
 Replace NEXT_CURSOR with the exact returned pagination.next_cursor.
@@ -672,7 +672,7 @@ been found. The ordinary search, graph and MCP contracts are unchanged.
 
 ### Experimental grouped research results (#159)
 
-`repo-search query graph-search 'entropy' --limit 5 --grouped` (also available
+`"$HOME/.local/bin/repo-search" query graph-search 'entropy' --limit 5 --grouped` (also available
 for `query search`) groups identical nonempty lexical text before global Top-K.
 By default it considers up to `min(50, 3 * limit)` ranked candidates per corpus (the opt-in coverage ranking uses its reported larger budget); this is
 not exhaustive occurrence recall. Group order is the first ranked occurrence;
@@ -697,7 +697,7 @@ route. No changes to stored artifacts, FTS scoring, or accepted graph evidence.
 ### Explicit path and target evidence (#263)
 
 ```sh
-./tools/repo-search query path-context poincare-proof-endpoints PoincareMT.topologicalPoincareSkeleton PoincareMT.m75SmoothPoincare --token-budget 1000
+"$HOME/.local/bin/repo-search" query path-context poincare-proof-endpoints PoincareMT.topologicalPoincareSkeleton PoincareMT.m75SmoothPoincare --token-budget 1000
 ```
 
 For a known pair of exact declaration names (optionally prefixed by `lean:`),
@@ -720,9 +720,9 @@ from your own corpus. All three commands require the `lean:` prefix on the
 target and each repeatable `--candidate`, in the same accepted corpus.
 
 ```sh
-./tools/repo-search query rank-branches clrs-lean lean:CLRS.Chapter22.Graph.kahnAux_sound --candidate lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder
-./tools/repo-search query evidence-packet clrs-lean lean:CLRS.Chapter22.Graph.kahnAux_sound --candidate lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder
-./tools/repo-search query select-evidence clrs-lean lean:CLRS.Chapter22.Graph.kahnAux_sound --candidate lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder --objective edges --algorithm exact
+"$HOME/.local/bin/repo-search" query rank-branches clrs-lean lean:CLRS.Chapter22.Graph.kahnAux_sound --candidate lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder
+"$HOME/.local/bin/repo-search" query evidence-packet clrs-lean lean:CLRS.Chapter22.Graph.kahnAux_sound --candidate lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder
+"$HOME/.local/bin/repo-search" query select-evidence clrs-lean lean:CLRS.Chapter22.Graph.kahnAux_sound --candidate lean:CLRS.Chapter22.Graph.topologicalSort_isTopologicalOrder --objective edges --algorithm exact
 ```
 
 - **rank-branches**: ranks witnessed elaborated value-dependency paths by

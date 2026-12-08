@@ -75,13 +75,15 @@ class QueryCapabilitiesTests(unittest.TestCase):
 
     def test_readme_query_examples_cover_advertised_operations(self):
         readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+        consumer_guide = readme.split("## Unified agent query CLI (read-only)", 1)[1]
         parser = cli.build_parser()
         examples = set()
-        for block in re.findall(r"^```sh\n(.*?)^```$", readme, re.MULTILINE | re.DOTALL):
+        for block in re.findall(r"^```sh\n(.*?)^```$", consumer_guide, re.MULTILINE | re.DOTALL):
             for line in block.splitlines():
-                if not line.startswith(("./tools/repo-search query ", "repo-search query ")):
+                if not line.startswith(('"$HOME/.local/bin/repo-search" query ', "./tools/repo-search query ", "repo-search query ")):
                     continue
                 args = shlex.split(line)
+                self.assertEqual(args[0], "$HOME/.local/bin/repo-search", line)
                 parsed = parser.parse_args(args[1:])
                 examples.add(parsed.operation)
         advertised = {op["name"] for op in cli.query_capabilities()["operations"]}
