@@ -2,10 +2,14 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
+import errno
 import hashlib
 import json
+import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 from zipfile import ZipFile
@@ -20,6 +24,8 @@ else:
     from native_shard_plan import read_plan
 
 MAX_BYTES = 100_000_000
+MAX_RAW_BYTES = 256_000_000
+COPY_CHUNK_BYTES = 1024 * 1024
 MEMBERS = {
     "raw-depgraph.json": "raw_sha256",
     "raw-depgraph-receipt.json": "receipt_sha256",
@@ -56,24 +62,60 @@ def read_recovery(data, root: Path):
             "source_subdir": plan.source.source_subdir}
 
 
+def _publish_directory(staged: Path, out: Path) -> None:
+    """Publish on the Linux recovery runtime without replacing any destination."""
+    # Path.rename permits replacing an empty directory on Unix. The Linux
+    # no-replace primitive closes that race even with independent writers.
+    renameat2 = getattr(ctypes.CDLL(None, use_errno=True), "renameat2", None)
+    if renameat2 is None:
+        raise OSError(errno.ENOSYS, "atomic no-replace directory publication unavailable")
+    renameat2.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int,
+                          ctypes.c_char_p, ctypes.c_uint]
+    renameat2.restype = ctypes.c_int
+    at_fdcwd = -100
+    rename_noreplace = 1
+    if renameat2(at_fdcwd, os.fsencode(staged), at_fdcwd, os.fsencode(out), rename_noreplace) != 0:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), str(out))
+
+
 def verify_checkpoint(archive: Path, pins, out: Path) -> None:
     if archive.stat().st_size > MAX_BYTES:
         raise ValueError("checkpoint archive size exceeds bound")
-    if hashlib.sha256(archive.read_bytes()).hexdigest() != pins["archive_sha256"]:
+    with archive.open("rb") as source:
+        archive_digest = hashlib.file_digest(source, "sha256").hexdigest()
+    if archive_digest != pins["archive_sha256"]:
         raise ValueError("checkpoint archive digest mismatch")
+    limits = {"raw-depgraph.json": MAX_RAW_BYTES,
+              "raw-depgraph-receipt.json": MAX_BYTES}
+    if out.exists():
+        raise FileExistsError(out)
     with ZipFile(archive) as z:
         entries = z.infolist()
         if len(entries) != len(MEMBERS) or {i.filename for i in entries} != set(MEMBERS):
             raise ValueError("checkpoint member inventory mismatch")
-        if any(i.file_size > MAX_BYTES or i.is_dir() for i in entries):
+        if any(i.file_size > limits[i.filename] or i.is_dir() for i in entries):
             raise ValueError("checkpoint member size exceeds bound")
-        members = {name: z.read(name) for name in MEMBERS}
-    for name, body in members.items():
-        if hashlib.sha256(body).hexdigest() != pins[MEMBERS[name]]:
-            raise ValueError(f"checkpoint member digest mismatch: {name}")
-    out.mkdir()
-    for name, body in members.items():
-        (out / name).write_bytes(body)
+        # Do not expose a partial checkpoint, even if the second hash fails.
+        with tempfile.TemporaryDirectory(prefix=".checkpoint-", dir=out.parent) as temp:
+            staged = Path(temp) / "raw"
+            staged.mkdir()
+            for entry in entries:
+                name = entry.filename
+                digest = hashlib.sha256()
+                size = 0
+                with z.open(entry) as source, (staged / name).open("wb") as target:
+                    while chunk := source.read(COPY_CHUNK_BYTES):
+                        size += len(chunk)
+                        if size > limits[name]:
+                            raise ValueError("checkpoint member size exceeds bound")
+                        digest.update(chunk)
+                        target.write(chunk)
+                if size != entry.file_size or digest.hexdigest() != pins[MEMBERS[name]]:
+                    raise ValueError(f"checkpoint member digest mismatch: {name}")
+            if out.exists():
+                raise FileExistsError(out)
+            _publish_directory(staged, out)
 
 
 def main() -> int:
