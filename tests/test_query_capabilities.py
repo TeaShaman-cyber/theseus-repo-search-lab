@@ -6,6 +6,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -79,6 +80,7 @@ class QueryCapabilitiesTests(unittest.TestCase):
         examples = set()
         for block in re.findall(r"^```sh\n(.*?)^```$", readme, re.MULTILINE | re.DOTALL):
             for line in block.splitlines():
+                line = line.strip().removesuffix("&&").rstrip()
                 if not line.startswith(('"$HOME/.local/bin/repo-search" query ', "./tools/repo-search query ", "repo-search query ")):
                     continue
                 args = shlex.split(line)
@@ -87,6 +89,26 @@ class QueryCapabilitiesTests(unittest.TestCase):
                 examples.add(parsed.operation)
         advertised = {op["name"] for op in cli.query_capabilities()["operations"]}
         self.assertEqual(examples, advertised)
+
+    def test_readme_batches_stop_on_failed_freshness(self):
+        readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+        blocks = [block for block in re.findall(r"^```sh\n(.*?)^```$", readme, re.MULTILINE | re.DOTALL)
+                  if 'query freshness' in block and 'query discover' in block]
+        self.assertEqual(len(blocks), 2)
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            launcher = home / ".local/bin/repo-search"
+            launcher.parent.mkdir(parents=True)
+            launcher.write_text('#!/bin/sh\nprintf "%s\\n" "$2" >> "$HOME/calls"\nif [ "$2" = freshness ]; then exit "$FRESHNESS_RC"; fi\n')
+            launcher.chmod(0o700)
+            for block in blocks:
+                for code in (0, 2, 3):
+                    with self.subTest(block=block, code=code):
+                        (home / "calls").write_text("")
+                        result = subprocess.run(["sh", "-c", block], env={**os.environ, "HOME": directory, "FRESHNESS_RC": str(code)}, capture_output=True, timeout=10)
+                        expected = ["freshness"] if code else [shlex.split(line.strip().removesuffix("&&"))[2] for line in block.splitlines()]
+                        self.assertEqual((home / "calls").read_text().splitlines(), expected)
+                        self.assertEqual(result.returncode, code)
 
     def test_offline_json_wire_format(self):
         env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": "src"}

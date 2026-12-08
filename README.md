@@ -85,9 +85,9 @@ On the governed exe.dev workbench, use the installed consumer launcher.
 Proceed with the research query only after freshness returns CURRENT:
 
 ```sh
-"$HOME/.local/bin/repo-search" query freshness
-"$HOME/.local/bin/repo-search" query startup
-"$HOME/.local/bin/repo-search" query discover 'permutation' --source clrs-lean
+"$HOME/.local/bin/repo-search" query freshness &&
+  "$HOME/.local/bin/repo-search" query startup &&
+  "$HOME/.local/bin/repo-search" query discover 'permutation' --source clrs-lean
 ```
 
 Do not substitute a checkout-local launcher for consumer queries. Development
@@ -460,18 +460,18 @@ arguments, logs or source. This workbench route is not an agent-facing
 credential boundary for untrusted remote clients.
 
 ```sh
-"$HOME/.local/bin/repo-search" query startup
-"$HOME/.local/bin/repo-search" query freshness
-"$HOME/.local/bin/repo-search" query capabilities
-"$HOME/.local/bin/repo-search" query corpora
-"$HOME/.local/bin/repo-search" query discover 'permutation' --source clrs-lean
-"$HOME/.local/bin/repo-search" query graph-search 'spectral measure' --limit 5 --depth 2
-"$HOME/.local/bin/repo-search" query search 'spectral measure' --limit 5
-"$HOME/.local/bin/repo-search" query search 'coeffMoments_atV' --source zeta23
-"$HOME/.local/bin/repo-search" query deps zeta23 Zeta23.XiPrime.coeffMoments_atV
-"$HOME/.local/bin/repo-search" query rdeps zeta23 Zeta23.XiPrime.GzMoments
-"$HOME/.local/bin/repo-search" query path zeta23 Zeta23.XiPrime.coeffMoments_atV Zeta23.XiPrime.CoeffMoments
-"$HOME/.local/bin/repo-search" query context zeta23 Zeta23.XiPrime.coeffMoments_atV --token-budget 2000
+"$HOME/.local/bin/repo-search" query freshness &&
+  "$HOME/.local/bin/repo-search" query startup &&
+  "$HOME/.local/bin/repo-search" query capabilities &&
+  "$HOME/.local/bin/repo-search" query corpora &&
+  "$HOME/.local/bin/repo-search" query discover 'permutation' --source clrs-lean &&
+  "$HOME/.local/bin/repo-search" query graph-search 'spectral measure' --limit 5 --depth 2 &&
+  "$HOME/.local/bin/repo-search" query search 'spectral measure' --limit 5 &&
+  "$HOME/.local/bin/repo-search" query search 'coeffMoments_atV' --source zeta23 &&
+  "$HOME/.local/bin/repo-search" query deps zeta23 Zeta23.XiPrime.coeffMoments_atV &&
+  "$HOME/.local/bin/repo-search" query rdeps zeta23 Zeta23.XiPrime.GzMoments &&
+  "$HOME/.local/bin/repo-search" query path zeta23 Zeta23.XiPrime.coeffMoments_atV Zeta23.XiPrime.CoeffMoments &&
+  "$HOME/.local/bin/repo-search" query context zeta23 Zeta23.XiPrime.coeffMoments_atV --token-budget 2000
 ```
 
 **Workbench freshness (#374).** The offline startup receipt identifies the
