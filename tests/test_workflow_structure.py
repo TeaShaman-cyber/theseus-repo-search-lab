@@ -85,7 +85,17 @@ class WorkflowStructureTests(unittest.TestCase):
         self.assertIn("default: false", normalize)
         self.assertIn("if: ${{ ! inputs.candidate_only }}", consume.split("steps:", 1)[0])
         self.assertIn("name: native-checkpoint-normalization-candidate", normalize)
-        self.assertIn(".artifact_identity==$identity", normalize)
+        verification = normalize.split('verify-artifact --artifact _out/artifact > _out/verified.json', 1)[1].split('python3 scripts/replay_queued_intake.py', 1)[0]
+        candidate, acceptance = verification.split('else', 1)
+        self.assertIn('if [[ "$CANDIDATE_ONLY" == true ]]; then', candidate)
+        self.assertIn('.status=="VERIFIED" and (.artifact_identity | test("^[0-9a-f]{64}$"))', candidate)
+        self.assertNotIn('$identity', candidate)
+        self.assertIn('.status=="VERIFIED" and .artifact_identity==$identity', acceptance)
+        for step in ('Validate recovery descriptor', 'Verify original producer and recover exact checkpoint'):
+            block = normalize.split('- name: ' + step, 1)[1].split('- name:', 1)[0]
+            self.assertIn('args=()', block)
+            self.assertIn('if [[ "$CANDIDATE_ONLY" == true ]]; then args=(--candidate); fi', block)
+            self.assertIn('"${args[@]}"', block)
         self.assertNotIn("--candidate", consume)
         self.assertNotIn("write_consumer_receipt.py", normalize)
         self.assertIn("write_consumer_receipt.py", consume)
