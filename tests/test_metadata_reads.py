@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import Mock
 
 import test_graph
+
 from theseus_repo_search.accepted_catalog import AcceptedCorpus
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.graph import dependencies, traverse_connection
