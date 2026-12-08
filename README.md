@@ -210,6 +210,16 @@ The repository-owned accepted-corpus catalog can be queried through one recovera
 
 The command verifies accepted release evidence, rebuilds disposable SQLite/FTS5 projections when the identity-bound cache is absent or stale, and federates results without comparing raw BM25 scores across corpora. Exact matches sort before lexical candidates; other ordering uses corpus-local rank, accepted `source_id`, and stable candidate identity. The JSON result always reports the catalog digest, searched-corpus count, explicit unavailable-corpus reasons, and provenance-rich hits. A partial corpus failure is reported as `DEGRADED`; it is never silently omitted.
 
+Full SQLite cache receipts v2 bind each projection to its selected corpus row,
+release repository, projection schema and exact producer-input hashes, rather
+than the whole catalog digest. An unrelated corpus addition can reuse an
+unchanged v2 projection offline; current membership, artifact and logical index
+verification still apply and query results still report the current catalog
+digest. Legacy v1 caches remain readable for their exact catalog generation
+when no v2 entry exists. They are not implicitly migrated or deleted; a new
+generation may require lazy recovery of a previously v1-only corpus. The split
+DuckDB graph cache and hosted query plane are unchanged.
+
 ### Current storage and retired PostgreSQL experiment
 
 The active query plane uses Turso/libSQL for lexical search, Layerbase for

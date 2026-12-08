@@ -24,7 +24,12 @@ from scripts.consume_accepted_release import (
     verify_and_extract_release,
 )
 
-from .accepted_catalog import AcceptedCatalog, AcceptedCorpus, accepted_catalog_sha256
+from .accepted_catalog import (
+    AcceptedCatalog,
+    AcceptedCorpus,
+    accepted_catalog_sha256,
+    corpus_payload,
+)
 from .artifact import artifact_identity, load_artifact
 from .errors import RepoSearchError
 from .fts_retry import FtsRetryReceipt
@@ -36,11 +41,12 @@ from .projection import (
 )
 from .retrieval import SearchHit, SearchMode, search
 
-_CACHE_RECEIPT_SCHEMA = "theseus.repo-search-local-cache-verification.v1"
+_LEGACY_CACHE_RECEIPT_SCHEMA = "theseus.repo-search-local-cache-verification.v1"
+_CACHE_RECEIPT_SCHEMA = "theseus.repo-search-local-cache-verification.v2"
 _CACHE_RECEIPT_FIELDS = frozenset(
     {
         "schema",
-        "catalog_sha256",
+        "cache_identity",
         "sqlite_projection_schema_version",
         "source_id",
         "release_tag",
@@ -55,6 +61,8 @@ _CACHE_RECEIPT_FIELDS = frozenset(
         "runner_config_sha256",
     }
 )
+
+_LEGACY_CACHE_RECEIPT_FIELDS = (_CACHE_RECEIPT_FIELDS - {"cache_identity"}) | {"catalog_sha256"}
 
 
 @dataclass(frozen=True)
@@ -258,7 +266,7 @@ def _sha256_path(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _cache_path(
+def _legacy_cache_path(
     cache_root: Path,
     *,
     catalog_sha256: str,
@@ -281,16 +289,41 @@ def _descriptor_path(repository_root: Path, corpus: AcceptedCorpus) -> Path:
     return repository_root / corpus.source_descriptor
 
 
-def _load_cache_receipt(path: Path) -> dict[str, object]:
+def _cache_identity(
+    catalog: AcceptedCatalog,
+    corpus: AcceptedCorpus,
+    repository_root: Path,
+) -> str:
+    """Identify a verified full projection independently of catalog membership."""
+    payload = {
+        "domain": "repo-search/full-sqlite/cache-identity/v2",
+        "projection_schema": SQLITE_PROJECTION_SCHEMA_VERSION,
+        "catalog_schema": catalog.schema,
+        "release_repository": catalog.release_repository,
+        "selected_row": corpus_payload(corpus),
+        "source_descriptor_sha256": _sha256_path(_descriptor_path(repository_root, corpus)),
+        "runner_config_sha256": _sha256_path(_runner_path(repository_root, corpus)),
+    }
+    encoded = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def _cache_path(cache_root: Path, *, cache_identity: str) -> Path:
+    return cache_root / "full-sqlite-cache-v2" / SQLITE_PROJECTION_SCHEMA_VERSION / cache_identity
+
+
+def _load_cache_receipt(path: Path, *, legacy: bool = False) -> dict[str, object]:
     try:
         payload = strict_json_loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise ValueError(f"invalid local cache receipt: {exc}") from exc
     if not isinstance(payload, dict):
         raise TypeError("local cache receipt root must be an object")
-    if frozenset(payload) != _CACHE_RECEIPT_FIELDS:
+    fields = _LEGACY_CACHE_RECEIPT_FIELDS if legacy else _CACHE_RECEIPT_FIELDS
+    if frozenset(payload) != fields:
         raise ValueError("local cache receipt fields mismatch")
-    if payload.get("schema") != _CACHE_RECEIPT_SCHEMA:
+    schema = _LEGACY_CACHE_RECEIPT_SCHEMA if legacy else _CACHE_RECEIPT_SCHEMA
+    if payload.get("schema") != schema:
         raise ValueError("unsupported local cache receipt schema")
     return payload
 
@@ -312,11 +345,13 @@ def _verify_cached_state(
     *,
     corpus: AcceptedCorpus,
     repository_root: Path,
-    catalog_sha256: str,
+    cache_identity: str,
+    legacy: bool = False,
 ) -> LocalCorpusState:
-    receipt = _load_cache_receipt(final / "verified.json")
+    receipt = _load_cache_receipt(final / "verified.json", legacy=legacy)
+    identity_field = "catalog_sha256" if legacy else "cache_identity"
     exact = {
-        "catalog_sha256": catalog_sha256,
+        identity_field: cache_identity,
         "sqlite_projection_schema_version": SQLITE_PROJECTION_SCHEMA_VERSION,
         "source_id": corpus.source_id,
         "release_tag": corpus.release_tag,
@@ -400,7 +435,7 @@ def _build_staged_cache(
     catalog: AcceptedCatalog,
     corpus: AcceptedCorpus,
     repository_root: Path,
-    catalog_sha256: str,
+    cache_identity: str,
     gh_executable: str,
 ) -> None:
     downloads = stage / "downloads"
@@ -443,7 +478,7 @@ def _build_staged_cache(
 
     cache_receipt = {
         "schema": _CACHE_RECEIPT_SCHEMA,
-        "catalog_sha256": catalog_sha256,
+        "cache_identity": cache_identity,
         "sqlite_projection_schema_version": SQLITE_PROJECTION_SCHEMA_VERSION,
         "source_id": corpus.source_id,
         "release_tag": corpus.release_tag,
@@ -491,7 +526,7 @@ def _verify_existing_final(
     *,
     corpus: AcceptedCorpus,
     repository_root: Path,
-    catalog_sha256: str,
+    cache_identity: str,
 ) -> LocalCorpusState | None:
     if not final.exists():
         return None
@@ -500,7 +535,7 @@ def _verify_existing_final(
             final,
             corpus=corpus,
             repository_root=repository_root,
-            catalog_sha256=catalog_sha256,
+            cache_identity=cache_identity,
         )
     except RebuildRequired:
         raise
@@ -514,7 +549,7 @@ def _publish_staged_cache(
     *,
     corpus: AcceptedCorpus,
     repository_root: Path,
-    catalog_sha256: str,
+    cache_identity: str,
 ) -> LocalCorpusState:
     if not final.exists():
         try:
@@ -524,7 +559,7 @@ def _publish_staged_cache(
                 final,
                 corpus=corpus,
                 repository_root=repository_root,
-                catalog_sha256=catalog_sha256,
+                cache_identity=cache_identity,
             )
             if winner is None:
                 raise
@@ -534,7 +569,7 @@ def _publish_staged_cache(
             final,
             corpus=corpus,
             repository_root=repository_root,
-            catalog_sha256=catalog_sha256,
+            cache_identity=cache_identity,
         )
 
     with _repair_lock(final):
@@ -542,7 +577,7 @@ def _publish_staged_cache(
             final,
             corpus=corpus,
             repository_root=repository_root,
-            catalog_sha256=catalog_sha256,
+            cache_identity=cache_identity,
         )
         if winner is not None:
             _discard_stage(stage)
@@ -554,7 +589,7 @@ def _publish_staged_cache(
                 final,
                 corpus=corpus,
                 repository_root=repository_root,
-                catalog_sha256=catalog_sha256,
+                cache_identity=cache_identity,
             )
 
         quarantine = final.with_name(f".{final.name}.invalid-{uuid.uuid4().hex}")
@@ -565,7 +600,7 @@ def _publish_staged_cache(
                 final,
                 corpus=corpus,
                 repository_root=repository_root,
-                catalog_sha256=catalog_sha256,
+                cache_identity=cache_identity,
             )
         except Exception:
             if final.exists():
@@ -586,21 +621,33 @@ def _ensure_one(
     gh_executable: str,
     catalog_sha256: str,
 ) -> LocalCorpusState:
-    final = _cache_path(
-        cache_root,
-        catalog_sha256=catalog_sha256,
-        corpus=corpus,
-    )
+    identity = _cache_identity(catalog, corpus, repository_root)
+    final = _cache_path(cache_root, cache_identity=identity)
     if final.exists():
         try:
             return _verify_cached_state(
                 final,
                 corpus=corpus,
                 repository_root=repository_root,
-                catalog_sha256=catalog_sha256,
+                cache_identity=identity,
             )
         except (OSError, TypeError, ValueError, RepoSearchError):
             pass
+    else:
+        # Legacy receipts attest the exact old catalog only. Keep that namespace
+        # usable without copying or silently promoting it across generations.
+        legacy = _legacy_cache_path(cache_root, catalog_sha256=catalog_sha256, corpus=corpus)
+        if legacy.exists():
+            try:
+                return _verify_cached_state(
+                    legacy,
+                    corpus=corpus,
+                    repository_root=repository_root,
+                    cache_identity=catalog_sha256,
+                    legacy=True,
+                )
+            except (OSError, TypeError, ValueError, RepoSearchError):
+                pass
 
     final.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(
@@ -612,21 +659,21 @@ def _ensure_one(
             catalog=catalog,
             corpus=corpus,
             repository_root=repository_root,
-            catalog_sha256=catalog_sha256,
+            cache_identity=identity,
             gh_executable=gh_executable,
         )
         _verify_cached_state(
             stage,
             corpus=corpus,
             repository_root=repository_root,
-            catalog_sha256=catalog_sha256,
+            cache_identity=identity,
         )
         return _publish_staged_cache(
             stage,
             final,
             corpus=corpus,
             repository_root=repository_root,
-            catalog_sha256=catalog_sha256,
+            cache_identity=identity,
         )
     finally:
         if stage.exists():

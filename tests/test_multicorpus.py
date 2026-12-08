@@ -1,6 +1,7 @@
 import json
 import os
 import shutil
+import sqlite3
 import tempfile
 import threading
 import unittest
@@ -394,6 +395,124 @@ class MultiCorpusCacheTests(unittest.TestCase):
             self.assertEqual(second, first)
             self.assertEqual(len(count.read_text().splitlines()), 2)
 
+    def test_unrelated_catalog_addition_reuses_full_projection_offline(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            catalog, repo, _, _, assets, fake_gh, count = self._fixture(root)
+            cache = root / "cache"
+            first, unavailable = self._ensure(catalog, repo, assets, fake_gh, count, cache)
+            self.assertFalse(unavailable)
+            original = catalog.corpora[0]
+            other = replace(
+                original, source_id="other", release_tag="tag/other",
+                artifact_identity="e" * 64, fingerprint_sha256="f" * 64,
+            )
+            expanded = replace(catalog, corpora=(original, other))
+            self.assertNotEqual(accepted_catalog_sha256(catalog), accepted_catalog_sha256(expanded))
+            before = search_local_catalog(first, (), catalog_sha256=accepted_catalog_sha256(catalog),
+                                          query="erdos_183")
+            self.assertTrue(before.hits)
+            offline = root / "unavailable-gh"
+            state = ensure_local_corpus(expanded, original.source_id, repository_root=repo,
+                                        cache_root=cache, gh_executable=str(offline))
+            self.assertEqual(state, first[0])
+            self.assertEqual(len(count.read_text().splitlines()), 2)
+            after = search_local_catalog((state,), (), catalog_sha256=accepted_catalog_sha256(expanded),
+                                         query="erdos_183")
+            self.assertEqual(before.hits, after.hits)
+            self.assertEqual(after.catalog_sha256, accepted_catalog_sha256(expanded))
+            removed = replace(catalog, corpora=(other,))
+            with self.assertRaises(RepoSearchError) as caught:
+                ensure_local_corpus(removed, original.source_id, repository_root=repo,
+                                    cache_root=cache, gh_executable=str(offline))
+            self.assertEqual(caught.exception.code, "BLOCKED_ACCEPTED_CATALOG")
+
+    def test_changed_release_authority_or_selected_row_cannot_reuse_cache_offline(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            catalog, repo, _, _, assets, fake_gh, count = self._fixture(root)
+            cache = root / "cache"
+            first, unavailable = self._ensure(catalog, repo, assets, fake_gh, count, cache)
+            self.assertFalse(unavailable)
+            self.assertTrue(first[0].db_path.exists())
+            original = catalog.corpora[0]
+            alternatives = (
+                replace(catalog, release_repository="another/repo"),
+                replace(catalog, corpora=(replace(original, artifact_identity="e" * 64),)),
+                replace(catalog, corpora=(replace(original, fingerprint_sha256="f" * 64),)),
+                replace(catalog, corpora=(replace(original, release_tag="tag/changed"),)),
+                replace(catalog, corpora=(replace(original, package_asset="changed.tar.gz"),)),
+                replace(catalog, corpora=(replace(original, receipt_asset="changed.json"),)),
+                replace(catalog, corpora=(replace(original, split_projection_sha256="e" * 64),)),
+            )
+            for changed in alternatives:
+                with self.subTest(changed=changed), self.assertRaises(RepoSearchError) as caught:
+                    ensure_local_corpus(
+                        changed, original.source_id, repository_root=repo,
+                        cache_root=cache, gh_executable=str(root / "unavailable-gh"),
+                    )
+                self.assertEqual(caught.exception.code, "UNAVAILABLE_LOCAL_CACHE")
+            self.assertEqual(len(count.read_text().splitlines()), 2)
+            self.assertTrue(first[0].db_path.exists())
+
+    def test_legacy_cache_remains_readable_only_in_its_exact_generation(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            catalog, repo, _, _, assets, fake_gh, count = self._fixture(root)
+            cache = root / "cache"
+            first, unavailable = self._ensure(catalog, repo, assets, fake_gh, count, cache)
+            self.assertFalse(unavailable)
+            original = catalog.corpora[0]
+            digest = accepted_catalog_sha256(catalog)
+            legacy = cache / digest / SQLITE_PROJECTION_SCHEMA_VERSION / original.source_id / original.artifact_identity
+            legacy.parent.mkdir(parents=True)
+            first[0].db_path.parent.rename(legacy)
+            receipt = legacy / "verified.json"
+            payload = json.loads(receipt.read_text())
+            del payload["cache_identity"]
+            payload["catalog_sha256"] = digest
+            payload["schema"] = "theseus.repo-search-local-cache-verification.v1"
+            receipt.write_text(json.dumps(payload))
+            saved = receipt.read_bytes()
+            offline = str(root / "unavailable-gh")
+            state = ensure_local_corpus(
+                catalog, original.source_id, repository_root=repo,
+                cache_root=cache, gh_executable=offline,
+            )
+            self.assertEqual(state.db_path, legacy / "index.sqlite")
+            other = replace(original, source_id="other", release_tag="tag/other",
+                            artifact_identity="e" * 64, fingerprint_sha256="f" * 64)
+            expanded = replace(catalog, corpora=(original, other))
+            with self.assertRaises(RepoSearchError) as caught:
+                ensure_local_corpus(
+                    expanded, original.source_id, repository_root=repo,
+                    cache_root=cache, gh_executable=offline,
+                )
+            self.assertEqual(caught.exception.code, "UNAVAILABLE_LOCAL_CACHE")
+            self.assertEqual(receipt.read_bytes(), saved)
+            self.assertEqual(len(count.read_text().splitlines()), 2)
+
+    def test_cross_generation_reuse_does_not_skip_projection_integrity_check(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            catalog, repo, _, _, assets, fake_gh, count = self._fixture(root)
+            cache = root / "cache"
+            first, unavailable = self._ensure(catalog, repo, assets, fake_gh, count, cache)
+            self.assertFalse(unavailable)
+            with sqlite3.connect(first[0].db_path) as db:
+                db.execute("UPDATE nodes SET name = 'corrupted'")
+            original = catalog.corpora[0]
+            other = replace(original, source_id="other", release_tag="tag/other",
+                            artifact_identity="e" * 64, fingerprint_sha256="f" * 64)
+            expanded = replace(catalog, corpora=(original, other))
+            with self.assertRaises(RepoSearchError) as caught:
+                ensure_local_corpus(
+                    expanded, original.source_id, repository_root=repo,
+                    cache_root=cache, gh_executable=str(root / "unavailable-gh"),
+                )
+            self.assertEqual(caught.exception.code, "UNAVAILABLE_LOCAL_CACHE")
+            self.assertEqual(len(count.read_text().splitlines()), 2)
+
     def test_projection_version_mismatch_forces_rebuild(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
@@ -485,7 +604,7 @@ class MultiCorpusCacheTests(unittest.TestCase):
             stage = final.with_name(f".{final.name}.staged-extra")
             shutil.copytree(final, stage)
             corpus = catalog.corpora[0]
-            digest = accepted_catalog_sha256(catalog)
+            identity = multicorpus._cache_identity(catalog, corpus, repo)
             real_rename = os.rename
 
             with mock.patch(
@@ -496,7 +615,7 @@ class MultiCorpusCacheTests(unittest.TestCase):
                     final,
                     corpus=corpus,
                     repository_root=repo,
-                    catalog_sha256=digest,
+                    cache_identity=identity,
                 )
 
             quarantines = [
@@ -520,7 +639,7 @@ class MultiCorpusCacheTests(unittest.TestCase):
             self.assertEqual(unavailable, ())
             final = states[0].db_path.parent
             corpus = catalog.corpora[0]
-            digest = accepted_catalog_sha256(catalog)
+            identity = multicorpus._cache_identity(catalog, corpus, repo)
             stage1 = final.with_name(f".{final.name}.staged-one")
             stage2 = final.with_name(f".{final.name}.staged-two")
             shutil.copytree(final, stage1)
@@ -544,7 +663,7 @@ class MultiCorpusCacheTests(unittest.TestCase):
                             final,
                             corpus=corpus,
                             repository_root=repo,
-                            catalog_sha256=digest,
+                            cache_identity=identity,
                         )
                     )
                 except (OSError, ValueError, RepoSearchError) as exc:
