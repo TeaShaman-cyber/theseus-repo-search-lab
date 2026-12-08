@@ -19,11 +19,12 @@ operator-selected, private scratch directory (reserve at least 700 MiB). The
 input must be a regular file, not a symlink, with the exact asset name above.
 The fixed output pilot.sqlite must not exist, including as a dangling symlink.
 The CLI accepts no path arguments; it operates only in its working directory.
+Python 3.11 or later is required; the example uses Python 3.12.
 
 ```sh
 repo="$PWD"
 cd /path/to/owned/private/scratch
-PYTHONPATH="$repo/src:$repo" python3 -B "$repo/scripts/rebuild_poincare_pilot.py"
+PYTHONPATH="$repo/src:$repo" python3.12 -B "$repo/scripts/rebuild_poincare_pilot.py"
 ```
 
 The script verifies the complete archive digest, streams only the required
