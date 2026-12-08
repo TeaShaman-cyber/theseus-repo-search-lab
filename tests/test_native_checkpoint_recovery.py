@@ -135,8 +135,55 @@ class CheckpointRecoveryTests(unittest.TestCase):
                 ("archive_sha256", archive.read_bytes()), ("raw_sha256", raw),
                 ("receipt_sha256", receipt))}
             with (
+                patch("scripts.native_checkpoint_recovery.MAX_RAW_BYTES", 1024),
+                self.assertRaisesRegex(ValueError, "member size"),
+            ):
+                verify_checkpoint(archive, pins, root / "out")
+            self.assertFalse((root / "out").exists())
+
+    def test_large_raw_graph_uses_its_own_bound(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            archive = root / "checkpoint.zip"
+            raw, receipt = b" " * 2048, b"{}"
+            with ZipFile(archive, "w", compression=ZIP_DEFLATED) as z:
+                z.writestr("raw-depgraph.json", raw)
+                z.writestr("raw-depgraph-receipt.json", receipt)
+            pins = {k: hashlib.sha256(v).hexdigest() for k, v in (
+                ("archive_sha256", archive.read_bytes()), ("raw_sha256", raw),
+                ("receipt_sha256", receipt))}
+            # Scaled witness of compressed archive < old bound < raw graph.
+            with patch("scripts.native_checkpoint_recovery.MAX_BYTES", 1024):
+                verify_checkpoint(archive, pins, root / "out")
+            self.assertEqual((root / "out/raw-depgraph.json").read_bytes(), raw)
+            self.assertEqual((root / "out/raw-depgraph-receipt.json").read_bytes(), receipt)
+
+    def test_receipt_retains_old_bound(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            archive = root / "checkpoint.zip"
+            raw, receipt = b"{}", b" " * 2048
+            with ZipFile(archive, "w", compression=ZIP_DEFLATED) as z:
+                z.writestr("raw-depgraph.json", raw)
+                z.writestr("raw-depgraph-receipt.json", receipt)
+            pins = {k: hashlib.sha256(v).hexdigest() for k, v in (
+                ("archive_sha256", archive.read_bytes()), ("raw_sha256", raw),
+                ("receipt_sha256", receipt))}
+            with (
                 patch("scripts.native_checkpoint_recovery.MAX_BYTES", 1024),
                 self.assertRaisesRegex(ValueError, "member size"),
             ):
                 verify_checkpoint(archive, pins, root / "out")
             self.assertFalse((root / "out").exists())
+
+    def test_recovery_does_not_replace_existing_output(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            archive, pins = self.fixture(root)
+            out = root / "out"
+            out.mkdir()
+            (out / "existing").write_text("preserved")
+            with self.assertRaises(FileExistsError):
+                verify_checkpoint(archive, pins, out)
+            self.assertEqual(list(out.iterdir()), [out / "existing"])
+            self.assertEqual((out / "existing").read_text(), "preserved")
