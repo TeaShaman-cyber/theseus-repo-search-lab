@@ -328,6 +328,10 @@ def verify_and_extract_release(
     runner_config: Path,
     dest: Path,
 ) -> dict[str, object]:
+    """Consume paths chosen by a trusted caller in its owned workspace.
+
+    CLI callers are independently confined before reaching this API.
+    """
     try:
         if dest.is_symlink() or (dest.exists() and (not dest.is_dir() or any(dest.iterdir()))):
             raise ValueError("release extraction destination must be empty")
@@ -351,17 +355,41 @@ def verify_and_extract_release(
         raise ReleaseEvidenceInvalid(f"RELEASE_EVIDENCE_INVALID: {exc}") from exc
 
 
+def _workspace_path(value: str, workspace: Path) -> Path:
+    """Resolve CLI paths against the operator-selected working directory."""
+    candidate = Path(value)
+    resolved = (workspace / candidate).resolve()
+    if resolved == workspace or not resolved.is_relative_to(workspace):
+        raise argparse.ArgumentTypeError("path outside release workspace")
+    if candidate.is_symlink():
+        raise argparse.ArgumentTypeError("release workspace path must not be a symlink")
+    return resolved
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Verify and extract an immutable accepted-artifact release package"
     )
-    parser.add_argument("--archive", type=Path, required=True)
-    parser.add_argument("--receipt", type=Path, required=True)
-    parser.add_argument("--source-descriptor", type=Path, required=True)
-    parser.add_argument("--runner-config", type=Path, required=True)
-    parser.add_argument("--dest", type=Path, required=True)
-    parser.add_argument("--out", type=Path)
+    workspace = Path.cwd().resolve()
+
+    def workspace_path(value: str) -> Path:
+        return _workspace_path(value, workspace)
+
+    parser.add_argument("--archive", type=workspace_path, required=True)
+    parser.add_argument("--receipt", type=workspace_path, required=True)
+    parser.add_argument("--source-descriptor", type=workspace_path, required=True)
+    parser.add_argument("--runner-config", type=workspace_path, required=True)
+    parser.add_argument("--dest", type=workspace_path, required=True)
+    parser.add_argument("--out", type=workspace_path)
     args = parser.parse_args()
+    inputs = (args.archive, args.receipt, args.source_descriptor, args.runner_config)
+    if any(path == args.dest or path.is_relative_to(args.dest) for path in inputs):
+        parser.error("release destination overlaps an input")
+    if args.out is not None and (args.out in inputs or args.out == args.dest
+                                 or args.out.is_relative_to(args.dest)):
+        parser.error("verification receipt overlaps release input or destination")
+    if args.out is not None and args.out.exists():
+        parser.error("verification receipt already exists")
     result = verify_and_extract_release(
         archive=args.archive,
         receipt=args.receipt,
@@ -372,7 +400,8 @@ def main() -> int:
     encoded = _canonical_json_line(result)
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_bytes(encoded)
+        with args.out.open("xb") as output:
+            output.write(encoded)
     print(encoded.decode("utf-8").rstrip())
     return 0
 

@@ -1,6 +1,9 @@
 import hashlib
 import io
 import json
+import os
+import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -64,6 +67,60 @@ class ReleaseConsumerTests(unittest.TestCase):
                 result["artifact_identity"],
                 json.loads(receipt.read_text(encoding="utf-8"))["artifact"]["identity"],
             )
+
+    def test_cli_confines_paths_to_working_directory(self):
+        script = Path(__file__).resolve().parents[1] / "scripts/consume_accepted_release.py"
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            workspace = root / "workspace"
+            workspace.mkdir()
+            archive, receipt, descriptor, runner = self._build(workspace)
+            outside = root / "outside"
+            outside.mkdir()
+            (workspace / "escape").symlink_to(outside, target_is_directory=True)
+            external_archive = outside / "accepted.tar.gz"
+            external_archive.write_bytes(archive.read_bytes())
+            args = {
+                "--archive": archive,
+                "--receipt": receipt,
+                "--source-descriptor": descriptor,
+                "--runner-config": runner,
+                "--dest": workspace / "verified",
+                "--out": workspace / "receipt-out.json",
+            }
+            def run(paths):
+                return subprocess.run(
+                    [sys.executable, "-B", str(script),
+                     *(str(part) for pair in paths.items() for part in pair)],
+                    cwd=workspace, capture_output=True, text=True,
+                    env={**os.environ, "PYTHONPATH": str(script.parents[1] / "src")},
+                    check=False,
+                )
+            for flag, path in (
+                ("--archive", external_archive),
+                ("--archive", workspace / "escape/accepted.tar.gz"),
+                ("--dest", outside / "verified"),
+                ("--dest", workspace / "escape/verified"),
+                ("--out", outside / "receipt-out.json"),
+            ):
+                with self.subTest(flag=flag, path=path):
+                    result = run({**args, flag: path})
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("outside release workspace", result.stderr)
+                    self.assertFalse(args["--dest"].exists())
+                    self.assertFalse((outside / "verified").exists())
+                    self.assertFalse((outside / "receipt-out.json").exists())
+            args["--out"].write_bytes(b"existing receipt")
+            result = run(args)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("verification receipt already exists", result.stderr)
+            self.assertEqual(args["--out"].read_bytes(), b"existing receipt")
+            self.assertFalse(args["--dest"].exists())
+            args["--out"].unlink()
+            result = run(args)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)["status"], "PASS")
+            self.assertTrue(args["--out"].is_file())
 
     def test_release_recovery_does_not_read_whole_compressed_archive(self):
         with tempfile.TemporaryDirectory() as d:
