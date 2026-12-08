@@ -5,7 +5,7 @@ description: "Use for substantive mathematical research or engineering mathemati
 
 # Repo Search: research routing
 
-Revision: RS_USAGE_V1
+Revision: RS_USAGE_V2
 Scope: consumer of the existing private Theseus Repo Search App. Subordinate to
 the Theseus Project Contract; no new permissions. Read the actual current
 tool definitions before choosing arguments. This is a search-only evidence
@@ -113,8 +113,33 @@ The authorized workbench CLI has additional operations (startup,
 capabilities, corpora, reach/reach-all, deps/rdeps/path, path-context,
 rank-branches, evidence-packet, select-evidence). Use only when the task
 needs them and the native MCP is insufficient, under the Project Contract
-and exe.dev router. Inspect CLI capabilities and current help; do not
-invent MCP versions of these operations. Turso handles lexical/source
+and exe.dev router. **One consumer entry point on the governed exe.dev
+workbench:** `"$HOME/.local/bin/repo-search"`. Identify the actual VM with the
+router first. Do not select a repository checkout as a consumer launcher,
+including `./tools/repo-search` from an old development clone or worktree.
+The installed launcher owns the authorized consumer profile; its detached
+checkout is maintained by the operator. Other checkouts are for development
+and exact-revision experiments, not interchangeable current search services.
+
+Before starting or resuming an extended CLI query batch, run this exact
+launcher (not a different checkout):
+
+```sh
+"$HOME/.local/bin/repo-search" query freshness
+```
+
+Require exit zero and `status=CURRENT`. Retain the observed revision and
+catalog digest with the results. Only then use the **same absolute launcher**
+for `query capabilities`, `query OP --help` and task-specific operations.
+Recheck after a known main/catalog change or a resumed batch. Freshness is
+not provider health. `STALE`, `UNKNOWN`, missing launcher or missing
+freshness command means the extended consumer route is not qualified.
+Report the exact route and reason; use healthy native MCP evidence within
+its scope or request operator reconciliation if an extended operation is
+essential. Do not silently substitute another checkout, refresh code, reset
+a worktree, override the catalog or interpret route drift as a missing theorem.
+Use the canonical repository runbook `docs/workbench-freshness.md` for
+operator maintenance. Do not invent MCP versions of CLI-only operations. Turso handles lexical/source
 retrieval, Kusto bounded reachability, DuckDB exact typed graph context;
 MotherDuck is storage, not a required query call. No new infrastructure,
 Lean rebuild, ingestion or credentials for ordinary research. Research
