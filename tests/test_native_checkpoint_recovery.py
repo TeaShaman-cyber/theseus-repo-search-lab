@@ -3,6 +3,7 @@ import io
 import json
 import shutil
 import struct
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +11,7 @@ from unittest.mock import patch
 from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
 
 from scripts.native_checkpoint_recovery import (
+    main,
     read_recovery,
     validate_recovery_pins,
     verify_checkpoint,
@@ -299,3 +301,16 @@ class CheckpointRecoveryTests(unittest.TestCase):
         for invalid in (pins, {**candidate, "artifact_identity": "a" * 64}, {**candidate, "raw_sha256": "bad"}):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 read_recovery(invalid, repo, candidate=True)
+
+    def test_cli_candidate_mode_is_explicit_and_defaults_to_acceptance(self):
+        for candidate in (False, True):
+            with self.subTest(candidate=candidate):
+                argv = ["native_checkpoint_recovery"] + (["--candidate"] if candidate else [])
+                with (
+                    patch.object(sys, "argv", argv),
+                    patch.object(sys, "stdin", io.StringIO("{}")),
+                    patch.object(sys, "stdout", io.StringIO()),
+                    patch("scripts.native_checkpoint_recovery.read_recovery", return_value={}) as read,
+                ):
+                    self.assertEqual(main(), 0)
+                read.assert_called_once_with({}, Path.cwd(), candidate=candidate)
