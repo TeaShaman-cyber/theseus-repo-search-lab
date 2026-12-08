@@ -7,6 +7,7 @@ import tempfile
 from collections.abc import Iterator
 from dataclasses import dataclass
 from hashlib import sha256
+from itertools import islice
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -379,15 +380,24 @@ def _logical_payload(conn: sqlite3.Connection) -> dict[str, object]:
     }
 
 
-def _hash_json_rows(digest, rows) -> None:
+def _hash_json_rows(digest, rows, *, batch_size: int = 1) -> None:
+    if batch_size < 1:
+        raise ValueError("JSON row batch size must be positive")
     digest.update(b"[")
-    first = True
-    for row in rows:
-        if first:
-            first = False
-        else:
+    if batch_size == 1:
+        encoded = (_canonical_json(row) for row in rows)
+    else:
+        iterator = iter(rows)
+        # Strip only the outer array delimiters. The canonical separators
+        # and row encoding remain identical to hashing individual rows.
+        encoded = (
+            _canonical_json(batch)[1:-1]
+            for batch in iter(lambda: list(islice(iterator, batch_size)), [])
+        )
+    for index, chunk in enumerate(encoded):
+        if index:
             digest.update(b",")
-        digest.update(_canonical_json(row))
+        digest.update(chunk)
     digest.update(b"]")
 
 
@@ -436,6 +446,7 @@ def _fingerprint_rows(conn: sqlite3.Connection, edges, metadata) -> str:
             ORDER BY s.id,v.term,v.col,v.offset
             """
         ),
+        batch_size=256,
     )
 
     _hash_json_member(digest, "fts_schema", first=False)
