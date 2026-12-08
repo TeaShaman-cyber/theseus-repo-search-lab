@@ -285,3 +285,17 @@ class CheckpointRecoveryTests(unittest.TestCase):
                         verify_checkpoint(archive, {**pins, "raw_sha256": hashlib.sha256(payload).hexdigest()}, root / "out")
                     self.assertFalse((root / "out").exists())
                     self.assertEqual(list(root.glob(".checkpoint-*")), [])
+
+    def test_candidate_pins_cannot_be_used_as_acceptance_pins(self):
+        repo = Path(__file__).resolve().parents[1]
+        pins = json.loads((repo / "producer/pilots/lentil-recovery.json").read_text())
+        candidate = {k: v for k, v in pins.items() if k != "artifact_identity"}
+        candidate["schema"] = "theseus.native-checkpoint-candidate.v1"
+        with self.assertRaisesRegex(ValueError, "schema"):
+            validate_recovery_pins(candidate)
+        resolved = read_recovery(candidate, repo, candidate=True)
+        self.assertEqual(resolved["source_id"], "lentil")
+        self.assertNotIn("artifact_identity", resolved)
+        for invalid in (pins, {**candidate, "artifact_identity": "a" * 64}, {**candidate, "raw_sha256": "bad"}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                read_recovery(invalid, repo, candidate=True)

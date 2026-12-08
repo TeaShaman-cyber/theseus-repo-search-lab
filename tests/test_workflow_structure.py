@@ -78,6 +78,18 @@ class WorkflowStructureTests(unittest.TestCase):
         self.assertIn("cmp _consumer/download/coverage.json _consumer/coverage.json", consumer)
         self.assertIn("write_consumer_receipt.py", consumer)
 
+    def test_checkpoint_candidate_cannot_produce_acceptance_receipt(self):
+        text = (ROOT / ".github/workflows/lean-native-checkpoint-consumer.yml").read_text()
+        normalize, consume = text.split("  consume:\n", 1)
+        self.assertIn("candidate_only:", normalize)
+        self.assertIn("default: false", normalize)
+        self.assertIn("if: ${{ ! inputs.candidate_only }}", consume.split("steps:", 1)[0])
+        self.assertIn("name: native-checkpoint-normalization-candidate", normalize)
+        self.assertIn(".artifact_identity==$identity", normalize)
+        self.assertNotIn("--candidate", consume)
+        self.assertNotIn("write_consumer_receipt.py", normalize)
+        self.assertIn("write_consumer_receipt.py", consume)
+
     def test_native_single_shard_download_keeps_checkpoint_directory(self):
         text = (ROOT / ".github/workflows/lean-native-shard-producer.yml").read_text()
         merge = text.split("  merge:\n", 1)[1]
