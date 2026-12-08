@@ -513,6 +513,33 @@ class MultiCorpusCacheTests(unittest.TestCase):
             self.assertEqual(caught.exception.code, "UNAVAILABLE_LOCAL_CACHE")
             self.assertEqual(len(count.read_text().splitlines()), 2)
 
+    def test_config_restored_during_download_does_not_publish_wrong_cache_key(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            catalog, repo, descriptor, _, assets, fake_gh, count = self._fixture(root)
+            cache = root / "cache"
+            accepted = descriptor.read_bytes()
+            descriptor.write_bytes(accepted + b"\n")
+            download = multicorpus._download_asset
+
+            def restore_then_download(**kwargs):
+                descriptor.write_bytes(accepted)
+                return download(**kwargs)
+
+            with mock.patch.object(multicorpus, "_download_asset", side_effect=restore_then_download):
+                states, unavailable = self._ensure(catalog, repo, assets, fake_gh, count, cache)
+            self.assertFalse(states)
+            self.assertEqual(unavailable[0].code, "REBUILD_REQUIRED")
+            self.assertFalse(list(cache.rglob("verified.json")))
+            recovered, unavailable = self._ensure(catalog, repo, assets, fake_gh, count, cache)
+            self.assertFalse(unavailable)
+            self.assertEqual(len(recovered), 1)
+            offline = ensure_local_corpus(
+                catalog, catalog.corpora[0].source_id, repository_root=repo,
+                cache_root=cache, gh_executable=str(root / "unavailable-gh"),
+            )
+            self.assertEqual(offline, recovered[0])
+
     def test_projection_version_mismatch_forces_rebuild(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

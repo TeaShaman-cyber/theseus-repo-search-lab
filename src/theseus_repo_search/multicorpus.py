@@ -295,14 +295,28 @@ def _cache_identity(
     repository_root: Path,
 ) -> str:
     """Identify a verified full projection independently of catalog membership."""
+    return _cache_identity_from_digests(
+        catalog, corpus,
+        descriptor_sha256=_sha256_path(_descriptor_path(repository_root, corpus)),
+        runner_sha256=_sha256_path(_runner_path(repository_root, corpus)),
+    )
+
+
+def _cache_identity_from_digests(
+    catalog: AcceptedCatalog,
+    corpus: AcceptedCorpus,
+    *,
+    descriptor_sha256: object,
+    runner_sha256: object,
+) -> str:
     payload = {
         "domain": "repo-search/full-sqlite/cache-identity/v2",
         "projection_schema": SQLITE_PROJECTION_SCHEMA_VERSION,
         "catalog_schema": catalog.schema,
         "release_repository": catalog.release_repository,
         "selected_row": corpus_payload(corpus),
-        "source_descriptor_sha256": _sha256_path(_descriptor_path(repository_root, corpus)),
-        "runner_config_sha256": _sha256_path(_runner_path(repository_root, corpus)),
+        "source_descriptor_sha256": descriptor_sha256,
+        "runner_config_sha256": runner_sha256,
     }
     encoded = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
@@ -471,6 +485,14 @@ def _build_staged_cache(
         raise ReleaseEvidenceInvalid(
             "RELEASE_EVIDENCE_INVALID: catalog accepted fingerprint mismatch"
         )
+
+    verified_identity = _cache_identity_from_digests(
+        catalog, corpus,
+        descriptor_sha256=verified["source_descriptor_sha256"],
+        runner_sha256=verified["runner_config_sha256"],
+    )
+    if verified_identity != cache_identity:
+        raise RebuildRequired("REBUILD_REQUIRED: producer inputs changed during cache recovery")
 
     db_path = stage / "index.sqlite"
     projection_fp = build_projection(release_dir / "artifact", db_path)
