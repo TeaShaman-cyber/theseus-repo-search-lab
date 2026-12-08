@@ -1,0 +1,43 @@
+{
+  "purpose": "Byte-buffer read/write invariants and endian conversion; exact Radix project dependency scope, not full architecture memory or proof certification (#397).",
+  "producer_kind": "lean-dep-viz",
+  "required_modules": [
+    "Radix.Bit.Ops",
+    "Radix.Bytes.Lemmas",
+    "Radix.Bytes.Order",
+    "Radix.Bytes.Slice",
+    "Radix.Bytes.Spec",
+    "Radix.Memory.Layout",
+    "Radix.Memory.Lemmas",
+    "Radix.Memory.Model",
+    "Radix.Memory.Ptr",
+    "Radix.Memory.Spec",
+    "Radix.Word.Int",
+    "Radix.Word.Size",
+    "Radix.Word.Spec",
+    "Radix.Word.UInt"
+  ],
+  "excluded_raw_modules": {},
+  "excluded_raw_declarations": {},
+  "lexical_boundary": "109 of 188 tracked Lean paths eligible after tests/ and examples/ exclusion; normalized replay contains source chunks from 83 paths, including all 14 required graph modules. Typed roots are the audited internal import closure of Radix.Memory.Lemmas and Radix.Bytes.Lemmas. Mathlib.Data.BitVec external direct import remains outside internal graph. Retained source paths outside those roots are lexical evidence only; no full repository coverage claimed.",
+  "witnesses": [
+    {
+      "declaration": "Radix.Memory.Buffer.readU8_writeU8_eq",
+      "source_path": "Radix/Memory/Lemmas.lean",
+      "direction": "forward",
+      "neighbor": "Radix.Memory.Buffer.writeU8"
+    },
+    {
+      "declaration": "Radix.Memory.Buffer.readU8_writeU8_ne",
+      "source_path": "Radix/Memory/Lemmas.lean",
+      "direction": "forward",
+      "neighbor": "Radix.Memory.Buffer.readU8"
+    },
+    {
+      "declaration": "Radix.UInt32.toBigEndian_fromBigEndian",
+      "source_path": "Radix/Bytes/Lemmas.lean",
+      "direction": "forward",
+      "neighbor": "Radix.UInt32.bswap_bswap"
+    }
+  ]
+}

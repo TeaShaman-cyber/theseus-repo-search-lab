@@ -6,6 +6,7 @@ from runtime_layerbase import layerbase_connection, load_catalog
 
 from theseus_repo_search.accepted_catalog import load_accepted_catalog
 from theseus_repo_search.errors import RepoSearchError
+from theseus_repo_search.reviewed_source_links import reviewed_source_links
 from theseus_repo_search.turso_group_reader import TursoGroupReader
 
 
@@ -44,4 +45,5 @@ def request_federation(base, env, headers):
         return None
     return Federation(base.catalog, base.reader,
                       graph_client=request_graph_client(env, headers),
-                      graphs=base.graphs, executable=base.executable, graph_connection=base.graph_connection)
+                      graphs=base.graphs, executable=base.executable, graph_connection=base.graph_connection,
+                      source_link_reader=(reviewed_source_links if env.get("REPO_SEARCH_GRAPH_BACKEND") == "layerbase" else base.source_link_reader))

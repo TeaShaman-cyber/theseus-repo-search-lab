@@ -1,0 +1,11 @@
+{
+  "schema": "theseus.native-checkpoint-recovery.v1",
+  "plan": "producer/pilots/mathlib-analysis-streaming-native.json",
+  "producer_head": "35f24ce5626a4705db2054d0a08ad2b90cdae7ff",
+  "run_id": 47925096554,
+  "artifact_id": 16111650144,
+  "archive_sha256": "ee48885847ac4d53b57168566d70bec2a14ad3e681cedf673d63cc27750e6487",
+  "raw_sha256": "74f3eca35c04449005ee97b58bf1d2182d418faf4325f01c4ce609733968add0",
+  "receipt_sha256": "a8c6bcef62891e00480154fc51903abc38d9b95e59c787ed34dd7a37e3e024da",
+  "artifact_identity": "6a579a79640fd9b42d1d5e1e7f1ac89cdc35acd34f0b0e13d4ec20aae80a0667"
+}

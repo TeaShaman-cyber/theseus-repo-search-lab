@@ -60,10 +60,13 @@ not a replacement for that scope.
   every listed component in system reports, marking unverified health explicitly.
   Run only task-relevant live checks; startup is not a health probe.
 - **Research query discovery:** follow the [README command guide](README.md#unified-agent-query-cli-read-only)
-  and inspect `repo-search query capabilities` or `query OP --help`. Prefer
-  the installed profile on the governed workbench; use `./tools/repo-search`
-  from a checkout. Before an independent workbench comparison, run
-  `repo-search query freshness`; require CURRENT for a current-main claim.
+  and inspect capabilities or operation help. For research consumers on the
+  governed exe.dev workbench, use only `"$HOME/.local/bin/repo-search"`.
+  Before starting or resuming an extended query batch, run
+  `"$HOME/.local/bin/repo-search" query freshness`; require exit zero and
+  CURRENT, then use that same launcher. Relative `./tools/repo-search` is
+  for deliberate development/QA or exact-revision replay only. The startup
+  instruction above concerns the development checkout, not consumer routing.
   STALE/UNKNOWN (or an old launcher without this operation) requires explicit
   revision/catalog reconciliation, not a silent switch or automatic update.
   Follow [workbench freshness](docs/workbench-freshness.md). Select by intent: `discover` for structural discovery and

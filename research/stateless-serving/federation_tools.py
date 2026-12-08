@@ -13,6 +13,7 @@ from theseus_repo_search.cli import (
     agent_search_payload,
 )
 from theseus_repo_search.errors import RepoSearchError
+from theseus_repo_search.generated_source_links import SourceLinks
 from theseus_repo_search.helper_discovery import (
     CONTEXT_DEPTH,
     CONTEXT_MAX_EDGES,
@@ -47,12 +48,13 @@ def graph_unconfigured():
 
 
 class Federation:
-    def __init__(self, catalog, reader, graph_client=graph_unconfigured, *, graphs=None, executable="duckdb", graph_connection=None):
+    def __init__(self, catalog, reader, graph_client=graph_unconfigured, *, graphs=None, executable="duckdb", graph_connection=None, source_link_reader=None):
         self.catalog = catalog
         self.reader = reader
         self.graph_client = graph_client
         self.graphs, self.executable = graphs, executable
         self.graph_connection = graph_connection
+        self.source_link_reader = source_link_reader
 
     @contextmanager
     def _open_connection(self, item):
@@ -76,14 +78,24 @@ class Federation:
             search_catalog=lambda c, **kwargs: search_reader_catalog(c,self.reader,workers=8,retry_timeout=True,**kwargs),
             graph_client=self.graph_client)
 
-    def context(self, source_id, declaration):
+    def context(self, source_id, declaration, *, source_links: SourceLinks | None = None):
+        """Run context with an optional trusted, operator-injected sidecar.
+
+        The MCP tool intentionally does not expose sidecar paths, pins or link
+        objects to callers; only a configured trusted reader may supply links.
+        """
         try:
             item = next((x for x in self.catalog.corpora if x.source_id==source_id),None)
             if item is None:
                 raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG","source not in accepted catalog")
+            source_links_loader = None
+            if source_links is None and self.source_link_reader is not None:
+                reader = self.source_link_reader
+                source_links_loader = lambda missing_node_ids: reader(item, missing_node_ids)
             with self._open_connection(item) as conn:
                 result = query_graph(conn,"context",declaration,depth=CONTEXT_DEPTH,
-                    max_edges=CONTEXT_MAX_EDGES,token_budget=CONTEXT_TOKEN_BUDGET)
+                    max_edges=CONTEXT_MAX_EDGES,token_budget=CONTEXT_TOKEN_BUDGET,
+                    source_links=source_links, source_links_loader=source_links_loader)
                 return _turso_graph_payload(result,conn,item,self.catalog)
         except RepoSearchError as exc:
             return _error_payload(exc)

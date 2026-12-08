@@ -1,0 +1,23 @@
+{
+  "schema": "theseus.native-shard-plan.v1",
+  "source_descriptor": "producer/sources/radix-memory.json",
+  "runner_config": "producer/runners/leandepviz-exact-names.json",
+  "groups": [
+    [
+      "Radix.Bit.Ops",
+      "Radix.Bytes.Lemmas",
+      "Radix.Bytes.Order",
+      "Radix.Bytes.Slice",
+      "Radix.Bytes.Spec",
+      "Radix.Memory.Layout",
+      "Radix.Memory.Lemmas",
+      "Radix.Memory.Model",
+      "Radix.Memory.Ptr",
+      "Radix.Memory.Spec",
+      "Radix.Word.Int",
+      "Radix.Word.Size",
+      "Radix.Word.Spec",
+      "Radix.Word.UInt"
+    ]
+  ]
+}

@@ -8,6 +8,7 @@ import subprocess
 import sys
 from contextlib import nullcontext
 from dataclasses import asdict
+from functools import partial
 from hashlib import sha256
 from pathlib import Path
 
@@ -25,6 +26,7 @@ from .artifact import (
     write_artifact,
 )
 from .errors import RepoSearchError
+from .generated_source_links import load_source_links
 from .graph import GraphResult, dependencies, reverse_dependencies
 from .graph import path as graph_path
 from .helper_discovery import (
@@ -77,6 +79,7 @@ from .raw_receipt import ReceiptMismatch, verify_graph_receipt
 from .retrieval import SearchHit
 from .retrieval import context as build_context
 from .retrieval import search as search_repo
+from .reviewed_source_links import reviewed_source_links
 from .search_pages import create_snapshot, read_page
 from .sources import (
     bind_manifest_backed_node_sources,
@@ -1017,7 +1020,9 @@ def _turso_graph_query_payload(args: argparse.Namespace, *, catalog: AcceptedCat
                                               source_token_budget=args.token_budget, max_bytes=args.max_bytes)
         else:
             result = query_graph(conn, args.operation, args.name, target=args.target, depth=args.depth,
-                                 max_edges=args.max_edges, token_budget=args.token_budget)
+                                 max_edges=args.max_edges, token_budget=args.token_budget,
+                                 source_links_loader=(partial(reviewed_source_links, item)
+                                                      if args.operation == "context" else None))
             payload = _turso_graph_payload(result, conn, item, catalog)
     return payload
 
@@ -1357,11 +1362,17 @@ def _cmd_path(args: argparse.Namespace) -> int:
 
 
 def _cmd_context(args: argparse.Namespace) -> int:
+    if (args.source_links is None) != (args.source_links_sha256 is None):
+        raise RepoSearchError("BLOCKED_SOURCE_LINK_INTEGRITY", "source link file and independently trusted SHA-256 must be supplied together")
+    links = None
+    if args.source_links is not None:
+        links = load_source_links(args.source_links, expected_sha256=args.source_links_sha256)
     payload = build_context(
         args.db,
         args.name,
         depth=args.depth,
         token_budget=args.token_budget,
+        source_links=links,
     )
     _emit(_compact_graph_scope(payload))
     return 0
@@ -1546,6 +1557,8 @@ def build_parser() -> argparse.ArgumentParser:
     context_parser.add_argument("--name", required=True)
     context_parser.add_argument("--depth", type=int, default=1)
     context_parser.add_argument("--token-budget", type=int, default=4000)
+    context_parser.add_argument("--source-links", type=Path, help="opt-in reviewed generated-source sidecar")
+    context_parser.add_argument("--source-links-sha256", help="independently trusted SHA-256 of the sidecar")
     context_parser.set_defaults(func=_cmd_context)
 
     return parser

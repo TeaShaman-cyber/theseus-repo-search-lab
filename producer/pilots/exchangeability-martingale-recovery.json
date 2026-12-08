@@ -1,0 +1,11 @@
+{
+  "schema": "theseus.native-checkpoint-recovery.v1",
+  "plan": "producer/pilots/exchangeability-martingale-native.json",
+  "producer_head": "b573367e1fb1587431b4876e81ec7897d13fbe4b",
+  "run_id": 47576296780,
+  "artifact_id": 15956184417,
+  "archive_sha256": "ad9b0ec56471f1b77db6168d7ee0e3f42e65bd224fa75176f1602cc09aaec07d",
+  "raw_sha256": "7bec0cf3b9671caada976e69798924aafa42878bf1a66c93e732d8cc3f45b510",
+  "receipt_sha256": "e2be0faef9f5592c99994d51ae595c0e877bd2d885a6b60700915ac653a02d3d",
+  "artifact_identity": "46fdd31bbb44042ac29b62a45ca40817e514aab0a750f3692d935b7cdf62914a"
+}

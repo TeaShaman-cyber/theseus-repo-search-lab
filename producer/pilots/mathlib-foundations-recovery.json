@@ -1,0 +1,11 @@
+{
+  "run_id": 47738780647,
+  "artifact_id": 16025485695,
+  "archive_sha256": "8f2d477982a1360a8b5babef139250e4cbb923c4b31879f1215b5b8e37ecf99a",
+  "producer_head": "142a33a3b193587c991f54317ad219aed012d667",
+  "schema": "theseus.native-checkpoint-recovery.v1",
+  "plan": "producer/pilots/mathlib-foundations-native.json",
+  "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+  "raw_sha256": "709a3d6a838e9f45049bd154b35dd8e8004b9c8a8edfb930f44adcb7aa237a25",
+  "receipt_sha256": "9ab680ca9b4c2b12e1d7669c371de78e83281f463254ae13aa3189501d36d941"
+}

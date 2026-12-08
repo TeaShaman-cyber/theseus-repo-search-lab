@@ -1,0 +1,85 @@
+{
+  "status": "CLRS_NATIVE_RANGE_AND_READ_ONLY_JOIN_PASS",
+  "artifact_identity": "330a626b36463b97354271588e49dbbae28659b8e48e410f74a8a621e1f44034",
+  "source_commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+  "run_id": 47641223195,
+  "run_head": "88c16cf435c7d14bba6df497f3e2c27d68e431a4",
+  "artifact_id": 15983839460,
+  "archive_sha256": "627cd85b971e226720222687d230624cc0f90d38dd5453d4fc28ec434d3aaad1",
+  "db_sha256": "5c73b52fe8943a46d15cbdc6c07e2550ab77676198750e8f5f52beb1a58a670c",
+  "release_authority": "NONE",
+  "witnesses": [
+    {
+      "node_id": "lean:CLRS.Chapter02.MergeSortExecution.mk",
+      "module": "CLRSLean.FourthEdition.Chapter_02.Section_02_3_Designing_Algorithms.MergeSort.Definitions",
+      "relation": "compiler_registered_range",
+      "parent_id": null,
+      "compiler_range": {
+        "end_column": 28,
+        "end_line": 16,
+        "start_column": 10,
+        "start_line": 16
+      },
+      "parent_range": null,
+      "selection_range": {
+        "end_column": 28,
+        "end_line": 16,
+        "start_column": 10,
+        "start_line": 16
+      },
+      "source_path": "src/CLRSLean/FourthEdition/Chapter_02/Section_02_3_Designing_Algorithms/MergeSort/Definitions.lean",
+      "source_file_sha256": "bd38af52f0ae3a4f6346747dcd0ed229fb29b187550a3c5fac07703973298550",
+      "chunk_id": "src:src/CLRSLean/FourthEdition/Chapter_02/Section_02_3_Designing_Algorithms/MergeSort/Definitions.lean:14:23",
+      "chunk_sha256": "bf5853b5f8ed8562ac3fdf5ae02fe043157a016121ab6322365948bbbf401573",
+      "chunk_chars": 338
+    },
+    {
+      "node_id": "lean:CLRS.Chapter02.MergeSortExecution.work",
+      "module": "CLRSLean.FourthEdition.Chapter_02.Section_02_3_Designing_Algorithms.MergeSort.Definitions",
+      "relation": "compiler_registered_range",
+      "parent_id": null,
+      "compiler_range": {
+        "end_column": 6,
+        "end_line": 22,
+        "start_column": 2,
+        "start_line": 22
+      },
+      "parent_range": null,
+      "selection_range": {
+        "end_column": 6,
+        "end_line": 22,
+        "start_column": 2,
+        "start_line": 22
+      },
+      "source_path": "src/CLRSLean/FourthEdition/Chapter_02/Section_02_3_Designing_Algorithms/MergeSort/Definitions.lean",
+      "source_file_sha256": "bd38af52f0ae3a4f6346747dcd0ed229fb29b187550a3c5fac07703973298550",
+      "chunk_id": "src:src/CLRSLean/FourthEdition/Chapter_02/Section_02_3_Designing_Algorithms/MergeSort/Definitions.lean:14:23",
+      "chunk_sha256": "bf5853b5f8ed8562ac3fdf5ae02fe043157a016121ab6322365948bbbf401573",
+      "chunk_chars": 338
+    },
+    {
+      "node_id": "lean:CLRS.Chapter02.mergeSortWithCost.eq_def",
+      "module": "CLRSLean.FourthEdition.Chapter_02.Section_02_3_Designing_Algorithms.MergeSort.Definitions",
+      "relation": "equation_parent_range",
+      "parent_id": "lean:CLRS.Chapter02.mergeSortWithCost",
+      "compiler_range": null,
+      "parent_range": {
+        "end_column": 9,
+        "end_line": 49,
+        "start_column": 0,
+        "start_line": 25
+      },
+      "selection_range": {
+        "end_column": 21,
+        "end_line": 32,
+        "start_column": 4,
+        "start_line": 32
+      },
+      "source_path": "src/CLRSLean/FourthEdition/Chapter_02/Section_02_3_Designing_Algorithms/MergeSort/Definitions.lean",
+      "source_file_sha256": "bd38af52f0ae3a4f6346747dcd0ed229fb29b187550a3c5fac07703973298550",
+      "chunk_id": "src:src/CLRSLean/FourthEdition/Chapter_02/Section_02_3_Designing_Algorithms/MergeSort/Definitions.lean:24:49",
+      "chunk_sha256": "b32da61e6c99e4061094eb9debd7f2416ec988286031281cc03d788e665b1a5f",
+      "chunk_chars": 955
+    }
+  ]
+}

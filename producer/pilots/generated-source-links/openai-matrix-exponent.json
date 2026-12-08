@@ -1,0 +1,30 @@
+{
+  "artifact_identity": "db43e3627eeb6d8ffb1c2a1b8db69c46eea2cc354994d2205429d3259e5f78b0",
+  "links": [
+    {
+      "chunk_id": "src:OAI/LinearAlgebra/MatrixExponent/Network.lean:13:17",
+      "chunk_sha256": "0f8d345a7e7c55d6a45550a809fde8e5d8762ee2c1ef00b7eaf19dff696972e1",
+      "module": "OAI.LinearAlgebra.MatrixExponent.Network",
+      "node_id": "lean:OAI.LinearAlgebra.MatrixExponent.Wire.bit",
+      "parent_id": null,
+      "relation": "compiler_registered_range",
+      "selection": {
+        "end_column": 7,
+        "end_line": 15,
+        "start_column": 4,
+        "start_line": 15
+      },
+      "source_file_sha256": "23c0b3a1fd27ce01fd44b65a7eabd1ba0a61f6106f860ce2d9eb9a15bab2821e",
+      "source_path": "OAI/LinearAlgebra/MatrixExponent/Network.lean",
+      "span": {
+        "end_column": 7,
+        "end_line": 15,
+        "start_column": 2,
+        "start_line": 15
+      }
+    }
+  ],
+  "native_receipt_sha256": "d4c7b3a8b2807598fa0716e41364f4ef32cd579dafb88ae213b476f029b0e335",
+  "schema": "theseus.generated-source-links.v1",
+  "source_revision": "3344da59991ed94f9ba711217b29c1d760badfa6"
+}

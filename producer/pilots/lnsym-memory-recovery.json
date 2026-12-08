@@ -1,0 +1,11 @@
+{
+  "run_id": 47736280612,
+  "artifact_id": 16024705795,
+  "archive_sha256": "ea96310cfa296dd1685bf1152dce2381c810063ba2688a5e29d6e74c719e041b",
+  "producer_head": "738cd629a0b2f42597a9499ecb800bffdf761ad2",
+  "schema": "theseus.native-checkpoint-recovery.v1",
+  "plan": "producer/pilots/lnsym-memory-native.json",
+  "artifact_identity": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+  "raw_sha256": "13fcca580d38eecc1de2fdfefe6e49bd2ff780f5a9350124f953aaecb61ec922",
+  "receipt_sha256": "f6ae5713bf4cae9bb92ffc37bc9af7ca48d352e2e70ee0c949e262bd440f213c"
+}

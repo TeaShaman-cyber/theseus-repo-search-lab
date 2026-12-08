@@ -1,0 +1,22 @@
+{
+  "schema": "theseus.native-shard-plan.v1",
+  "source_descriptor": "producer/sources/lnsym-memory.json",
+  "runner_config": "producer/runners/leandepviz-exact-names.json",
+  "groups": [
+    [
+      "Arm.Attr",
+      "Arm.BVDecideEnums",
+      "Arm.BitVec",
+      "Arm.FromMathlib",
+      "Arm.Map",
+      "Arm.Memory.MemoryProofs",
+      "Arm.Memory.Separate",
+      "Arm.Memory.SeparateProofs",
+      "Arm.MinTheory",
+      "Arm.State",
+      "Tactics.Attr",
+      "Tactics.BvOmegaBench",
+      "Tactics.Simp"
+    ]
+  ]
+}

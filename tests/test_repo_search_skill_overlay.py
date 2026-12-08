@@ -49,3 +49,21 @@ class RepoSearchSkillOverlayTest(unittest.TestCase):
                      "repo_request_get","repo_review","repo_feedback","repo_feedback_get",
                      "portable_scope","portable_search","portable_context"):
             self.assertIn(name,skill)
+
+    def test_consumer_route_and_freshness_contract(self):
+        root = ROOT.parents[1]
+        launcher = '"$HOME/.local/bin/repo-search"'
+        preflight = launcher + " query freshness"
+        skill = (ROOT / "skills/repo-search-usage/SKILL.md").read_text()
+        self.assertIn("Revision: RS_USAGE_V2", skill)
+        for path in ("README.md", "AGENTS.md", "docs/workbench-freshness.md"):
+            with self.subTest(path=path):
+                document = (root / path).read_text()
+                self.assertIn(preflight, document)
+                self.assertIn("CURRENT", document)
+                self.assertIn("./tools/repo-search", document)
+        self.assertIn(preflight, skill)
+        self.assertIn("same absolute launcher", skill)
+        self.assertIn("STALE", skill)
+        self.assertIn("UNKNOWN", skill)
+        self.assertIn("Do not silently substitute another checkout", skill)

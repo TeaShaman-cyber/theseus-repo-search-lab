@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from math import ceil
 from pathlib import Path
@@ -9,6 +10,7 @@ from typing import Literal
 
 from .errors import RepoSearchError, transport_phase
 from .fts_retry import FtsRetry
+from .generated_source_links import SourceLinks, resolve_link_row
 from .graph import GraphResult, dependencies
 from .model import EvidenceGrade
 from .projection import (
@@ -280,6 +282,39 @@ def _declaration_id_for_hit(
     return ids[0] if len(ids) == 1 else None
 
 
+def _lexical_declaration_ids(conn: QueryConnection, rows, provenance: ProjectionProvenance) -> list[str | None]:
+    """Keep the original bindings; recover legacy qualified hints only by exact coordinates."""
+    bindings = _binding_rows(conn, [str(row[5]) for row in rows if row[5] is not None],
+                             allow_qualified_hint=provenance.source_binding_policy is not None)
+    def resolve(row, candidates, *, exact):
+        return _declaration_id_for_hit(candidates, source_path=str(row[2]),
+                                       source_start_line=int(row[3]), source_end_line=int(row[4]),
+                                       require_exact_binding=exact)
+    ids = [resolve(row, bindings.get(row[5], []), exact=provenance.requires_exact_source_binding)
+           for row in rows]
+    if not provenance.is_legacy_git or provenance.source_binding_policy is not None:
+        return ids
+    # A short-name candidate (including an ambiguous one) retains its old
+    # semantics. Never run the legacy path/name fallback on newly found IDs.
+    pending = [index for index, row in enumerate(rows)
+               if ids[index] is None and isinstance(row[5], str) and "." in row[5]
+               and not bindings.get(row[5])]
+    keys = list(dict.fromkeys("lean:" + rows[index][5] for index in pending))
+    qualified: dict[str, list[tuple]] = {key: [] for key in keys}
+    for start in range(0, len(keys), _BINDING_BATCH_SIZE):
+        batch = keys[start:start + _BINDING_BATCH_SIZE]
+        placeholders = ",".join("?" for _ in batch)
+        for candidate in conn.execute(
+            "SELECT id, source_path, source_start_line, source_end_line "
+            f"FROM nodes WHERE id IN ({placeholders}) ORDER BY id", tuple(batch)
+        ):
+            qualified[candidate[0]].append(candidate)
+    for index in pending:
+        row = rows[index]
+        ids[index] = resolve(row, qualified["lean:" + row[5]], exact=True)
+    return ids
+
+
 def search(
     db_path: Path,
     query: str,
@@ -320,28 +355,39 @@ def search_connection(
         match_mode = "any_terms"
     fts_query = operator.join(f'"{term}"' for term in terms)
     def read_fts():
-        return conn.execute(
+        # FTS5's hidden rank column enables LIMIT-aware top-K retrieval without a full sort.
+        ranked_rows = conn.execute(
             f"SELECT s.id, s.{provenance.revision_column}, s.source_path, s.source_start_line, "
-            "s.source_end_line, s.declaration_hint, s.text, bm25(sources_fts) AS rank "
+            "s.source_end_line, s.declaration_hint, s.text, sources_fts.rank AS rank "
             "FROM sources_fts JOIN sources s ON s.rowid = sources_fts.rowid "
             "WHERE sources_fts MATCH ? "
-            "ORDER BY rank, s.source_path, s.source_start_line LIMIT ?",
-            (fts_query, limit),
+            "ORDER BY sources_fts.rank LIMIT ?",
+            (fts_query, limit + 1),
         ).fetchall()
+        if (
+            len(ranked_rows) > limit
+            and ranked_rows[limit - 1][7] == ranked_rows[limit][7]
+        ):
+            # A tie crossing the K/K+1 boundary needs the original deterministic membership.
+            return conn.execute(
+                f"SELECT s.id, s.{provenance.revision_column}, s.source_path, s.source_start_line, "
+                "s.source_end_line, s.declaration_hint, s.text, bm25(sources_fts) AS rank "
+                "FROM sources_fts JOIN sources s ON s.rowid = sources_fts.rowid "
+                "WHERE sources_fts MATCH ? "
+                "ORDER BY rank, s.source_path, s.source_start_line LIMIT ?",
+                (fts_query, limit),
+            ).fetchall()
+        return sorted(
+            ranked_rows[:limit],
+            key=lambda row: (float(row[7]), str(row[2]), int(row[3])),
+        )
     with transport_phase("FTS_MATCH_RANK"):
         rows = read_fts() if fts_retry is None else fts_retry.execute(read_fts)
     with transport_phase("BIND_HITS"):
-        bindings = _binding_rows(conn, [str(row[5]) for row in rows if row[5] is not None],
-                                 allow_qualified_hint=provenance.source_binding_policy is not None)
+        declaration_ids = _lexical_declaration_ids(conn, rows, provenance)
     return [
         SearchHit(
-            declaration_id=_declaration_id_for_hit(
-                bindings.get(row[5], []),
-                source_path=str(row[2]),
-                source_start_line=int(row[3]),
-                source_end_line=int(row[4]),
-                require_exact_binding=provenance.requires_exact_source_binding,
-            ),
+            declaration_id=declaration_id,
             declaration_hint=None if row[5] is None else str(row[5]),
             source_kind=provenance.source_kind,
             source_revision=str(row[1]),
@@ -357,12 +403,17 @@ def search_connection(
             match_mode=match_mode,
             source_row_id=str(row[0]),
         )
-        for row in rows
+        for row, declaration_id in zip(rows, declaration_ids, strict=True)
     ]
 
 
 def _context_chunk(
-    conn: QueryConnection, node_id: str, distance: int, *, provenance: ProjectionProvenance
+    conn: QueryConnection,
+    node_id: str,
+    distance: int,
+    *,
+    provenance: ProjectionProvenance,
+    source_links: SourceLinks | None = None,
 ):
     node_row = _node_row_by_id(
         conn, node_id, revision_column=provenance.revision_column
@@ -374,9 +425,27 @@ def _context_chunk(
         require_bound_location=provenance.requires_exact_source_binding,
         allow_qualified_hint=provenance.source_binding_policy is not None,
     )
+    link_metadata = {}
+    if source_row is None and source_links is not None:
+        link = source_links.find(node_id)
+        if link is not None:
+            source_row = resolve_link_row(conn, node_row, link, provenance.source_revision)
+            if link.parent_id is not None:
+                parent = _node_row_by_id(conn, link.parent_id, revision_column=provenance.revision_column)
+                if parent is None or parent[5] != provenance.source_revision or parent[6] != link.module:
+                    raise RepoSearchError("BLOCKED_SOURCE_LINK_INTEGRITY", "equation parent mismatch")
+                parent_source = _source_row_for_node(
+                    conn, parent, revision_column=provenance.revision_column,
+                    require_bound_location=provenance.requires_exact_source_binding,
+                    allow_qualified_hint=provenance.source_binding_policy is not None,
+                )
+                if parent_source is None or parent_source != source_row:
+                    raise RepoSearchError("BLOCKED_SOURCE_LINK_INTEGRITY", "equation parent chunk mismatch")
+            link_metadata = {"source_link": source_links.metadata(link)}
     if source_row is None:
         return None
     return {
+        **link_metadata,
         "declaration_id": node_id,
         "declaration_hint": None if source_row[5] is None else str(source_row[5]),
         "source_kind": provenance.source_kind,
@@ -397,15 +466,30 @@ def context(
     *,
     depth: int = 1,
     token_budget: int = 4000,
+    source_links: SourceLinks | None = None,
+    source_links_loader: Callable[[frozenset[str]], SourceLinks | None] | None = None,
 ) -> dict[str, object]:
     graph_result = dependencies(db_path, name, depth=depth)
     with sqlite3.connect(db_path) as conn:
-        return context_connection(conn, name, graph_result=graph_result, token_budget=token_budget)
+        return context_connection(
+            conn, name, graph_result=graph_result, token_budget=token_budget,
+            source_links=source_links, source_links_loader=source_links_loader,
+        )
 
 
-def context_connection(conn: QueryConnection, name: str, *, graph_result: GraphResult,
-                       token_budget: int = 4000) -> dict[str, object]:
+def context_connection(
+    conn: QueryConnection,
+    name: str,
+    *,
+    graph_result: GraphResult,
+    token_budget: int = 4000,
+    source_links: SourceLinks | None = None,
+    source_links_loader: Callable[[frozenset[str]], SourceLinks | None] | None = None,
+) -> dict[str, object]:
     provenance = read_projection_provenance(conn)
+    if source_links is not None:
+        source_links.verify_projection(conn, provenance.source_kind, provenance.source_revision)
+        source_links_loader = None
     target_id = _required_node_id(conn, name)
     distances: dict[str, int] = {target_id: 0}
     for edge in graph_result.edges:
@@ -422,11 +506,36 @@ def context_connection(conn: QueryConnection, name: str, *, graph_result: GraphR
     candidates = []
     missing_source = []
     for node_id, distance in sorted(distances.items(), key=lambda item: (item[1], item[0])):
-        chunk = _context_chunk(conn, node_id, distance, provenance=provenance)
+        chunk = _context_chunk(
+            conn, node_id, distance, provenance=provenance, source_links=source_links
+        )
         if chunk is not None:
             candidates.append(chunk)
         else:
             missing_source.append({"declaration_id": node_id, "distance": distance})
+
+    if source_links is None and source_links_loader is not None and missing_source:
+        missing_node_ids = frozenset(
+            str(item["declaration_id"]) for item in missing_source
+        )
+        loaded_source_links = source_links_loader(missing_node_ids)
+        if loaded_source_links is not None:
+            loaded_source_links.verify_projection(
+                conn, provenance.source_kind, provenance.source_revision
+            )
+            unresolved = []
+            for item in missing_source:
+                node_id = str(item["declaration_id"])
+                distance = distances[node_id]
+                chunk = _context_chunk(
+                    conn, node_id, distance,
+                    provenance=provenance, source_links=loaded_source_links,
+                )
+                if chunk is not None:
+                    candidates.append(chunk)
+                else:
+                    unresolved.append(item)
+            missing_source = unresolved
 
     candidates.sort(
         key=lambda item: (

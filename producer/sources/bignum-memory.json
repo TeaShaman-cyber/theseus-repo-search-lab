@@ -1,0 +1,19 @@
+{
+  "schema": "theseus.lean-git-source.v2",
+  "source_id": "bignum-memory",
+  "source_repo": "cslib-community/bignum",
+  "source_commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+  "source_subdir": "",
+  "root_modules": [
+    "Bignum.BitVec",
+    "Bignum.BitVec.Basic",
+    "Bignum.BitVec.Lemmas",
+    "Bignum.BitVec.MatchBV",
+    "Bignum.Memory.Basic",
+    "Bignum.Memory.Lemmas"
+  ],
+  "build_target": "Bignum.Memory.Lemmas",
+  "exclude_source_prefixes": [
+    "BignumTest/"
+  ]
+}

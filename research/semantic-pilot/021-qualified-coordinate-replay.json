@@ -1,0 +1,38 @@
+[
+  {
+    "source_id": "annals-challenge-marton",
+    "rows": 362,
+    "recovered": 0,
+    "prior_bindings_preserved": 8,
+    "still_unbound": 354,
+    "seconds": 0.001,
+    "archive_sha256": "7935dd858d08970b21c16f5cde95c9a643a65776a8d0b04d4a0660a3be73a106"
+  },
+  {
+    "source_id": "anthropic-3sum-apsp",
+    "rows": 8373,
+    "recovered": 991,
+    "prior_bindings_preserved": 6380,
+    "still_unbound": 1002,
+    "seconds": 0.065,
+    "archive_sha256": "5a24164d626947aeff66f5e2684c95fceeeefe501794c1bdf282305cc770678f"
+  },
+  {
+    "source_id": "anthropic-eth",
+    "rows": 10610,
+    "recovered": 170,
+    "prior_bindings_preserved": 7909,
+    "still_unbound": 2531,
+    "seconds": 0.063,
+    "archive_sha256": "d66dfe7fd23a9e2028504df7d1b283d45396c33637b0e8f394b349e0b8547d03"
+  },
+  {
+    "source_id": "anthropic-fermats-last-theorem",
+    "rows": 29193,
+    "recovered": 0,
+    "prior_bindings_preserved": 309,
+    "still_unbound": 28884,
+    "seconds": 0.199,
+    "archive_sha256": "bd882eef0a6a7635c40f6a1706df72e7a81a111bd8af8c4c6292e58684429a99"
+  }
+]
