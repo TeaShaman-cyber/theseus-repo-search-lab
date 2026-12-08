@@ -6,6 +6,11 @@ on:
         description: Versioned producer/pilots recovery descriptor
         required: true
         type: string
+      candidate_only:
+        description: Compute candidate identity only; no independent acceptance receipt
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: read
 concurrency:
@@ -21,6 +26,7 @@ jobs:
     env:
       PYTHONPATH: ${{ github.workspace }}/src
       RECOVERY_PATH: ${{ inputs.recovery }}
+      CANDIDATE_ONLY: ${{ inputs.candidate_only }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -31,7 +37,9 @@ jobs:
           set -euo pipefail
           mkdir _recovery
           [[ "$RECOVERY_PATH" =~ ^producer/pilots/[a-zA-Z0-9_-]+[.]json$ ]]
-          git show "HEAD:$RECOVERY_PATH" | python3 -m scripts.native_checkpoint_recovery > _recovery/pins.json
+          args=()
+          if [[ "$CANDIDATE_ONLY" == true ]]; then args=(--candidate); fi
+          git show "HEAD:$RECOVERY_PATH" | python3 -m scripts.native_checkpoint_recovery "${args[@]}" > _recovery/pins.json
       - name: Verify original producer and recover exact checkpoint
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,7 +56,9 @@ jobs:
           git diff --exit-code "$head" HEAD -- "$(jq -r .source_descriptor "$pins")" "$(jq -r .runner_config "$pins")" "$(jq -r .plan "$pins")" scripts/producer_guard.py scripts/load_producer_env.py scripts/native_shard_plan.py scripts/adapt_leandepviz_exact_names.py src/theseus_repo_search .github/workflows/lean-native-shard-worker.yml
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" > _recovery/checkpoint.zip
           [[ "$RECOVERY_PATH" =~ ^producer/pilots/[a-zA-Z0-9_-]+[.]json$ ]]
-          git show "HEAD:$RECOVERY_PATH" | python3 -m scripts.native_checkpoint_recovery --extract
+          args=()
+          if [[ "$CANDIDATE_ONLY" == true ]]; then args=(--candidate); fi
+          git show "HEAD:$RECOVERY_PATH" | python3 -m scripts.native_checkpoint_recovery --extract "${args[@]}"
       - name: Normalize pinned source and replay without Lean
         run: |
           set -euo pipefail
@@ -63,10 +73,16 @@ jobs:
           python3 scripts/producer_guard.py verify --repo-dir _target/source --expected "$revision"
           mkdir _out
           ./tools/repo-search build-source-artifact --source "$descriptor" --source-root "$source_root" --source-container _target/source --raw-depgraph _recovery/raw/raw-depgraph.json --raw-depgraph-receipt _recovery/raw/raw-depgraph-receipt.json --producer-kind lean-dep-viz --producer-tool-repo "$(jq -r .extractor_repo "$runner")" --producer-tool-commit "$(jq -r .extractor_commit "$runner")" --producer-tool-hash "$(jq -r .extractor_main_sha256 "$runner")" --out _out/artifact
-          ./tools/repo-search verify-artifact --artifact _out/artifact | jq -e --arg identity "$(jq -r .artifact_identity "$pins")" '.status=="VERIFIED" and .artifact_identity==$identity'
+          ./tools/repo-search verify-artifact --artifact _out/artifact > _out/verified.json
+          if [[ "$CANDIDATE_ONLY" == true ]]; then
+            jq -e '.status=="VERIFIED" and (.artifact_identity | test("^[0-9a-f]{64}$"))' _out/verified.json
+          else
+            jq -e --arg identity "$(jq -r .artifact_identity "$pins")" '.status=="VERIFIED" and .artifact_identity==$identity' _out/verified.json
+          fi
           python3 scripts/replay_queued_intake.py --db _out/replay.sqlite --artifact _out/artifact --descriptor "$descriptor" --runner "$runner" --out _out/replay.json
           python3 scripts/replay_intake_coverage.py --artifact _out/artifact --db _out/replay.sqlite < "producer/pilots/$source_id-coverage-plan.json" > _out/coverage.json
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ ! inputs.candidate_only }}
         with:
           name: native-checkpoint-normalized
           path: |
@@ -75,7 +91,19 @@ jobs:
             _out/coverage.json
           if-no-files-found: error
           retention-days: 7
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ inputs.candidate_only }}
+        with:
+          name: native-checkpoint-normalization-candidate
+          path: |
+            _out/artifact/
+            _out/verified.json
+            _out/replay.json
+            _out/coverage.json
+          if-no-files-found: error
+          retention-days: 7
   consume:
+    if: ${{ ! inputs.candidate_only }}
     needs: normalize
     runs-on: ubuntu-latest
     timeout-minutes: 10
