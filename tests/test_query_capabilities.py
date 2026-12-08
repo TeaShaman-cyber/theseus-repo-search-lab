@@ -105,7 +105,7 @@ class QueryCapabilitiesTests(unittest.TestCase):
                 for code in (0, 2, 3):
                     with self.subTest(block=block, code=code):
                         (home / "calls").write_text("")
-                        result = subprocess.run(["sh", "-c", block], env={**os.environ, "HOME": directory, "FRESHNESS_RC": str(code)}, capture_output=True, timeout=10)
+                        result = subprocess.run(["sh", "-c", block], env={**os.environ, "HOME": directory, "FRESHNESS_RC": str(code)}, capture_output=True, check=False, timeout=10)
                         expected = ["freshness"] if code else [shlex.split(line.strip().removesuffix("&&"))[2] for line in block.splitlines()]
                         self.assertEqual((home / "calls").read_text().splitlines(), expected)
                         self.assertEqual(result.returncode, code)
