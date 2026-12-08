@@ -58,13 +58,13 @@ class ServingReaderTests(unittest.TestCase):
     def test_explicit_reader_still_checks_split_pin(self):
         item = self.item("good", "c"*64)
         client = Mock(spec=["query_rows"])
-        client.query_rows.side_effect = [
-            [(item.artifact_identity,)],
-            [("projection_profile", "repo-search-split-v1"), ("split_projection_sha256", "d"*64)],
+        client.query_rows.return_value = [
+            ("artifact_identity", item.artifact_identity),
+            ("projection_profile", "repo-search-split-v1"), ("split_projection_sha256", "d"*64),
         ]
         with self.assertRaisesRegex(RepoSearchError, "receipt"):
             verify_corpus_connection(item, ReadConnection(client, "fixture.invalid", "synthetic-read"))
-        self.assertEqual(client.query_rows.call_count, 2)
+        self.assertEqual(client.query_rows.call_count, 1)
 
     def test_explicit_reader_wrong_identity_stops_before_retrieval(self):
         item = self.item("good")
