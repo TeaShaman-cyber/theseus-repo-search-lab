@@ -3,11 +3,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import io
 import json
 import tarfile
+import tempfile
 from pathlib import Path, PurePosixPath
-from typing import TYPE_CHECKING
+from typing import IO, TYPE_CHECKING
 
 from theseus_repo_search.artifact import (
     artifact_identity,
@@ -37,6 +37,16 @@ _METADATA_MEMBERS = {
     "runner.json",
     "source-descriptor.json",
 }
+
+_ARTIFACT_MEMBERS = {
+    "artifact/manifest.json",
+    "artifact/nodes.jsonl",
+    "artifact/edges.jsonl",
+    "artifact/sources.jsonl",
+    "artifact/authority-receipt.json",
+    "artifact/raw-depgraph.json",
+}
+_COPY_CHUNK_BYTES = 1024 * 1024
 
 
 class RebuildRequired(ValueError):
@@ -104,39 +114,78 @@ def _member_map(receipt: dict[str, object]) -> dict[str, dict[str, object]]:
     return result
 
 
-def _verified_archive_members(
-    archive_bytes: bytes, expected: dict[str, dict[str, object]]
-) -> dict[str, bytes]:
-    observed: dict[str, bytes] = {}
-    try:
-        with tarfile.open(fileobj=io.BytesIO(archive_bytes), mode="r:gz") as tar:
-            for member in tar.getmembers():
-                name = member.name
-                path = PurePosixPath(name)
-                if path.is_absolute() or ".." in path.parts or path.as_posix() != name:
-                    raise ValueError(f"unsafe archive member path: {name}")
-                if not member.isfile():
-                    raise ValueError(f"release archive member is not a regular file: {name}")
-                if name in observed:
-                    raise ValueError(f"duplicate archive member path: {name}")
-                fileobj = tar.extractfile(member)
-                if fileobj is None:
-                    raise ValueError(f"cannot read archive member: {name}")
-                data = fileobj.read()
-                observed[name] = data
-    except tarfile.TarError as exc:
-        raise ValueError(f"invalid accepted-artifact archive: {exc}") from exc
-
-    if set(observed) != set(expected):
-        extra = sorted(set(observed) - set(expected))
-        missing = sorted(set(expected) - set(observed))
-        raise ValueError(f"release archive member set mismatch: extra={extra} missing={missing}")
-
-    for name, data in observed.items():
-        entry = expected[name]
-        if _sha256(data) != entry["sha256"] or len(data) != entry["size_bytes"]:
-            raise ValueError(f"release archive member digest/size mismatch: {name}")
+def _copy_verified(
+    source: IO[bytes], target: IO[bytes], *, expected_size: int, expected_sha256: object,
+    label: str,
+) -> str:
+    digest = hashlib.sha256()
+    size = 0
+    while chunk := source.read(_COPY_CHUNK_BYTES):
+        size += len(chunk)
+        if size > expected_size:
+            raise ValueError(f"{label} size mismatch")
+        digest.update(chunk)
+        target.write(chunk)
+    if size != expected_size:
+        raise ValueError(f"{label} size mismatch")
+    observed = digest.hexdigest()
+    if observed != expected_sha256:
+        raise ValueError(f"{label} sha256 mismatch")
     return observed
+
+
+def _verified_archive_members(
+    archive: Path, package: dict[str, object],
+    expected: dict[str, dict[str, object]], dest: Path,
+) -> tuple[dict[str, Path], str]:
+    # Preserve the old immutable in-memory snapshot semantics on disk, without
+    # rereading caller-controlled archive bytes after checking their digest.
+    size = package.get("size_bytes")
+    if type(size) is not int or size < 0:
+        raise ValueError("invalid release package size")
+    if not set(expected) <= _METADATA_MEMBERS | _ARTIFACT_MEMBERS:
+        raise ValueError("release archive member set mismatch: unknown member")
+    dest.mkdir()
+    observed: dict[str, Path] = {}
+    with tempfile.TemporaryFile(dir=dest.parent) as snapshot:
+        with archive.open("rb") as source:
+            package_sha = _copy_verified(
+                source, snapshot, expected_size=size,
+                expected_sha256=package.get("sha256"), label="release package",
+            )
+        snapshot.seek(0)
+        try:
+            with tarfile.open(fileobj=snapshot, mode="r|gz") as tar:
+                for member in tar:
+                    name = member.name
+                    if name not in expected:
+                        raise ValueError(f"release archive member set mismatch: extra={name}")
+                    if not member.isfile():
+                        raise ValueError(f"release archive member is not a regular file: {name}")
+                    if name in observed:
+                        raise ValueError(f"duplicate archive member path: {name}")
+                    entry = expected[name]
+                    member_size = entry["size_bytes"]
+                    if type(member_size) is not int or member.size != member_size:
+                        raise ValueError(f"release archive member digest/size mismatch: {name}")
+                    fileobj = tar.extractfile(member)
+                    if fileobj is None:
+                        raise ValueError(f"cannot read archive member: {name}")
+                    target = dest.joinpath(*PurePosixPath(name).parts)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with fileobj, target.open("xb") as output:
+                        _copy_verified(
+                            fileobj, output, expected_size=member_size,
+                            expected_sha256=entry["sha256"],
+                            label=f"release archive member {name}",
+                        )
+                    observed[name] = target
+        except tarfile.TarError as exc:
+            raise ValueError(f"invalid accepted-artifact archive: {exc}") from exc
+    if set(observed) != set(expected):
+        missing = sorted(set(expected) - set(observed))
+        raise ValueError(f"release archive member set mismatch: missing={missing}")
+    return observed, package_sha
 
 
 def _require_section(receipt: dict[str, object], name: str) -> dict[str, object]:
@@ -166,12 +215,6 @@ def _verify_and_extract_release(
     package_format = package.get("format")
     if package_format not in ("tar.gz", SOURCE_REFERENCE_FORMAT):
         raise ValueError("unsupported release package format")
-    archive_bytes = archive.read_bytes()
-    if package.get("sha256") != _sha256(archive_bytes):
-        raise ValueError("release package sha256 mismatch")
-    if package.get("size_bytes") != len(archive_bytes):
-        raise ValueError("release package size mismatch")
-
     source = _require_section(payload, "source_descriptor")
     runner = _require_section(payload, "runner_config")
     source_bytes = source_descriptor.read_bytes()
@@ -184,25 +227,25 @@ def _verify_and_extract_release(
     members = _member_map(payload)
     if not _METADATA_MEMBERS.issubset(members):
         raise ValueError("release package is missing required metadata members")
-    observed = _verified_archive_members(archive_bytes, members)
-    if observed["source-descriptor.json"] != source_bytes:
+    observed, package_sha = _verified_archive_members(archive, package, members, dest)
+    if observed["source-descriptor.json"].read_bytes() != source_bytes:
         raise ValueError("packaged source descriptor differs from current accepted descriptor")
-    if observed["runner.json"] != runner_bytes:
+    if observed["runner.json"].read_bytes() != runner_bytes:
         raise ValueError("packaged runner config differs from current accepted runner")
 
     acceptance = _require_section(payload, "acceptance")
     replay = _require_section(payload, "replay")
     artifact_section = _require_section(payload, "artifact")
     fingerprint = _require_section(payload, "fingerprint")
-    if acceptance.get("consumer_receipt_sha256") != _sha256(observed["consumer-receipt.json"]):
+    if acceptance.get("consumer_receipt_sha256") != _sha256(observed["consumer-receipt.json"].read_bytes()):
         raise ValueError("packaged consumer receipt binding mismatch")
-    if replay.get("sha256") != _sha256(observed["replay.json"]):
+    if replay.get("sha256") != _sha256(observed["replay.json"].read_bytes()):
         raise ValueError("packaged replay binding mismatch")
 
-    manifest_bytes = observed.get("artifact/manifest.json")
-    authority_bytes = observed.get("artifact/authority-receipt.json")
-    if manifest_bytes is None or authority_bytes is None:
+    if not {"artifact/manifest.json", "artifact/authority-receipt.json"} <= observed.keys():
         raise ValueError("release package is missing canonical artifact metadata")
+    manifest_bytes = observed["artifact/manifest.json"].read_bytes()
+    authority_bytes = observed["artifact/authority-receipt.json"].read_bytes()
     if artifact_section.get("manifest_sha256") != _sha256(manifest_bytes):
         raise ValueError("artifact manifest binding mismatch")
     if artifact_section.get("authority_receipt_sha256") != _sha256(authority_bytes):
@@ -225,8 +268,8 @@ def _verify_and_extract_release(
     if fingerprint.get("sha256") != observed_fingerprint:
         raise ValueError("accepted-artifact fingerprint mismatch")
 
-    # Reject dishonest class metadata before materializing any archive member.
-    replay_payload = _load_json_object(observed["replay.json"], "replay")
+    # Reject dishonest class metadata before publishing staged archive members.
+    replay_payload = _load_json_object(observed["replay.json"].read_bytes(), "replay")
     replay_evidence = release_replay_evidence(replay_payload)
     if "evidence" in payload and payload["evidence"] != replay_evidence:
         raise ValueError("release receipt evidence disagrees with packaged replay")
@@ -243,13 +286,8 @@ def _verify_and_extract_release(
         source_data = rehydrate_git_sources(reference_manifest, source_descriptor)
         if _sha256(source_data) != reference_manifest.sources_sha256:
             raise ValueError("reconstructed source member hash mismatch")
-        observed["artifact/sources.jsonl"] = source_data
-
-    dest.mkdir(parents=True, exist_ok=True)
-    for name, data in observed.items():
-        target = dest.joinpath(*PurePosixPath(name).parts)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
+        (dest / "artifact/sources.jsonl").write_bytes(source_data)
+        del source_data
 
     artifact_dir = dest / "artifact"
     manifest, *_ = load_artifact(artifact_dir)
@@ -261,7 +299,7 @@ def _verify_and_extract_release(
     if actual_artifact_names != expected_artifact_names:
         raise ValueError("extracted artifact member set is not canonical")
 
-    consumer = _load_json_object(observed["consumer-receipt.json"], "consumer receipt")
+    consumer = _load_json_object(observed["consumer-receipt.json"].read_bytes(), "consumer receipt")
     if consumer.get("schema") != "theseus.repo-search-consumer-receipt.v2" or consumer.get("result") != "PASS":
         raise ValueError("packaged consumer receipt is not accepted v2 evidence")
     if _require_section(consumer, "artifact").get("identity") != identity:
@@ -276,7 +314,7 @@ def _verify_and_extract_release(
         "evidence": replay_evidence,
         "accepted_repository_head": acceptance.get("repository_head"),
         "fingerprint_sha256": observed_fingerprint,
-        "package_sha256": _sha256(archive_bytes),
+        "package_sha256": package_sha,
         "source_descriptor_sha256": _sha256(source_bytes),
         "runner_config_sha256": _sha256(runner_bytes),
     }
@@ -290,14 +328,27 @@ def verify_and_extract_release(
     runner_config: Path,
     dest: Path,
 ) -> dict[str, object]:
+    """Consume paths chosen by a trusted caller in its owned workspace.
+
+    CLI callers are independently confined before reaching this API.
+    """
     try:
-        return _verify_and_extract_release(
-            archive=archive,
-            receipt=receipt,
-            source_descriptor=source_descriptor,
-            runner_config=runner_config,
-            dest=dest,
-        )
+        if dest.is_symlink() or (dest.exists() and (not dest.is_dir() or any(dest.iterdir()))):
+            raise ValueError("release extraction destination must be empty")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".release-consume-", dir=dest.parent) as tmp:
+            stage = Path(tmp) / "verified"
+            result = _verify_and_extract_release(
+                archive=archive,
+                receipt=receipt,
+                source_descriptor=source_descriptor,
+                runner_config=runner_config,
+                dest=stage,
+            )
+            # Existing empty destinations remain supported; nonempty directories
+            # cannot be replaced by rename. All validation happens in private staging.
+            stage.rename(dest)
+            return result
     except RebuildRequired:
         raise
     except (FileNotFoundError, TypeError, ValueError, RepoSearchError) as exc:
@@ -306,26 +357,30 @@ def verify_and_extract_release(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Verify and extract an immutable accepted-artifact release package"
+        description="Verify a release using fixed files in a private working directory"
     )
-    parser.add_argument("--archive", type=Path, required=True)
-    parser.add_argument("--receipt", type=Path, required=True)
-    parser.add_argument("--source-descriptor", type=Path, required=True)
-    parser.add_argument("--runner-config", type=Path, required=True)
-    parser.add_argument("--dest", type=Path, required=True)
-    parser.add_argument("--out", type=Path)
-    args = parser.parse_args()
+    parser.parse_args()
+    archive = Path("accepted.tar.gz")
+    receipt = Path("release-receipt.json")
+    descriptor = Path("source-descriptor.json")
+    runner = Path("runner.json")
+    dest = Path("verified")
+    output = Path("verification.json")
+    for path in (archive, receipt, descriptor, runner):
+        if path.is_symlink() or not path.is_file():
+            raise ReleaseEvidenceInvalid(f"RELEASE_EVIDENCE_INVALID: expected regular input {path}")
+    if output.exists() or output.is_symlink():
+        parser.error("verification receipt already exists")
     result = verify_and_extract_release(
-        archive=args.archive,
-        receipt=args.receipt,
-        source_descriptor=args.source_descriptor,
-        runner_config=args.runner_config,
-        dest=args.dest,
+        archive=archive,
+        receipt=receipt,
+        source_descriptor=descriptor,
+        runner_config=runner,
+        dest=dest,
     )
     encoded = _canonical_json_line(result)
-    if args.out is not None:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_bytes(encoded)
+    with output.open("xb") as stream:
+        stream.write(encoded)
     print(encoded.decode("utf-8").rstrip())
     return 0
 

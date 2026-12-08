@@ -34,7 +34,13 @@ jobs:
           mkdir _release _out
           gh release download "$BASELINE_TAG" --repo "$GITHUB_REPOSITORY" --pattern lentil-accepted.tar.gz --pattern lentil-release-receipt.json --dir _release
           printf '%s  %s\n' 3022cc046dbab8af41651a42caaf7dbe649d8a2171196b1fa933de7c9fdb6027 _release/lentil-accepted.tar.gz db127d784da217d4329f558df6c11d7e491644528cf1dcbd8e4ee9d39b9d5045 _release/lentil-release-receipt.json | sha256sum --check
-          python3 scripts/consume_accepted_release.py --archive _release/lentil-accepted.tar.gz --receipt _release/lentil-release-receipt.json --source-descriptor "$SOURCE_DESCRIPTOR" --runner-config "$RUNNER_CONFIG" --dest _out/baseline | jq -e --arg identity "$BASELINE_ID" '.status=="PASS" and .artifact_identity==$identity'
+          mkdir _release/consume
+          cp _release/lentil-accepted.tar.gz _release/consume/accepted.tar.gz
+          cp _release/lentil-release-receipt.json _release/consume/release-receipt.json
+          cp "$SOURCE_DESCRIPTOR" _release/consume/source-descriptor.json
+          cp "$RUNNER_CONFIG" _release/consume/runner.json
+          (cd _release/consume && python3 "$GITHUB_WORKSPACE/scripts/consume_accepted_release.py") | jq -e --arg identity "$BASELINE_ID" '.status=="PASS" and .artifact_identity==$identity'
+          mv _release/consume/verified _out/baseline
       - name: Normalize pinned source using verified existing raw graph
         run: |
           set -euo pipefail

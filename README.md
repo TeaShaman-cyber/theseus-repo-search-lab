@@ -159,6 +159,18 @@ acceptance retain their independent gates.
 
 ### Accepted-artifact release pilot
 
+The release consumer CLI uses a private, operator-selected working directory
+with four fixed regular input files: `accepted.tar.gz`, `release-receipt.json`,
+`source-descriptor.json`, and `runner.json`. Invoke
+`python3 /path/to/repository/scripts/consume_accepted_release.py` from that
+directory with the package installed or an absolute repository `src` on
+`PYTHONPATH`. No path arguments are accepted. Verified contents appear in
+`verified/`, and the receipt in `verification.json`; existing receipt output
+is rejected. The workspace must not have concurrent writers. Repository
+workflows stage the inputs and move the verified outputs to their existing
+locations. The trusted programmatic API retains explicit paths for internal
+cache recovery.
+
 The first verified durable corpus is `leanprover-community/flt-regular` under immutable tag `accepted-artifact/flt-regular/41bfa1d236ee59a8`. The release-backed canary in `.github/workflows/accepted-artifact-consumer-canary.yml` verifies the exact release and package, creates a fresh SQLite projection, reruns FLT replay, and reruns the versioned research-smoke scenario without rebuilding Lean. `.github/workflows/accepted-artifact-consumer-negative-canary.yml` proves producer drift requires rebuild and invalid release evidence fails closed.
 
 ### Statement-corpus evidence in release receipts
