@@ -4,9 +4,9 @@ import json
 import os
 import shutil
 import tempfile
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import replace
-from hashlib import sha256
+from hashlib import file_digest, sha256
 from pathlib import Path
 
 from .errors import RepoSearchError
@@ -67,6 +67,11 @@ def _canonical_json(data: dict[str, object]) -> bytes:
 
 def _sha256(data: bytes) -> str:
     return sha256(data).hexdigest()
+
+
+def _sha256_file(path: Path) -> str:
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
 
 
 def _write_jsonl(path: Path, rows: Iterable[dict[str, object]]) -> str:
@@ -419,19 +424,21 @@ def _validate_authority_receipt_bytes(data: bytes, manifest: ArtifactManifestAny
         raise _integrity(f"authority receipt does not match artifact manifest: {exc}") from exc
 
 
-def _read_jsonl(path: Path) -> list[dict[str, object]]:
-    rows: list[dict[str, object]] = []
+def _read_jsonl(path: Path) -> Iterator[dict[str, object]]:
     try:
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if not line:
-                continue
-            value = strict_json_loads(line)
-            if not isinstance(value, dict):
-                raise ValueError("JSONL row is not an object")  # noqa: TRY004 -- normalized to artifact-integrity error below
-            rows.append(value)
+        with path.open(encoding="utf-8") as stream:
+            for physical_line in stream:
+                # Preserve the previous splitlines contract, including its
+                # Unicode line separators, without materializing the file.
+                for line in physical_line.splitlines():
+                    if not line:
+                        continue
+                    value = strict_json_loads(line)
+                    if not isinstance(value, dict):
+                        raise ValueError("JSONL row is not an object")  # noqa: TRY004
+                    yield value
     except (OSError, UnicodeError, ValueError) as exc:
         raise _integrity(f"invalid artifact member {path.name}: {exc}") from exc
-    return rows
 
 
 def _optional_str(data: dict[str, object], key: str) -> str | None:
@@ -541,7 +548,7 @@ def load_artifact(
     for filename, expected_hash in members:
         member_path = path / filename
         try:
-            actual_hash = _sha256(member_path.read_bytes())
+            actual_hash = _sha256_file(member_path)
         except OSError as exc:
             raise _integrity(f"missing artifact member: {filename}") from exc
         if actual_hash != expected_hash:
@@ -553,7 +560,7 @@ def load_artifact(
             raise _integrity("sources.jsonl present but manifest marks it absent")
     else:
         try:
-            actual_sources_hash = _sha256(sources_path.read_bytes())
+            actual_sources_hash = _sha256_file(sources_path)
         except OSError as exc:
             raise _integrity("missing artifact member: sources.jsonl") from exc
         if actual_sources_hash != manifest.sources_sha256:
@@ -580,10 +587,10 @@ def load_artifact(
                 raise _integrity("module path receipt requires authoritative exact artifact")
             module_source_paths = validate_module_source_paths(receipt["module_source_paths"])
         try:
-            raw_depgraph_bytes = raw_depgraph_path.read_bytes()
+            raw_depgraph_hash = _sha256_file(raw_depgraph_path)
         except OSError as exc:
             raise _integrity("missing artifact member: raw-depgraph.json") from exc
-        if _sha256(raw_depgraph_bytes) != receipt_raw_sha:
+        if raw_depgraph_hash != receipt_raw_sha:
             raise _integrity("raw dependency graph member hash does not match authority receipt")
 
     try:

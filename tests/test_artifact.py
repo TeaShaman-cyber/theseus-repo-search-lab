@@ -7,9 +7,12 @@ import unittest
 from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
+from unittest.mock import patch
 
 from tests.raw_fixture import raw_depgraph_bytes
+from tests.test_replay_ten_proofs_multicolor import write_fixture
 from theseus_repo_search.artifact import (
+    _read_jsonl,
     _write_artifact_contents,
     artifact_identity,
     load_artifact,
@@ -220,6 +223,32 @@ class ArtifactTests(unittest.TestCase):
                 with self.assertRaisesRegex(RepoSearchError, "duplicate JSON object key") as caught:
                     load_artifact(path)
                 self.assertEqual(caught.exception.code, "BLOCKED_ARTIFACT_INTEGRITY")
+
+    def test_load_artifact_hashes_large_members_without_whole_file_bytes(self):
+        with tempfile.TemporaryDirectory() as d:
+            artifact = write_fixture(Path(d))
+            expected = load_artifact(artifact)
+            read_bytes = Path.read_bytes
+            large_members = {"nodes.jsonl", "edges.jsonl", "sources.jsonl", "raw-depgraph.json"}
+
+            def guarded_read(path):
+                if path.parent == artifact and path.name in large_members:
+                    raise AssertionError(f"whole-member read: {path.name}")
+                return read_bytes(path)
+
+            with patch.object(Path, "read_bytes", guarded_read):
+                observed = load_artifact(artifact)
+            self.assertEqual(observed, expected)
+
+    def test_jsonl_yields_rows_without_parsing_the_entire_member(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "rows.jsonl"
+            path.write_bytes(b'{"id":1}\r\n\n{"id":2}\n{"id":3,"id":4}\n')
+            rows = iter(_read_jsonl(path))
+            self.assertEqual(next(rows), {"id": 1})
+            self.assertEqual(next(rows), {"id": 2})
+            with self.assertRaisesRegex(RepoSearchError, "duplicate JSON object key"):
+                next(rows)
 
     def test_manifest_non_object_is_normalized_to_integrity_error(self):
         with tempfile.TemporaryDirectory() as d:
