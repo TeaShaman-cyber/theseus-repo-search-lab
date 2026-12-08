@@ -1,3 +1,5 @@
+import hashlib
+import io
 import json
 import tarfile
 import tempfile
@@ -62,6 +64,92 @@ class ReleaseConsumerTests(unittest.TestCase):
                 result["artifact_identity"],
                 json.loads(receipt.read_text(encoding="utf-8"))["artifact"]["identity"],
             )
+
+    def test_release_recovery_does_not_read_whole_compressed_archive(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            archive, receipt, descriptor, runner = self._build(root)
+            read_bytes = Path.read_bytes
+
+            def forbid_archive_read(path):
+                if path == archive:
+                    raise AssertionError("whole compressed archive read")
+                return read_bytes(path)
+
+            with patch.object(Path, "read_bytes", forbid_archive_read):
+                result = verify_and_extract_release(
+                    archive=archive, receipt=receipt, source_descriptor=descriptor,
+                    runner_config=runner, dest=root / "out",
+                )
+            self.assertEqual(result["status"], "PASS")
+            self.assertEqual((root / "out/artifact/sources.jsonl").read_bytes(),
+                             (root / "artifact/sources.jsonl").read_bytes())
+
+    def test_late_artifact_validation_failure_does_not_publish_destination(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            archive, receipt, descriptor, runner = self._build(root)
+            dest = root / "out"
+            with patch("scripts.consume_accepted_release.load_artifact",
+                       side_effect=ValueError("late validation failure")), self.assertRaises(ReleaseEvidenceInvalid):
+                verify_and_extract_release(
+                    archive=archive, receipt=receipt, source_descriptor=descriptor,
+                    runner_config=runner, dest=dest,
+                )
+            self.assertFalse(dest.exists())
+
+    def test_streamed_archive_rejects_bad_inventory_and_member_size(self):
+        for case in ("duplicate", "unexpected", "symlink", "size"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as d:
+                root = Path(d)
+                archive, receipt, descriptor, runner = self._build(root)
+                with tarfile.open(archive, "r:gz") as source:
+                    rows = [(member, source.extractfile(member).read()) for member in source.getmembers()]
+                with tarfile.open(archive, "w:gz") as output:
+                    for member, data in rows:
+                        if case == "symlink" and member.name == "runner.json":
+                            link = tarfile.TarInfo(member.name)
+                            link.type = tarfile.SYMTYPE
+                            link.linkname = "source-descriptor.json"
+                            output.addfile(link)
+                        elif case == "size" and member.name == "runner.json":
+                            data += b" "
+                            member.size = len(data)
+                            output.addfile(member, io.BytesIO(data))
+                        else:
+                            output.addfile(member, io.BytesIO(data))
+                    if case == "duplicate":
+                        member, data = rows[0]
+                        output.addfile(member, io.BytesIO(data))
+                    elif case == "unexpected":
+                        extra = tarfile.TarInfo("unexpected.json")
+                        output.addfile(extra, io.BytesIO(b""))
+                meta = json.loads(receipt.read_text())
+                meta["package"]["sha256"] = hashlib.sha256(archive.read_bytes()).hexdigest()
+                meta["package"]["size_bytes"] = archive.stat().st_size
+                receipt.write_text(json.dumps(meta))
+                dest = root / "out"
+                with self.assertRaises(ReleaseEvidenceInvalid):
+                    verify_and_extract_release(
+                        archive=archive, receipt=receipt, source_descriptor=descriptor,
+                        runner_config=runner, dest=dest,
+                    )
+                self.assertFalse(dest.exists())
+                self.assertFalse(list(root.glob(".release-consume-*")))
+
+    def test_verified_release_can_publish_to_existing_empty_directory(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            archive, receipt, descriptor, runner = self._build(root)
+            dest = root / "out"
+            dest.mkdir()
+            result = verify_and_extract_release(
+                archive=archive, receipt=receipt, source_descriptor=descriptor,
+                runner_config=runner, dest=dest,
+            )
+            self.assertEqual(result["status"], "PASS")
+            self.assertTrue((dest / "artifact/manifest.json").is_file())
+            self.assertFalse(list(root.glob(".release-consume-*")))
 
     def test_release_carries_declared_statement_class_without_claiming_proof(self):
         with tempfile.TemporaryDirectory() as d:
