@@ -1694,7 +1694,7 @@
       "Mathlib.Util.WhatsNew": "Imported dependency outside the two exact graph roots of this bounded pilot; retained in raw checkpoint, eligible for later expansion (#399).",
       "Mathlib.Util.WithWeakNamespace": "Imported dependency outside the two exact graph roots of this bounded pilot; retained in raw checkpoint, eligible for later expansion (#399)."
     },
-    "lexical_boundary": "810 tracked library paths in selected Analysis domains; 818 eligible Lean paths including standalone root files under existing directory-prefix contract. Actual emitted lexical paths are measured separately. Only two exact graph roots retained; 1688 imported modules explicitly enumerated from the pinned raw graph, not permanently discarded.",
+    "lexical_boundary": "810 tracked library paths in selected Analysis domains; 818 eligible Lean paths including standalone root files under existing directory-prefix contract. 792 emitted lexical paths (25969 chunks), measured in the accepted artifact sources.jsonl and independent consumer coverage.json, run 48146626890; 26 eligible paths emit no chunks. Only two exact graph roots retained; 1688 imported modules explicitly enumerated from the pinned raw graph, not permanently discarded.",
     "producer_kind": "lean-dep-viz",
     "purpose": "Mathlib full-library expansion measurement; Analysis lexical domains, bounded exact graph pilot roots, downstream canaries (#399).",
     "required_modules": [
@@ -1710,7 +1710,7 @@
       }
     ]
   },
-  "plan_sha256": "2c8f988f05b8a606c6d5905ca50b0c15c3c202106f1f30f3cd48f92a667c67e3",
+  "plan_sha256": "e767cff1862a7676cb05f1ad4af90bc362cb060f136334dc8aff16417601256f",
   "schema": "theseus.corpus-selection-coverage.v1",
   "source_id": "mathlib-analysis",
   "split_evidence": {
