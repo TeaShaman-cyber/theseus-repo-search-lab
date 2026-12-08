@@ -187,3 +187,44 @@ class CheckpointRecoveryTests(unittest.TestCase):
                 verify_checkpoint(archive, pins, out)
             self.assertEqual(list(out.iterdir()), [out / "existing"])
             self.assertEqual((out / "existing").read_text(), "preserved")
+
+    def test_concurrent_empty_destination_is_not_replaced(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            archive, pins = self.fixture(root)
+            out = root / "out"
+            original_exists = Path.exists
+            calls = 0
+            inode = None
+
+            def exists(path):
+                nonlocal calls, inode
+                result = original_exists(path)
+                if path == out:
+                    calls += 1
+                    if calls == 2:
+                        # Another writer creates the empty directory after the
+                        # final existence observation but before publication.
+                        out.mkdir()
+                        inode = out.stat().st_ino
+                return result
+
+            with patch.object(Path, "exists", exists), self.assertRaises(FileExistsError):
+                verify_checkpoint(archive, pins, out)
+            self.assertIsNotNone(inode)
+            self.assertEqual(out.stat().st_ino, inode)
+            self.assertEqual(list(out.iterdir()), [])
+            self.assertEqual(list(root.glob(".checkpoint-*")), [])
+
+    def test_unavailable_atomic_publication_fails_closed(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            archive, pins = self.fixture(root)
+            out = root / "out"
+            with (
+                patch("scripts.native_checkpoint_recovery.ctypes.CDLL", return_value=object()),
+                self.assertRaisesRegex(OSError, "atomic no-replace"),
+            ):
+                verify_checkpoint(archive, pins, out)
+            self.assertFalse(out.exists())
+            self.assertEqual(list(root.glob(".checkpoint-*")), [])

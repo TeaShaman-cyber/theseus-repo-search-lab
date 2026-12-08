@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
+import errno
 import hashlib
 import json
+import os
 import re
 import sys
 import tempfile
@@ -59,6 +62,23 @@ def read_recovery(data, root: Path):
             "source_subdir": plan.source.source_subdir}
 
 
+def _publish_directory(staged: Path, out: Path) -> None:
+    """Publish on the Linux recovery runtime without replacing any destination."""
+    # Path.rename permits replacing an empty directory on Unix. The Linux
+    # no-replace primitive closes that race even with independent writers.
+    renameat2 = getattr(ctypes.CDLL(None, use_errno=True), "renameat2", None)
+    if renameat2 is None:
+        raise OSError(errno.ENOSYS, "atomic no-replace directory publication unavailable")
+    renameat2.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int,
+                          ctypes.c_char_p, ctypes.c_uint]
+    renameat2.restype = ctypes.c_int
+    at_fdcwd = -100
+    rename_noreplace = 1
+    if renameat2(at_fdcwd, os.fsencode(staged), at_fdcwd, os.fsencode(out), rename_noreplace) != 0:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), str(out))
+
+
 def verify_checkpoint(archive: Path, pins, out: Path) -> None:
     if archive.stat().st_size > MAX_BYTES:
         raise ValueError("checkpoint archive size exceeds bound")
@@ -95,7 +115,7 @@ def verify_checkpoint(archive: Path, pins, out: Path) -> None:
                     raise ValueError(f"checkpoint member digest mismatch: {name}")
             if out.exists():
                 raise FileExistsError(out)
-            staged.rename(out)
+            _publish_directory(staged, out)
 
 
 def main() -> int:
