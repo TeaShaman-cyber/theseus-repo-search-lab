@@ -14,12 +14,16 @@ From the repository root, obtain the two relevant identities:
 - Asset: `poincare-proof-endpoints-accepted.tar.gz`
 - Archive SHA256: `bf806a3d91e773016101a4a1c91628e719548057f01aef6085b7ab754cf83bfd`
 
-Use the existing governed GitHub route to download that exact asset. Reserve
-at least 700 MiB in an owned scratch directory. The output path must not exist.
+Use the existing governed GitHub route to download that exact asset into an
+operator-selected, private scratch directory (reserve at least 700 MiB). The
+input must be a regular file, not a symlink, with the exact asset name above.
+The fixed output pilot.sqlite must not exist, including as a dangling symlink.
+The CLI accepts no path arguments; it operates only in its working directory.
 
 ```sh
-PYTHONPATH=src:. python3 -B scripts/rebuild_poincare_pilot.py \
-  /path/to/poincare-proof-endpoints-accepted.tar.gz /path/to/pilot.sqlite
+repo="$PWD"
+cd /path/to/owned/private/scratch
+PYTHONPATH="$repo/src:$repo" python3 -B "$repo/scripts/rebuild_poincare_pilot.py"
 ```
 
 The script verifies the complete archive digest, streams only the required

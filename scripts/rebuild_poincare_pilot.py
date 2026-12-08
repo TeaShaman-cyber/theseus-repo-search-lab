@@ -16,6 +16,8 @@ from pathlib import Path
 
 from theseus_repo_search.projection import _FTS_STATEMENT, _V1_SCHEMA_STATEMENTS
 
+ARCHIVE_NAME = "poincare-proof-endpoints-accepted.tar.gz"
+OUTPUT_NAME = "pilot.sqlite"
 PIN = "18cfe03363dbed559f00b79c97e3a82cb387c770c208c3b5751f129fa2ef3797"
 ARCHIVE_SHA256 = "bf806a3d91e773016101a4a1c91628e719548057f01aef6085b7ab754cf83bfd"
 EXPECTED_ROWS = 84754
@@ -101,7 +103,12 @@ def range_digest(db, after, until):
     return digest.hexdigest()
 
 
-def recover(archive_path: Path, output: Path) -> dict:
+def recover(workspace: Path) -> dict:
+    """Replay only the fixed files in a private, operator-selected workspace."""
+    archive_path = workspace / ARCHIVE_NAME
+    output = workspace / OUTPUT_NAME
+    if archive_path.is_symlink() or not archive_path.is_file():
+        raise ValueError("expected regular input archive, not a symlink")
     if output.exists() or output.is_symlink():
         raise FileExistsError(output)
     with archive_path.open("rb") as stream:
@@ -133,10 +140,8 @@ def recover(archive_path: Path, output: Path) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("archive", type=Path)
-    parser.add_argument("output", type=Path)
-    args = parser.parse_args()
-    print(json.dumps(recover(args.archive, args.output), sort_keys=True))
+    parser.parse_args()
+    print(json.dumps(recover(Path.cwd()), sort_keys=True))
 
 
 if __name__ == "__main__":

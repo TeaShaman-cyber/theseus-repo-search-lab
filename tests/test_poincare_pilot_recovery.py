@@ -2,7 +2,10 @@
 import hashlib
 import io
 import json
+import os
 import sqlite3
+import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -10,7 +13,7 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.rebuild_poincare_pilot import populate, range_digest, recover
+from scripts.rebuild_poincare_pilot import ARCHIVE_NAME, populate, range_digest, recover
 
 
 def fixture_archive(path):
@@ -41,7 +44,7 @@ class PoincarePilotRecoveryTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        self.archive = self.root / "fixture.tar.gz"
+        self.archive = self.root / ARCHIVE_NAME
         self.digest = fixture_archive(self.archive)
 
     def test_populate_preserves_pilot_order_and_metadata(self):
@@ -65,25 +68,53 @@ class PoincarePilotRecoveryTests(unittest.TestCase):
               self.assertRaises(ValueError)):
             populate(db, stream, 10, "a"*64)
 
+    def test_fixed_workspace_rejects_symlink_input(self):
+        target = self.root / "other.tar.gz"
+        self.archive.rename(target)
+        self.archive.symlink_to(target)
+        with self.assertRaisesRegex(ValueError, "regular input"):
+            recover(self.root)
+        self.assertFalse((self.root / "pilot.sqlite").exists())
+
+    def test_cli_rejects_caller_supplied_paths(self):
+        script = Path(__file__).resolve().parents[1] / "scripts/rebuild_poincare_pilot.py"
+        proc = subprocess.run(
+            [sys.executable, "-B", str(script), str(self.archive), "elsewhere.sqlite"],
+            cwd=self.root, capture_output=True, text=True,
+            env={**os.environ, "PYTHONPATH": str(script.parents[1] / "src")},
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 2, proc.stderr)
+        self.assertIn("unrecognized arguments", proc.stderr)
+        self.assertEqual(set(self.root.iterdir()), {self.archive})
+
+    def test_dangling_output_symlink_is_never_replaced(self):
+        output = self.root / "pilot.sqlite"
+        target = self.root / "not-created"
+        output.symlink_to(target)
+        with self.assertRaises(FileExistsError):
+            recover(self.root)
+        self.assertTrue(output.is_symlink())
+        self.assertFalse(target.exists())
+
     def test_wrong_archive_never_creates_output(self):
         output = self.root / "pilot.sqlite"
         with self.assertRaisesRegex(ValueError, "archive digest"):
-            recover(self.archive, output)
+            recover(self.root)
         self.assertFalse(output.exists())
 
     def test_existing_output_is_never_replaced(self):
         output = self.root / "pilot.sqlite"
         output.write_bytes(b"keep")
         with self.assertRaises(FileExistsError):
-            recover(self.archive, output)
+            recover(self.root)
         self.assertEqual(output.read_bytes(), b"keep")
 
     def test_failed_validation_cleans_candidate(self):
-        output = self.root / "pilot.sqlite"
         with (patch("scripts.rebuild_poincare_pilot.ARCHIVE_SHA256", self.digest),
               patch("scripts.rebuild_poincare_pilot.EXPECTED_ROWS", 9),
               self.assertRaisesRegex(ValueError, "counts")):
-            recover(self.archive, output)
+            recover(self.root)
         self.assertEqual(set(self.root.iterdir()), {self.archive})
 
     def test_verified_candidate_is_published_without_mutating_archive(self):
@@ -96,7 +127,7 @@ class PoincarePilotRecoveryTests(unittest.TestCase):
               patch("scripts.rebuild_poincare_pilot.EXPECTED_CHARS", 45),
               patch("scripts.rebuild_poincare_pilot.EXPECTED_NODES", 1),
               patch("scripts.rebuild_poincare_pilot.RANGES", ((9, expected),))):
-            receipt = recover(self.archive, output)
+            receipt = recover(self.root)
         self.assertEqual(receipt["status"], "LOCAL_PILOT_REPLAY_PASS")
         self.assertEqual(receipt["release_authority"], "NONE")
         self.assertEqual(hashlib.sha256(self.archive.read_bytes()).hexdigest(), self.digest)
