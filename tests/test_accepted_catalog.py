@@ -25,6 +25,7 @@ EXPECTED_SOURCE_IDS = {
     "veil",
     "mathlib-order",
     "mathlib-foundations",
+    "mathlib-analysis",
     "nikolaou-proof-space",
     "theseus-digamma",
     "openai-euler",
@@ -190,7 +191,7 @@ class AcceptedCatalogTests(unittest.TestCase):
         source_ids = [entry.source_id for entry in catalog.corpora]
         self.assertEqual(set(source_ids), EXPECTED_SOURCE_IDS)
         self.assertEqual(source_ids, sorted(source_ids))
-        self.assertEqual(len(source_ids), 55)
+        self.assertEqual(len(source_ids), 56)
 
 
 if __name__ == "__main__":
