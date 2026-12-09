@@ -1,0 +1,82 @@
+name: Materialize accepted corpus to Neon
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_id:
+        description: Accepted catalog source ID assigned to shard 01
+        required: true
+        default: bignum-memory
+        type: choice
+        options:
+          - bignum-memory
+          - zeta23
+      operation:
+        description: Verify existing generation or materialize an absent one
+        required: true
+        default: verify
+        type: choice
+        options:
+          - verify
+          - materialize
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neon-materialize-01
+  cancel-in-progress: false
+
+jobs:
+  materialize:
+    if: github.ref == 'refs/heads/main'
+    environment: neon-materialize-01
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - name: Install locked SQL driver
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          uv export --project research/portable-journal --python 3.12 --locked --format requirements-txt --no-dev --no-emit-project --no-header | cmp - research/portable-journal/requirements.lock
+          UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/rs-pg-load-venv" uv sync --project research/portable-journal --python 3.12 --locked --no-build
+      - name: Prepare exact accepted corpus
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_ID: ${{ inputs.source_id }}
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir "$RUNNER_TEMP/rs-pg-load"
+          cd "$RUNNER_TEMP/rs-pg-load"
+          printf '%s\n' "$SOURCE_ID" > source-id.txt
+          "$RUNNER_TEMP/rs-pg-load-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/prepare_accepted.py"
+      - name: Direct Neon transaction and independent readback
+        env:
+          REPO_SEARCH_POSTGRES_LOAD_DSN: ${{ secrets.REPO_SEARCH_POSTGRES_LOAD_DSN }}
+          RS_LOAD_MODE: ${{ inputs.operation }}
+          PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/research/stateless-serving
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/rs-pg-load"
+          "$RUNNER_TEMP/rs-pg-load-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/hosted_materialize.py" | tee "$RUNNER_TEMP/pg-live-receipt.json"
+          jq -e --arg sha "$GITHUB_SHA" '.status=="VERIFIED" and .git_revision==$sha and .search.controls>0' "$RUNNER_TEMP/pg-live-receipt.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: postgres-live-generation-receipt
+          path: ${{ runner.temp }}/pg-live-receipt.json
+          if-no-files-found: warn
+          retention-days: 7
