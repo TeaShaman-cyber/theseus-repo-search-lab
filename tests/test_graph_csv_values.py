@@ -54,6 +54,31 @@ class GraphCSVValueTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             _verify_graph(self.root, self.db, "duckdb")
 
+    def test_sql_null_evidence_grade_is_not_literal_null(self):
+        self.build([(1, "lean:A"), (2, "lean:B")],
+                   [(1, 2, "value_dependency", "NULL", "fixture")])
+        _verify_graph(self.root, self.db, "duckdb")
+        _native("duckdb", self.db, "UPDATE compact_edges SET evidence_grade=NULL;")
+        with self.assertRaises(ValueError):
+            _verify_graph(self.root, self.db, "duckdb")
+
+    def test_sql_null_node_key_is_rejected(self):
+        self.build([(1, "lean:A")], [])
+        _native("duckdb", self.db, "UPDATE nodes SET node_key=NULL;")
+        with self.assertRaises(ValueError):
+            _verify_graph(self.root, self.db, "duckdb")
+
+    def test_sql_null_endpoint_key_removes_expected_edge(self):
+        self.build([(1, "lean:A"), (2, "lean:B")],
+                   [(1, 2, "value_dependency", "ELABORATED_VALUE_DEPENDENCY", "fixture")])
+        for column in ("source_key", "target_key"):
+            with self.subTest(column=column):
+                _native("duckdb", self.db, f"UPDATE compact_edges SET {column}=NULL;")
+                with self.assertRaises(ValueError):
+                    _verify_graph(self.root, self.db, "duckdb")
+                _native("duckdb", self.db, "UPDATE compact_edges SET source_key=1,target_key=2;")
+                _verify_graph(self.root, self.db, "duckdb")
+
     def test_empty_graph(self):
         self.build([], [])
         _verify_graph(self.root, self.db, "duckdb")
