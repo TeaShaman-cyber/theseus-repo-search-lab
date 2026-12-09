@@ -15,6 +15,7 @@ from psycopg import sql
 from runtime_postgres import connection_options
 
 from theseus_repo_search.accepted_catalog import load_accepted_catalog
+from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.pg_generation import generation_id, generation_schema
 
 # This first shard is an operator-owned fixed routing boundary, not a workflow input.
@@ -25,14 +26,28 @@ DATABASE = "repo_search"
 RETRYABLE = frozenset(("08000", "08003", "08006", "40001", "40P01", "57P01", "57P02", "57P03"))
 
 
+class LoaderFailure(ValueError):
+    """Fixed diagnostic code; never copy connection or provider error text."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
+def failure_receipt(exc: Exception, context: dict[str, Any]) -> dict[str, Any]:
+    return {**context, "status": "FAILED_OR_UNKNOWN", "error_class": type(exc).__name__,
+            "error_code": exc.code if isinstance(exc, LoaderFailure) else "UNCLASSIFIED",
+            "sqlstate": exc.sqlstate if isinstance(exc, psycopg.Error) else None}
+
+
 def reconcile(mode, verify, apply, pause):
     if mode not in ("verify", "materialize"):
-        raise ValueError("invalid operation")
+        raise LoaderFailure("INVALID_OPERATION", "invalid operation")
     observed = verify()
     if observed is not None:
         return observed
     if mode == "verify":
-        raise ValueError("generation missing")
+        raise LoaderFailure("GENERATION_MISSING", "generation missing")
     for attempt in range(1, 4):
         try:
             result = apply()
@@ -49,7 +64,7 @@ def reconcile(mode, verify, apply, pause):
         else:
             observed = verify()
             if observed is None or {**result, "created": False} != observed:
-                raise ValueError("post-commit verification mismatch")
+                raise LoaderFailure("POST_COMMIT_MISMATCH", "post-commit verification mismatch")
             return result
     raise AssertionError("unreachable retry state")
 
@@ -67,43 +82,64 @@ def verify_existing(conn, stage, item, baseline):
         rows = conn.execute(sql.SQL("SELECT generation_id,manifest,status FROM {}").format(
             sql.Identifier(schema, "generation_receipt"))).fetchall()
         if rows != [(identity, manifest, "VERIFIED")]:
-            raise ValueError("existing generation receipt mismatch")
-        counts = _readback(conn, stage, schema)
-        parity = _search_controls(conn, schema, baseline)
+            raise LoaderFailure("RECEIPT_MISMATCH", "existing generation receipt mismatch")
+        try:
+            counts = _readback(conn, stage, schema)
+        except ValueError:
+            raise LoaderFailure("ROWS_MISMATCH", "generation readback mismatch") from None
+        try:
+            parity = _search_controls(conn, schema, baseline)
+        except ValueError:
+            raise LoaderFailure("SCORER_MISMATCH", "generation search mismatch") from None
         if stage_manifest(stage, item) != manifest:
-            raise ValueError("stage changed during verification")
+            raise LoaderFailure("STAGE_CHANGED", "stage changed during verification")
     return {"generation_id": identity, "schema": schema, "status": "VERIFIED",
             "created": False, "rows": counts, "search": parity, "manifest": manifest}
 
 
 def loader_options(dsn: str) -> dict[str, Any]:
-    options = connection_options(dsn)
-    if (options["host"], options["dbname"], options["user"]) != (HOST, DATABASE, ROLE):
-        raise ValueError("unexpected loader connection target")
+    try:
+        options = connection_options(dsn)
+    except RepoSearchError:
+        raise LoaderFailure("LOADER_DSN_INVALID", "invalid loader connection configuration") from None
+    for field, expected, code in (
+        ("host", HOST, "LOADER_HOST_MISMATCH"),
+        ("dbname", DATABASE, "LOADER_DATABASE_MISMATCH"),
+        ("user", ROLE, "LOADER_ROLE_MISMATCH"),
+    ):
+        if options[field] != expected:
+            raise LoaderFailure(code, "unexpected loader connection target")
     return options
 
 
-def main():
+def main(context: dict[str, Any]):
+    context["phase"] = "HOSTED_AUTHORITY"
     if (os.environ.get("GITHUB_ACTIONS"), os.environ.get("RUNNER_ENVIRONMENT"),
             os.environ.get("GITHUB_REF")) != ("true", "github-hosted", "refs/heads/main"):
-        raise ValueError("authorized hosted main workflow required")
+        raise LoaderFailure("HOSTED_AUTHORITY_REQUIRED", "authorized hosted main workflow required")
+    context.update(git_revision=os.environ["GITHUB_SHA"], run_id=os.environ["GITHUB_RUN_ID"],
+                   run_attempt=os.environ["GITHUB_RUN_ATTEMPT"], phase="PREPARE_STAGE")
     root = Path(__file__).resolve().parents[2]
     work = Path.cwd()
     source = (work / "source-id.txt").read_text(encoding="utf-8").strip()
     if source not in SHARD_SOURCES:
-        raise ValueError("source not assigned to shard 01")
+        raise LoaderFailure("UNASSIGNED_SOURCE", "source not assigned to shard 01")
     catalog = load_accepted_catalog(root / "producer/accepted-corpora.json")
     item = next((entry for entry in catalog.corpora if entry.source_id == source), None)
     if item is None or item.split_projection_sha256 is None:
-        raise ValueError("source is not a split-pinned accepted corpus")
+        raise LoaderFailure("UNACCEPTED_SOURCE", "source is not a split-pinned accepted corpus")
     stage = work / "stage"
     baseline = json.loads((work / "baseline.json").read_text(encoding="utf-8"))
-    options = loader_options(os.environ["REPO_SEARCH_POSTGRES_LOAD_DSN"])
+    context.update(source_id=source, generation_id=generation_id(stage_manifest(stage, item)),
+                   phase="CONFIGURATION")
+    options = loader_options(os.environ.get("REPO_SEARCH_POSTGRES_LOAD_DSN", ""))
 
     @contextmanager
     def connect():
+        context["phase"] = "CONNECT"
         with psycopg.connect(**options, sslrootcert=certifi.where(),
                              autocommit=True, connect_timeout=12) as conn:
+            context["phase"] = "IDENTITY"
             actual = conn.execute(
                 "SELECT current_user,current_database(),"
                 "pg_has_role(current_user,'neon_superuser','MEMBER'),"
@@ -111,15 +147,17 @@ def main():
                 "FROM pg_roles WHERE rolname=current_user"
             ).fetchone()
             if actual != (ROLE, DATABASE, False, False, False, False, False):
-                raise ValueError("unexpected loader identity or privileges")
+                raise LoaderFailure("LOADER_IDENTITY_MISMATCH", "unexpected loader identity or privileges")
             yield conn
 
     def verify():
         with connect() as conn:
+            context["phase"] = "VERIFY_GENERATION"
             return verify_existing(conn, stage, item, baseline)
 
     def apply():
         with connect() as conn:
+            context["phase"] = "MATERIALIZE"
             return materialize(conn, stage, item, baseline)
 
     result = reconcile(os.environ["RS_LOAD_MODE"], verify, apply, time.sleep)
@@ -130,10 +168,10 @@ def main():
 
 
 if __name__ == "__main__":
+    diagnostic_context: dict[str, Any] = {}
     try:
-        main()
+        main(diagnostic_context)
     except Exception as exc:  # noqa: BLE001 -- redact all terminal diagnostics at the secret-bearing CLI boundary
         # Never publish provider diagnostics or the connection configuration.
-        print(json.dumps({"status": "FAILED_OR_UNKNOWN", "error_class": type(exc).__name__,
-                          "sqlstate": getattr(exc, "sqlstate", None)}))
+        print(json.dumps(failure_receipt(exc, diagnostic_context), sort_keys=True))
         raise SystemExit(1) from None

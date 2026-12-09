@@ -78,3 +78,39 @@ class VerificationMismatchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "post-commit verification mismatch"):
             reconcile("materialize", Mock(return_value=None), apply, Mock())
         apply.assert_called_once()
+
+
+class DiagnosticTests(unittest.TestCase):
+    def test_bad_loader_fields_are_distinguished_without_echoing_values(self):
+        from hosted_materialize import failure_receipt
+
+        cases = (
+            ("postgresql://repo_search_loader:fixture@ep-other.neon.tech/repo_search", "LOADER_HOST_MISMATCH"),
+            (f"postgresql://repo_search_owner:fixture@{HOST}/repo_search", "LOADER_ROLE_MISMATCH"),
+            (f"postgresql://repo_search_loader:fixture@{HOST}/other", "LOADER_DATABASE_MISMATCH"),
+            ("not-a-uri-fixture", "LOADER_DSN_INVALID"),
+        )
+        for uri, code in cases:
+            with self.subTest(code=code):
+                with self.assertRaises(ValueError) as caught:
+                    loader_options(uri)
+                report = failure_receipt(caught.exception, {"phase": "CONFIGURATION"})
+                self.assertEqual(report["error_code"], code)
+                self.assertNotIn("fixture", str(report))
+                self.assertNotIn(uri, str(report))
+
+    def test_missing_generation_is_explicit(self):
+        from hosted_materialize import failure_receipt
+
+        with self.assertRaises(ValueError) as caught:
+            reconcile("verify", Mock(return_value=None), Mock(), Mock())
+        report = failure_receipt(caught.exception, {"phase": "VERIFY_GENERATION"})
+        self.assertEqual(report["error_code"], "GENERATION_MISSING")
+
+    def test_unclassified_exception_does_not_publish_message(self):
+        from hosted_materialize import failure_receipt
+
+        report = failure_receipt(ValueError("secret-fixture"), {"phase": "CONNECT"})
+        self.assertEqual(report["error_code"], "UNCLASSIFIED")
+        self.assertEqual(report["phase"], "CONNECT")
+        self.assertNotIn("secret-fixture", str(report))
