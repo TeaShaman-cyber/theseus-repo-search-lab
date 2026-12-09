@@ -1,0 +1,33 @@
+{
+  "ruff": "ruff 0.17.6",
+  "samples": [
+    {
+      "case": "historical_red",
+      "revision": "4e1e17d",
+      "exit_code": 1,
+      "median_ms": 73.04879,
+      "samples_ms": [
+        73.04879,
+        64.219978,
+        60.186056,
+        84.678687,
+        137.587194
+      ],
+      "signal": "I001"
+    },
+    {
+      "case": "historical_fixed",
+      "revision": "cef1996",
+      "exit_code": 0,
+      "median_ms": 86.637839,
+      "samples_ms": [
+        86.637839,
+        115.341023,
+        86.424365,
+        80.176621,
+        92.152787
+      ],
+      "signal": "PASS"
+    }
+  ]
+}
