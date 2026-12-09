@@ -1,0 +1,104 @@
+{
+  "base_revision": "3bba33893d60f478c956bcd35139ebced37a166d",
+  "edges": 24998,
+  "exact_receipts": 10,
+  "medians": {
+    "separate": {
+      "cpu_ms": 594.1629324999999,
+      "rss_kib": 27560.0,
+      "wall_ms": 594.6491635
+    },
+    "shared": {
+      "cpu_ms": 506.35799049999997,
+      "rss_kib": 27364.0,
+      "wall_ms": 506.770131
+    }
+  },
+  "nodes": 1823,
+  "pin": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+  "samples": [
+    {
+      "order": [
+        "shared",
+        "separate"
+      ],
+      "results": {
+        "separate": {
+          "cpu_ms": 584.184231,
+          "pin": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+          "rss_kib": 27608,
+          "wall_ms": 584.743655
+        },
+        "shared": {
+          "cpu_ms": 377.495067,
+          "pin": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+          "rss_kib": 27428,
+          "wall_ms": 377.655552
+        }
+      }
+    },
+    {
+      "order": [
+        "separate",
+        "shared"
+      ],
+      "results": {
+        "separate": {
+          "cpu_ms": 628.380938,
+          "pin": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+          "rss_kib": 27608,
+          "wall_ms": 628.650697
+        },
+        "shared": {
+          "cpu_ms": 512.839941,
+          "pin": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+          "rss_kib": 27348,
+          "wall_ms": 513.151568
+        }
+      }
+    },
+    {
+      "order": [
+        "shared",
+        "separate"
+      ],
+      "results": {
+        "separate": {
+          "cpu_ms": 604.141634,
+          "pin": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+          "rss_kib": 27512,
+          "wall_ms": 604.554672
+        },
+        "shared": {
+          "cpu_ms": 640.38375,
+          "pin": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+          "rss_kib": 27280,
+          "wall_ms": 640.859709
+        }
+      }
+    },
+    {
+      "order": [
+        "separate",
+        "shared"
+      ],
+      "results": {
+        "separate": {
+          "cpu_ms": 521.460937,
+          "pin": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+          "rss_kib": 27364,
+          "wall_ms": 521.542562
+        },
+        "shared": {
+          "cpu_ms": 499.87604,
+          "pin": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+          "rss_kib": 27380,
+          "wall_ms": 500.388694
+        }
+      }
+    }
+  ],
+  "source": "fixing-the-fixpoint",
+  "source_files_unchanged": true,
+  "sources": 1485
+}

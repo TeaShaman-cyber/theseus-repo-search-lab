@@ -43,6 +43,50 @@ class SplitProjectionTests(unittest.TestCase):
         with self.assertRaises((ValueError, sqlite3.Error)):
             projection_fingerprint(out / "search.sqlite")
 
+    def test_split_fingerprints_share_one_context_and_keep_legacy_values(self):
+        from unittest.mock import patch
+
+        from theseus_repo_search import projection, split_projection
+
+        out = self.root / "split"
+        receipt = split_projection.build_split_projection(self.full, out, self.fingerprint)
+        with sqlite3.connect(out / "search.sqlite") as conn:
+            meta = conn.execute("SELECT key,value FROM meta ORDER BY key").fetchall()
+            self.assertEqual(receipt["search_projection_fingerprint"],
+                             projection._fingerprint_rows(conn, (), meta))
+        with patch.object(projection, "_logical_fingerprint_context",
+                          wraps=projection._logical_fingerprint_context) as context:
+            self.assertEqual(split_projection.verify_split_projection(out, self.fingerprint), receipt)
+            self.assertEqual(context.call_count, 1)
+
+    def test_wrong_search_fingerprint_rejected(self):
+        from theseus_repo_search import split_projection
+
+        out = self.root / "split"
+        receipt = split_projection.build_split_projection(self.full, out, self.fingerprint)
+        receipt["search_projection_fingerprint"] = "0" * 64
+        (out / "receipt.json").write_text(json.dumps(receipt))
+        with self.assertRaisesRegex(ValueError, "receipt mismatch"):
+            split_projection.verify_split_projection(out, self.fingerprint)
+
+    def test_rehashed_wrong_fts_index_rejected(self):
+        from hashlib import file_digest
+
+        from theseus_repo_search import split_projection
+
+        out = self.root / "split"
+        receipt = split_projection.build_split_projection(self.full, out, self.fingerprint)
+        db = out / "search.sqlite"
+        with sqlite3.connect(db) as conn:
+            conn.execute("DELETE FROM sources_fts")
+        with db.open("rb") as stream:
+            receipt["files"]["search.sqlite"] = {
+                "bytes": db.stat().st_size, "sha256": file_digest(stream, "sha256").hexdigest()
+            }
+        (out / "receipt.json").write_text(json.dumps(receipt))
+        with self.assertRaises(ValueError):
+            split_projection.verify_split_projection(out, self.fingerprint)
+
     def test_wrong_parent_fingerprint_leaves_no_candidate(self):
         from theseus_repo_search.split_projection import build_split_projection
 
