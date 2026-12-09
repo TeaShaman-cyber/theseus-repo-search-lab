@@ -120,6 +120,27 @@ def _search_controls(conn: Connection[Any], schema: str, baseline: dict[str, Any
     return {"controls": len(controls), "max_abs_error": max(errors)}
 
 
+class GenerationValidationError(ValueError):
+    """Fixed diagnostic classification shared by import and readback."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
+def verify_data(conn: Connection[Any], stage: Path, schema: str,
+                baseline: dict[str, Any]) -> tuple[dict[str, int], dict[str, object]]:
+    try:
+        counts = _readback(conn, stage, schema)
+    except ValueError:
+        raise GenerationValidationError("ROWS_MISMATCH", "generation readback mismatch") from None
+    try:
+        parity = _search_controls(conn, schema, baseline)
+    except ValueError:
+        raise GenerationValidationError("SCORER_MISMATCH", "generation search mismatch") from None
+    return counts, parity
+
+
 def materialize(conn: Connection[Any], stage: Path, item: AcceptedCorpus,
                 baseline: dict[str, Any]) -> dict[str, object]:
     if not conn.autocommit:
@@ -143,8 +164,7 @@ def materialize(conn: Connection[Any], stage: Path, item: AcceptedCorpus,
                 receipt_table)).fetchall()
             if rows != [(identity, manifest, "VERIFIED")]:
                 raise ValueError("existing generation receipt mismatch")
-        counts = _readback(conn, stage, schema)
-        parity = _search_controls(conn, schema, baseline)
+        counts, parity = verify_data(conn, stage, schema, baseline)
         if stage_manifest(stage, item) != manifest:
             raise ValueError("stage changed during materialization")
         if exists is None:

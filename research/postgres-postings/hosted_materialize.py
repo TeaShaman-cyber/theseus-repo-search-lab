@@ -12,7 +12,12 @@ from typing import Any
 
 import certifi
 import psycopg
-from materialize import _readback, _search_controls, materialize, stage_manifest
+from materialize import (
+    GenerationValidationError,
+    materialize,
+    stage_manifest,
+    verify_data,
+)
 from psycopg import sql
 from runtime_postgres import connection_options
 
@@ -43,7 +48,7 @@ def failure_receipt(exc: Exception, context: dict[str, Any]) -> dict[str, Any]:
         for frame, line in traceback.walk_tb(exc.__traceback__)
     ]
     return {**context, "frames": frames[-12:], "status": "FAILED_OR_UNKNOWN", "error_class": type(exc).__name__,
-            "error_code": exc.code if isinstance(exc, LoaderFailure) else "UNCLASSIFIED",
+            "error_code": exc.code if isinstance(exc, (LoaderFailure, GenerationValidationError)) else "UNCLASSIFIED",
             "sqlstate": exc.sqlstate if isinstance(exc, psycopg.Error) else None}
 
 
@@ -90,14 +95,7 @@ def verify_existing(conn, stage, item, baseline):
             sql.Identifier(schema, "generation_receipt"))).fetchall()
         if rows != [(identity, manifest, "VERIFIED")]:
             raise LoaderFailure("RECEIPT_MISMATCH", "existing generation receipt mismatch")
-        try:
-            counts = _readback(conn, stage, schema)
-        except ValueError:
-            raise LoaderFailure("ROWS_MISMATCH", "generation readback mismatch") from None
-        try:
-            parity = _search_controls(conn, schema, baseline)
-        except ValueError:
-            raise LoaderFailure("SCORER_MISMATCH", "generation search mismatch") from None
+        counts, parity = verify_data(conn, stage, schema, baseline)
         if stage_manifest(stage, item) != manifest:
             raise LoaderFailure("STAGE_CHANGED", "stage changed during verification")
     return {"generation_id": identity, "schema": schema, "status": "VERIFIED",
