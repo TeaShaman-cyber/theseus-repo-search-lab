@@ -11,7 +11,7 @@ import json
 import re
 import sqlite3
 import tempfile
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 from pathlib import Path
 
 from .json_contract import strict_json_loads
@@ -179,3 +179,14 @@ def build_split_projection(full: Path, out: Path, expected_full: str) -> dict[st
             raise FileExistsError(out)
         staged.rename(out)
     return receipt
+
+
+def split_projection_sha256(receipt: dict[str, object]) -> str:
+    # Physical SQLite page layout and staging compression are not authority.
+    # The parent logical fingerprint binds every source and edge row.
+    payload = {key: receipt[key] for key in (
+        "profile", "artifact_identity", "full_projection_fingerprint",
+        "search_projection_fingerprint", "nodes", "edges", "sources",
+    )}
+    return sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False,
+                             separators=(",", ":")).encode()).hexdigest()

@@ -5,7 +5,6 @@ projections; do not route graph operations to this search-only database.
 """
 from __future__ import annotations
 
-import json
 import re
 import shutil
 import sqlite3
@@ -17,19 +16,8 @@ from pathlib import Path
 
 from .accepted_catalog import AcceptedCorpus
 from .errors import RepoSearchError
-from .split_projection import PROFILE, verify_split_projection
+from .split_projection import PROFILE, split_projection_sha256, verify_split_projection
 from .turso_materializer import TursoHttpClient, _database_hostname
-
-
-def split_projection_sha256(receipt: dict[str, object]) -> str:
-    # Physical SQLite page layout and staging compression are not authority.
-    # The parent logical fingerprint binds every source and edge row.
-    payload = {key: receipt[key] for key in (
-        "profile", "artifact_identity", "full_projection_fingerprint",
-        "search_projection_fingerprint", "nodes", "edges", "sources",
-    )}
-    return sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False,
-                             separators=(",", ":")).encode()).hexdigest()
 
 
 def split_database_name(item: AcceptedCorpus) -> str:

@@ -1,0 +1,584 @@
+[
+  {
+    "terms": [
+      "by"
+    ],
+    "op": "OR",
+    "count": 16849,
+    "expected_count": 16849,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 4.235164736271502e-22,
+    "time": "Time: 94.508 ms"
+  },
+  {
+    "terms": [
+      "theorem"
+    ],
+    "op": "OR",
+    "count": 12917,
+    "expected_count": 12917,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 2.117582368135751e-22,
+    "time": "Time: 67.666 ms"
+  },
+  {
+    "terms": [
+      "nat"
+    ],
+    "op": "OR",
+    "count": 12269,
+    "expected_count": 12269,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 6.938893903907228e-18,
+    "time": "Time: 42.968 ms"
+  },
+  {
+    "terms": [
+      "list"
+    ],
+    "op": "OR",
+    "count": 12186,
+    "expected_count": 12186,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.3877787807814457e-17,
+    "time": "Time: 77.313 ms"
+  },
+  {
+    "terms": [
+      "the"
+    ],
+    "op": "OR",
+    "count": 12156,
+    "expected_count": 12156,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.3877787807814457e-17,
+    "time": "Time: 87.765 ms"
+  },
+  {
+    "terms": [
+      "amortizedCost"
+    ],
+    "op": "OR",
+    "count": 8,
+    "expected_count": 8,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 9.022 ms"
+  },
+  {
+    "terms": [
+      "potential"
+    ],
+    "op": "OR",
+    "count": 186,
+    "expected_count": 186,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 9.807 ms"
+  },
+  {
+    "terms": [
+      "heap"
+    ],
+    "op": "OR",
+    "count": 341,
+    "expected_count": 341,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 10.597 ms"
+  },
+  {
+    "terms": [
+      "insertion_sort"
+    ],
+    "op": "OR",
+    "count": 19,
+    "expected_count": 19,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 8.496 ms"
+  },
+  {
+    "terms": [
+      "ℕ"
+    ],
+    "op": "OR",
+    "count": 2235,
+    "expected_count": 2235,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 8.881784197001252e-16,
+    "time": "Time: 12.013 ms"
+  },
+  {
+    "terms": [
+      "ℝ"
+    ],
+    "op": "OR",
+    "count": 1485,
+    "expected_count": 1485,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 8.881784197001252e-16,
+    "time": "Time: 9.851 ms"
+  },
+  {
+    "terms": [
+      "ζ"
+    ],
+    "op": "OR",
+    "count": 0,
+    "expected_count": 0,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 0,
+    "time": "Time: 1.125 ms"
+  },
+  {
+    "terms": [
+      "zzzz_no_hit_401"
+    ],
+    "op": "OR",
+    "count": 0,
+    "expected_count": 0,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 0,
+    "time": "Time: 0.815 ms"
+  },
+  {
+    "terms": [
+      "binary_search"
+    ],
+    "op": "OR",
+    "count": 36,
+    "expected_count": 36,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 6.169 ms"
+  },
+  {
+    "terms": [
+      "red_black"
+    ],
+    "op": "OR",
+    "count": 88,
+    "expected_count": 88,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 13.605 ms"
+  },
+  {
+    "terms": [
+      "certifies",
+      "beta"
+    ],
+    "op": "OR",
+    "count": 83,
+    "expected_count": 83,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 3.552713678800501e-15,
+    "time": "Time: 5.993 ms"
+  },
+  {
+    "terms": [
+      "certifies",
+      "beta"
+    ],
+    "op": "AND",
+    "count": 0,
+    "expected_count": 0,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 0,
+    "time": "Time: 9.607 ms"
+  },
+  {
+    "terms": [
+      "karp",
+      "allgt"
+    ],
+    "op": "OR",
+    "count": 43,
+    "expected_count": 43,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 19.992 ms"
+  },
+  {
+    "terms": [
+      "karp",
+      "allgt"
+    ],
+    "op": "AND",
+    "count": 0,
+    "expected_count": 0,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 0,
+    "time": "Time: 9.907 ms"
+  },
+  {
+    "terms": [
+      "combinedassignment",
+      "arithmeticpopcfgwires"
+    ],
+    "op": "OR",
+    "count": 30,
+    "expected_count": 30,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 10.220 ms"
+  },
+  {
+    "terms": [
+      "combinedassignment",
+      "arithmeticpopcfgwires"
+    ],
+    "op": "AND",
+    "count": 0,
+    "expected_count": 0,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 0,
+    "time": "Time: 12.547 ms"
+  },
+  {
+    "terms": [
+      "localized",
+      "hseen"
+    ],
+    "op": "OR",
+    "count": 38,
+    "expected_count": 38,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 10.314 ms"
+  },
+  {
+    "terms": [
+      "localized",
+      "hseen"
+    ],
+    "op": "AND",
+    "count": 0,
+    "expected_count": 0,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 0,
+    "time": "Time: 6.385 ms"
+  },
+  {
+    "terms": [
+      "expect",
+      "loadcount"
+    ],
+    "op": "OR",
+    "count": 64,
+    "expected_count": 64,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 7.006 ms"
+  },
+  {
+    "terms": [
+      "expect",
+      "loadcount"
+    ],
+    "op": "AND",
+    "count": 0,
+    "expected_count": 0,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 0,
+    "time": "Time: 7.631 ms"
+  },
+  {
+    "terms": [
+      "firstvalues",
+      "affineexactlyoneheightrevprogram"
+    ],
+    "op": "OR",
+    "count": 26,
+    "expected_count": 26,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 29.364 ms"
+  },
+  {
+    "terms": [
+      "firstvalues",
+      "affineexactlyoneheightrevprogram"
+    ],
+    "op": "AND",
+    "count": 0,
+    "expected_count": 0,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 0,
+    "time": "Time: 7.054 ms"
+  },
+  {
+    "terms": [
+      "fiber",
+      "encodeaffineunarytripleprogressionfamily"
+    ],
+    "op": "OR",
+    "count": 98,
+    "expected_count": 98,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 8.044 ms"
+  },
+  {
+    "terms": [
+      "fiber",
+      "encodeaffineunarytripleprogressionfamily"
+    ],
+    "op": "AND",
+    "count": 0,
+    "expected_count": 0,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 0,
+    "time": "Time: 10.996 ms"
+  },
+  {
+    "terms": [
+      "hmedian",
+      "verifiable"
+    ],
+    "op": "OR",
+    "count": 21,
+    "expected_count": 21,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 9.864 ms"
+  },
+  {
+    "terms": [
+      "hmedian",
+      "verifiable"
+    ],
+    "op": "AND",
+    "count": 0,
+    "expected_count": 0,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 0,
+    "time": "Time: 6.818 ms"
+  },
+  {
+    "terms": [
+      "flag",
+      "sized"
+    ],
+    "op": "OR",
+    "count": 117,
+    "expected_count": 117,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 8.495 ms"
+  },
+  {
+    "terms": [
+      "flag",
+      "sized"
+    ],
+    "op": "AND",
+    "count": 0,
+    "expected_count": 0,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 0,
+    "time": "Time: 6.524 ms"
+  },
+  {
+    "terms": [
+      "hrk",
+      "treeon"
+    ],
+    "op": "OR",
+    "count": 77,
+    "expected_count": 77,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 7.752 ms"
+  },
+  {
+    "terms": [
+      "hrk",
+      "treeon"
+    ],
+    "op": "AND",
+    "count": 0,
+    "expected_count": 0,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 0,
+    "time": "Time: 6.908 ms"
+  },
+  {
+    "terms": [
+      "simp",
+      "simp"
+    ],
+    "op": "OR",
+    "count": 9528,
+    "expected_count": 9528,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 4.440892098500626e-16,
+    "time": "Time: 51.707 ms"
+  },
+  {
+    "terms": [
+      "def",
+      "def"
+    ],
+    "op": "OR",
+    "count": 9373,
+    "expected_count": 9373,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 2.220446049250313e-16,
+    "time": "Time: 62.124 ms"
+  },
+  {
+    "terms": [
+      "1",
+      "1"
+    ],
+    "op": "OR",
+    "count": 8701,
+    "expected_count": 8701,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 4.440892098500626e-16,
+    "time": "Time: 68.376 ms"
+  },
+  {
+    "terms": [
+      "turing"
+    ],
+    "op": "OR",
+    "count": 4019,
+    "expected_count": 4019,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 4.440892098500626e-16,
+    "time": "Time: 19.640 ms"
+  },
+  {
+    "terms": [
+      "stmt"
+    ],
+    "op": "OR",
+    "count": 273,
+    "expected_count": 273,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 6.522 ms"
+  },
+  {
+    "terms": [
+      "tm2"
+    ],
+    "op": "OR",
+    "count": 670,
+    "expected_count": 670,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 1.7763568394002505e-15,
+    "time": "Time: 9.393 ms"
+  },
+  {
+    "terms": [
+      "fun"
+    ],
+    "op": "OR",
+    "count": 4457,
+    "expected_count": 4457,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 4.440892098500626e-16,
+    "time": "Time: 21.063 ms"
+  },
+  {
+    "terms": [
+      "c"
+    ],
+    "op": "OR",
+    "count": 2030,
+    "expected_count": 2030,
+    "membership": true,
+    "order": true,
+    "scores": true,
+    "max_abs_error": 8.881784197001252e-16,
+    "time": "Time: 12.504 ms"
+  }
+]

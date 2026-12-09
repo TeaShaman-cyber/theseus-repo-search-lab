@@ -1,0 +1,83 @@
+# Exact postings PostgreSQL research candidate (#401)
+
+This is a non-serving research slice, not a production schema or an
+activation workflow. It uses standard PostgreSQL and preserves exact FTS5
+unicode61 positions even above tsvector limits. The original accepted
+release and catalog stay authoritative. No new provider dependencies,
+credentials or serving routes are introduced.
+
+## Reproduce
+
+Use the repository's verified accepted release recovery and split projection.
+For this research exporter the three physical files must match the
+version-controlled coverage receipt byte-for-byte, and that receipt must
+match the catalog split pin and artifact identity. Different physical
+layouts fail closed; qualification of alternative layouts through the
+canonical logical verifier is future work. Use an owned private quiescent
+scratch directory. Run from the repository root with PYTHONPATH=src:.
+
+    python research/postgres-postings/export.py clrs-lean /private/split /private/run/stage
+    cp research/postgres-postings/{schema,load,scorer}.sql /private/run/
+    python research/postgres-postings/verify.py prepare /private/split/search.sqlite /private/run
+
+Run load.sql from that private run directory against a **disposable**
+PostgreSQL 17 database with an existing authorized psql route. It creates
+a fixed fresh candidate schema in one transaction, never overwrites an
+existing schema. Run query.sql in the same directory through psql, redirect
+stdout to query.out, then run verify.py verify /private/run. Do not select
+this schema in a live catalog. The caller owns temporary data cleanup and
+connection setup. CLI argument paths above are illustrative, not installed
+runtime configuration. Export uses the existing provenance validator for
+legacy and v2 revision columns and normalizes their names to source_revision;
+only legacy CLRS has been exercised end to end here.
+
+The scorer accepts a JSON array of tokenized phrases (hex encoded in the
+psql test harness), AND/OR mode and fixed top20. It counts contiguous
+occurrences within one field, preserves repeated query phrases, computes
+document-level phrase DF/TF and SQLite FTS5 BM25, including the nonpositive
+IDF floor. The added final source-ID tie-break is diagnostic; existing
+public search_connection exact lookup, binding, limit/tie semantics and
+request-level provenance still need independent parity.
+
+## Measured CLRS witness
+
+Source main e5ef3512d92bef04c8987768218ad896949b311d; accepted artifact
+330a626b36463b97354271588e49dbbae28659b8e48e410f74a8a621e1f44034;
+split pin 7f3b99a1843a3dea7104df5e47724458d5259ddf4ed609718d3b165071ac6933.
+Initial full recovery timed out during split validation at 110s; all three
+staged bytes independently matched the trusted coverage receipt. This is
+exact-byte identity evidence, not completion of the timed-out full verifier.
+
+Actual disposable local PostgreSQL 17.12 image
+postgres@sha256:e711be2c7ff64c9eb8883fc87571621be6caa2f943d825a49e5d20ac5b0221d7,
+network none, 1.5 CPUs/1500 MiB. 24,846 source rows, 979,520 posting
+groups, 2,386,363 positions; max field frequency 409, 15 groups >256.
+Exact ordered CSV-value readback of all five tables. Relation total
+178,577,408 bytes (170.30 MiB), original SQLite 59,383,808 bytes (56.63 MiB).
+First measured load used equivalent v1 revision columns and original
+eight metadata rows; exporter later adds the split pin and normalized
+revision column names. All other CSV bytes independently unchanged.
+43/43 result counts, Top20 membership/order and scores match reference
+within rel_tol=1e-12, abs_tol=1e-13; maximum absolute score error
+3.552713678800501e-15. Median 9.864 ms, range 0.815–94.508 ms,
+local persistent psql; not Neon or MCP latency. Raw aggregate controls
+and readback counts checked in, no corpus texts or credentials. Zeta23
+prior live Neon evidence in #401 comment 7552542560.
+
+## Boundaries
+
+Research only. No independent reader role, generation sealing, CI
+deployment, production routing or Grafana acceptance yet. Existing
+PostgreSQL QA donor from Session Search uses the same pinned image.
+This slice adds deterministic Python tests and actual SQL parity controls;
+SQL coverage/CRAP, privilege isolation, orchestration, portable
+candidate selection and full hosted MCP are separate remaining gates.
+
+Final implementation replay: accepted byte-pinned export, normalized revision
+columns and added split pin; fresh disposable database in the same isolated
+local container, 43/43 query controls, maximum error 3.552713678800501e-15,
+median 6.616 ms, relation total 178577408 bytes. All five tables independently
+read back in full; final nine metadata rows include exact catalog split pin.
+Focused regression tests 3/3, Ruff and Mypy on changed Python PASS;
+repository dev/check 1221 tests PASS (existing shared SpecD toolchain linked).
+No full SQL CRAP or hosted MCP acceptance claimed.
