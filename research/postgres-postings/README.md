@@ -20,7 +20,7 @@ private working directory: split/ contains the three files, source-id.txt
 contains the catalog source ID. There are no caller-controlled CLI paths.
 Set PYTHONPATH to the repository root and its src directory, then run
 the repository's research/postgres-postings/export.py from the private
-directory (no arguments). Copy schema.sql, load.sql and scorer.sql into
+directory (no arguments). Copy schema.sql, load.sql, finish.sql and scorer.sql into
 that directory. Run verify.py prepare there (no path arguments).
 
 Run load.sql from that private run directory against a **disposable**
@@ -139,3 +139,11 @@ connection. The receipt contains only hashes, counts and aggregate parity.
 No Neon credentials or serving changes are involved. The next serving
 increment must bind the catalog to the generation identity, establish
 independent restricted runtime access, and qualify actual hosted MCP reads.
+
+
+Hosted Bignum acceptance runs 48388440610 (604687f) and 48388763650
+(0402d78; identical source tree, main-aligned ancestry) succeeded.
+Receipt: 153 nodes, 499 sources/lengths, 8816 postings, 9 metadata rows;
+38/38 scorer controls, rollback and independent replay verified. The
+workflow uploads its own hash/count-only receipt. No exe.dev database
+integration run is required or supported by the hosted fixture endpoint.
