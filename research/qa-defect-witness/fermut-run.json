@@ -1,0 +1,31 @@
+{
+  "exit": 1,
+  "wall_s": 17.36657481198199,
+  "args": [
+    "/tmp/rs435-tools.5TP3WT/venv/bin/fermut",
+    "run",
+    "scripts/check_changed_python.py",
+    "--tests",
+    "tests",
+    "--runner",
+    "unittest",
+    "--python",
+    "/tmp/rs435-tools.5TP3WT/venv/bin/python",
+    "--jobs",
+    "2",
+    "--isolation",
+    "copy",
+    "--no-ty-filter",
+    "--no-coverage",
+    "--no-cache",
+    "--no-history",
+    "--max-time",
+    "20",
+    "--timeout",
+    "5",
+    "--baseline-timeout",
+    "15",
+    "--json",
+    "/tmp/rs435-tools.5TP3WT/fermut.json"
+  ]
+}

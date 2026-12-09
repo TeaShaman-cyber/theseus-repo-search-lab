@@ -1,0 +1,49 @@
+FFFF
+======================================================================
+FAIL: test_only_py312_paths_are_checked (tests.test_changed_python.ChangedPythonTests.test_only_py312_paths_are_checked) (path='gateway/api.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/rs435-tools.5TP3WT/mutation/tests/test_changed_python.py", line 73, in test_only_py312_paths_are_checked
+    run.assert_called_once()
+  File "/usr/lib/python3.12/unittest/mock.py", line 923, in assert_called_once
+    raise AssertionError(msg)
+AssertionError: Expected 'run' to have been called once. Called 0 times.
+
+======================================================================
+FAIL: test_only_py312_paths_are_checked (tests.test_changed_python.ChangedPythonTests.test_only_py312_paths_are_checked) (path='research/stateless-serving/a.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/rs435-tools.5TP3WT/mutation/tests/test_changed_python.py", line 73, in test_only_py312_paths_are_checked
+    run.assert_called_once()
+  File "/usr/lib/python3.12/unittest/mock.py", line 923, in assert_called_once
+    raise AssertionError(msg)
+AssertionError: Expected 'run' to have been called once. Called 0 times.
+
+======================================================================
+FAIL: test_only_py312_paths_are_checked (tests.test_changed_python.ChangedPythonTests.test_only_py312_paths_are_checked) (path='research/portable-journal/a.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/rs435-tools.5TP3WT/mutation/tests/test_changed_python.py", line 73, in test_only_py312_paths_are_checked
+    run.assert_called_once()
+  File "/usr/lib/python3.12/unittest/mock.py", line 923, in assert_called_once
+    raise AssertionError(msg)
+AssertionError: Expected 'run' to have been called once. Called 0 times.
+
+======================================================================
+FAIL: test_only_py312_paths_are_checked (tests.test_changed_python.ChangedPythonTests.test_only_py312_paths_are_checked) (path='research/postgres-postings/a.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/rs435-tools.5TP3WT/mutation/tests/test_changed_python.py", line 73, in test_only_py312_paths_are_checked
+    run.assert_called_once()
+  File "/usr/lib/python3.12/unittest/mock.py", line 923, in assert_called_once
+    raise AssertionError(msg)
+AssertionError: Expected 'run' to have been called once. Called 0 times.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.023s
+
+FAILED (failures=4)
+CHANGED_RUFF_PASS files=1
+CHANGED_RUFF_PASS files=1
+CHANGED_RUFF_PASS files=1
+CHANGED_RUFF_PASS files=1

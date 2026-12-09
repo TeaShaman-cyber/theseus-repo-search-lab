@@ -1,0 +1,348 @@
+scripts.check_changed_python.x_check__mutmut_7
+# scripts.check_changed_python.x_check__mutmut_7: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -1,7 +1,7 @@
+ def check(root: Path, base: str) -> int:
+     files = changed_files(root, base)
+     if not files:
+-        print("CHANGED_RUFF_NO_PYTHON files=0")
++        print(None)
+         return 0
+     executable = shutil.which("ruff")
+     if executable is None:
+
+scripts.check_changed_python.x_check__mutmut_8
+# scripts.check_changed_python.x_check__mutmut_8: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -1,7 +1,7 @@
+ def check(root: Path, base: str) -> int:
+     files = changed_files(root, base)
+     if not files:
+-        print("CHANGED_RUFF_NO_PYTHON files=0")
++        print("XXCHANGED_RUFF_NO_PYTHON files=0XX")
+         return 0
+     executable = shutil.which("ruff")
+     if executable is None:
+
+scripts.check_changed_python.x_check__mutmut_9
+# scripts.check_changed_python.x_check__mutmut_9: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -1,7 +1,7 @@
+ def check(root: Path, base: str) -> int:
+     files = changed_files(root, base)
+     if not files:
+-        print("CHANGED_RUFF_NO_PYTHON files=0")
++        print("changed_ruff_no_python files=0")
+         return 0
+     executable = shutil.which("ruff")
+     if executable is None:
+
+scripts.check_changed_python.x_check__mutmut_10
+# scripts.check_changed_python.x_check__mutmut_10: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -1,7 +1,7 @@
+ def check(root: Path, base: str) -> int:
+     files = changed_files(root, base)
+     if not files:
+-        print("CHANGED_RUFF_NO_PYTHON files=0")
++        print("CHANGED_RUFF_NO_PYTHON FILES=0")
+         return 0
+     executable = shutil.which("ruff")
+     if executable is None:
+
+scripts.check_changed_python.x_check__mutmut_17
+# scripts.check_changed_python.x_check__mutmut_17: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -5,7 +5,7 @@
+         return 0
+     executable = shutil.which("ruff")
+     if executable is None:
+-        print("CHANGED_RUFF_UNAVAILABLE missing=ruff", file=sys.stderr)
++        print(None, file=sys.stderr)
+         return 2
+     for target in ("py311", "py312"):
+         selected = [p for p in files if (p.startswith(PY312)) == (target == "py312")]
+
+scripts.check_changed_python.x_check__mutmut_18
+# scripts.check_changed_python.x_check__mutmut_18: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -5,7 +5,7 @@
+         return 0
+     executable = shutil.which("ruff")
+     if executable is None:
+-        print("CHANGED_RUFF_UNAVAILABLE missing=ruff", file=sys.stderr)
++        print("CHANGED_RUFF_UNAVAILABLE missing=ruff", file=None)
+         return 2
+     for target in ("py311", "py312"):
+         selected = [p for p in files if (p.startswith(PY312)) == (target == "py312")]
+
+scripts.check_changed_python.x_check__mutmut_19
+# scripts.check_changed_python.x_check__mutmut_19: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -5,7 +5,7 @@
+         return 0
+     executable = shutil.which("ruff")
+     if executable is None:
+-        print("CHANGED_RUFF_UNAVAILABLE missing=ruff", file=sys.stderr)
++        print(file=sys.stderr)
+         return 2
+     for target in ("py311", "py312"):
+         selected = [p for p in files if (p.startswith(PY312)) == (target == "py312")]
+
+scripts.check_changed_python.x_check__mutmut_20
+# scripts.check_changed_python.x_check__mutmut_20: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -5,7 +5,7 @@
+         return 0
+     executable = shutil.which("ruff")
+     if executable is None:
+-        print("CHANGED_RUFF_UNAVAILABLE missing=ruff", file=sys.stderr)
++        print("CHANGED_RUFF_UNAVAILABLE missing=ruff", )
+         return 2
+     for target in ("py311", "py312"):
+         selected = [p for p in files if (p.startswith(PY312)) == (target == "py312")]
+
+scripts.check_changed_python.x_check__mutmut_21
+# scripts.check_changed_python.x_check__mutmut_21: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -5,7 +5,7 @@
+         return 0
+     executable = shutil.which("ruff")
+     if executable is None:
+-        print("CHANGED_RUFF_UNAVAILABLE missing=ruff", file=sys.stderr)
++        print("XXCHANGED_RUFF_UNAVAILABLE missing=ruffXX", file=sys.stderr)
+         return 2
+     for target in ("py311", "py312"):
+         selected = [p for p in files if (p.startswith(PY312)) == (target == "py312")]
+
+scripts.check_changed_python.x_check__mutmut_22
+# scripts.check_changed_python.x_check__mutmut_22: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -5,7 +5,7 @@
+         return 0
+     executable = shutil.which("ruff")
+     if executable is None:
+-        print("CHANGED_RUFF_UNAVAILABLE missing=ruff", file=sys.stderr)
++        print("changed_ruff_unavailable missing=ruff", file=sys.stderr)
+         return 2
+     for target in ("py311", "py312"):
+         selected = [p for p in files if (p.startswith(PY312)) == (target == "py312")]
+
+scripts.check_changed_python.x_check__mutmut_23
+# scripts.check_changed_python.x_check__mutmut_23: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -5,7 +5,7 @@
+         return 0
+     executable = shutil.which("ruff")
+     if executable is None:
+-        print("CHANGED_RUFF_UNAVAILABLE missing=ruff", file=sys.stderr)
++        print("CHANGED_RUFF_UNAVAILABLE MISSING=RUFF", file=sys.stderr)
+         return 2
+     for target in ("py311", "py312"):
+         selected = [p for p in files if (p.startswith(PY312)) == (target == "py312")]
+
+scripts.check_changed_python.x_check__mutmut_36
+# scripts.check_changed_python.x_check__mutmut_36: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -10,7 +10,7 @@
+     for target in ("py311", "py312"):
+         selected = [p for p in files if (p.startswith(PY312)) == (target == "py312")]
+         if not selected:
+-            continue
++            break
+         result = subprocess.run(
+             [executable, "check", "--isolated", "--target-version", target,
+              "--extend-select", RULES, "--", *selected], cwd=root, check=False,
+
+scripts.check_changed_python.x_check__mutmut_40
+# scripts.check_changed_python.x_check__mutmut_40: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -13,7 +13,7 @@
+             continue
+         result = subprocess.run(
+             [executable, "check", "--isolated", "--target-version", target,
+-             "--extend-select", RULES, "--", *selected], cwd=root, check=False,
++             "--extend-select", RULES, "--", *selected], cwd=root, check=None,
+         )
+         if result.returncode:
+             return result.returncode
+
+scripts.check_changed_python.x_check__mutmut_43
+# scripts.check_changed_python.x_check__mutmut_43: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -13,8 +13,7 @@
+             continue
+         result = subprocess.run(
+             [executable, "check", "--isolated", "--target-version", target,
+-             "--extend-select", RULES, "--", *selected], cwd=root, check=False,
+-        )
++             "--extend-select", RULES, "--", *selected], cwd=root, )
+         if result.returncode:
+             return result.returncode
+     print(f"CHANGED_RUFF_PASS files={len(files)}")
+
+scripts.check_changed_python.x_check__mutmut_54
+# scripts.check_changed_python.x_check__mutmut_54: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -17,5 +17,5 @@
+         )
+         if result.returncode:
+             return result.returncode
+-    print(f"CHANGED_RUFF_PASS files={len(files)}")
++    print(None)
+     return 0
+
+scripts.check_changed_python.x_main__mutmut_18
+# scripts.check_changed_python.x_main__mutmut_18: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -1,7 +1,7 @@
+ def main() -> int:
+     try:
+         root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").decode().strip())
+-        return check(root, os.environ.get("THESEUS_DEV_BASE_REF", "origin/main"))
++        return check(root, os.environ.get("THESEUS_DEV_BASE_REF", None))
+     except subprocess.CalledProcessError:
+         print("CHANGED_RUFF_UNAVAILABLE git baseline unavailable", file=sys.stderr)
+         return 2
+
+scripts.check_changed_python.x_main__mutmut_20
+# scripts.check_changed_python.x_main__mutmut_20: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -1,7 +1,7 @@
+ def main() -> int:
+     try:
+         root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").decode().strip())
+-        return check(root, os.environ.get("THESEUS_DEV_BASE_REF", "origin/main"))
++        return check(root, os.environ.get("THESEUS_DEV_BASE_REF", ))
+     except subprocess.CalledProcessError:
+         print("CHANGED_RUFF_UNAVAILABLE git baseline unavailable", file=sys.stderr)
+         return 2
+
+scripts.check_changed_python.x_main__mutmut_23
+# scripts.check_changed_python.x_main__mutmut_23: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -1,7 +1,7 @@
+ def main() -> int:
+     try:
+         root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").decode().strip())
+-        return check(root, os.environ.get("THESEUS_DEV_BASE_REF", "origin/main"))
++        return check(root, os.environ.get("THESEUS_DEV_BASE_REF", "XXorigin/mainXX"))
+     except subprocess.CalledProcessError:
+         print("CHANGED_RUFF_UNAVAILABLE git baseline unavailable", file=sys.stderr)
+         return 2
+
+scripts.check_changed_python.x_main__mutmut_24
+# scripts.check_changed_python.x_main__mutmut_24: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -1,7 +1,7 @@
+ def main() -> int:
+     try:
+         root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").decode().strip())
+-        return check(root, os.environ.get("THESEUS_DEV_BASE_REF", "origin/main"))
++        return check(root, os.environ.get("THESEUS_DEV_BASE_REF", "ORIGIN/MAIN"))
+     except subprocess.CalledProcessError:
+         print("CHANGED_RUFF_UNAVAILABLE git baseline unavailable", file=sys.stderr)
+         return 2
+
+scripts.check_changed_python.x_main__mutmut_25
+# scripts.check_changed_python.x_main__mutmut_25: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -3,5 +3,5 @@
+         root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").decode().strip())
+         return check(root, os.environ.get("THESEUS_DEV_BASE_REF", "origin/main"))
+     except subprocess.CalledProcessError:
+-        print("CHANGED_RUFF_UNAVAILABLE git baseline unavailable", file=sys.stderr)
++        print(None, file=sys.stderr)
+         return 2
+
+scripts.check_changed_python.x_main__mutmut_26
+# scripts.check_changed_python.x_main__mutmut_26: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -3,5 +3,5 @@
+         root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").decode().strip())
+         return check(root, os.environ.get("THESEUS_DEV_BASE_REF", "origin/main"))
+     except subprocess.CalledProcessError:
+-        print("CHANGED_RUFF_UNAVAILABLE git baseline unavailable", file=sys.stderr)
++        print("CHANGED_RUFF_UNAVAILABLE git baseline unavailable", file=None)
+         return 2
+
+scripts.check_changed_python.x_main__mutmut_27
+# scripts.check_changed_python.x_main__mutmut_27: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -3,5 +3,5 @@
+         root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").decode().strip())
+         return check(root, os.environ.get("THESEUS_DEV_BASE_REF", "origin/main"))
+     except subprocess.CalledProcessError:
+-        print("CHANGED_RUFF_UNAVAILABLE git baseline unavailable", file=sys.stderr)
++        print(file=sys.stderr)
+         return 2
+
+scripts.check_changed_python.x_main__mutmut_28
+# scripts.check_changed_python.x_main__mutmut_28: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -3,5 +3,5 @@
+         root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").decode().strip())
+         return check(root, os.environ.get("THESEUS_DEV_BASE_REF", "origin/main"))
+     except subprocess.CalledProcessError:
+-        print("CHANGED_RUFF_UNAVAILABLE git baseline unavailable", file=sys.stderr)
++        print("CHANGED_RUFF_UNAVAILABLE git baseline unavailable", )
+         return 2
+
+scripts.check_changed_python.x_main__mutmut_29
+# scripts.check_changed_python.x_main__mutmut_29: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -3,5 +3,5 @@
+         root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").decode().strip())
+         return check(root, os.environ.get("THESEUS_DEV_BASE_REF", "origin/main"))
+     except subprocess.CalledProcessError:
+-        print("CHANGED_RUFF_UNAVAILABLE git baseline unavailable", file=sys.stderr)
++        print("XXCHANGED_RUFF_UNAVAILABLE git baseline unavailableXX", file=sys.stderr)
+         return 2
+
+scripts.check_changed_python.x_main__mutmut_30
+# scripts.check_changed_python.x_main__mutmut_30: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -3,5 +3,5 @@
+         root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").decode().strip())
+         return check(root, os.environ.get("THESEUS_DEV_BASE_REF", "origin/main"))
+     except subprocess.CalledProcessError:
+-        print("CHANGED_RUFF_UNAVAILABLE git baseline unavailable", file=sys.stderr)
++        print("changed_ruff_unavailable git baseline unavailable", file=sys.stderr)
+         return 2
+
+scripts.check_changed_python.x_main__mutmut_31
+# scripts.check_changed_python.x_main__mutmut_31: survived
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -3,5 +3,5 @@
+         root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").decode().strip())
+         return check(root, os.environ.get("THESEUS_DEV_BASE_REF", "origin/main"))
+     except subprocess.CalledProcessError:
+-        print("CHANGED_RUFF_UNAVAILABLE git baseline unavailable", file=sys.stderr)
++        print("CHANGED_RUFF_UNAVAILABLE GIT BASELINE UNAVAILABLE", file=sys.stderr)
+         return 2

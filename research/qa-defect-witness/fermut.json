@@ -1,0 +1,3010 @@
+{
+  "summary": {
+    "total": 176,
+    "killed": 148,
+    "survived": 28,
+    "timed_out": 0,
+    "skipped": 0,
+    "equivalent": 0,
+    "errored": 0,
+    "mutation_score": 84.1,
+    "scored": 176,
+    "survivor_targets": 28
+  },
+  "config_hash": "ffa40ac24f8a0058a00462e3ef3f3f4faf425a9fa96619c7b01a6160c781c3d9",
+  "duration_ms": 17338,
+  "outcomes": [
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@205:assign-value-to-none:\"I001,B904,B905,PT018,RUF005,SIM105\"->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "assign-value-to-none",
+        "range": [
+          205,
+          241
+        ],
+        "original": "\"I001,B904,B905,PT018,RUF005,SIM105\"",
+        "replacement": "None",
+        "line": 10,
+        "stmt_line": 10
+      },
+      "duration_ms": 121
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@205:string-to-empty:\"I001,B904,B905,PT018,RUF005,SIM105\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          205,
+          241
+        ],
+        "original": "\"I001,B904,B905,PT018,RUF005,SIM105\"",
+        "replacement": "\"\"",
+        "line": 10,
+        "stmt_line": 10
+      },
+      "duration_ms": 131
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@205:string-sentinel:\"I001,B904,B905,PT018,RUF005,SIM105\"->\"XXI001,B904,B905,PT018,RUF005,SIM105XX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          205,
+          241
+        ],
+        "original": "\"I001,B904,B905,PT018,RUF005,SIM105\"",
+        "replacement": "\"XXI001,B904,B905,PT018,RUF005,SIM105XX\"",
+        "line": 10,
+        "stmt_line": 10
+      },
+      "duration_ms": 122
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@256:assign-value-to-none:\"--diff-filter=ACMR\"->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "assign-value-to-none",
+        "range": [
+          256,
+          276
+        ],
+        "original": "\"--diff-filter=ACMR\"",
+        "replacement": "None",
+        "line": 11,
+        "stmt_line": 11
+      },
+      "duration_ms": 105
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@256:string-to-empty:\"--diff-filter=ACMR\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          256,
+          276
+        ],
+        "original": "\"--diff-filter=ACMR\"",
+        "replacement": "\"\"",
+        "line": 11,
+        "stmt_line": 11
+      },
+      "duration_ms": 90
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@256:string-sentinel:\"--diff-filter=ACMR\"->\"XX--diff-filter=ACMRXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          256,
+          276
+        ],
+        "original": "\"--diff-filter=ACMR\"",
+        "replacement": "\"XX--diff-filter=ACMRXX\"",
+        "line": 11,
+        "stmt_line": 11
+      },
+      "duration_ms": 104
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@285:assign-value-to-none:(\"gateway/\", \"research/stateless-serving/\", \"research/portable-journal/\", \"research/postgres-postings/\")->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "assign-value-to-none",
+        "range": [
+          285,
+          389
+        ],
+        "original": "(\"gateway/\", \"research/stateless-serving/\", \"research/portable-journal/\", \"research/postgres-postings/\")",
+        "replacement": "None",
+        "line": 12,
+        "stmt_line": 12
+      },
+      "duration_ms": 102
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@286:string-to-empty:\"gateway/\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          286,
+          296
+        ],
+        "original": "\"gateway/\"",
+        "replacement": "\"\"",
+        "line": 12,
+        "stmt_line": 12
+      },
+      "duration_ms": 207
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@286:string-sentinel:\"gateway/\"->\"XXgateway/XX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          286,
+          296
+        ],
+        "original": "\"gateway/\"",
+        "replacement": "\"XXgateway/XX\"",
+        "line": 12,
+        "stmt_line": 12
+      },
+      "duration_ms": 211
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@298:string-to-empty:\"research/stateless-serving/\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          298,
+          327
+        ],
+        "original": "\"research/stateless-serving/\"",
+        "replacement": "\"\"",
+        "line": 12,
+        "stmt_line": 12
+      },
+      "duration_ms": 210
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@298:string-sentinel:\"research/stateless-serving/\"->\"XXresearch/stateless-serving/XX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          298,
+          327
+        ],
+        "original": "\"research/stateless-serving/\"",
+        "replacement": "\"XXresearch/stateless-serving/XX\"",
+        "line": 12,
+        "stmt_line": 12
+      },
+      "duration_ms": 249
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@329:string-to-empty:\"research/portable-journal/\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          329,
+          357
+        ],
+        "original": "\"research/portable-journal/\"",
+        "replacement": "\"\"",
+        "line": 12,
+        "stmt_line": 12
+      },
+      "duration_ms": 160
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@329:string-sentinel:\"research/portable-journal/\"->\"XXresearch/portable-journal/XX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          329,
+          357
+        ],
+        "original": "\"research/portable-journal/\"",
+        "replacement": "\"XXresearch/portable-journal/XX\"",
+        "line": 12,
+        "stmt_line": 12
+      },
+      "duration_ms": 249
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@359:string-to-empty:\"research/postgres-postings/\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          359,
+          388
+        ],
+        "original": "\"research/postgres-postings/\"",
+        "replacement": "\"\"",
+        "line": 12,
+        "stmt_line": 12
+      },
+      "duration_ms": 178
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@359:string-sentinel:\"research/postgres-postings/\"->\"XXresearch/postgres-postings/XX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          359,
+          388
+        ],
+        "original": "\"research/postgres-postings/\"",
+        "replacement": "\"XXresearch/postgres-postings/XX\"",
+        "line": 12,
+        "stmt_line": 12
+      },
+      "duration_ms": 306
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@445:return-value-to-none:subprocess.check_output([\"git\", \"-C\", str(root), *args])->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "return-value-to-none",
+        "range": [
+          445,
+          501
+        ],
+        "original": "subprocess.check_output([\"git\", \"-C\", str(root), *args])",
+        "replacement": "None",
+        "line": 16,
+        "stmt_line": 16
+      },
+      "duration_ms": 108
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@469:arg-to-none:[\"git\", \"-C\", str(root), *args]->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          469,
+          500
+        ],
+        "original": "[\"git\", \"-C\", str(root), *args]",
+        "replacement": "None",
+        "line": 16,
+        "stmt_line": 16
+      },
+      "duration_ms": 124
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@470:string-to-empty:\"git\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          470,
+          475
+        ],
+        "original": "\"git\"",
+        "replacement": "\"\"",
+        "line": 16,
+        "stmt_line": 16
+      },
+      "duration_ms": 122
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@470:string-sentinel:\"git\"->\"XXgitXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          470,
+          475
+        ],
+        "original": "\"git\"",
+        "replacement": "\"XXgitXX\"",
+        "line": 16,
+        "stmt_line": 16
+      },
+      "duration_ms": 120
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@477:string-to-empty:\"-C\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          477,
+          481
+        ],
+        "original": "\"-C\"",
+        "replacement": "\"\"",
+        "line": 16,
+        "stmt_line": 16
+      },
+      "duration_ms": 133
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@477:string-sentinel:\"-C\"->\"XX-CXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          477,
+          481
+        ],
+        "original": "\"-C\"",
+        "replacement": "\"XX-CXX\"",
+        "line": 16,
+        "stmt_line": 16
+      },
+      "duration_ms": 134
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@487:arg-to-none:root->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          487,
+          491
+        ],
+        "original": "root",
+        "replacement": "None",
+        "line": 16,
+        "stmt_line": 16
+      },
+      "duration_ms": 132
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@572:assign-value-to-none:git(root, \"merge-base\", \"HEAD\", base).decode().strip()->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "assign-value-to-none",
+        "range": [
+          572,
+          626
+        ],
+        "original": "git(root, \"merge-base\", \"HEAD\", base).decode().strip()",
+        "replacement": "None",
+        "line": 20,
+        "stmt_line": 20
+      },
+      "duration_ms": 117
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@576:arg-to-none:root->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          576,
+          580
+        ],
+        "original": "root",
+        "replacement": "None",
+        "line": 20,
+        "stmt_line": 20
+      },
+      "duration_ms": 116
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@582:arg-to-none:\"merge-base\"->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          582,
+          594
+        ],
+        "original": "\"merge-base\"",
+        "replacement": "None",
+        "line": 20,
+        "stmt_line": 20
+      },
+      "duration_ms": 150
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@596:arg-to-none:\"HEAD\"->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          596,
+          602
+        ],
+        "original": "\"HEAD\"",
+        "replacement": "None",
+        "line": 20,
+        "stmt_line": 20
+      },
+      "duration_ms": 127
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@604:arg-to-none:base->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          604,
+          608
+        ],
+        "original": "base",
+        "replacement": "None",
+        "line": 20,
+        "stmt_line": 20
+      },
+      "duration_ms": 129
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@582:string-to-empty:\"merge-base\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          582,
+          594
+        ],
+        "original": "\"merge-base\"",
+        "replacement": "\"\"",
+        "line": 20,
+        "stmt_line": 20
+      },
+      "duration_ms": 121
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@582:string-sentinel:\"merge-base\"->\"XXmerge-baseXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          582,
+          594
+        ],
+        "original": "\"merge-base\"",
+        "replacement": "\"XXmerge-baseXX\"",
+        "line": 20,
+        "stmt_line": 20
+      },
+      "duration_ms": 124
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@596:string-to-empty:\"HEAD\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          596,
+          602
+        ],
+        "original": "\"HEAD\"",
+        "replacement": "\"\"",
+        "line": 20,
+        "stmt_line": 20
+      },
+      "duration_ms": 119
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@596:string-sentinel:\"HEAD\"->\"XXHEADXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          596,
+          602
+        ],
+        "original": "\"HEAD\"",
+        "replacement": "\"XXHEADXX\"",
+        "line": 20,
+        "stmt_line": 20
+      },
+      "duration_ms": 173
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@684:string-to-empty:\"diff\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          684,
+          690
+        ],
+        "original": "\"diff\"",
+        "replacement": "\"\"",
+        "line": 23,
+        "stmt_line": 22
+      },
+      "duration_ms": 125
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@684:string-sentinel:\"diff\"->\"XXdiffXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          684,
+          690
+        ],
+        "original": "\"diff\"",
+        "replacement": "\"XXdiffXX\"",
+        "line": 23,
+        "stmt_line": 22
+      },
+      "duration_ms": 136
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@692:string-to-empty:\"--name-only\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          692,
+          705
+        ],
+        "original": "\"--name-only\"",
+        "replacement": "\"\"",
+        "line": 23,
+        "stmt_line": 22
+      },
+      "duration_ms": 135
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@692:string-sentinel:\"--name-only\"->\"XX--name-onlyXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          692,
+          705
+        ],
+        "original": "\"--name-only\"",
+        "replacement": "\"XX--name-onlyXX\"",
+        "line": 23,
+        "stmt_line": 22
+      },
+      "duration_ms": 134
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@707:string-to-empty:\"-z\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          707,
+          711
+        ],
+        "original": "\"-z\"",
+        "replacement": "\"\"",
+        "line": 23,
+        "stmt_line": 22
+      },
+      "duration_ms": 124
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@707:string-sentinel:\"-z\"->\"XX-zXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          707,
+          711
+        ],
+        "original": "\"-z\"",
+        "replacement": "\"XX-zXX\"",
+        "line": 23,
+        "stmt_line": 22
+      },
+      "duration_ms": 119
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@733:arith-op-swap:+->-",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arith-op-swap",
+        "range": [
+          733,
+          734
+        ],
+        "original": "+",
+        "replacement": "-",
+        "line": 23,
+        "stmt_line": 22
+      },
+      "duration_ms": 103
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@735:string-to-empty:\"...HEAD\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          735,
+          744
+        ],
+        "original": "\"...HEAD\"",
+        "replacement": "\"\"",
+        "line": 23,
+        "stmt_line": 22
+      },
+      "duration_ms": 310
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@735:string-sentinel:\"...HEAD\"->\"XX...HEADXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          735,
+          744
+        ],
+        "original": "\"...HEAD\"",
+        "replacement": "\"XX...HEADXX\"",
+        "line": 23,
+        "stmt_line": 22
+      },
+      "duration_ms": 178
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@756:string-to-empty:\"diff\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          756,
+          762
+        ],
+        "original": "\"diff\"",
+        "replacement": "\"\"",
+        "line": 24,
+        "stmt_line": 22
+      },
+      "duration_ms": 122
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@756:string-sentinel:\"diff\"->\"XXdiffXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          756,
+          762
+        ],
+        "original": "\"diff\"",
+        "replacement": "\"XXdiffXX\"",
+        "line": 24,
+        "stmt_line": 22
+      },
+      "duration_ms": 121
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@764:string-to-empty:\"--name-only\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          764,
+          777
+        ],
+        "original": "\"--name-only\"",
+        "replacement": "\"\"",
+        "line": 24,
+        "stmt_line": 22
+      },
+      "duration_ms": 118
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@764:string-sentinel:\"--name-only\"->\"XX--name-onlyXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          764,
+          777
+        ],
+        "original": "\"--name-only\"",
+        "replacement": "\"XX--name-onlyXX\"",
+        "line": 24,
+        "stmt_line": 22
+      },
+      "duration_ms": 117
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@779:string-to-empty:\"-z\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          779,
+          783
+        ],
+        "original": "\"-z\"",
+        "replacement": "\"\"",
+        "line": 24,
+        "stmt_line": 22
+      },
+      "duration_ms": 144
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@779:string-sentinel:\"-z\"->\"XX-zXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          779,
+          783
+        ],
+        "original": "\"-z\"",
+        "replacement": "\"XX-zXX\"",
+        "line": 24,
+        "stmt_line": 22
+      },
+      "duration_ms": 99
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@808:string-to-empty:\"diff\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          808,
+          814
+        ],
+        "original": "\"diff\"",
+        "replacement": "\"\"",
+        "line": 25,
+        "stmt_line": 22
+      },
+      "duration_ms": 109
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@808:string-sentinel:\"diff\"->\"XXdiffXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          808,
+          814
+        ],
+        "original": "\"diff\"",
+        "replacement": "\"XXdiffXX\"",
+        "line": 25,
+        "stmt_line": 22
+      },
+      "duration_ms": 126
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@816:string-to-empty:\"--cached\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          816,
+          826
+        ],
+        "original": "\"--cached\"",
+        "replacement": "\"\"",
+        "line": 25,
+        "stmt_line": 22
+      },
+      "duration_ms": 106
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@816:string-sentinel:\"--cached\"->\"XX--cachedXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          816,
+          826
+        ],
+        "original": "\"--cached\"",
+        "replacement": "\"XX--cachedXX\"",
+        "line": 25,
+        "stmt_line": 22
+      },
+      "duration_ms": 100
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@828:string-to-empty:\"--name-only\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          828,
+          841
+        ],
+        "original": "\"--name-only\"",
+        "replacement": "\"\"",
+        "line": 25,
+        "stmt_line": 22
+      },
+      "duration_ms": 100
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@828:string-sentinel:\"--name-only\"->\"XX--name-onlyXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          828,
+          841
+        ],
+        "original": "\"--name-only\"",
+        "replacement": "\"XX--name-onlyXX\"",
+        "line": 25,
+        "stmt_line": 22
+      },
+      "duration_ms": 118
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@843:string-to-empty:\"-z\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          843,
+          847
+        ],
+        "original": "\"-z\"",
+        "replacement": "\"\"",
+        "line": 25,
+        "stmt_line": 22
+      },
+      "duration_ms": 85
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@843:string-sentinel:\"-z\"->\"XX-zXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          843,
+          847
+        ],
+        "original": "\"-z\"",
+        "replacement": "\"XX-zXX\"",
+        "line": 25,
+        "stmt_line": 22
+      },
+      "duration_ms": 84
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@872:string-to-empty:\"ls-files\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          872,
+          882
+        ],
+        "original": "\"ls-files\"",
+        "replacement": "\"\"",
+        "line": 26,
+        "stmt_line": 22
+      },
+      "duration_ms": 97
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@872:string-sentinel:\"ls-files\"->\"XXls-filesXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          872,
+          882
+        ],
+        "original": "\"ls-files\"",
+        "replacement": "\"XXls-filesXX\"",
+        "line": 26,
+        "stmt_line": 22
+      },
+      "duration_ms": 103
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@884:string-to-empty:\"-z\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          884,
+          888
+        ],
+        "original": "\"-z\"",
+        "replacement": "\"\"",
+        "line": 26,
+        "stmt_line": 22
+      },
+      "duration_ms": 96
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@884:string-sentinel:\"-z\"->\"XX-zXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          884,
+          888
+        ],
+        "original": "\"-z\"",
+        "replacement": "\"XX-zXX\"",
+        "line": 26,
+        "stmt_line": 22
+      },
+      "duration_ms": 98
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@890:string-to-empty:\"--others\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          890,
+          900
+        ],
+        "original": "\"--others\"",
+        "replacement": "\"\"",
+        "line": 26,
+        "stmt_line": 22
+      },
+      "duration_ms": 92
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@890:string-sentinel:\"--others\"->\"XX--othersXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          890,
+          900
+        ],
+        "original": "\"--others\"",
+        "replacement": "\"XX--othersXX\"",
+        "line": 26,
+        "stmt_line": 22
+      },
+      "duration_ms": 98
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@902:string-to-empty:\"--exclude-standard\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          902,
+          922
+        ],
+        "original": "\"--exclude-standard\"",
+        "replacement": "\"\"",
+        "line": 26,
+        "stmt_line": 22
+      },
+      "duration_ms": 94
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@902:string-sentinel:\"--exclude-standard\"->\"XX--exclude-standardXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          902,
+          922
+        ],
+        "original": "\"--exclude-standard\"",
+        "replacement": "\"XX--exclude-standardXX\"",
+        "line": 26,
+        "stmt_line": 22
+      },
+      "duration_ms": 92
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@953:arg-to-none:git(root, *args).split(b\"\\0\")->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          953,
+          982
+        ],
+        "original": "git(root, *args).split(b\"\\0\")",
+        "replacement": "None",
+        "line": 28,
+        "stmt_line": 28
+      },
+      "duration_ms": 103
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@976:arg-to-none:b\"\\0\"->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          976,
+          981
+        ],
+        "original": "b\"\\0\"",
+        "replacement": "None",
+        "line": 28,
+        "stmt_line": 28
+      },
+      "duration_ms": 104
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@957:arg-to-none:root->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          957,
+          961
+        ],
+        "original": "root",
+        "replacement": "None",
+        "line": 28,
+        "stmt_line": 28
+      },
+      "duration_ms": 97
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@976:bytes-sentinel:b\"\\0\"->b\"XX\\0XX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "bytes-sentinel",
+        "range": [
+          976,
+          981
+        ],
+        "original": "b\"\\0\"",
+        "replacement": "b\"XX\\0XX\"",
+        "line": 28,
+        "stmt_line": 28
+      },
+      "duration_ms": 119
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@995:return-value-to-none:sorted(path for raw in paths if (path := os.fsdecode(raw)).endswith(\".py\")\n                  and (root / path).is_file() and not (root / path).is_symlink())->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "return-value-to-none",
+        "range": [
+          995,
+          1151
+        ],
+        "original": "sorted(path for raw in paths if (path := os.fsdecode(raw)).endswith(\".py\")\n                  and (root / path).is_file() and not (root / path).is_symlink())",
+        "replacement": "None",
+        "line": 29,
+        "stmt_line": 29
+      },
+      "duration_ms": 132
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1002:arg-to-none:path for raw in paths if (path := os.fsdecode(raw)).endswith(\".py\")\n                  and (root / path).is_file() and not (root / path).is_symlink()->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          1002,
+          1150
+        ],
+        "original": "path for raw in paths if (path := os.fsdecode(raw)).endswith(\".py\")\n                  and (root / path).is_file() and not (root / path).is_symlink()",
+        "replacement": "None",
+        "line": 29,
+        "stmt_line": 29
+      },
+      "duration_ms": 113
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1088:bool-op-swap:and->or",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "bool-op-swap",
+        "range": [
+          1088,
+          1091
+        ],
+        "original": "and",
+        "replacement": "or",
+        "line": 30,
+        "stmt_line": 29
+      },
+      "duration_ms": 161
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1116:bool-op-swap:and->or",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "bool-op-swap",
+        "range": [
+          1116,
+          1119
+        ],
+        "original": "and",
+        "replacement": "or",
+        "line": 30,
+        "stmt_line": 29
+      },
+      "duration_ms": 120
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1063:arg-to-none:\".py\"->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          1063,
+          1068
+        ],
+        "original": "\".py\"",
+        "replacement": "None",
+        "line": 29,
+        "stmt_line": 29
+      },
+      "duration_ms": 108
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1048:arg-to-none:raw->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          1048,
+          1051
+        ],
+        "original": "raw",
+        "replacement": "None",
+        "line": 29,
+        "stmt_line": 29
+      },
+      "duration_ms": 120
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1063:string-to-empty:\".py\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          1063,
+          1068
+        ],
+        "original": "\".py\"",
+        "replacement": "\"\"",
+        "line": 29,
+        "stmt_line": 29
+      },
+      "duration_ms": 177
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1063:string-sentinel:\".py\"->\"XX.pyXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          1063,
+          1068
+        ],
+        "original": "\".py\"",
+        "replacement": "\"XX.pyXX\"",
+        "line": 29,
+        "stmt_line": 29
+      },
+      "duration_ms": 117
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1098:arith-op-swap:/->*",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arith-op-swap",
+        "range": [
+          1098,
+          1099
+        ],
+        "original": "/",
+        "replacement": "*",
+        "line": 30,
+        "stmt_line": 29
+      },
+      "duration_ms": 115
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1120:unary-op-swap:not ->",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "unary-op-swap",
+        "range": [
+          1120,
+          1124
+        ],
+        "original": "not ",
+        "replacement": "",
+        "line": 30,
+        "stmt_line": 29
+      },
+      "duration_ms": 128
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1130:arith-op-swap:/->*",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arith-op-swap",
+        "range": [
+          1130,
+          1131
+        ],
+        "original": "/",
+        "replacement": "*",
+        "line": 30,
+        "stmt_line": 29
+      },
+      "duration_ms": 123
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1207:assign-value-to-none:changed_files(root, base)->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "assign-value-to-none",
+        "range": [
+          1207,
+          1232
+        ],
+        "original": "changed_files(root, base)",
+        "replacement": "None",
+        "line": 34,
+        "stmt_line": 34
+      },
+      "duration_ms": 113
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1221:arg-to-none:root->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          1221,
+          1225
+        ],
+        "original": "root",
+        "replacement": "None",
+        "line": 34,
+        "stmt_line": 34
+      },
+      "duration_ms": 103
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1227:arg-to-none:base->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          1227,
+          1231
+        ],
+        "original": "base",
+        "replacement": "None",
+        "line": 34,
+        "stmt_line": 34
+      },
+      "duration_ms": 107
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1240:not-insertion:not files->not (not files)",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "not-insertion",
+        "range": [
+          1240,
+          1249
+        ],
+        "original": "not files",
+        "replacement": "not (not files)",
+        "line": 35,
+        "stmt_line": 35
+      },
+      "duration_ms": 125
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1240:unary-op-swap:not ->",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "unary-op-swap",
+        "range": [
+          1240,
+          1244
+        ],
+        "original": "not ",
+        "replacement": "",
+        "line": 35,
+        "stmt_line": 35
+      },
+      "duration_ms": 146
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1265:arg-to-none:\"CHANGED_RUFF_NO_PYTHON files=0\"->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          1265,
+          1297
+        ],
+        "original": "\"CHANGED_RUFF_NO_PYTHON files=0\"",
+        "replacement": "None",
+        "line": 36,
+        "stmt_line": 36
+      },
+      "duration_ms": 419
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1265:string-to-empty:\"CHANGED_RUFF_NO_PYTHON files=0\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          1265,
+          1297
+        ],
+        "original": "\"CHANGED_RUFF_NO_PYTHON files=0\"",
+        "replacement": "\"\"",
+        "line": 36,
+        "stmt_line": 36
+      },
+      "duration_ms": 390
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1265:string-sentinel:\"CHANGED_RUFF_NO_PYTHON files=0\"->\"XXCHANGED_RUFF_NO_PYTHON files=0XX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          1265,
+          1297
+        ],
+        "original": "\"CHANGED_RUFF_NO_PYTHON files=0\"",
+        "replacement": "\"XXCHANGED_RUFF_NO_PYTHON files=0XX\"",
+        "line": 36,
+        "stmt_line": 36
+      },
+      "duration_ms": 410
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1314:return-value-to-none:0->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "return-value-to-none",
+        "range": [
+          1314,
+          1315
+        ],
+        "original": "0",
+        "replacement": "None",
+        "line": 37,
+        "stmt_line": 37
+      },
+      "duration_ms": 305
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1314:number-shift:0->1",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "number-shift",
+        "range": [
+          1314,
+          1315
+        ],
+        "original": "0",
+        "replacement": "1",
+        "line": 37,
+        "stmt_line": 37
+      },
+      "duration_ms": 246
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1314:number-shift:0->-1",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "number-shift",
+        "range": [
+          1314,
+          1315
+        ],
+        "original": "0",
+        "replacement": "-1",
+        "line": 37,
+        "stmt_line": 37
+      },
+      "duration_ms": 253
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1333:assign-value-to-none:shutil.which(\"ruff\")->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "assign-value-to-none",
+        "range": [
+          1333,
+          1353
+        ],
+        "original": "shutil.which(\"ruff\")",
+        "replacement": "None",
+        "line": 38,
+        "stmt_line": 38
+      },
+      "duration_ms": 122
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1346:arg-to-none:\"ruff\"->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          1346,
+          1352
+        ],
+        "original": "\"ruff\"",
+        "replacement": "None",
+        "line": 38,
+        "stmt_line": 38
+      },
+      "duration_ms": 126
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1346:string-to-empty:\"ruff\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          1346,
+          1352
+        ],
+        "original": "\"ruff\"",
+        "replacement": "\"\"",
+        "line": 38,
+        "stmt_line": 38
+      },
+      "duration_ms": 100
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1346:string-sentinel:\"ruff\"->\"XXruffXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          1346,
+          1352
+        ],
+        "original": "\"ruff\"",
+        "replacement": "\"XXruffXX\"",
+        "line": 38,
+        "stmt_line": 38
+      },
+      "duration_ms": 124
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1361:not-insertion:executable is None->not (executable is None)",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "not-insertion",
+        "range": [
+          1361,
+          1379
+        ],
+        "original": "executable is None",
+        "replacement": "not (executable is None)",
+        "line": 39,
+        "stmt_line": 39
+      },
+      "duration_ms": 103
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1372:compare-op-swap:is->is not",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "compare-op-swap",
+        "range": [
+          1372,
+          1374
+        ],
+        "original": "is",
+        "replacement": "is not",
+        "line": 39,
+        "stmt_line": 39
+      },
+      "duration_ms": 109
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1375:none-to-value:None->str()",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "none-to-value",
+        "range": [
+          1375,
+          1379
+        ],
+        "original": "None",
+        "replacement": "str()",
+        "line": 39,
+        "stmt_line": 39
+      },
+      "duration_ms": 221
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1434:keyword-arg-drop:, file=sys.stderr->",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "keyword-arg-drop",
+        "range": [
+          1434,
+          1451
+        ],
+        "original": ", file=sys.stderr",
+        "replacement": "",
+        "line": 40,
+        "stmt_line": 40
+      },
+      "duration_ms": 371
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1441:arg-to-none:sys.stderr->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          1441,
+          1451
+        ],
+        "original": "sys.stderr",
+        "replacement": "None",
+        "line": 40,
+        "stmt_line": 40
+      },
+      "duration_ms": 288
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1395:arg-to-none:\"CHANGED_RUFF_UNAVAILABLE missing=ruff\"->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          1395,
+          1434
+        ],
+        "original": "\"CHANGED_RUFF_UNAVAILABLE missing=ruff\"",
+        "replacement": "None",
+        "line": 40,
+        "stmt_line": 40
+      },
+      "duration_ms": 277
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1395:string-to-empty:\"CHANGED_RUFF_UNAVAILABLE missing=ruff\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          1395,
+          1434
+        ],
+        "original": "\"CHANGED_RUFF_UNAVAILABLE missing=ruff\"",
+        "replacement": "\"\"",
+        "line": 40,
+        "stmt_line": 40
+      },
+      "duration_ms": 240
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1395:string-sentinel:\"CHANGED_RUFF_UNAVAILABLE missing=ruff\"->\"XXCHANGED_RUFF_UNAVAILABLE missing=ruffXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          1395,
+          1434
+        ],
+        "original": "\"CHANGED_RUFF_UNAVAILABLE missing=ruff\"",
+        "replacement": "\"XXCHANGED_RUFF_UNAVAILABLE missing=ruffXX\"",
+        "line": 40,
+        "stmt_line": 40
+      },
+      "duration_ms": 320
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1468:return-value-to-none:2->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "return-value-to-none",
+        "range": [
+          1468,
+          1469
+        ],
+        "original": "2",
+        "replacement": "None",
+        "line": 41,
+        "stmt_line": 41
+      },
+      "duration_ms": 291
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1468:number-shift:2->3",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "number-shift",
+        "range": [
+          1468,
+          1469
+        ],
+        "original": "2",
+        "replacement": "3",
+        "line": 41,
+        "stmt_line": 41
+      },
+      "duration_ms": 313
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1468:number-shift:2->1",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "number-shift",
+        "range": [
+          1468,
+          1469
+        ],
+        "original": "2",
+        "replacement": "1",
+        "line": 41,
+        "stmt_line": 41
+      },
+      "duration_ms": 320
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1468:number-to-zero:2->0",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "number-to-zero",
+        "range": [
+          1468,
+          1469
+        ],
+        "original": "2",
+        "replacement": "0",
+        "line": 41,
+        "stmt_line": 41
+      },
+      "duration_ms": 304
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1468:number-to-neg:2->-2",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "number-to-neg",
+        "range": [
+          1468,
+          1469
+        ],
+        "original": "2",
+        "replacement": "-2",
+        "line": 41,
+        "stmt_line": 41
+      },
+      "duration_ms": 296
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1489:string-to-empty:\"py311\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          1489,
+          1496
+        ],
+        "original": "\"py311\"",
+        "replacement": "\"\"",
+        "line": 42,
+        "stmt_line": 42
+      },
+      "duration_ms": 130
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1489:string-sentinel:\"py311\"->\"XXpy311XX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          1489,
+          1496
+        ],
+        "original": "\"py311\"",
+        "replacement": "\"XXpy311XX\"",
+        "line": 42,
+        "stmt_line": 42
+      },
+      "duration_ms": 141
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1498:string-to-empty:\"py312\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          1498,
+          1505
+        ],
+        "original": "\"py312\"",
+        "replacement": "\"\"",
+        "line": 42,
+        "stmt_line": 42
+      },
+      "duration_ms": 189
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1498:string-sentinel:\"py312\"->\"XXpy312XX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          1498,
+          1505
+        ],
+        "original": "\"py312\"",
+        "replacement": "\"XXpy312XX\"",
+        "line": 42,
+        "stmt_line": 42
+      },
+      "duration_ms": 188
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1527:assign-value-to-none:[p for p in files if (p.startswith(PY312)) == (target == \"py312\")]->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "assign-value-to-none",
+        "range": [
+          1527,
+          1593
+        ],
+        "original": "[p for p in files if (p.startswith(PY312)) == (target == \"py312\")]",
+        "replacement": "None",
+        "line": 43,
+        "stmt_line": 43
+      },
+      "duration_ms": 126
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1570:compare-op-swap:==->!=",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "compare-op-swap",
+        "range": [
+          1570,
+          1572
+        ],
+        "original": "==",
+        "replacement": "!=",
+        "line": 43,
+        "stmt_line": 43
+      },
+      "duration_ms": 218
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1562:arg-to-none:PY312->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          1562,
+          1567
+        ],
+        "original": "PY312",
+        "replacement": "None",
+        "line": 43,
+        "stmt_line": 43
+      },
+      "duration_ms": 151
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1581:compare-op-swap:==->!=",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "compare-op-swap",
+        "range": [
+          1581,
+          1583
+        ],
+        "original": "==",
+        "replacement": "!=",
+        "line": 43,
+        "stmt_line": 43
+      },
+      "duration_ms": 213
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1584:string-to-empty:\"py312\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          1584,
+          1591
+        ],
+        "original": "\"py312\"",
+        "replacement": "\"\"",
+        "line": 43,
+        "stmt_line": 43
+      },
+      "duration_ms": 247
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1584:string-sentinel:\"py312\"->\"XXpy312XX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          1584,
+          1591
+        ],
+        "original": "\"py312\"",
+        "replacement": "\"XXpy312XX\"",
+        "line": 43,
+        "stmt_line": 43
+      },
+      "duration_ms": 215
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1605:not-insertion:not selected->not (not selected)",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "not-insertion",
+        "range": [
+          1605,
+          1617
+        ],
+        "original": "not selected",
+        "replacement": "not (not selected)",
+        "line": 44,
+        "stmt_line": 44
+      },
+      "duration_ms": 218
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1605:unary-op-swap:not ->",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "unary-op-swap",
+        "range": [
+          1605,
+          1609
+        ],
+        "original": "not ",
+        "replacement": "",
+        "line": 44,
+        "stmt_line": 44
+      },
+      "duration_ms": 223
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1631:break-continue-swap:continue->break",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "break-continue-swap",
+        "range": [
+          1631,
+          1639
+        ],
+        "original": "continue",
+        "replacement": "break",
+        "line": 45,
+        "stmt_line": 45
+      },
+      "duration_ms": 340
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1657:assign-value-to-none:subprocess.run(\n            [executable, \"check\", \"--isolated\", \"--target-version\", target,\n             \"--extend-select\", RULES, \"--\", *selected], cwd=root, check=False,\n        )->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "assign-value-to-none",
+        "range": [
+          1657,
+          1838
+        ],
+        "original": "subprocess.run(\n            [executable, \"check\", \"--isolated\", \"--target-version\", target,\n             \"--extend-select\", RULES, \"--\", *selected], cwd=root, check=False,\n        )",
+        "replacement": "None",
+        "line": 46,
+        "stmt_line": 46
+      },
+      "duration_ms": 116
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1804:keyword-arg-drop:, cwd=root->",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "keyword-arg-drop",
+        "range": [
+          1804,
+          1814
+        ],
+        "original": ", cwd=root",
+        "replacement": "",
+        "line": 48,
+        "stmt_line": 46
+      },
+      "duration_ms": 134
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1810:arg-to-none:root->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          1810,
+          1814
+        ],
+        "original": "root",
+        "replacement": "None",
+        "line": 48,
+        "stmt_line": 46
+      },
+      "duration_ms": 158
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1814:keyword-arg-drop:, check=False->",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "keyword-arg-drop",
+        "range": [
+          1814,
+          1827
+        ],
+        "original": ", check=False",
+        "replacement": "",
+        "line": 48,
+        "stmt_line": 46
+      },
+      "duration_ms": 322
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1822:arg-to-none:False->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          1822,
+          1827
+        ],
+        "original": "False",
+        "replacement": "None",
+        "line": 48,
+        "stmt_line": 46
+      },
+      "duration_ms": 224
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1685:arg-to-none:[executable, \"check\", \"--isolated\", \"--target-version\", target,\n             \"--extend-select\", RULES, \"--\", *selected]->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          1685,
+          1804
+        ],
+        "original": "[executable, \"check\", \"--isolated\", \"--target-version\", target,\n             \"--extend-select\", RULES, \"--\", *selected]",
+        "replacement": "None",
+        "line": 47,
+        "stmt_line": 46
+      },
+      "duration_ms": 93
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1698:string-to-empty:\"check\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          1698,
+          1705
+        ],
+        "original": "\"check\"",
+        "replacement": "\"\"",
+        "line": 47,
+        "stmt_line": 46
+      },
+      "duration_ms": 105
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1698:string-sentinel:\"check\"->\"XXcheckXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          1698,
+          1705
+        ],
+        "original": "\"check\"",
+        "replacement": "\"XXcheckXX\"",
+        "line": 47,
+        "stmt_line": 46
+      },
+      "duration_ms": 91
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1707:string-to-empty:\"--isolated\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          1707,
+          1719
+        ],
+        "original": "\"--isolated\"",
+        "replacement": "\"\"",
+        "line": 47,
+        "stmt_line": 46
+      },
+      "duration_ms": 95
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1707:string-sentinel:\"--isolated\"->\"XX--isolatedXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          1707,
+          1719
+        ],
+        "original": "\"--isolated\"",
+        "replacement": "\"XX--isolatedXX\"",
+        "line": 47,
+        "stmt_line": 46
+      },
+      "duration_ms": 105
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1721:string-to-empty:\"--target-version\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          1721,
+          1739
+        ],
+        "original": "\"--target-version\"",
+        "replacement": "\"\"",
+        "line": 47,
+        "stmt_line": 46
+      },
+      "duration_ms": 89
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1721:string-sentinel:\"--target-version\"->\"XX--target-versionXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          1721,
+          1739
+        ],
+        "original": "\"--target-version\"",
+        "replacement": "\"XX--target-versionXX\"",
+        "line": 47,
+        "stmt_line": 46
+      },
+      "duration_ms": 116
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1762:string-to-empty:\"--extend-select\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          1762,
+          1779
+        ],
+        "original": "\"--extend-select\"",
+        "replacement": "\"\"",
+        "line": 48,
+        "stmt_line": 46
+      },
+      "duration_ms": 103
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1762:string-sentinel:\"--extend-select\"->\"XX--extend-selectXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          1762,
+          1779
+        ],
+        "original": "\"--extend-select\"",
+        "replacement": "\"XX--extend-selectXX\"",
+        "line": 48,
+        "stmt_line": 46
+      },
+      "duration_ms": 110
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1788:string-to-empty:\"--\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          1788,
+          1792
+        ],
+        "original": "\"--\"",
+        "replacement": "\"\"",
+        "line": 48,
+        "stmt_line": 46
+      },
+      "duration_ms": 97
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1788:string-sentinel:\"--\"->\"XX--XX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          1788,
+          1792
+        ],
+        "original": "\"--\"",
+        "replacement": "\"XX--XX\"",
+        "line": 48,
+        "stmt_line": 46
+      },
+      "duration_ms": 156
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1822:constant-replace:False->True",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "constant-replace",
+        "range": [
+          1822,
+          1827
+        ],
+        "original": "False",
+        "replacement": "True",
+        "line": 48,
+        "stmt_line": 46
+      },
+      "duration_ms": 126
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1850:not-insertion:result.returncode->not (result.returncode)",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "not-insertion",
+        "range": [
+          1850,
+          1867
+        ],
+        "original": "result.returncode",
+        "replacement": "not (result.returncode)",
+        "line": 50,
+        "stmt_line": 50
+      },
+      "duration_ms": 119
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1888:return-value-to-none:result.returncode->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "return-value-to-none",
+        "range": [
+          1888,
+          1905
+        ],
+        "original": "result.returncode",
+        "replacement": "None",
+        "line": 51,
+        "stmt_line": 51
+      },
+      "duration_ms": 115
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1916:arg-to-none:f\"CHANGED_RUFF_PASS files={len(files)}\"->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          1916,
+          1955
+        ],
+        "original": "f\"CHANGED_RUFF_PASS files={len(files)}\"",
+        "replacement": "None",
+        "line": 52,
+        "stmt_line": 52
+      },
+      "duration_ms": 277
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1916:string-to-empty:f\"CHANGED_RUFF_PASS files={len(files)}\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          1916,
+          1955
+        ],
+        "original": "f\"CHANGED_RUFF_PASS files={len(files)}\"",
+        "replacement": "\"\"",
+        "line": 52,
+        "stmt_line": 52
+      },
+      "duration_ms": 284
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1947:arg-to-none:files->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          1947,
+          1952
+        ],
+        "original": "files",
+        "replacement": "None",
+        "line": 52,
+        "stmt_line": 52
+      },
+      "duration_ms": 151
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1968:return-value-to-none:0->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "return-value-to-none",
+        "range": [
+          1968,
+          1969
+        ],
+        "original": "0",
+        "replacement": "None",
+        "line": 53,
+        "stmt_line": 53
+      },
+      "duration_ms": 138
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1968:number-shift:0->1",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "number-shift",
+        "range": [
+          1968,
+          1969
+        ],
+        "original": "0",
+        "replacement": "1",
+        "line": 53,
+        "stmt_line": 53
+      },
+      "duration_ms": 125
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@1968:number-shift:0->-1",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "number-shift",
+        "range": [
+          1968,
+          1969
+        ],
+        "original": "0",
+        "replacement": "-1",
+        "line": 53,
+        "stmt_line": 53
+      },
+      "duration_ms": 149
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2015:assign-value-to-none:Path(git(Path.cwd(), \"rev-parse\", \"--show-toplevel\").decode().strip())->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "assign-value-to-none",
+        "range": [
+          2015,
+          2085
+        ],
+        "original": "Path(git(Path.cwd(), \"rev-parse\", \"--show-toplevel\").decode().strip())",
+        "replacement": "None",
+        "line": 58,
+        "stmt_line": 58
+      },
+      "duration_ms": 191
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2020:arg-to-none:git(Path.cwd(), \"rev-parse\", \"--show-toplevel\").decode().strip()->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          2020,
+          2084
+        ],
+        "original": "git(Path.cwd(), \"rev-parse\", \"--show-toplevel\").decode().strip()",
+        "replacement": "None",
+        "line": 58,
+        "stmt_line": 58
+      },
+      "duration_ms": 238
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2024:arg-to-none:Path.cwd()->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          2024,
+          2034
+        ],
+        "original": "Path.cwd()",
+        "replacement": "None",
+        "line": 58,
+        "stmt_line": 58
+      },
+      "duration_ms": 277
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2036:arg-to-none:\"rev-parse\"->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          2036,
+          2047
+        ],
+        "original": "\"rev-parse\"",
+        "replacement": "None",
+        "line": 58,
+        "stmt_line": 58
+      },
+      "duration_ms": 288
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2049:arg-to-none:\"--show-toplevel\"->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          2049,
+          2066
+        ],
+        "original": "\"--show-toplevel\"",
+        "replacement": "None",
+        "line": 58,
+        "stmt_line": 58
+      },
+      "duration_ms": 298
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2036:string-to-empty:\"rev-parse\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          2036,
+          2047
+        ],
+        "original": "\"rev-parse\"",
+        "replacement": "\"\"",
+        "line": 58,
+        "stmt_line": 58
+      },
+      "duration_ms": 239
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2036:string-sentinel:\"rev-parse\"->\"XXrev-parseXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          2036,
+          2047
+        ],
+        "original": "\"rev-parse\"",
+        "replacement": "\"XXrev-parseXX\"",
+        "line": 58,
+        "stmt_line": 58
+      },
+      "duration_ms": 410
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2049:string-to-empty:\"--show-toplevel\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          2049,
+          2066
+        ],
+        "original": "\"--show-toplevel\"",
+        "replacement": "\"\"",
+        "line": 58,
+        "stmt_line": 58
+      },
+      "duration_ms": 304
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2049:string-sentinel:\"--show-toplevel\"->\"XX--show-toplevelXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          2049,
+          2066
+        ],
+        "original": "\"--show-toplevel\"",
+        "replacement": "\"XX--show-toplevelXX\"",
+        "line": 58,
+        "stmt_line": 58
+      },
+      "duration_ms": 318
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2101:return-value-to-none:check(root, os.environ.get(\"THESEUS_DEV_BASE_REF\", \"origin/main\"))->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "return-value-to-none",
+        "range": [
+          2101,
+          2167
+        ],
+        "original": "check(root, os.environ.get(\"THESEUS_DEV_BASE_REF\", \"origin/main\"))",
+        "replacement": "None",
+        "line": 59,
+        "stmt_line": 59
+      },
+      "duration_ms": 244
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2107:arg-to-none:root->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          2107,
+          2111
+        ],
+        "original": "root",
+        "replacement": "None",
+        "line": 59,
+        "stmt_line": 59
+      },
+      "duration_ms": 266
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2113:arg-to-none:os.environ.get(\"THESEUS_DEV_BASE_REF\", \"origin/main\")->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          2113,
+          2166
+        ],
+        "original": "os.environ.get(\"THESEUS_DEV_BASE_REF\", \"origin/main\")",
+        "replacement": "None",
+        "line": 59,
+        "stmt_line": 59
+      },
+      "duration_ms": 248
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2128:arg-to-none:\"THESEUS_DEV_BASE_REF\"->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          2128,
+          2150
+        ],
+        "original": "\"THESEUS_DEV_BASE_REF\"",
+        "replacement": "None",
+        "line": 59,
+        "stmt_line": 59
+      },
+      "duration_ms": 240
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2152:arg-to-none:\"origin/main\"->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          2152,
+          2165
+        ],
+        "original": "\"origin/main\"",
+        "replacement": "None",
+        "line": 59,
+        "stmt_line": 59
+      },
+      "duration_ms": 333
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2128:string-to-empty:\"THESEUS_DEV_BASE_REF\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          2128,
+          2150
+        ],
+        "original": "\"THESEUS_DEV_BASE_REF\"",
+        "replacement": "\"\"",
+        "line": 59,
+        "stmt_line": 59
+      },
+      "duration_ms": 214
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2128:string-sentinel:\"THESEUS_DEV_BASE_REF\"->\"XXTHESEUS_DEV_BASE_REFXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          2128,
+          2150
+        ],
+        "original": "\"THESEUS_DEV_BASE_REF\"",
+        "replacement": "\"XXTHESEUS_DEV_BASE_REFXX\"",
+        "line": 59,
+        "stmt_line": 59
+      },
+      "duration_ms": 209
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2152:string-to-empty:\"origin/main\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          2152,
+          2165
+        ],
+        "original": "\"origin/main\"",
+        "replacement": "\"\"",
+        "line": 59,
+        "stmt_line": 59
+      },
+      "duration_ms": 350
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2152:string-sentinel:\"origin/main\"->\"XXorigin/mainXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          2152,
+          2165
+        ],
+        "original": "\"origin/main\"",
+        "replacement": "\"XXorigin/mainXX\"",
+        "line": 59,
+        "stmt_line": 59
+      },
+      "duration_ms": 327
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2275:keyword-arg-drop:, file=sys.stderr->",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "keyword-arg-drop",
+        "range": [
+          2275,
+          2292
+        ],
+        "original": ", file=sys.stderr",
+        "replacement": "",
+        "line": 61,
+        "stmt_line": 61
+      },
+      "duration_ms": 329
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2282:arg-to-none:sys.stderr->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          2282,
+          2292
+        ],
+        "original": "sys.stderr",
+        "replacement": "None",
+        "line": 61,
+        "stmt_line": 61
+      },
+      "duration_ms": 333
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2224:arg-to-none:\"CHANGED_RUFF_UNAVAILABLE git baseline unavailable\"->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          2224,
+          2275
+        ],
+        "original": "\"CHANGED_RUFF_UNAVAILABLE git baseline unavailable\"",
+        "replacement": "None",
+        "line": 61,
+        "stmt_line": 61
+      },
+      "duration_ms": 309
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2224:string-to-empty:\"CHANGED_RUFF_UNAVAILABLE git baseline unavailable\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          2224,
+          2275
+        ],
+        "original": "\"CHANGED_RUFF_UNAVAILABLE git baseline unavailable\"",
+        "replacement": "\"\"",
+        "line": 61,
+        "stmt_line": 61
+      },
+      "duration_ms": 295
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2224:string-sentinel:\"CHANGED_RUFF_UNAVAILABLE git baseline unavailable\"->\"XXCHANGED_RUFF_UNAVAILABLE git baseline unavailableXX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          2224,
+          2275
+        ],
+        "original": "\"CHANGED_RUFF_UNAVAILABLE git baseline unavailable\"",
+        "replacement": "\"XXCHANGED_RUFF_UNAVAILABLE git baseline unavailableXX\"",
+        "line": 61,
+        "stmt_line": 61
+      },
+      "duration_ms": 334
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2309:return-value-to-none:2->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "return-value-to-none",
+        "range": [
+          2309,
+          2310
+        ],
+        "original": "2",
+        "replacement": "None",
+        "line": 62,
+        "stmt_line": 62
+      },
+      "duration_ms": 254
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2309:number-shift:2->3",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "number-shift",
+        "range": [
+          2309,
+          2310
+        ],
+        "original": "2",
+        "replacement": "3",
+        "line": 62,
+        "stmt_line": 62
+      },
+      "duration_ms": 236
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2309:number-shift:2->1",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "number-shift",
+        "range": [
+          2309,
+          2310
+        ],
+        "original": "2",
+        "replacement": "1",
+        "line": 62,
+        "stmt_line": 62
+      },
+      "duration_ms": 240
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2309:number-to-zero:2->0",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "number-to-zero",
+        "range": [
+          2309,
+          2310
+        ],
+        "original": "2",
+        "replacement": "0",
+        "line": 62,
+        "stmt_line": 62
+      },
+      "duration_ms": 279
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2309:number-to-neg:2->-2",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "number-to-neg",
+        "range": [
+          2309,
+          2310
+        ],
+        "original": "2",
+        "replacement": "-2",
+        "line": 62,
+        "stmt_line": 62
+      },
+      "duration_ms": 256
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2316:not-insertion:__name__ == \"__main__\"->not (__name__ == \"__main__\")",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "not-insertion",
+        "range": [
+          2316,
+          2338
+        ],
+        "original": "__name__ == \"__main__\"",
+        "replacement": "not (__name__ == \"__main__\")",
+        "line": 65,
+        "stmt_line": 65
+      },
+      "duration_ms": 106
+    },
+    {
+      "status": "killed",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2325:compare-op-swap:==->!=",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "compare-op-swap",
+        "range": [
+          2325,
+          2327
+        ],
+        "original": "==",
+        "replacement": "!=",
+        "line": 65,
+        "stmt_line": 65
+      },
+      "duration_ms": 107
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2328:string-to-empty:\"__main__\"->\"\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-to-empty",
+        "range": [
+          2328,
+          2338
+        ],
+        "original": "\"__main__\"",
+        "replacement": "\"\"",
+        "line": 65,
+        "stmt_line": 65
+      },
+      "duration_ms": 347
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2328:string-sentinel:\"__main__\"->\"XX__main__XX\"",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "string-sentinel",
+        "range": [
+          2328,
+          2338
+        ],
+        "original": "\"__main__\"",
+        "replacement": "\"XX__main__XX\"",
+        "line": 65,
+        "stmt_line": 65
+      },
+      "duration_ms": 316
+    },
+    {
+      "status": "survived",
+      "mutant": {
+        "id": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py@2353:arg-to-none:main()->None",
+        "file": "/tmp/rs435-tools.5TP3WT/mutation/scripts/check_changed_python.py",
+        "operator": "arg-to-none",
+        "range": [
+          2353,
+          2359
+        ],
+        "original": "main()",
+        "replacement": "None",
+        "line": 66,
+        "stmt_line": 66
+      },
+      "duration_ms": 296
+    }
+  ]
+}
