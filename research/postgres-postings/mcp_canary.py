@@ -98,6 +98,8 @@ async def verify_mcp(root, work, item, identity, connect):
             expected_context = query_graph(local, "context", target, depth=CONTEXT_DEPTH,
                                            max_edges=CONTEXT_MAX_EDGES,
                                            token_budget=CONTEXT_TOKEN_BUDGET)
+            if not isinstance(expected_context, dict):
+                raise TypeError("context oracle returned unexpected type")
             if expected_context["chunks"] and expected_context["graph_edges"]:
                 break
         else:
