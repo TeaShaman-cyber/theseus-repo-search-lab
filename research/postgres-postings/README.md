@@ -20,7 +20,7 @@ private working directory: split/ contains the three files, source-id.txt
 contains the catalog source ID. There are no caller-controlled CLI paths.
 Set PYTHONPATH to the repository root and its src directory, then run
 the repository's research/postgres-postings/export.py from the private
-directory (no arguments). Copy schema.sql, load.sql and scorer.sql into
+directory (no arguments). Copy schema.sql, load.sql, finish.sql and scorer.sql into
 that directory. Run verify.py prepare there (no path arguments).
 
 Run load.sql from that private run directory against a **disposable**
@@ -112,3 +112,38 @@ terms, Unicode, punctuation-only phrases, AND/OR, missing hits, common
 terms and deterministic ties with more than 20 candidates. The runner cleans up the service; the endpoint removes its own scratch. This is a
 parity gate, not evidence of live Neon import, SQL CRAP, generation
 lifecycle, reader authentication or hosted MCP acceptance.
+
+## Accepted generation materializer
+
+The same Actions-managed PostgreSQL service also recovers the actual
+accepted Bignum release with `ensure_local_corpus`, rebuilds its split
+with the canonical logical fingerprint verifier (including FTS postings),
+and requires the accepted catalog split pin. The internally generated
+receipt is checked byte-for-byte before CSV export; this supports an
+equivalent physical SQLite layout without trusting caller-supplied receipts.
+
+`materialize.py` imports the five tables into a generation-addressed schema
+using the existing locked psycopg driver. Full generation SHA-256 binds
+source, artifact, split pin, layout SQL and every CSV file; the schema
+encodes all 256 bits in base32. The transaction takes a generation-specific
+advisory lock, imports, verifies exact ordered CSV values, and compares
+live scorer results against the fresh SQLite oracle before storing the
+VERIFIED receipt. Replay checks the existing receipt and data, without
+recreating the schema. The caller must own the verified quiescent stage and
+connection. This is data verification, not enforcement of immutability
+against the database owner, a reader grant, or production activation.
+
+Hosted acceptance deliberately fails the first search oracle and checks
+rollback, then imports the same accepted corpus and repeats from a fresh
+connection. The receipt contains only hashes, counts and aggregate parity.
+No Neon credentials or serving changes are involved. The next serving
+increment must bind the catalog to the generation identity, establish
+independent restricted runtime access, and qualify actual hosted MCP reads.
+
+
+Hosted Bignum acceptance runs 48388440610 (604687f) and 48388763650
+(0402d78; identical source tree, main-aligned ancestry) succeeded.
+Receipt: 153 nodes, 499 sources/lengths, 8816 postings, 9 metadata rows;
+38/38 scorer controls, rollback and independent replay verified. The
+workflow uploads its own hash/count-only receipt. No exe.dev database
+integration run is required or supported by the hosted fixture endpoint.

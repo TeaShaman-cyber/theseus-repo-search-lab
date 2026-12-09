@@ -8,7 +8,7 @@ from collections.abc import Iterable
 from contextlib import closing
 from pathlib import Path
 
-from theseus_repo_search.accepted_catalog import load_accepted_catalog
+from theseus_repo_search.accepted_catalog import AcceptedCorpus, load_accepted_catalog
 from theseus_repo_search.json_contract import strict_json_loads
 from theseus_repo_search.pg_postings import extract_postings, verify_exact_split
 from theseus_repo_search.projection import _validate_projection_provenance
@@ -39,6 +39,12 @@ def export(repository: Path, source_id: str, split: Path, out: Path) -> dict[str
     receipt = coverage["split_evidence"].get("split")
     if not isinstance(receipt, dict):
         raise TypeError("invalid split receipt")
+    return _export_verified(item, split, out, receipt)
+
+
+def _export_verified(item: AcceptedCorpus, split: Path, out: Path,
+                     receipt: dict[str, object]) -> dict[str, object]:
+    """Receipt must come from trusted coverage or the canonical split builder."""
     verify_exact_split(item, split, receipt)
     if out.exists() or out.is_symlink():
         raise FileExistsError(out)
@@ -66,7 +72,7 @@ def export(repository: Path, source_id: str, split: Path, out: Path) -> dict[str
             postings, lengths = extract_postings(db)
             write_rows(stage / "postings.csv", ((t,d,f,"{"+",".join(map(str,p))+"}") for t,d,f,p in postings))
             write_rows(stage / "lengths.csv", sorted(lengths.items()))
-        report: dict[str, object] = {"source_id": source_id, "artifact_identity": item.artifact_identity,
+        report: dict[str, object] = {"source_id": item.source_id, "artifact_identity": item.artifact_identity,
                   "split_pin": item.split_projection_sha256, "documents": len(lengths),
                   "tokens": sum(lengths.values()), "bytes": sum(p.stat().st_size for p in stage.glob("*.csv"))}
         (stage / "manifest.json").write_text(json.dumps(report, sort_keys=True) + "\n", encoding="utf-8")

@@ -41,3 +41,35 @@ jobs:
           PGPORT: ${{ job.services.postgres.ports['5432'] }}
           PGPASSWORD: local-fixture-only
         run: tools/ci/postgres-postings
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - name: Install existing locked PostgreSQL driver
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv export --project research/portable-journal --python 3.12 --locked --format requirements-txt --no-dev --no-emit-project --no-header | cmp - research/portable-journal/requirements.lock
+          UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/rs-pg-generation-venv" uv sync --project research/portable-journal --python 3.12 --locked --no-build
+      - name: Recover accepted release and verify transactional generation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PGPORT: ${{ job.services.postgres.ports['5432'] }}
+          PGPASSWORD: local-fixture-only
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          cd "$work"
+          "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/generation_canary.py" > receipt.json
+          jq -e --arg sha "$EXPECTED_SHA" '.status=="VERIFIED" and .rollback_verified and .replay_verified and .created and .git_revision==$sha and .manifest.source_id=="bignum-memory" and .rows.nodes>0 and .rows.sources>0 and .search.controls>0' receipt.json
+          cp receipt.json "$RUNNER_TEMP/pg-generation-receipt.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: postgres-accepted-generation-receipt
+          path: ${{ runner.temp }}/pg-generation-receipt.json
+          if-no-files-found: error

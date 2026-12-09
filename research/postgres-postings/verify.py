@@ -8,6 +8,7 @@ import uuid
 from collections.abc import Sequence
 from contextlib import closing
 from pathlib import Path
+from typing import Any
 
 from theseus_repo_search.pg_postings import tokenize_phrases
 
@@ -63,6 +64,18 @@ def prepare(db_path: Path, out: Path, *, extra_controls: Sequence[tuple[list[str
     (out/"query.sql").write_text("\n".join(commands)+"\n",encoding="utf-8")
 
 
+def compare_case(expected: dict[str, Any], actual: dict[str, Any], index: int) -> float:
+    ref, got = expected["rows"], actual["rows"]
+    if actual["count"] != expected["count"] or [r[0] for r in got] != [r[0] for r in ref]:
+        raise ValueError(f"search membership/order mismatch in control {index}")
+    errors = []
+    for a, b in zip(got, ref, strict=True):
+        if not math.isclose(a[1], b[1], rel_tol=1e-12, abs_tol=1e-13):
+            raise ValueError(f"score mismatch in control {index}")
+        errors.append(abs(a[1] - b[1]))
+    return max(errors, default=0.0)
+
+
 def verify(out: Path) -> dict[str, object]:
     receipt = json.loads((out/"baseline.json").read_text(encoding="utf-8"))
     base = receipt["controls"]
@@ -78,16 +91,9 @@ def verify(out: Path) -> dict[str, object]:
             raise ValueError("unexpected control sequence")
         expected = base[index]
         actual = json.loads(lines[i+1])
-        ref,got = expected["rows"],actual["rows"]
-        if actual["count"] != expected["count"] or [r[0] for r in got] != [r[0] for r in ref]:
-            raise ValueError(f"search membership/order mismatch in control {index}")
-        errors = []
-        for a,b in zip(got,ref,strict=True):
-            if not math.isclose(a[1],b[1],rel_tol=1e-12,abs_tol=1e-13):
-                raise ValueError(f"score mismatch in control {index}")
-            errors.append(abs(a[1]-b[1]))
+        error = compare_case(expected, actual, index)
         results.append({"case":index,"terms":expected["terms"],"op":expected["op"],
-                        "count":actual["count"],"max_abs_error":max(errors,default=0),
+                        "count":actual["count"],"max_abs_error":error,
                         "timing":lines[i+2]})
     if len(results) != len(base):
         raise ValueError("incomplete controls")
