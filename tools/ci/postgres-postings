@@ -1,36 +1,34 @@
 #!/bin/sh
 set -eu
 ROOT=$(git rev-parse --show-toplevel)
-IMAGE=postgres@sha256:e711be2c7ff64c9eb8883fc87571621be6caa2f943d825a49e5d20ac5b0221d7
-work=$(mktemp -d)
-container=
-cleanup() {
-    if [ -n "$container" ]; then
-        docker rm -fv "$container" >/dev/null
-    fi
-    rm -rf -- "$work"
+# Only the disposable service provided by the hosted QA job is supported.
+# Do not point this fixture loader at a real corpus database.
+[ "${GITHUB_ACTIONS:-}" = true ] && [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ] || {
+    echo "Hosted Actions fixture service required" >&2
+    exit 2
 }
-trap cleanup EXIT
+PGHOST=127.0.0.1
+PGDATABASE=repo_search_ci
+PGUSER=postgres
+PGSSLMODE=disable
+PGCONNECT_TIMEOUT=5
+export PGHOST PGDATABASE PGUSER PGSSLMODE PGCONNECT_TIMEOUT
+: "${PGPORT:?CI service port required}"
+: "${PGPASSWORD:?CI fixture password required}"
+unset PGSERVICE PGSERVICEFILE PGHOSTADDR PGOPTIONS
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
 trap 'exit 1' HUP INT TERM
 cp "$ROOT"/research/postgres-postings/schema.sql "$ROOT"/research/postgres-postings/load.sql "$ROOT"/research/postgres-postings/scorer.sql "$work/"
 cd "$work"
 export PYTHONPATH="$ROOT/src:$ROOT"
 python3 "$ROOT/research/postgres-postings/fixture.py"
-container=$(docker run -d --network none --memory 800m --cpus 1 \
-    --mount "type=bind,source=$work,target=/qa,readonly" \
-    -e POSTGRES_HOST_AUTH_METHOD=trust "$IMAGE" -c listen_addresses='')
-attempt=0
-until docker exec "$container" pg_isready -U postgres >/dev/null 2>&1; do
-    attempt=$((attempt + 1))
-    [ "$attempt" -lt 30 ] || exit 1
-    sleep 1
-done
-version=$(docker exec "$container" psql -X -U postgres -Atqc "SELECT current_setting('server_version_num')")
+version=$(psql -X -v ON_ERROR_STOP=1 -Atqc "SELECT current_setting('server_version_num')")
 case "$version" in
     17????) ;;
     *) echo 'PostgreSQL 17 required' >&2; exit 1 ;;
 esac
-docker exec -w /qa "$container" psql -X -U postgres -f load.sql
+psql -X -U postgres -f load.sql
 for name in meta nodes sources lengths postings; do
     case "$name" in
         meta) order='key COLLATE "C"' ;;
@@ -38,7 +36,7 @@ for name in meta nodes sources lengths postings; do
         sources|lengths) order='doc' ;;
         postings) order='term COLLATE "C",doc,field' ;;
     esac
-    docker exec "$container" psql -X -U postgres -qAt -v ON_ERROR_STOP=1 \
+    psql -X -U postgres -qAt -v ON_ERROR_STOP=1 \
         -c "\\copy (SELECT * FROM rs_postings_candidate.$name ORDER BY $order) TO STDOUT WITH (FORMAT csv,NULL '\\N')" > "$name-out.csv"
 done
 python3 - <<'READBACK'
@@ -53,7 +51,7 @@ for name in ("meta", "nodes", "sources", "lengths", "postings"):
             count += 1
         print("POSTGRES_READBACK_PASS", name, count)
 READBACK
-docker exec -w /qa "$container" psql -X -U postgres -f query.sql > query.out
+psql -X -U postgres -f query.sql > query.out
 python3 "$ROOT/research/postgres-postings/verify.py" verify > verified.json
 python3 - <<'PY'
 import json
