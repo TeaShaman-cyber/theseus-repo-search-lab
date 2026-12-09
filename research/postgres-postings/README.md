@@ -203,3 +203,24 @@ and the existing Layerbase and Kusto graph routes are unchanged.
 Without explicit selection, Turso remains the default. Do not configure
 an owner credential or enable the route before live scoped reader and
 generation admission are independently qualified.
+
+## Direct hosted materialization (shard 01 pilot)
+
+`postgres-materialize.yml` is manual-dispatch, main-only and serialized.
+The first shard admits Bignum and Zeta23; accepted catalog and exact split
+pin remain the source of truth. No live credentials are passed to PR CI.
+The protected environment `neon-materialize-01` provides
+`REPO_SEARCH_POSTGRES_LOAD_DSN` only to the direct SQL step. The loader
+requires the fixed nonpooled endpoint, database, non-admin SQL login and
+verified TLS. No CLI, management API, guest file transfer or broker is
+needed in the data path. Existing generations are independently verified
+in a read-only transaction and never rewritten. New generations reuse
+the transactional materializer and are checked in a new connection.
+Retry is bounded to three attempts for the explicit transient SQLSTATE
+allowlist after successful absence reconciliation. A failed readback,
+permission error, unclassified transport error or integrity mismatch is
+terminal; do not infer absent state. Receipt includes Git revision and
+Actions run/attempt; no connection details. No activation or serving-role
+grant is performed. New schemas are owned by the loader, whose database
+CREATE privilege is not prefix-restricted. Pilot routing is not yet a
+capacity plan for all accepted corpora.

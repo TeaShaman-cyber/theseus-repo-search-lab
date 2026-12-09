@@ -52,6 +52,11 @@ jobs:
           uv export --project research/portable-journal --python 3.12 --locked --format requirements-txt --no-dev --no-emit-project --no-header | cmp - research/portable-journal/requirements.lock
           UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/rs-pg-generation-venv" uv sync --project research/portable-journal --python 3.12 --locked --no-build
           uv pip install --python "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" --require-hashes -r gateway/requirements.lock
+      - name: Check hosted load recovery contract
+        env:
+          PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/research/stateless-serving
+        run: |
+          "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_hosted_materialize.py
       - name: Recover accepted release and verify transactional generation
         env:
           GH_TOKEN: ${{ github.token }}
