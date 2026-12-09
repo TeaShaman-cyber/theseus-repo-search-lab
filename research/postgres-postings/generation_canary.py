@@ -7,6 +7,7 @@ from pathlib import Path
 import psycopg
 from materialize import materialize, stage_manifest
 from prepare_accepted import prepare_accepted
+from reader_canary import verify_reader
 
 from theseus_repo_search.pg_generation import generation_id, generation_schema
 
@@ -48,7 +49,9 @@ def main() -> None:
         raise AssertionError("generation replay not idempotent")
     if {**first, "created": False} != replay:
         raise AssertionError("generation readback differs after restart")
-    print(json.dumps({**first, "rollback_verified": True, "replay_verified": True,
+    with connection() as conn:
+        reader = verify_reader(conn, item, str(first["generation_id"]), work / "split/search.sqlite", baseline)
+    print(json.dumps({**first, "reader": reader, "rollback_verified": True, "replay_verified": True,
                       "git_revision": os.environ["EXPECTED_SHA"]}, sort_keys=True))
 
 

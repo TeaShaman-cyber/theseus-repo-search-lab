@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from math import ceil
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from .errors import RepoSearchError, transport_phase
 from .fts_retry import FtsRetry
@@ -329,13 +329,16 @@ def search(
 def search_connection(
     conn: QueryConnection, query: str, *, limit: int = 10, mode: SearchMode = "discovery",
     fts_retry: FtsRetry | None = None,
+    provenance: ProjectionProvenance | None = None,
+    lexical_reader: Callable[[list[str], str, int], list[tuple[Any, ...]]] | None = None,
 ) -> list[SearchHit]:
     if mode not in {"discovery", "evidence"}:
         raise ValueError(f"unsupported search mode: {mode}")
     if limit <= 0:
         return []
-    with transport_phase("PROVENANCE"):
-        provenance = read_projection_provenance(conn)
+    if provenance is None:
+        with transport_phase("PROVENANCE"):
+            provenance = read_projection_provenance(conn)
     with transport_phase("EXACT_LOOKUP"):
         exact = _exact_hit(conn, query, provenance=provenance)
     if exact is not None:
@@ -355,6 +358,8 @@ def search_connection(
         match_mode = "any_terms"
     fts_query = operator.join(f'"{term}"' for term in terms)
     def read_fts():
+        if lexical_reader is not None:
+            return lexical_reader(terms, operator.strip(), limit)
         # FTS5's hidden rank column enables LIMIT-aware top-K retrieval without a full sort.
         ranked_rows = conn.execute(
             f"SELECT s.id, s.{provenance.revision_column}, s.source_path, s.source_start_line, "

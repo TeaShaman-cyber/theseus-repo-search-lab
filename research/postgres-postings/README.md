@@ -147,3 +147,20 @@ Receipt: 153 nodes, 499 sources/lengths, 8816 postings, 9 metadata rows;
 38/38 scorer controls, rollback and independent replay verified. The
 workflow uploads its own hash/count-only receipt. No exe.dev database
 integration run is required or supported by the hosted fixture endpoint.
+
+## Generation-pinned lexical reader
+
+The candidate reader reuses the existing exact lookup, source binding and
+SearchHit construction. Its request transaction is read-only and repeatable
+read. One identity query binds the generation receipt, manifest, metadata
+and normalized revision columns to the caller's accepted catalog entry
+and independently supplied generation pin. Fixed internal lookup templates
+preserve SQLite ASCII-only LIKE behavior and binary tie ordering. The
+existing scorer CTE is reused with bound tokenized phrases and limit 1..50.
+No arbitrary SQL interface or cloud credentials are exposed.
+
+The hosted canary compares complete SearchHit records with the recovered
+SQLite split (score tolerance only), in both modes and four result limits.
+It exercises exact, lexical, empty and wrong-pin results. This is a
+candidate lexical adapter; graph federation and independently qualified
+runtime access are not deployed or claimed by this experiment.
