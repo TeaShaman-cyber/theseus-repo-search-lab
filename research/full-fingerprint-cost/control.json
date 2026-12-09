@@ -1,0 +1,7 @@
+{
+  "same_inode_rename_preserves_bytes_and_logical": true,
+  "committed_main_file_mutation_detected": true,
+  "wal_mutation_invisible_to_main_file_sha_detected_by_logical": true,
+  "source_unchanged": true,
+  "scratch_removed": true
+}

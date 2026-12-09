@@ -1,0 +1,35 @@
+{
+  "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+  "bytes": 28426240,
+  "cpu_ms": 3955.717207,
+  "full_logical_fingerprint": "0f52eb0a621617b4245a888da772a1f9a49fc3df158fe348518cac44aadfd694",
+  "logical_pin_equal": true,
+  "phases_ms": {
+    "context_and_open": 509.627367,
+    "edges": 14.909641,
+    "fts_averages": 0.007421,
+    "fts_docsize": 98.891596,
+    "fts_postings": 3006.524087,
+    "fts_schema": 0.018128,
+    "meta": 0.095346,
+    "nodes": 4.83009,
+    "sources": 325.947972
+  },
+  "physical_sha_median_ms": 19.390847,
+  "physical_sha_samples_ms": [
+    20.605883,
+    19.390847,
+    19.149337
+  ],
+  "process_peak_rss_kib": 36780,
+  "quick_check_median_ms": 80.543869,
+  "quick_check_samples_ms": [
+    80.543869,
+    78.934901,
+    82.236695
+  ],
+  "source": "mathlib-foundations",
+  "source_file_unchanged": true,
+  "split_pin": "370a292dc16fce7c0ee1d3718274fabba0571163548660e4bf3dcbec8a69cc9b",
+  "wall_ms": 3960.851648
+}

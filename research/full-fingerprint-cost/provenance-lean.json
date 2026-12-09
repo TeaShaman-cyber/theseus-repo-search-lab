@@ -1,0 +1,35 @@
+{
+  "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+  "bytes": 40648704,
+  "cpu_ms": 4827.417092,
+  "full_logical_fingerprint": "5fddeed7815caae057e62228397769fdc6d25c6eb33fa8d0e98f7892bc953ea5",
+  "logical_pin_equal": true,
+  "phases_ms": {
+    "context_and_open": 471.391317,
+    "edges": 334.446427,
+    "fts_averages": 0.009765,
+    "fts_docsize": 20.38701,
+    "fts_postings": 3726.022188,
+    "fts_schema": 0.019199,
+    "meta": 0.061584,
+    "nodes": 53.799621,
+    "sources": 229.779832
+  },
+  "physical_sha_median_ms": 26.865327,
+  "physical_sha_samples_ms": [
+    39.611484,
+    26.865327,
+    26.256598
+  ],
+  "process_peak_rss_kib": 36808,
+  "quick_check_median_ms": 60.272301,
+  "quick_check_samples_ms": [
+    64.155844,
+    60.272301,
+    58.967588
+  ],
+  "source": "provenance-lean",
+  "source_file_unchanged": true,
+  "split_pin": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827",
+  "wall_ms": 4835.916943
+}
