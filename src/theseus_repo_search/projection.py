@@ -181,8 +181,13 @@ def read_projection_provenance(conn: QueryConnection) -> ProjectionProvenance:
 
 def _validate_projection_provenance(conn: QueryConnection, meta: dict[str, str]) -> ProjectionProvenance:
     """Validate metadata already read within the current operation."""
-    node_columns = _table_columns(conn, "nodes")
-    source_columns = _table_columns(conn, "sources")
+    return _validate_projection_metadata(meta, _table_columns(conn, "nodes"),
+                                         _table_columns(conn, "sources"))
+
+
+def _validate_projection_metadata(meta: dict[str, str], node_columns: set[str],
+                                  source_columns: set[str]) -> ProjectionProvenance:
+    """Shared logical schema validation for an already inspected projection."""
     source_binding_policy = meta.get("source_binding_policy")
     if source_binding_policy not in (None, MODULE_PATH_RECEIPT_SCHEMA):
         raise RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "unknown source binding policy")
