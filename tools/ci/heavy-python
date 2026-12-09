@@ -11,14 +11,14 @@ printf '%s\n' '== ruff full repository =='
 ruff check --isolated --target-version py311 --extend-select B904,B905,PT018,RUF005,SIM105 src scripts tests
 ruff_code=$?
 printf '%s\n' '== ruff serving and journal (Python 3.12) =='
-ruff check --isolated --target-version py312 --extend-select B904,B905,PT018,RUF005,SIM105 gateway research/stateless-serving research/portable-journal
+ruff check --isolated --target-version py312 --extend-select B904,B905,PT018,RUF005,SIM105 gateway research/stateless-serving research/portable-journal research/postgres-postings
 serving_ruff_code=$?
 
 printf '%s\n' '== mypy repository-owned Python =='
 MYPYPATH=src mypy --config-file config/mypy-heavy.ini src scripts
 mypy_code=$?
 printf '%s\n' '== mypy serving and journal (Python 3.12) =='
-MYPYPATH=src:gateway:research/stateless-serving:research/portable-journal mypy --config-file config/mypy-heavy.ini --python-version 3.12 --exclude '(^|/)test_.*\.py$' gateway research/stateless-serving research/portable-journal
+MYPYPATH=src:gateway:research/stateless-serving:research/portable-journal:research/postgres-postings mypy --config-file config/mypy-heavy.ini --python-version 3.12 --exclude '(^|/)test_.*\.py$' gateway research/stateless-serving research/portable-journal research/postgres-postings
 serving_mypy_code=$?
 
 printf 'HEAVY_PYTHON_RESULT ruff=%s serving_ruff=%s mypy=%s serving_mypy=%s\n' "$ruff_code" "$serving_ruff_code" "$mypy_code" "$serving_mypy_code"

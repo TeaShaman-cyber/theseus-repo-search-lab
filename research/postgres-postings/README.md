@@ -112,3 +112,30 @@ terms, Unicode, punctuation-only phrases, AND/OR, missing hits, common
 terms and deterministic ties with more than 20 candidates. The runner cleans up the service; the endpoint removes its own scratch. This is a
 parity gate, not evidence of live Neon import, SQL CRAP, generation
 lifecycle, reader authentication or hosted MCP acceptance.
+
+## Accepted generation materializer
+
+The same Actions-managed PostgreSQL service also recovers the actual
+accepted Bignum release with `ensure_local_corpus`, rebuilds its split
+with the canonical logical fingerprint verifier (including FTS postings),
+and requires the accepted catalog split pin. The internally generated
+receipt is checked byte-for-byte before CSV export; this supports an
+equivalent physical SQLite layout without trusting caller-supplied receipts.
+
+`materialize.py` imports the five tables into a generation-addressed schema
+using the existing locked psycopg driver. Full generation SHA-256 binds
+source, artifact, split pin, layout SQL and every CSV file; the schema
+encodes all 256 bits in base32. The transaction takes a generation-specific
+advisory lock, imports, verifies exact ordered CSV values, and compares
+live scorer results against the fresh SQLite oracle before storing the
+VERIFIED receipt. Replay checks the existing receipt and data, without
+recreating the schema. The caller must own the verified quiescent stage and
+connection. This is data verification, not enforcement of immutability
+against the database owner, a reader grant, or production activation.
+
+Hosted acceptance deliberately fails the first search oracle and checks
+rollback, then imports the same accepted corpus and repeats from a fresh
+connection. The receipt contains only hashes, counts and aggregate parity.
+No Neon credentials or serving changes are involved. The next serving
+increment must bind the catalog to the generation identity, establish
+independent restricted runtime access, and qualify actual hosted MCP reads.
