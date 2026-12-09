@@ -7,7 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-RULES = "B904,B905,PT018,RUF005,SIM105"
+RULES = "I001,B904,B905,PT018,RUF005,SIM105"
+DIFF_FILTER = "--diff-filter=ACMR"
 PY312 = ("gateway/", "research/stateless-serving/", "research/portable-journal/", "research/postgres-postings/")
 
 
@@ -19,9 +20,9 @@ def changed_files(root: Path, base: str) -> list[str]:
     anchor = git(root, "merge-base", "HEAD", base).decode().strip()
     paths: set[bytes] = set()
     for args in (
-        ("diff", "--name-only", "-z", "--diff-filter=ACMR", anchor + "...HEAD"),
-        ("diff", "--name-only", "-z", "--diff-filter=ACMR"),
-        ("diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"),
+        ("diff", "--name-only", "-z", DIFF_FILTER, anchor + "...HEAD"),
+        ("diff", "--name-only", "-z", DIFF_FILTER),
+        ("diff", "--cached", "--name-only", "-z", DIFF_FILTER),
         ("ls-files", "-z", "--others", "--exclude-standard"),
     ):
         paths.update(git(root, *args).split(b"\0"))

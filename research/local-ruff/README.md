@@ -38,3 +38,22 @@ it incorrectly passed because Ruff import classification lacked repository
 context. Exact worktree replay corrected that experimental mistake. All
 temporary worktrees removed. No performance guarantee beyond this pilot.
 No Semgrep/Semdup promotion, no product or Neon changes.
+
+## Exact-head review correction
+CI Sonar reported new coverage75.4% (threshold80), repeated diff filter
+literal S1192, Codex questioned I001 default selection. Actual historical
+replay was valid: direct isolated only-import-order probe on local0.17.6
+and CI hash-pinned0.16.8 both rejected I001 with original flags. Codex's
+reported defaults do not match these observed binaries; nevertheless
+select I001 explicitly to avoid relying on default drift. Actual integration
+test rejects import order then accepts fix, invoked from existing hosted
+Heavy Python endpoint as well as local tests where Ruff present.
+Three added tests cover explicit rule, both target profiles, main's
+missing baseline and no-change path, actual Ruff. RED explicit rule
+assertion before correction, GREEN7/7 with pinned0.16.8. Shared diff-filter
+constant removes S1192 duplication. Focused branch coverage using existing
+coverage7.13.5 pin in disposable venv:43/44 statements,13/14 branches
+(96.55% combined); missing CLI __main__ line only. Not a hosted Sonar
+result. Full local dev/check1244 PASS, Heavy Python PASS. No gate
+suppression or new permanent install. Historical timings in original
+receipt unchanged and tied to original flags and exact tool version.
