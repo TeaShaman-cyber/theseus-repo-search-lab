@@ -7,6 +7,7 @@ import tempfile
 from pathlib import Path
 
 import psycopg
+from hosted_materialize import reconcile, verify_existing
 from materialize import materialize, stage_manifest
 from mcp_canary import verify_mcp
 from prepare_accepted import prepare_accepted
@@ -40,13 +41,29 @@ def verify_generation(work: Path) -> None:
             raise AssertionError("incorrect search oracle accepted")
         if conn.execute("SELECT oid FROM pg_namespace WHERE nspname=%s", (schema,)).fetchone() is not None:
             raise AssertionError("failed generation was not rolled back")
-        first = materialize(conn, stage, item, baseline)
-        before = conn.execute("SELECT oid FROM pg_namespace WHERE nspname=%s", (schema,)).fetchone()
+    def hosted_verify():
+        with connection() as conn:
+            return verify_existing(conn, stage, item, baseline)
+
+    def hosted_apply():
+        with connection() as conn:
+            return materialize(conn, stage, item, baseline)
+
+    first = reconcile("materialize", hosted_verify, hosted_apply, lambda _: None)
     with connection() as conn:
+        before = conn.execute("SELECT oid FROM pg_namespace WHERE nspname=%s", (schema,)).fetchone()
         replay = materialize(conn, stage, item, baseline)
         after = conn.execute("SELECT oid FROM pg_namespace WHERE nspname=%s", (schema,)).fetchone()
     if not first["created"] or replay["created"] or before is None or before != after:
         raise AssertionError("generation replay not idempotent")
+
+    def unexpected_write():
+        raise AssertionError("existing generation must not be written")
+
+    if reconcile("verify", hosted_verify, unexpected_write, lambda _: None) != replay:
+        raise AssertionError("hosted read-only verification differs")
+    if reconcile("materialize", hosted_verify, unexpected_write, lambda _: None) != replay:
+        raise AssertionError("hosted idempotent readback differs")
     if {**first, "created": False} != replay:
         raise AssertionError("generation readback differs after restart")
     with connection() as conn:
