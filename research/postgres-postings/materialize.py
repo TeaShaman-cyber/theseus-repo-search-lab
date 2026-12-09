@@ -107,7 +107,7 @@ def _search_controls(conn: Connection[Any], schema: str, baseline: dict[str, Any
     controls = baseline["controls"]
     if not controls:
         raise ValueError("empty search baseline")
-    text = (HERE / "scorer.sql").read_text(encoding="utf-8").replace(
+    text = (HERE.parent / "stateless-serving/pg_reader/scorer.sql").read_text(encoding="utf-8").replace(
         "convert_from(decode(:'phrases_hex','hex'),'UTF8')::jsonb", "%s::jsonb"
     ).replace(":'mode'", "%s")
     statement = _template(text, schema)

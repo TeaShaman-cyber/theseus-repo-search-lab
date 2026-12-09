@@ -37,6 +37,17 @@ class FederationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["unavailable"][0]["source_id"],"missing")
         self.assertEqual(search.call_args.kwargs["query"],"fixture")
 
+    async def test_injected_catalog_search_preserves_partial_coverage_and_backend(self):
+        reader = Mock(side_effect=AssertionError("legacy reader must not run"))
+        search = Mock(return_value=RESULT)
+        service = Federation(CATALOG, reader, catalog_search=search, lexical_backend="postgres")
+        result = await self.call(service, "repo_search", {"query": "fixture", "mode": "evidence"})
+        self.assertEqual(result["backend"], "postgres")
+        self.assertEqual(result["status"], "DEGRADED")
+        self.assertEqual(result["searched_corpora"], 1)
+        self.assertEqual(result["unavailable"][0]["source_id"], "missing")
+        reader.assert_not_called()
+
     async def test_graph_no_seed_does_not_acquire_client(self):
         factory=Mock(side_effect=AssertionError("unexpected graph connection"))
         with patch("federation_tools.search_reader_catalog",return_value=RESULT):

@@ -31,6 +31,10 @@ def stage_journal(root: Path, out: Path, revision: str) -> None:
     for name in ("adapter.py", "server.py", "stage_bridge.py", "compact_trace.py", "otlp_export.py"):
         shutil.copyfile(root / "gateway" / name, target / name)
     (target / "revision.txt").write_text(revision + "\n")
+    stage_database_driver(root, out)
+
+
+def stage_database_driver(root: Path, out: Path) -> None:
     # Use the exact independently locked driver wheels; shared typing_extensions
     # is already pinned in the gateway lock. Export with hashes intact.
     requirements = subprocess.check_output(["uv","export","--project",
@@ -45,6 +49,7 @@ def main():
     parser.add_argument("--prepared", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--journal", action="store_true")
+    parser.add_argument("--postgres", action="store_true", help="include locked PostgreSQL reader wheels")
     parser.add_argument("--graphs-cache", type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
@@ -63,6 +68,8 @@ def main():
     shutil.copyfile(root / "gateway/requirements.lock", out / "requirements.txt")
     if args.journal:
         stage_journal(root, out, revision)
+    elif args.postgres:
+        stage_database_driver(root, out)
     if args.graphs_cache is not None:
         from graph_bundle import pack_graphs
 

@@ -13,6 +13,19 @@ jobs:
   advisory-crap:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres@sha256:e711be2c7ff64c9eb8883fc87571621be6caa2f943d825a49e5d20ac5b0221d7
+        env:
+          POSTGRES_DB: repo_search_ci
+          POSTGRES_PASSWORD: local-fixture-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d repo_search_ci"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -36,6 +49,10 @@ jobs:
       - name: Measure native tests and report change risk
         env:
           RS_PREPARED_TOKEN: ${{ github.token }}
+          RS_POSTGRES_MEASURE: "1"
+          PGPORT: ${{ job.services.postgres.ports['5432'] }}
+          PGPASSWORD: local-fixture-only
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           export RS_PREPARED_DUCKDB="$RUNNER_TEMP/rs-duckdb/duckdb"
           export CRAPPER_SOURCE="$RUNNER_TEMP/crapper"
@@ -55,6 +72,7 @@ jobs:
             ${{ runner.temp }}/crap/serving-tests.log
             ${{ runner.temp }}/crap/journal-tests.log
             ${{ runner.temp }}/crap/prepared-tests.log
+            ${{ runner.temp }}/crap/postgres-tests.log
           if-no-files-found: error
           retention-days: 14
   sonar-advisory:
