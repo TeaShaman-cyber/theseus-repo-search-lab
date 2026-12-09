@@ -37,10 +37,12 @@ def _build_graph(root: Path, dest: Path, executable: str) -> None:
     edges = _literal(root / "edges.csv")
     _native(executable, dest, f"""
         CREATE TABLE nodes AS SELECT * FROM read_csv({nodes}, header=true,
-            auto_detect=false, columns={{'node_key':'BIGINT','id':'VARCHAR'}});
+            auto_detect=false, columns={{'node_key':'BIGINT','id':'VARCHAR'}},
+            force_not_null=['id']);
         CREATE TABLE compact_edges AS SELECT * FROM read_csv({edges}, header=true,
             auto_detect=false, columns={{'source_key':'BIGINT','target_key':'BIGINT',
-                'relation':'VARCHAR','evidence_grade':'VARCHAR','producer':'VARCHAR'}});
+                'relation':'VARCHAR','evidence_grade':'VARCHAR','producer':'VARCHAR'}},
+            force_not_null=['relation','evidence_grade','producer']);
         CREATE VIEW edges AS SELECT a.id source_id,b.id target_id,e.relation,
             e.evidence_grade,e.producer FROM compact_edges e
             JOIN nodes a ON a.node_key=e.source_key
@@ -51,9 +53,10 @@ def _build_graph(root: Path, dest: Path, executable: str) -> None:
 
 def _verify_graph(root: Path, db: Path, executable: str) -> None:
     # Stream the actual serving view, not just the staging table/counts.
+    # CSV renders SQL NULL as text; carry a separate non-null flag.
     # Temporary output is local and disposed even on a mismatched row.
     with tempfile.TemporaryFile(mode="w+t", encoding="utf-8", newline="") as result:
-        _native(executable, db, "SELECT node_key,id FROM nodes ORDER BY node_key;",
+        _native(executable, db, "SELECT node_key,id,(node_key IS NOT NULL AND id IS NOT NULL) FROM nodes ORDER BY node_key;",
                 read_only=True, output=result)
         result.seek(0)
         ids: dict[str, str] = {}
@@ -61,19 +64,22 @@ def _verify_graph(root: Path, db: Path, executable: str) -> None:
             rows = csv.reader(f)
             next(rows)
             for expected, actual in zip(rows, csv.reader(result), strict=True):
-                if expected != actual:
+                if [*expected, "true"] != actual:
                     raise ValueError("native graph node dictionary differs from verified split")
                 ids[expected[0]] = expected[1]
         result.seek(0)
         result.truncate()
-        _native(executable, db, "SELECT source_id,target_id,relation,evidence_grade,producer FROM edges ORDER BY source_id,target_id,relation,producer;",
+        _native(executable, db, "SELECT source_id,target_id,relation,evidence_grade,producer,"
+                "(source_id IS NOT NULL AND target_id IS NOT NULL AND relation IS NOT NULL "
+                "AND evidence_grade IS NOT NULL AND producer IS NOT NULL) "
+                "FROM edges ORDER BY source_id,target_id,relation,producer;",
                 read_only=True, output=result)
         result.seek(0)
         with (root / "edges.csv").open(encoding="utf-8", newline="") as f:
             rows = csv.reader(f)
             next(rows)
             for (s, t, r, g, p), actual in zip(rows, csv.reader(result), strict=True):
-                if [ids[s], ids[t], r, g, p] != actual:
+                if [ids[s], ids[t], r, g, p, "true"] != actual:
                     raise ValueError("native graph edges differ from verified split")
 
 
