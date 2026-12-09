@@ -69,7 +69,7 @@ fi
 printf '%s\n' 'PostgreSQL coverage not requested' >"$out/postgres-tests.log"
 if [ "${RS_POSTGRES_MEASURE:-0}" = 1 ]; then
     (
-        test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+        test "$(git rev-parse HEAD)" = "$EXPECTED_SHA" || exit 1
         # Retain exact pinned wheels and run the same canary as the parity job.
         uv pip install --python "$out/gateway-venv/bin/python" --require-hashes -r research/portable-journal/requirements.lock
         py="$out/gateway-venv/bin/python"
