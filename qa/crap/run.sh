@@ -57,6 +57,7 @@ if [ -n "${RS_PREPARED_DUCKDB:-}" ]; then
     (
         export COVERAGE_RCFILE="$out/coverage-prepared.ini"
         py="$out/gateway-venv/bin/python"
+        PATH="$(dirname "$RS_PREPARED_DUCKDB"):$PATH" "$py" -m coverage run -m unittest tests.test_graph_csv_values -v || exit 1
         GH_TOKEN="$prepared_token" "$py" -m coverage run research/stateless-serving/replay.py --stage "$out/prepared" --duckdb "$RS_PREPARED_DUCKDB" || exit 1
         unset GH_TOKEN
         "$py" -m coverage run research/stateless-serving/replay.py --stage "$out/prepared/runtime" --consume || exit 1

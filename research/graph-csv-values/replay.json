@@ -1,0 +1,98 @@
+[
+  {
+    "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+    "cold": "CREATED",
+    "edges": 703,
+    "exact_split_receipt": true,
+    "nodes": 153,
+    "queries": [
+      {
+        "edges": 14,
+        "equal_reads": 2,
+        "reverse": false,
+        "seed": "lean:Bignum.ByteList.headD_zero"
+      },
+      {
+        "edges": 5,
+        "equal_reads": 2,
+        "reverse": false,
+        "seed": "lean:Bignum.ByteList.length_ofBitVecLE"
+      },
+      {
+        "edges": 12,
+        "equal_reads": 2,
+        "reverse": false,
+        "seed": "lean:Bignum.ByteList.length_ofIntLE"
+      },
+      {
+        "edges": 2,
+        "equal_reads": 2,
+        "reverse": true,
+        "seed": "lean:Bignum.ByteList.headD_zero"
+      },
+      {
+        "edges": 2,
+        "equal_reads": 2,
+        "reverse": true,
+        "seed": "lean:Bignum.ByteList.length_ofBitVecLE"
+      },
+      {
+        "edges": 3,
+        "equal_reads": 2,
+        "reverse": true,
+        "seed": "lean:Bignum.ByteList.length_ofNatLE"
+      }
+    ],
+    "source": "bignum-memory",
+    "split_pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+    "warm": "REUSED"
+  },
+  {
+    "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+    "cold": "CREATED",
+    "edges": 24998,
+    "exact_split_receipt": true,
+    "nodes": 1823,
+    "queries": [
+      {
+        "edges": 2,
+        "equal_reads": 2,
+        "reverse": false,
+        "seed": "lean:CktBasic.BaseType.add_cost"
+      },
+      {
+        "edges": 8,
+        "equal_reads": 2,
+        "reverse": false,
+        "seed": "lean:CktBasic.BaseType.casesOn"
+      },
+      {
+        "edges": 2,
+        "equal_reads": 2,
+        "reverse": false,
+        "seed": "lean:CktBasic.BaseType.has_group"
+      },
+      {
+        "edges": 14,
+        "equal_reads": 2,
+        "reverse": true,
+        "seed": "lean:CktBasic.BaseType.add_cost"
+      },
+      {
+        "edges": 6,
+        "equal_reads": 2,
+        "reverse": true,
+        "seed": "lean:CktBasic.BaseType.casesOn"
+      },
+      {
+        "edges": 18,
+        "equal_reads": 2,
+        "reverse": true,
+        "seed": "lean:CktBasic.BaseType.has_group"
+      }
+    ],
+    "source": "fixing-the-fixpoint",
+    "split_pin": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+    "warm": "REUSED"
+  }
+]
