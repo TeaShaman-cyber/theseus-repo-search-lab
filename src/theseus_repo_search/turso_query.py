@@ -135,6 +135,17 @@ def search_reader_catalog(catalog: AcceptedCatalog, reader: Callable[[AcceptedCo
     return replace(result, lexical_retry=retry.receipt) if retry is not None and retry.receipt is not None else result
 
 
+def search_bound_catalog(catalog: AcceptedCatalog, search_one, *, route: str,
+                         query: str, limit: int = 20, mode: SearchMode = "discovery",
+                         source_id: str | None = None, workers: int = 4,
+                         grouped: bool = False, prefer_graph: bool = False,
+                         ranking: str = "local-rank", snapshot_budget: int | None = None) -> MultiCorpusResult:
+    """Shared federation for independently verified provider-specific retrieval."""
+    return _search_catalog(catalog, search_one, route=route, query=query, limit=limit,
+                           mode=mode, source_id=source_id, workers=workers, grouped=grouped,
+                           prefer_graph=prefer_graph, ranking=ranking, snapshot_budget=snapshot_budget)
+
+
 def _search_budgets(limit: int, grouped: bool, ranking: str,
                     snapshot_budget: int | None, corpus_count: int) -> tuple[int, int]:
     candidate_limit = min(50, 3 * limit) if grouped else limit

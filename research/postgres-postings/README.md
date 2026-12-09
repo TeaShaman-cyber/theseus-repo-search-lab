@@ -164,3 +164,21 @@ SQLite split (score tolerance only), in both modes and four result limits.
 It exercises exact, lexical, empty and wrong-pin results. This is a
 candidate lexical adapter; graph federation and independently qualified
 runtime access are not deployed or claimed by this experiment.
+
+## MCP federation bridge
+
+The existing Federation accepts a trusted catalog search implementation
+and a request-scoped search connection factory. Defaults remain the
+existing Turso reader. PostgreSQL routing maps exact accepted corpus
+entries to independently supplied generation IDs; missing bindings
+are explicit unavailable coverage, never a fallback to Turso. The
+request snapshot supplies logical metadata/column names to the existing
+graph/context helpers; only fixed lookup templates are translated.
+
+Hosted Actions exercises real MCP tools/call via the existing ASGI app,
+including exact, lexical, no-hit, grouped, coverage-ranked and partial
+catalog search, and graph-context parity with the recovered full SQLite
+projection. The compact graph fixture uses the same Layerbase intake
+and remote frontier adapter on the disposable PostgreSQL service.
+Kusto unavailability is also explicit and preserves lexical hits.
+This is not a live Layerbase/Kusto/Neon test or runtime deployment.

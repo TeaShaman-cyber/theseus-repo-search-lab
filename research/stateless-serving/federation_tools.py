@@ -48,35 +48,47 @@ def graph_unconfigured():
 
 
 class Federation:
-    def __init__(self, catalog, reader, graph_client=graph_unconfigured, *, graphs=None, executable="duckdb", graph_connection=None, source_link_reader=None):
+    def __init__(self, catalog, reader, graph_client=graph_unconfigured, *, graphs=None, executable="duckdb", graph_connection=None, source_link_reader=None, catalog_search=None, search_connection_factory=None, lexical_backend="turso"):
         self.catalog = catalog
         self.reader = reader
         self.graph_client = graph_client
         self.graphs, self.executable = graphs, executable
         self.graph_connection = graph_connection
         self.source_link_reader = source_link_reader
+        self.catalog_search = catalog_search
+        self.search_connection_factory = search_connection_factory
+        self.lexical_backend = lexical_backend
+
+    @contextmanager
+    def _open_search(self, item):
+        if self.search_connection_factory is not None:
+            with self.search_connection_factory(item) as reader:
+                yield reader
+        else:
+            yield verify_corpus_connection(item, self.reader(item))
 
     @contextmanager
     def _open_connection(self, item):
         if self.graph_connection is not None:
-            reader = verify_corpus_connection(item,self.reader(item))
-            with self.graph_connection(item, reader) as conn:
+            with self._open_search(item) as reader, self.graph_connection(item, reader) as conn:
                 yield conn
             return
         if self.graphs is None:
             raise RepoSearchError("UNAVAILABLE_LOCAL_GRAPH","prepared graph bundle not configured")
-        with self.graphs.open_graph(item) as graph:
-            reader = verify_corpus_connection(item,self.reader(item))
-            with SplitGraphConnection(reader,graph,executable=self.executable) as conn:
-                yield conn
+        with (self.graphs.open_graph(item) as graph,
+              self._open_search(item) as reader,
+              SplitGraphConnection(reader,graph,executable=self.executable) as conn):
+            yield conn
 
     def query(self, operation, query, source_id, limit, mode, grouped, depth, graph_limit, reverse, ranking="local-rank"):
         args = Namespace(operation=operation, query=query, source_id=source_id,
                          limit=limit, mode=mode, grouped=grouped, depth=depth,
                          graph_limit=graph_limit, reverse=reverse, ranking=ranking)
+        def default_search(c, **kwargs):
+            return search_reader_catalog(c,self.reader,workers=8,retry_timeout=True,**kwargs)
         return agent_search_payload(args, self.catalog,
-            search_catalog=lambda c, **kwargs: search_reader_catalog(c,self.reader,workers=8,retry_timeout=True,**kwargs),
-            graph_client=self.graph_client)
+            search_catalog=self.catalog_search if self.catalog_search is not None else default_search,
+            graph_client=self.graph_client, lexical_backend=self.lexical_backend)
 
     def context(self, source_id, declaration, *, source_links: SourceLinks | None = None):
         """Run context with an optional trusted, operator-injected sidecar.

@@ -46,4 +46,6 @@ def request_federation(base, env, headers):
     return Federation(base.catalog, base.reader,
                       graph_client=request_graph_client(env, headers),
                       graphs=base.graphs, executable=base.executable, graph_connection=base.graph_connection,
+                      catalog_search=base.catalog_search, search_connection_factory=base.search_connection_factory,
+                      lexical_backend=base.lexical_backend,
                       source_link_reader=(reviewed_source_links if env.get("REPO_SEARCH_GRAPH_BACKEND") == "layerbase" else base.source_link_reader))

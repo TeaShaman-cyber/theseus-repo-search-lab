@@ -7,8 +7,7 @@ and independently accepted generation pin. No cloud configuration here.
 from __future__ import annotations
 
 import sqlite3
-from contextlib import closing
-from dataclasses import replace
+from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +20,7 @@ from theseus_repo_search.pg_generation import generation_id, generation_schema
 from theseus_repo_search.pg_postings import tokenize_phrases
 from theseus_repo_search.projection import _validate_projection_metadata
 from theseus_repo_search.retrieval import SearchHit, SearchMode, search_connection
+from theseus_repo_search.turso_query import ReadCursor
 
 HERE = Path(__file__).resolve().parent
 _FIELDS = "id, source_revision, source_path, source_start_line, source_end_line, declaration_hint, text"
@@ -42,6 +42,14 @@ def _lookup_statements() -> dict[str, str]:
         "SELECT id, name, source_path, source_start_line, source_end_line, source_revision, module FROM nodes WHERE id = ?":
             "SELECT id, name, source_path, source_start_line, source_end_line, source_revision, module FROM nodes WHERE id = %s",
     }
+    result.update({
+        "SELECT id FROM nodes WHERE id LIKE ? OR name = ? ORDER BY id":
+            'SELECT id FROM nodes WHERE ' + _SUFFIX + ' OR name = %s ORDER BY id COLLATE "C"',
+        "SELECT id FROM nodes WHERE name = ? OR id LIKE ? ESCAPE '^' ORDER BY id":
+            'SELECT id FROM nodes WHERE name = %s OR ' + _SUFFIX.replace("ESCAPE ''", "ESCAPE '^'") + ' ORDER BY id COLLATE "C"',
+        "SELECT id, source_commit, source_path, source_start_line, source_end_line, declaration_hint, text, content_sha256 FROM sources WHERE id = ?":
+            "SELECT id, source_revision, source_path, source_start_line, source_end_line, declaration_hint, text, content_sha256 FROM sources WHERE id = %s",
+    })
     for predicate in (
         "source_path = ? AND source_start_line = ? AND source_end_line = ? AND declaration_hint IN (?, ?)",
         "source_path = ? AND source_start_line <= ? AND source_end_line >= ?",
@@ -63,6 +71,9 @@ def _lookup_statements() -> dict[str, str]:
              f"FROM nodes WHERE id IN ({marks}) ORDER BY id"),
         ):
             result[query] = query.replace("?", "%s").replace("ORDER BY id", 'ORDER BY id COLLATE "C"')
+    # Exact legacy templates only; no caller-provided SQL substitution.
+    result.update({k.replace("source_revision", "source_commit"): v
+                   for k, v in tuple(result.items()) if "source_revision" in k})
     return result
 
 
@@ -71,10 +82,21 @@ _LOOKUPS = _lookup_statements()
 
 class LookupConnection:
     """Private adapter for the existing exact lookup and binding helpers."""
-    def __init__(self, conn: Connection[Any]):
+    def __init__(self, conn: Connection[Any], meta: dict[str, str], columns: dict[str, set[str]]):
         self._conn = conn
+        self._meta = meta
+        self._columns = columns
 
     def execute(self, statement: str, parameters: tuple[object, ...] = (), /):
+        if not parameters:
+            if statement == "SELECT key, value FROM meta":
+                return ReadCursor(sorted(self._meta.items()))
+            if statement == "SELECT value FROM meta WHERE key = 'artifact_identity'":
+                return ReadCursor([(self._meta["artifact_identity"],)])
+            for table, columns in self._columns.items():
+                if statement == f"PRAGMA table_info({table})":
+                    # Existing provenance validator consumes only column name.
+                    return ReadCursor([(index, name) for index, name in enumerate(sorted(columns))])
         translated = _LOOKUPS.get(statement)
         if translated is None:
             raise RepoSearchError("BLOCKED_QUERY_PROFILE", "unsupported PostgreSQL lookup")
@@ -115,7 +137,7 @@ def _identity(conn: Connection[Any], schema: str, item: AcceptedCorpus, identity
         node_columns = (node_columns - {"source_revision"}) | {"source_commit"}
         source_columns = (source_columns - {"source_revision"}) | {"source_commit"}
     logical = _validate_projection_metadata(meta, node_columns, source_columns)
-    return replace(logical, revision_column="source_revision")
+    return logical, meta, {"nodes": node_columns, "sources": source_columns}
 
 
 def _ranked_statement():
@@ -134,29 +156,32 @@ def _ranked_statement():
     """
 
 
-def search_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str, query: str,
-                      *, limit: int = 10, mode: SearchMode = "discovery") -> list[SearchHit]:
+@contextmanager
+def open_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str):
+    """One verified read-only snapshot for lexical or graph-context retrieval."""
     if not conn.autocommit:
         raise ValueError("independent autocommit connection required")
-    if not 1 <= limit <= 50 or not 1 <= len(query) <= 512 or mode not in ("discovery", "evidence"):
-        raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "invalid search bounds")
     schema = generation_schema(identity)
     try:
         with conn.transaction():
             conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
             conn.execute("SET LOCAL statement_timeout = '15s'")
-            provenance = _identity(conn, schema, item, identity)
+            provenance, meta, columns = _identity(conn, schema, item, identity)
             conn.execute(sql.SQL("SET LOCAL search_path = pg_catalog, {}, pg_temp").format(sql.Identifier(schema)))
-
-            def lexical(terms: list[str], operator: str, count: int):
-                with closing(sqlite3.connect(":memory:")) as tokenizer:
-                    phrases = tokenize_phrases(tokenizer, terms)
-                return conn.execute(sql.SQL(_ranked_statement()), (Jsonb(phrases), operator, count)).fetchall()
-
-            return search_connection(LookupConnection(conn), query, limit=limit, mode=mode,
-                                     provenance=provenance, lexical_reader=lexical)
-    except RepoSearchError:
-        raise
+            yield LookupConnection(conn, meta, columns), provenance
     except Error:
-        # Do not include database driver diagnostics, SQL or connection details in MCP output.
         raise RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "generation read failed") from None
+
+
+def search_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str, query: str,
+                      *, limit: int = 10, mode: SearchMode = "discovery") -> list[SearchHit]:
+    if not 1 <= limit <= 50 or not 1 <= len(query) <= 512 or mode not in ("discovery", "evidence"):
+        raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "invalid search bounds")
+    with open_generation(conn, item, identity) as (lookup, provenance):
+        def lexical(terms: list[str], operator: str, count: int):
+            with closing(sqlite3.connect(":memory:")) as tokenizer:
+                phrases = tokenize_phrases(tokenizer, terms)
+            return conn.execute(sql.SQL(_ranked_statement()), (Jsonb(phrases), operator, count)).fetchall()
+
+        return search_connection(lookup, query, limit=limit, mode=mode,
+                                 provenance=provenance, lexical_reader=lexical)

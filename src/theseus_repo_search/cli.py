@@ -1113,7 +1113,7 @@ def _agent_kusto_client() -> KustoClient:
     return KustoClient(cluster, database)
 
 
-def agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog, *, search_catalog, graph_client) -> dict[str, object]:
+def agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog, *, search_catalog, graph_client, lexical_backend: str = "turso") -> dict[str, object]:
     """Shared bounded lexical/structural retrieval and result contract."""
     structural = args.operation in ("graph-search", "discover")
     if structural and (not 1 <= args.limit <= 10 or not 1 <= args.depth <= 3 or not 1 <= args.graph_limit <= 50):
@@ -1142,8 +1142,8 @@ def agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog, *, 
         graph_status = graph["graph_status"]
         if result.hits and graph_status != "FOUND":
             payload["status"] = "DEGRADED"
-        return {**payload, **graph, "lexical_status": lexical_status, "backend": "turso+kusto"}
-    return _multicorpus_payload(args, result, catalog=catalog)
+        return {**payload, **graph, "lexical_status": lexical_status, "backend": lexical_backend + "+kusto"}
+    return {**_multicorpus_payload(args, result, catalog=catalog), "backend": lexical_backend}
 
 
 

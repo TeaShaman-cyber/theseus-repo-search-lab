@@ -1,4 +1,5 @@
 """Hosted Actions only: accepted generation rollback, import and replay."""
+import asyncio
 import copy
 import json
 import os
@@ -6,6 +7,7 @@ from pathlib import Path
 
 import psycopg
 from materialize import materialize, stage_manifest
+from mcp_canary import verify_mcp
 from prepare_accepted import prepare_accepted
 from reader_canary import verify_reader
 
@@ -51,7 +53,8 @@ def main() -> None:
         raise AssertionError("generation readback differs after restart")
     with connection() as conn:
         reader = verify_reader(conn, item, str(first["generation_id"]), work / "split/search.sqlite", baseline)
-    print(json.dumps({**first, "reader": reader, "rollback_verified": True, "replay_verified": True,
+    mcp = asyncio.run(verify_mcp(root, work, item, str(first["generation_id"]), connection))
+    print(json.dumps({**first, "reader": reader, "mcp": mcp, "rollback_verified": True, "replay_verified": True,
                       "git_revision": os.environ["EXPECTED_SHA"]}, sort_keys=True))
 
 
