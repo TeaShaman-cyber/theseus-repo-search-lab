@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import time
+import traceback
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -35,7 +37,12 @@ class LoaderFailure(ValueError):
 
 
 def failure_receipt(exc: Exception, context: dict[str, Any]) -> dict[str, Any]:
-    return {**context, "status": "FAILED_OR_UNKNOWN", "error_class": type(exc).__name__,
+    frames = [
+        {"file": Path(frame.f_code.co_filename).name, "function": frame.f_code.co_name,
+         "line": line}
+        for frame, line in traceback.walk_tb(exc.__traceback__)
+    ]
+    return {**context, "frames": frames[-12:], "status": "FAILED_OR_UNKNOWN", "error_class": type(exc).__name__,
             "error_code": exc.code if isinstance(exc, LoaderFailure) else "UNCLASSIFIED",
             "sqlstate": exc.sqlstate if isinstance(exc, psycopg.Error) else None}
 
@@ -112,13 +119,20 @@ def loader_options(dsn: str) -> dict[str, Any]:
     return options
 
 
+def mark_phase(context: dict[str, Any], phase: str) -> None:
+    context["phase"] = phase
+    print(json.dumps({"phase": phase, "event": "ENTER", "timestamp": time.time()},
+                     sort_keys=True), file=sys.stderr, flush=True)
+
+
 def main(context: dict[str, Any]):
-    context["phase"] = "HOSTED_AUTHORITY"
+    mark_phase(context, "HOSTED_AUTHORITY")
     if (os.environ.get("GITHUB_ACTIONS"), os.environ.get("RUNNER_ENVIRONMENT"),
             os.environ.get("GITHUB_REF")) != ("true", "github-hosted", "refs/heads/main"):
         raise LoaderFailure("HOSTED_AUTHORITY_REQUIRED", "authorized hosted main workflow required")
     context.update(git_revision=os.environ["GITHUB_SHA"], run_id=os.environ["GITHUB_RUN_ID"],
-                   run_attempt=os.environ["GITHUB_RUN_ATTEMPT"], phase="PREPARE_STAGE")
+                   run_attempt=os.environ["GITHUB_RUN_ATTEMPT"])
+    mark_phase(context, "PREPARE_STAGE")
     root = Path(__file__).resolve().parents[2]
     work = Path.cwd()
     source = (work / "source-id.txt").read_text(encoding="utf-8").strip()
@@ -130,16 +144,16 @@ def main(context: dict[str, Any]):
         raise LoaderFailure("UNACCEPTED_SOURCE", "source is not a split-pinned accepted corpus")
     stage = work / "stage"
     baseline = json.loads((work / "baseline.json").read_text(encoding="utf-8"))
-    context.update(source_id=source, generation_id=generation_id(stage_manifest(stage, item)),
-                   phase="CONFIGURATION")
+    context.update(source_id=source, generation_id=generation_id(stage_manifest(stage, item)))
+    mark_phase(context, "CONFIGURATION")
     options = loader_options(os.environ.get("REPO_SEARCH_POSTGRES_LOAD_DSN", ""))
 
     @contextmanager
     def connect():
-        context["phase"] = "CONNECT"
+        mark_phase(context, "CONNECT")
         with psycopg.connect(**options, sslrootcert=certifi.where(),
                              autocommit=True, connect_timeout=12) as conn:
-            context["phase"] = "IDENTITY"
+            mark_phase(context, "IDENTITY")
             actual = conn.execute(
                 "SELECT current_user,current_database(),"
                 "pg_has_role(current_user,'neon_superuser','MEMBER'),"
@@ -152,12 +166,12 @@ def main(context: dict[str, Any]):
 
     def verify():
         with connect() as conn:
-            context["phase"] = "VERIFY_GENERATION"
+            mark_phase(context, "VERIFY_GENERATION")
             return verify_existing(conn, stage, item, baseline)
 
     def apply():
         with connect() as conn:
-            context["phase"] = "MATERIALIZE"
+            mark_phase(context, "MATERIALIZE")
             return materialize(conn, stage, item, baseline)
 
     result = reconcile(os.environ["RS_LOAD_MODE"], verify, apply, time.sleep)

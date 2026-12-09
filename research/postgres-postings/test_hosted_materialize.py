@@ -114,3 +114,23 @@ class DiagnosticTests(unittest.TestCase):
         self.assertEqual(report["error_code"], "UNCLASSIFIED")
         self.assertEqual(report["phase"], "CONNECT")
         self.assertNotIn("secret-fixture", str(report))
+
+
+class FailureLocationTests(unittest.TestCase):
+    def test_receipt_has_location_but_no_exception_text_or_locals(self):
+        from hosted_materialize import failure_receipt
+
+        def failing_operation():
+            private_fixture = "secret-canary"
+            raise ValueError(private_fixture)
+
+        try:
+            failing_operation()
+        except ValueError as exc:
+            receipt = failure_receipt(exc, {"phase": "VERIFY_GENERATION"})
+        else:
+            self.fail("fixture must fail")
+        self.assertEqual(receipt["frames"][-1]["function"], "failing_operation")
+        self.assertGreater(receipt["frames"][-1]["line"], 0)
+        self.assertNotIn("secret-canary", str(receipt))
+        self.assertNotIn("private_fixture", str(receipt))
