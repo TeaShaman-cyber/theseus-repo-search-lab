@@ -42,6 +42,38 @@ class ChangedPythonTests(unittest.TestCase):
         self.assertEqual(changed_files(self.root, "baseline"),
                          ["committed.py", "old.py", "renamed new.py", "research/new.py", "staged.py"])
 
+    def test_type_change_to_regular_file_selected(self):
+        target = self.root / "link.py"
+        target.symlink_to("old.py")
+        self.git("add", "link.py")
+        self.git("commit", "-qm", "link")
+        self.git("branch", "link-baseline")
+        target.unlink()
+        target.write_text("x = 2\n")
+        self.assertIn("link.py", changed_files(self.root, "link-baseline"))
+        self.git("add", "link.py")
+        self.assertIn("link.py", changed_files(self.root, "link-baseline"))
+        self.git("commit", "-qm", "regular")
+        self.assertIn("link.py", changed_files(self.root, "link-baseline"))
+        target.unlink()
+        target.symlink_to("old.py")
+        self.assertNotIn("link.py", changed_files(self.root, "link-baseline"))
+
+    def test_only_py312_paths_are_checked(self):
+        for path in ("gateway/api.py", "research/stateless-serving/a.py",
+                     "research/portable-journal/a.py", "research/postgres-postings/a.py"):
+            with (
+                self.subTest(path=path),
+                patch("scripts.check_changed_python.changed_files", return_value=[path]),
+                patch("scripts.check_changed_python.shutil.which", return_value="/tool/ruff"),
+                patch("scripts.check_changed_python.subprocess.run") as run,
+            ):
+                run.return_value.returncode = 0
+                self.assertEqual(check(self.root, "baseline"), 0)
+                run.assert_called_once()
+                self.assertIn("py312", run.call_args.args[0])
+                self.assertIn(path, run.call_args.args[0])
+
     def test_no_changes_does_not_invoke_ruff(self):
         with patch("scripts.check_changed_python.shutil.which") as which:
             self.assertEqual(check(self.root, "baseline"), 0)

@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 RULES = "I001,B904,B905,PT018,RUF005,SIM105"
-DIFF_FILTER = "--diff-filter=ACMR"
+DIFF_FILTER = "--diff-filter=ACMRT"
 PY312 = ("gateway/", "research/stateless-serving/", "research/portable-journal/", "research/postgres-postings/")
 
 
