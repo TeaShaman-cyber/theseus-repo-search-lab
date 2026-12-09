@@ -1,0 +1,113 @@
+    scripts.check_changed_python.x_git__mutmut_1: not checked
+    scripts.check_changed_python.x_git__mutmut_2: not checked
+    scripts.check_changed_python.x_git__mutmut_3: not checked
+    scripts.check_changed_python.x_git__mutmut_4: not checked
+    scripts.check_changed_python.x_git__mutmut_5: not checked
+    scripts.check_changed_python.x_git__mutmut_6: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_1: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_2: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_3: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_4: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_5: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_6: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_7: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_8: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_9: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_10: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_11: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_12: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_13: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_14: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_15: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_16: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_17: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_18: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_19: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_20: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_21: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_22: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_23: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_24: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_25: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_26: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_27: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_28: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_29: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_30: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_31: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_32: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_33: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_34: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_35: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_36: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_37: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_38: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_39: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_40: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_41: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_42: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_43: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_44: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_45: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_46: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_47: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_48: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_49: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_50: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_51: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_52: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_53: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_54: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_55: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_56: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_57: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_58: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_59: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_60: not checked
+    scripts.check_changed_python.x_changed_files__mutmut_61: not checked
+    scripts.check_changed_python.x_check__mutmut_7: survived
+    scripts.check_changed_python.x_check__mutmut_8: survived
+    scripts.check_changed_python.x_check__mutmut_9: survived
+    scripts.check_changed_python.x_check__mutmut_10: survived
+    scripts.check_changed_python.x_check__mutmut_17: survived
+    scripts.check_changed_python.x_check__mutmut_18: survived
+    scripts.check_changed_python.x_check__mutmut_19: survived
+    scripts.check_changed_python.x_check__mutmut_20: survived
+    scripts.check_changed_python.x_check__mutmut_21: survived
+    scripts.check_changed_python.x_check__mutmut_22: survived
+    scripts.check_changed_python.x_check__mutmut_23: survived
+    scripts.check_changed_python.x_check__mutmut_40: survived
+    scripts.check_changed_python.x_check__mutmut_43: survived
+    scripts.check_changed_python.x_check__mutmut_54: survived
+    scripts.check_changed_python.x_main__mutmut_1: not checked
+    scripts.check_changed_python.x_main__mutmut_2: not checked
+    scripts.check_changed_python.x_main__mutmut_3: not checked
+    scripts.check_changed_python.x_main__mutmut_4: not checked
+    scripts.check_changed_python.x_main__mutmut_5: not checked
+    scripts.check_changed_python.x_main__mutmut_6: not checked
+    scripts.check_changed_python.x_main__mutmut_7: not checked
+    scripts.check_changed_python.x_main__mutmut_8: not checked
+    scripts.check_changed_python.x_main__mutmut_9: not checked
+    scripts.check_changed_python.x_main__mutmut_10: not checked
+    scripts.check_changed_python.x_main__mutmut_11: not checked
+    scripts.check_changed_python.x_main__mutmut_12: not checked
+    scripts.check_changed_python.x_main__mutmut_13: not checked
+    scripts.check_changed_python.x_main__mutmut_14: not checked
+    scripts.check_changed_python.x_main__mutmut_15: not checked
+    scripts.check_changed_python.x_main__mutmut_16: not checked
+    scripts.check_changed_python.x_main__mutmut_17: not checked
+    scripts.check_changed_python.x_main__mutmut_18: not checked
+    scripts.check_changed_python.x_main__mutmut_19: not checked
+    scripts.check_changed_python.x_main__mutmut_20: not checked
+    scripts.check_changed_python.x_main__mutmut_21: not checked
+    scripts.check_changed_python.x_main__mutmut_22: not checked
+    scripts.check_changed_python.x_main__mutmut_23: not checked
+    scripts.check_changed_python.x_main__mutmut_24: not checked
+    scripts.check_changed_python.x_main__mutmut_25: not checked
+    scripts.check_changed_python.x_main__mutmut_26: not checked
+    scripts.check_changed_python.x_main__mutmut_27: not checked
+    scripts.check_changed_python.x_main__mutmut_28: not checked
+    scripts.check_changed_python.x_main__mutmut_29: not checked
+    scripts.check_changed_python.x_main__mutmut_30: not checked
+    scripts.check_changed_python.x_main__mutmut_31: not checked
+    scripts.check_changed_python.x_main__mutmut_32: not checked

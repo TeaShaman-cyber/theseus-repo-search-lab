@@ -1,0 +1,32 @@
+{
+  "full": {
+    "exit": 0,
+    "stats": {
+      "check_was_interrupted_by_user": 0,
+      "killed": 129,
+      "no_tests": 0,
+      "segfault": 0,
+      "skipped": 0,
+      "survived": 25,
+      "suspicious": 0,
+      "timeout": 0,
+      "total": 154
+    },
+    "wall_s": 8.885232955100946
+  },
+  "selected": {
+    "exit": 0,
+    "stats": {
+      "check_was_interrupted_by_user": 0,
+      "killed": 41,
+      "no_tests": 0,
+      "segfault": 0,
+      "skipped": 0,
+      "survived": 14,
+      "suspicious": 0,
+      "timeout": 0,
+      "total": 154
+    },
+    "wall_s": 5.456792093929835
+  }
+}

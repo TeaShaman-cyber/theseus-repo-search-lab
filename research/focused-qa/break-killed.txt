@@ -1,0 +1,12 @@
+# scripts.check_changed_python.x_check__mutmut_36: killed
+--- scripts/check_changed_python.py
++++ scripts/check_changed_python.py
+@@ -10,7 +10,7 @@
+     for target in ("py311", "py312"):
+         selected = [p for p in files if (p.startswith(PY312)) == (target == "py312")]
+         if not selected:
+-            continue
++            break
+         result = subprocess.run(
+             [executable, "check", "--isolated", "--target-version", target,
+              "--extend-select", RULES, "--", *selected], cwd=root, check=False,
