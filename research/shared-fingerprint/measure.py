@@ -19,9 +19,28 @@ from theseus_repo_search.split_projection import (
 )
 
 
-def child(root):
-    root = Path(root)
-    expected = json.loads((root / "receipt.json").read_text())
+def locate(source):
+    catalog = load_accepted_catalog(Path("producer/accepted-corpora.json"))
+    item = next((i for i in catalog.corpora if i.source_id == source), None)
+    if item is None or item.split_projection_sha256 is None:
+        raise ValueError("not an accepted corpus with a split pin")
+    cache = (Path.home() / ".cache/theseus-repo-search/split-v1").resolve()
+    matches = []
+    for p in (cache / item.artifact_identity).glob("*/receipt.json"):
+        root = p.parent.resolve()
+        if not root.is_relative_to(cache) or p.resolve() != root / "receipt.json":
+            raise ValueError("split receipt outside canonical cache")
+        expected = json.loads(p.read_text())
+        if split_projection_sha256(expected) == item.split_projection_sha256:
+            matches.append((root, expected))
+    if len(matches) != 1:
+        raise ValueError("expected one pinned local split")
+    root, receipt = matches[0]
+    return item, root, receipt
+
+
+def child(source):
+    _, root, expected = locate(source)
     os.sched_setaffinity(0, {min(os.sched_getaffinity(0))})
     t = time.perf_counter_ns()
     c = time.process_time_ns()
@@ -38,16 +57,7 @@ def main():
     source, base, output, blocks = sys.argv[1:]
     current = Path.cwd()
     base = Path(base).resolve()
-    catalog = load_accepted_catalog(current / "producer/accepted-corpora.json")
-    item = next(i for i in catalog.corpora if i.source_id == source)
-    cache = Path.home() / ".cache/theseus-repo-search"
-    matches = []
-    for p in (cache / "split-v1" / item.artifact_identity).glob("*/receipt.json"):
-        expected = json.loads(p.read_text())
-        if split_projection_sha256(expected) == item.split_projection_sha256:
-            matches.append((p.parent, expected))
-    assert len(matches) == 1
-    root, receipt = matches[0]
+    item, root, receipt = locate(source)
     before = _file_receipts(root)
     modes = {"separate": base, "shared": current}
 
@@ -55,7 +65,7 @@ def main():
         checkout = modes[mode]
         env = {**os.environ, "PYTHONPATH": str(checkout / "src")}
         r = json.loads(subprocess.check_output(
-            [sys.executable, str(Path(__file__).resolve()), "child", str(root)],
+            [sys.executable, str(Path(__file__).resolve()), "child", item.source_id],
             cwd=checkout, env=env, text=True, timeout=120))
         assert r["pin"] == item.split_projection_sha256
         return r

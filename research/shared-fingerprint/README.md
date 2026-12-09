@@ -52,3 +52,22 @@ python3 research/shared-fingerprint/measure.py SOURCE BASE_CHECKOUT OUTPUT BLOCK
 (2 for Bignum/Fixpoint, 1 for Provenance). Requires matching local
 accepted split cache and clean baseline checkout at exact revision above.
 Run sha256sum -c research/shared-fingerprint/freeze.sha256.
+
+## Worker input boundary correction
+SonarCloud flagged the old measurement child's raw filesystem-path argument
+on exact head 88d8e0c. The algorithm itself and all earlier measured
+fingerprint results are unchanged. The worker now accepts a source ID only;
+it resolves the catalog entry with its accepted split pin, requires a unique
+matching local receipt and rejects receipt paths outside the canonical split
+cache. Baseline and candidate resolve independently from their own checkout.
+Stable trusted local cache is still the contract; no claim about concurrent
+hostile filesystem mutations. No scan of arbitrary user-provided DB paths.
+The raw-path test failed before correction, passes after; symlink escape
+control passes. Both are offline temporary-directory tests. On corrected
+worker Bignum two paired timings plus warmups all six receipts exactly match:
+median full verification 65.258 -> 40.257 ms; raw worker-bignum.json.
+No new performance claim beyond the original panel. Original freeze.sha256
+describes exact original measured code (bfd57ec); the original runner is
+available via git show bfd57ec:research/shared-fingerprint/measure.py.
+worker-freeze.sha256 pins the corrected worker and tests, core files remain
+unchanged. This is a research runner input correction, not a QA exemption.
