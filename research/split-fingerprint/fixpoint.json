@@ -1,0 +1,86 @@
+{
+  "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+  "edges": 24998,
+  "exact_receipts": 10,
+  "median": {
+    "paired": {
+      "cpu_ms": 427.24487550000003,
+      "wall_ms": 429.718275
+    },
+    "separate": {
+      "cpu_ms": 619.4384985,
+      "wall_ms": 621.3287745
+    }
+  },
+  "nodes": 1823,
+  "samples": [
+    {
+      "order": [
+        "separate",
+        "paired"
+      ],
+      "results": {
+        "paired": {
+          "cpu_ms": 331.922018,
+          "wall_ms": 332.138299
+        },
+        "separate": {
+          "cpu_ms": 536.341857,
+          "wall_ms": 537.038349
+        }
+      }
+    },
+    {
+      "order": [
+        "paired",
+        "separate"
+      ],
+      "results": {
+        "paired": {
+          "cpu_ms": 486.082112,
+          "wall_ms": 490.771967
+        },
+        "separate": {
+          "cpu_ms": 663.28652,
+          "wall_ms": 666.189237
+        }
+      }
+    },
+    {
+      "order": [
+        "paired",
+        "separate"
+      ],
+      "results": {
+        "paired": {
+          "cpu_ms": 566.526944,
+          "wall_ms": 573.613097
+        },
+        "separate": {
+          "cpu_ms": 600.490615,
+          "wall_ms": 603.583811
+        }
+      }
+    },
+    {
+      "order": [
+        "separate",
+        "paired"
+      ],
+      "results": {
+        "paired": {
+          "cpu_ms": 368.407639,
+          "wall_ms": 368.664583
+        },
+        "separate": {
+          "cpu_ms": 638.386382,
+          "wall_ms": 639.073738
+        }
+      }
+    }
+  ],
+  "source": "fixing-the-fixpoint",
+  "source_files_unchanged": true,
+  "sources": 1485,
+  "split_pin": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20"
+}

@@ -1,0 +1,86 @@
+{
+  "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+  "edges": 703,
+  "exact_receipts": 10,
+  "median": {
+    "paired": {
+      "cpu_ms": 49.8482445,
+      "wall_ms": 49.8594285
+    },
+    "separate": {
+      "cpu_ms": 71.6176015,
+      "wall_ms": 71.660067
+    }
+  },
+  "nodes": 153,
+  "samples": [
+    {
+      "order": [
+        "separate",
+        "paired"
+      ],
+      "results": {
+        "paired": {
+          "cpu_ms": 73.01496,
+          "wall_ms": 73.115926
+        },
+        "separate": {
+          "cpu_ms": 95.569986,
+          "wall_ms": 95.745251
+        }
+      }
+    },
+    {
+      "order": [
+        "paired",
+        "separate"
+      ],
+      "results": {
+        "paired": {
+          "cpu_ms": 59.74808,
+          "wall_ms": 59.752919
+        },
+        "separate": {
+          "cpu_ms": 70.081668,
+          "wall_ms": 70.086888
+        }
+      }
+    },
+    {
+      "order": [
+        "paired",
+        "separate"
+      ],
+      "results": {
+        "paired": {
+          "cpu_ms": 39.948409,
+          "wall_ms": 39.965938
+        },
+        "separate": {
+          "cpu_ms": 71.517611,
+          "wall_ms": 71.580881
+        }
+      }
+    },
+    {
+      "order": [
+        "separate",
+        "paired"
+      ],
+      "results": {
+        "paired": {
+          "cpu_ms": 36.199432,
+          "wall_ms": 36.203314
+        },
+        "separate": {
+          "cpu_ms": 71.717592,
+          "wall_ms": 71.739253
+        }
+      }
+    }
+  ],
+  "source": "bignum-memory",
+  "source_files_unchanged": true,
+  "sources": 499,
+  "split_pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb"
+}

@@ -1,0 +1,54 @@
+{
+  "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+  "edges": 60490,
+  "exact_receipts": 6,
+  "median": {
+    "paired": {
+      "cpu_ms": 4095.7227925,
+      "wall_ms": 4099.2691895
+    },
+    "separate": {
+      "cpu_ms": 8869.709087,
+      "wall_ms": 8879.9173645
+    }
+  },
+  "nodes": 5511,
+  "samples": [
+    {
+      "order": [
+        "separate",
+        "paired"
+      ],
+      "results": {
+        "paired": {
+          "cpu_ms": 3491.400176,
+          "wall_ms": 3492.498715
+        },
+        "separate": {
+          "cpu_ms": 7565.094376,
+          "wall_ms": 7569.660948
+        }
+      }
+    },
+    {
+      "order": [
+        "paired",
+        "separate"
+      ],
+      "results": {
+        "paired": {
+          "cpu_ms": 4700.045409,
+          "wall_ms": 4706.039664
+        },
+        "separate": {
+          "cpu_ms": 10174.323798,
+          "wall_ms": 10190.173781
+        }
+      }
+    }
+  ],
+  "source": "provenance-lean",
+  "source_files_unchanged": true,
+  "sources": 7102,
+  "split_pin": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827"
+}
