@@ -20,8 +20,8 @@ private working directory: split/ contains the three files, source-id.txt
 contains the catalog source ID. There are no caller-controlled CLI paths.
 Set PYTHONPATH to the repository root and its src directory, then run
 the repository's research/postgres-postings/export.py from the private
-directory (no arguments). Copy schema.sql, load.sql, finish.sql and scorer.sql into
-that directory. Run verify.py prepare there (no path arguments).
+directory (no arguments). Copy schema.sql, load.sql and finish.sql into that directory, and the
+canonical scorer.sql from ../stateless-serving/pg_reader/. Run verify.py prepare there (no path arguments).
 
 Run load.sql from that private run directory against a **disposable**
 PostgreSQL 17 database with an existing authorized psql route. It creates
@@ -182,3 +182,24 @@ projection. The compact graph fixture uses the same Layerbase intake
 and remote frontier adapter on the disposable PostgreSQL service.
 Kusto unavailability is also explicit and preserves lexical hits.
 This is not a live Layerbase/Kusto/Neon test or runtime deployment.
+
+## Protected Preview configuration (not enabled by default)
+
+The reader and canonical scorer are in the existing exact-code-verified
+serving inventory (`research/stateless-serving/pg_reader/`). The
+materializer is not packaged into the request runtime. The existing
+`stage_preview.py --journal` includes the locked PostgreSQL driver; for a
+reader-only build use `--postgres`.
+
+Operator configuration, scoped to a protected deployment:
+`REPO_SEARCH_LEXICAL_BACKEND=postgres`,
+`REPO_SEARCH_POSTGRES_READ_DSN` (independently authorized restricted
+Neon login), and `REPO_SEARCH_POSTGRES_GENERATIONS` (JSON object from
+accepted source ID to independently verified generation SHA-256).
+This first runtime profile is one physical shard; missing accepted
+generations report explicit partial coverage. TLS verify-full is
+mandatory, request parameters never choose the endpoint or credentials,
+and the existing Layerbase and Kusto graph routes are unchanged.
+Without explicit selection, Turso remains the default. Do not configure
+an owner credential or enable the route before live scoped reader and
+generation admission are independently qualified.

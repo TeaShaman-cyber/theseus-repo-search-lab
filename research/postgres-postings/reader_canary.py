@@ -8,8 +8,8 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from pg_reader.reader import search_generation
 from psycopg import Connection
-from reader import search_generation
 
 from theseus_repo_search.accepted_catalog import AcceptedCorpus
 from theseus_repo_search.errors import RepoSearchError

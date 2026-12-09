@@ -3,11 +3,12 @@ from contextlib import contextmanager
 from types import MappingProxyType
 
 from psycopg import Error
-from reader import open_generation, search_generation
 
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.pg_generation import generation_schema
 from theseus_repo_search.turso_query import search_bound_catalog
+
+from .reader import open_generation, search_generation
 
 
 class PostgresFederatedReader:

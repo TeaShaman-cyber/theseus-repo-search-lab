@@ -9,9 +9,9 @@ from contextlib import closing, contextmanager
 
 import httpx2 as httpx
 from canary import create_app
-from federated_reader import PostgresFederatedReader
 from federation_tools import Federation, graph_unconfigured
 from layerbase_intake import create_graph, verify
+from pg_reader.federated_reader import PostgresFederatedReader
 from remote_frontier import RemoteGraphConnection
 
 from theseus_repo_search.accepted_catalog import load_accepted_catalog
