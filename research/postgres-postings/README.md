@@ -203,3 +203,18 @@ and the existing Layerbase and Kusto graph routes are unchanged.
 Without explicit selection, Turso remains the default. Do not configure
 an owner credential or enable the route before live scoped reader and
 generation admission are independently qualified.
+
+## Public Bignum pilot delivery
+
+Actions may retain the five verified public Bignum CSV files, independent
+SQLite search baseline, and exact-run receipt for three days. This is a
+transport artifact of the already-public accepted release, not a new
+accepted corpus or an authority grant. It never contains connection
+configuration. Delivery verification checks the fixed inventory, baseline
+digest, exact Git revision, externally expected generation identity,
+accepted item and all stage file hashes before invoking the same
+transactional materializer. The hosted canary independently replays the
+delivered stage and rejects altered baseline bytes. Live intake must
+obtain the expected generation from independently reviewed exact-run
+evidence and an already-authorized connection; no database owner secret
+is enrolled into GitHub Actions or the request runtime by this artifact.
