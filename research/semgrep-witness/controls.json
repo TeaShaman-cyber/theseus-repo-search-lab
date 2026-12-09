@@ -1,0 +1,49 @@
+{
+  "after": {
+    "errors": 0,
+    "findings": [],
+    "scanned": 1
+  },
+  "before": {
+    "errors": 0,
+    "findings": [
+      {
+        "end": 24,
+        "path": "measure.py",
+        "rule": "parameter-file-read",
+        "start": 24
+      }
+    ],
+    "scanned": 1
+  },
+  "controls": {
+    "errors": 0,
+    "findings": [
+      {
+        "end": 6,
+        "path": "control.py",
+        "rule": "cli-direct-file-read",
+        "start": 6
+      },
+      {
+        "end": 10,
+        "path": "control.py",
+        "rule": "parameter-file-read",
+        "start": 10
+      },
+      {
+        "end": 19,
+        "path": "control.py",
+        "rule": "parameter-file-read",
+        "start": 19
+      },
+      {
+        "end": 25,
+        "path": "control.py",
+        "rule": "parameter-file-read",
+        "start": 25
+      }
+    ],
+    "scanned": 1
+  }
+}

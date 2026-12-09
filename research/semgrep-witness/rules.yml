@@ -1,0 +1,39 @@
+rules:
+  - id: cli-direct-file-read
+    languages: [python]
+    severity: WARNING
+    message: CLI argument reaches a local file read; review the authority boundary.
+    mode: taint
+    pattern-sources:
+      - pattern: sys.argv[...]
+    pattern-sinks:
+      - patterns:
+          - pattern: $PATH.read_text(...)
+          - focus-metavariable: $PATH
+      - patterns:
+          - pattern: $PATH.read_bytes(...)
+          - focus-metavariable: $PATH
+      - patterns:
+          - pattern: open($PATH, ...)
+          - focus-metavariable: $PATH
+  - id: parameter-file-read
+    languages: [python]
+    severity: WARNING
+    message: Function parameter reaches a local file read; advisory, not a vulnerability verdict.
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              def $FUNC(..., $ARG, ...):
+                  ...
+          - focus-metavariable: $ARG
+    pattern-sinks:
+      - patterns:
+          - pattern: $PATH.read_text(...)
+          - focus-metavariable: $PATH
+      - patterns:
+          - pattern: $PATH.read_bytes(...)
+          - focus-metavariable: $PATH
+      - patterns:
+          - pattern: open($PATH, ...)
+          - focus-metavariable: $PATH

@@ -1,0 +1,524 @@
+{
+  "directory_counts": {
+    "gateway": 2,
+    "research": 14,
+    "scripts": 56,
+    "src": 27
+  },
+  "errors": 0,
+  "finding_counts": {
+    "parameter-file-read": 99
+  },
+  "findings": [
+    {
+      "line": 128,
+      "path": "gateway/live_smoke.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 130,
+      "path": "gateway/live_smoke.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 25,
+      "path": "research/graph-csv-values/replay.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 36,
+      "path": "research/postgres-postings/export.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 29,
+      "path": "research/postgres-postings/generation_canary.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 68,
+      "path": "research/postgres-postings/materialize.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 80,
+      "path": "research/postgres-postings/verify.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 82,
+      "path": "research/postgres-postings/verify.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 79,
+      "path": "research/stateless-serving/canary.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 24,
+      "path": "research/stateless-serving/graph_bundle.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 87,
+      "path": "research/stateless-serving/graph_bundle.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 59,
+      "path": "research/stateless-serving/layerbase_reader_acceptance.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 59,
+      "path": "research/stateless-serving/layerbase_reader_acceptance.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 166,
+      "path": "research/stateless-serving/layerbase_reader_acceptance.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 85,
+      "path": "research/stateless-serving/replay.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 17,
+      "path": "research/stateless-serving/runtime_identity.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 38,
+      "path": "scripts/check_corpus_selection.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 79,
+      "path": "scripts/check_exact_name_export.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 80,
+      "path": "scripts/check_exact_name_export.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 80,
+      "path": "scripts/check_exact_name_export.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 54,
+      "path": "scripts/check_json_contract.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 209,
+      "path": "scripts/consume_accepted_release.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 220,
+      "path": "scripts/consume_accepted_release.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 221,
+      "path": "scripts/consume_accepted_release.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 231,
+      "path": "scripts/consume_accepted_release.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 233,
+      "path": "scripts/consume_accepted_release.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 240,
+      "path": "scripts/consume_accepted_release.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 242,
+      "path": "scripts/consume_accepted_release.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 247,
+      "path": "scripts/consume_accepted_release.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 248,
+      "path": "scripts/consume_accepted_release.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 272,
+      "path": "scripts/consume_accepted_release.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 302,
+      "path": "scripts/consume_accepted_release.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 75,
+      "path": "scripts/marton_axiom_witness.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 79,
+      "path": "scripts/marton_axiom_witness.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 82,
+      "path": "scripts/marton_axiom_witness.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 271,
+      "path": "scripts/marton_axiom_witness.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 282,
+      "path": "scripts/marton_axiom_witness.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 132,
+      "path": "scripts/materialize_archive_source.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 249,
+      "path": "scripts/materialize_archive_source.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 14,
+      "path": "scripts/merge_raw_depgraph_shards.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 21,
+      "path": "scripts/merge_raw_depgraph_shards.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 49,
+      "path": "scripts/native_shard_plan.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 164,
+      "path": "scripts/package_accepted_artifact.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 352,
+      "path": "scripts/package_accepted_artifact.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 352,
+      "path": "scripts/package_accepted_artifact.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 534,
+      "path": "scripts/package_accepted_artifact.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 546,
+      "path": "scripts/package_accepted_artifact.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 552,
+      "path": "scripts/package_accepted_artifact.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 553,
+      "path": "scripts/package_accepted_artifact.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 558,
+      "path": "scripts/package_accepted_artifact.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 614,
+      "path": "scripts/package_accepted_artifact.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 127,
+      "path": "scripts/producer_guard.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 175,
+      "path": "scripts/producer_guard.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 192,
+      "path": "scripts/producer_guard.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 253,
+      "path": "scripts/producer_guard.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 265,
+      "path": "scripts/producer_guard.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 430,
+      "path": "scripts/producer_guard.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 49,
+      "path": "scripts/replay_intake_coverage.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 23,
+      "path": "scripts/replay_queued_intake.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 44,
+      "path": "scripts/replay_zeta23.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 84,
+      "path": "scripts/restore_riemann_ci_cache_subset.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 115,
+      "path": "scripts/restore_riemann_ci_cache_subset.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 102,
+      "path": "scripts/riemann_semantic_plugin_pilot.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 125,
+      "path": "scripts/riemann_semantic_plugin_pilot.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 372,
+      "path": "scripts/riemann_semantic_plugin_pilot.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 390,
+      "path": "scripts/riemann_semantic_plugin_pilot.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 427,
+      "path": "scripts/riemann_semantic_plugin_pilot.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 35,
+      "path": "scripts/run_research_smoke.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 60,
+      "path": "scripts/verify_lexical_refresh_qualification.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 76,
+      "path": "scripts/verify_lexical_refresh_qualification.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 18,
+      "path": "scripts/write_consumer_receipt.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 96,
+      "path": "scripts/write_consumer_receipt.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 108,
+      "path": "src/theseus_repo_search/accepted_catalog.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 512,
+      "path": "src/theseus_repo_search/artifact.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 577,
+      "path": "src/theseus_repo_search/artifact.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 732,
+      "path": "src/theseus_repo_search/artifact.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 271,
+      "path": "src/theseus_repo_search/cli.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 275,
+      "path": "src/theseus_repo_search/cli.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 326,
+      "path": "src/theseus_repo_search/cli.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 327,
+      "path": "src/theseus_repo_search/cli.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 364,
+      "path": "src/theseus_repo_search/cli.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 365,
+      "path": "src/theseus_repo_search/cli.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 463,
+      "path": "src/theseus_repo_search/cli.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 534,
+      "path": "src/theseus_repo_search/cli.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 535,
+      "path": "src/theseus_repo_search/cli.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 629,
+      "path": "src/theseus_repo_search/cli.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 630,
+      "path": "src/theseus_repo_search/cli.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 266,
+      "path": "src/theseus_repo_search/multicorpus.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 331,
+      "path": "src/theseus_repo_search/multicorpus.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 51,
+      "path": "src/theseus_repo_search/native_shards.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 53,
+      "path": "src/theseus_repo_search/native_shards.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 54,
+      "path": "src/theseus_repo_search/native_shards.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 250,
+      "path": "src/theseus_repo_search/producer_config.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 569,
+      "path": "src/theseus_repo_search/projection.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 92,
+      "path": "src/theseus_repo_search/replay_contract.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 424,
+      "path": "src/theseus_repo_search/sources.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 557,
+      "path": "src/theseus_repo_search/sources.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 41,
+      "path": "src/theseus_repo_search/split_graph_query.py",
+      "rule": "parameter-file-read"
+    },
+    {
+      "line": 131,
+      "path": "src/theseus_repo_search/split_projection.py",
+      "rule": "parameter-file-read"
+    }
+  ],
+  "largest_child_peak_kib": 131636,
+  "scanned_files": 199,
+  "scope": [
+    "src",
+    "scripts",
+    "tests",
+    "research",
+    "gateway"
+  ],
+  "wall_median_ms": 3815.514401,
+  "wall_samples_ms": [
+    3571.485139,
+    3881.935791,
+    3815.514401
+  ]
+}
