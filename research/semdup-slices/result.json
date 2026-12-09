@@ -1,0 +1,265 @@
+{
+  "largest_child_peak_kib": 1457520,
+  "scans": {
+    "1": {
+      "file_pair_counts": {
+        "0.5": {
+          "all_pairs": 19,
+          "known_pairs": 4
+        },
+        "0.7": {
+          "all_pairs": 7,
+          "known_pairs": 4
+        },
+        "0.8": {
+          "all_pairs": 4,
+          "known_pairs": 4
+        }
+      },
+      "file_pair_matches": [
+        {
+          "a": "core_split___inspect.py:1-62 _inspect",
+          "b": "research_pair___inspect_pair.py:1-64 _inspect_pair",
+          "cosine": 0.9586178
+        },
+        {
+          "a": "core_split__verify_split_projection.py:1-8 verify_split_projection",
+          "b": "research_pair__verify_pair.py:1-8 verify_pair",
+          "cosine": 0.8650148
+        },
+        {
+          "a": "core_projection___fingerprint_rows.py:1-70 _fingerprint_rows",
+          "b": "research_pair__fingerprint_pair.py:1-66 fingerprint_pair",
+          "cosine": 0.83692497
+        },
+        {
+          "a": "core_split___inspect.py:47-51 counted_edges",
+          "b": "research_pair___inspect_pair.py:47-51 counted_edges",
+          "cosine": 1.0000002
+        }
+      ],
+      "pairs": [
+        {
+          "a": "core_split___inspect.py:1-62 _inspect",
+          "b": "research_pair___inspect_pair.py:1-64 _inspect_pair",
+          "cosine": 0.9586178
+        },
+        {
+          "a": "core_split__verify_split_projection.py:1-8 verify_split_projection",
+          "b": "research_pair__verify_pair.py:1-8 verify_pair",
+          "cosine": 0.8650148
+        },
+        {
+          "a": "core_projection___fingerprint_rows.py:1-70 _fingerprint_rows",
+          "b": "research_pair__fingerprint_pair.py:1-66 fingerprint_pair",
+          "cosine": 0.83692497
+        },
+        {
+          "a": "research_pair___inspect_pair.py:1-64 _inspect_pair",
+          "b": "research_pair__fingerprint_pair.py:1-66 fingerprint_pair",
+          "cosine": 0.7261802
+        },
+        {
+          "a": "core_projection___fingerprint_rows.py:1-70 _fingerprint_rows",
+          "b": "core_projection___logical_fingerprint_context.py:1-47 _logical_fingerprint_context",
+          "cosine": 0.7095528
+        },
+        {
+          "a": "core_projection___logical_fingerprint_context.py:1-47 _logical_fingerprint_context",
+          "b": "research_pair__fingerprint_pair.py:1-66 fingerprint_pair",
+          "cosine": 0.7091125
+        },
+        {
+          "a": "core_split___inspect.py:1-62 _inspect",
+          "b": "research_pair__fingerprint_pair.py:1-66 fingerprint_pair",
+          "cosine": 0.65556115
+        },
+        {
+          "a": "research_pair___inspect_pair.py:1-64 _inspect_pair",
+          "b": "research_pair__verify_pair.py:1-8 verify_pair",
+          "cosine": 0.64162946
+        },
+        {
+          "a": "core_split___inspect.py:1-62 _inspect",
+          "b": "core_split__build_split_projection.py:1-42 build_split_projection",
+          "cosine": 0.6194902
+        },
+        {
+          "a": "core_split__build_split_projection.py:1-42 build_split_projection",
+          "b": "research_pair___inspect_pair.py:1-64 _inspect_pair",
+          "cosine": 0.61092997
+        },
+        {
+          "a": "core_split___inspect.py:1-62 _inspect",
+          "b": "core_split__verify_split_projection.py:1-8 verify_split_projection",
+          "cosine": 0.60647064
+        },
+        {
+          "a": "core_split__verify_split_projection.py:1-8 verify_split_projection",
+          "b": "research_pair___inspect_pair.py:1-64 _inspect_pair",
+          "cosine": 0.6059173
+        },
+        {
+          "a": "core_projection___fingerprint_rows.py:1-70 _fingerprint_rows",
+          "b": "core_split___inspect.py:1-62 _inspect",
+          "cosine": 0.59885174
+        },
+        {
+          "a": "core_projection___fingerprint_rows.py:1-70 _fingerprint_rows",
+          "b": "research_pair___inspect_pair.py:1-64 _inspect_pair",
+          "cosine": 0.589925
+        },
+        {
+          "a": "core_projection___logical_fingerprint_context.py:1-47 _logical_fingerprint_context",
+          "b": "core_split___inspect.py:1-62 _inspect",
+          "cosine": 0.5844693
+        },
+        {
+          "a": "core_projection___logical_fingerprint_context.py:1-47 _logical_fingerprint_context",
+          "b": "research_pair___inspect_pair.py:1-64 _inspect_pair",
+          "cosine": 0.57411516
+        },
+        {
+          "a": "core_split__build_split_projection.py:1-42 build_split_projection",
+          "b": "core_split__verify_split_projection.py:1-8 verify_split_projection",
+          "cosine": 0.565357
+        },
+        {
+          "a": "core_split___inspect.py:1-62 _inspect",
+          "b": "research_pair__verify_pair.py:1-8 verify_pair",
+          "cosine": 0.5547991
+        },
+        {
+          "a": "core_split___inspect.py:47-51 counted_edges",
+          "b": "research_pair___inspect_pair.py:47-51 counted_edges",
+          "cosine": 1.0000002
+        }
+      ],
+      "top_level_counts": {
+        "0.5": {
+          "all_pairs": 19,
+          "predeclared_top_level_pairs": 3
+        },
+        "0.7": {
+          "all_pairs": 7,
+          "predeclared_top_level_pairs": 3
+        },
+        "0.8": {
+          "all_pairs": 4,
+          "predeclared_top_level_pairs": 3
+        }
+      }
+    },
+    "8": {
+      "file_pair_counts": {
+        "0.5": {
+          "all_pairs": 12,
+          "known_pairs": 2
+        },
+        "0.7": {
+          "all_pairs": 5,
+          "known_pairs": 2
+        },
+        "0.8": {
+          "all_pairs": 2,
+          "known_pairs": 2
+        }
+      },
+      "file_pair_matches": [
+        {
+          "a": "core_split___inspect.py:1-62 _inspect",
+          "b": "research_pair___inspect_pair.py:1-64 _inspect_pair",
+          "cosine": 0.9586178
+        },
+        {
+          "a": "core_projection___fingerprint_rows.py:1-70 _fingerprint_rows",
+          "b": "research_pair__fingerprint_pair.py:1-66 fingerprint_pair",
+          "cosine": 0.83692497
+        }
+      ],
+      "pairs": [
+        {
+          "a": "core_split___inspect.py:1-62 _inspect",
+          "b": "research_pair___inspect_pair.py:1-64 _inspect_pair",
+          "cosine": 0.9586178
+        },
+        {
+          "a": "core_projection___fingerprint_rows.py:1-70 _fingerprint_rows",
+          "b": "research_pair__fingerprint_pair.py:1-66 fingerprint_pair",
+          "cosine": 0.83692497
+        },
+        {
+          "a": "research_pair___inspect_pair.py:1-64 _inspect_pair",
+          "b": "research_pair__fingerprint_pair.py:1-66 fingerprint_pair",
+          "cosine": 0.7261802
+        },
+        {
+          "a": "core_projection___fingerprint_rows.py:1-70 _fingerprint_rows",
+          "b": "core_projection___logical_fingerprint_context.py:1-47 _logical_fingerprint_context",
+          "cosine": 0.7095528
+        },
+        {
+          "a": "core_projection___logical_fingerprint_context.py:1-47 _logical_fingerprint_context",
+          "b": "research_pair__fingerprint_pair.py:1-66 fingerprint_pair",
+          "cosine": 0.7091125
+        },
+        {
+          "a": "core_split___inspect.py:1-62 _inspect",
+          "b": "research_pair__fingerprint_pair.py:1-66 fingerprint_pair",
+          "cosine": 0.65556115
+        },
+        {
+          "a": "core_split___inspect.py:1-62 _inspect",
+          "b": "core_split__build_split_projection.py:1-42 build_split_projection",
+          "cosine": 0.6194902
+        },
+        {
+          "a": "core_split__build_split_projection.py:1-42 build_split_projection",
+          "b": "research_pair___inspect_pair.py:1-64 _inspect_pair",
+          "cosine": 0.61092997
+        },
+        {
+          "a": "core_projection___fingerprint_rows.py:1-70 _fingerprint_rows",
+          "b": "core_split___inspect.py:1-62 _inspect",
+          "cosine": 0.59885174
+        },
+        {
+          "a": "core_projection___fingerprint_rows.py:1-70 _fingerprint_rows",
+          "b": "research_pair___inspect_pair.py:1-64 _inspect_pair",
+          "cosine": 0.589925
+        },
+        {
+          "a": "core_projection___logical_fingerprint_context.py:1-47 _logical_fingerprint_context",
+          "b": "core_split___inspect.py:1-62 _inspect",
+          "cosine": 0.5844693
+        },
+        {
+          "a": "core_projection___logical_fingerprint_context.py:1-47 _logical_fingerprint_context",
+          "b": "research_pair___inspect_pair.py:1-64 _inspect_pair",
+          "cosine": 0.57411516
+        }
+      ],
+      "top_level_counts": {
+        "0.5": {
+          "all_pairs": 12,
+          "predeclared_top_level_pairs": 2
+        },
+        "0.7": {
+          "all_pairs": 5,
+          "predeclared_top_level_pairs": 2
+        },
+        "0.8": {
+          "all_pairs": 2,
+          "predeclared_top_level_pairs": 2
+        }
+      }
+    }
+  },
+  "timings_ms": {
+    "embed_ms": 29104.560588,
+    "embed_warm_ms": 3.839835,
+    "extract_ms": 36.826299,
+    "scan_min1_ms": 4.819136,
+    "scan_min8_ms": 3.752702
+  }
+}

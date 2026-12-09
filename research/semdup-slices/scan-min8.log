@@ -1,0 +1,26 @@
+# semdup scan — model nomic-ai/CodeRankEmbed@cpu-nbits-int4-asym, threshold 0.5
+
+12 pairs above threshold in 1 clusters
+
+## cluster 1 (6 members)
+- core_projection___fingerprint_rows.py:1-70 _fingerprint_rows
+- core_projection___logical_fingerprint_context.py:1-47 _logical_fingerprint_context
+- core_split___inspect.py:1-62 _inspect
+- core_split__build_split_projection.py:1-42 build_split_projection
+- research_pair___inspect_pair.py:1-64 _inspect_pair
+- research_pair__fingerprint_pair.py:1-66 fingerprint_pair
+  0.9586  core_split___inspect.py:1-62 _inspect  <->  research_pair___inspect_pair.py:1-64 _inspect_pair
+  0.8369  core_projection___fingerprint_rows.py:1-70 _fingerprint_rows  <->  research_pair__fingerprint_pair.py:1-66 fingerprint_pair
+  0.7262  research_pair___inspect_pair.py:1-64 _inspect_pair  <->  research_pair__fingerprint_pair.py:1-66 fingerprint_pair
+  0.7096  core_projection___fingerprint_rows.py:1-70 _fingerprint_rows  <->  core_projection___logical_fingerprint_context.py:1-47 _logical_fingerprint_context
+  0.7091  core_projection___logical_fingerprint_context.py:1-47 _logical_fingerprint_context  <->  research_pair__fingerprint_pair.py:1-66 fingerprint_pair
+  0.6556  core_split___inspect.py:1-62 _inspect  <->  research_pair__fingerprint_pair.py:1-66 fingerprint_pair
+  0.6195  core_split___inspect.py:1-62 _inspect  <->  core_split__build_split_projection.py:1-42 build_split_projection
+  0.6109  core_split__build_split_projection.py:1-42 build_split_projection  <->  research_pair___inspect_pair.py:1-64 _inspect_pair
+  0.5989  core_projection___fingerprint_rows.py:1-70 _fingerprint_rows  <->  core_split___inspect.py:1-62 _inspect
+  0.5899  core_projection___fingerprint_rows.py:1-70 _fingerprint_rows  <->  research_pair___inspect_pair.py:1-64 _inspect_pair
+
+
+scanning 6 function units (>= 8 effective lines, 0 suppressed by semdup:ignore, 0 larger overlapping blocks skipped)
+candidate index: exact all-pairs
+wrote 12 pairs to pairs-min8.json

@@ -1,0 +1,4 @@
+
+onnx backend: CPU (build with --features cuda for GPU)
+embedding 10 texts with nomic-ai/CodeRankEmbed@cpu-nbits-int4-asym
+  10/10

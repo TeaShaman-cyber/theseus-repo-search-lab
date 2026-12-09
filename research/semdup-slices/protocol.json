@@ -1,0 +1,97 @@
+{
+  "revision": "4b367af9e30557e11347b87ac5209bb7d2348137",
+  "selected": [
+    {
+      "file": "core_projection___logical_fingerprint_context.py",
+      "source_path": "src/theseus_repo_search/projection.py",
+      "function": "_logical_fingerprint_context",
+      "line_start": 297,
+      "line_end": 343,
+      "sha256": "80d936a68d556323b3a64e7c4680e082f48663e2cd2ea095c025bfd77e4ab3c9"
+    },
+    {
+      "file": "core_projection___fingerprint_rows.py",
+      "source_path": "src/theseus_repo_search/projection.py",
+      "function": "_fingerprint_rows",
+      "line_start": 416,
+      "line_end": 485,
+      "sha256": "5909524c8e7cc9f2913bdad002ea6893794bfed4d12961ae88c8c7504ad3e18f"
+    },
+    {
+      "file": "core_split___file_receipts.py",
+      "source_path": "src/theseus_repo_search/split_projection.py",
+      "function": "_file_receipts",
+      "line_start": 35,
+      "line_end": 41,
+      "sha256": "1b2473af702c54224b4140682cf64e0408f3e15c878691b0b6490c74115e99df"
+    },
+    {
+      "file": "core_split___inspect.py",
+      "source_path": "src/theseus_repo_search/split_projection.py",
+      "function": "_inspect",
+      "line_start": 66,
+      "line_end": 127,
+      "sha256": "36a04f73ba0467827520540e25103b871654fe02fd62e3a76b39ad73c52cb7c4"
+    },
+    {
+      "file": "core_split__verify_split_projection.py",
+      "source_path": "src/theseus_repo_search/split_projection.py",
+      "function": "verify_split_projection",
+      "line_start": 130,
+      "line_end": 137,
+      "sha256": "1e86da5130f9b050cd70c40489b7a450367cfc2b4143f73e10441fd9da445f4d"
+    },
+    {
+      "file": "core_split__build_split_projection.py",
+      "source_path": "src/theseus_repo_search/split_projection.py",
+      "function": "build_split_projection",
+      "line_start": 140,
+      "line_end": 181,
+      "sha256": "ac5aac28050feaee737ad0aa77c8b2d009d751900b3098ac2c69d81cf05e2667"
+    },
+    {
+      "file": "research_pair__fingerprint_pair.py",
+      "source_path": "research/split-fingerprint/pair.py",
+      "function": "fingerprint_pair",
+      "line_start": 38,
+      "line_end": 103,
+      "sha256": "ea9ddfc45ffdc06715992ccd9e98bb6ae52a1c5c8c41658c83e6fddfecf83d6f"
+    },
+    {
+      "file": "research_pair___inspect_pair.py",
+      "source_path": "research/split-fingerprint/pair.py",
+      "function": "_inspect_pair",
+      "line_start": 106,
+      "line_end": 169,
+      "sha256": "4da064d5388e19e36d3e42c8bd1486f4a023f7522984300db963d3c66fbf9955"
+    },
+    {
+      "file": "research_pair__verify_pair.py",
+      "source_path": "research/split-fingerprint/pair.py",
+      "function": "verify_pair",
+      "line_start": 172,
+      "line_end": 179,
+      "sha256": "e9da2b6a86d84c9095de1514fac48fd6caf25d9185f6489923bfca8c9e579fb7"
+    }
+  ],
+  "positive_intentional_clone_pairs": [
+    [
+      "core_projection___fingerprint_rows.py",
+      "research_pair__fingerprint_pair.py"
+    ],
+    [
+      "core_split___inspect.py",
+      "research_pair___inspect_pair.py"
+    ],
+    [
+      "core_split__verify_split_projection.py",
+      "research_pair__verify_pair.py"
+    ]
+  ],
+  "distinct_domain_control_functions": [
+    "core_projection___logical_fingerprint_context.py",
+    "core_split___file_receipts.py",
+    "core_split__build_split_projection.py"
+  ],
+  "scope": "exact top-level function source slices, no execution, no full repo indexing; compare observed similarities at 0.5,0.7,0.8; no promoted threshold"
+}

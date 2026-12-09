@@ -1,0 +1,41 @@
+{
+  "artifact_metadata": {
+    "digest": "sha256:3e659b6a41a79077b38b45ad48a9d094af81324916708a3e7ff1e5925fbc435e",
+    "expires_at": "2026-12-19T21:15:47Z",
+    "id": 10614095162,
+    "name": "semdup-toolchain-829f90ad94f453b73a24e46413202e9ece0b49e8-linux-x86_64"
+  },
+  "freshness": {
+    "age_days": 80.04512404890046,
+    "blocking": false,
+    "current_git_sha": "829f90ad94f453b73a24e46413202e9ece0b49e8",
+    "current_hf_revision": null,
+    "currentness_errors": [],
+    "expiry_days": 9.953139839988426,
+    "pinned_git_sha": "829f90ad94f453b73a24e46413202e9ece0b49e8",
+    "pinned_hf_revision": null,
+    "reasons": [
+      "package_age_days=80.0>30",
+      "artifact_expiry_days=10.0<=14"
+    ],
+    "status": "STALE_AVAILABLE",
+    "warnings": []
+  },
+  "package": {
+    "artifact_digest": "sha256:3e659b6a41a79077b38b45ad48a9d094af81324916708a3e7ff1e5925fbc435e",
+    "artifact_id": 10614095162,
+    "artifact_name": "semdup-toolchain-829f90ad94f453b73a24e46413202e9ece0b49e8-linux-x86_64",
+    "artifact_size_bytes": 156733393,
+    "builder_head_sha": "b0b2b2610f3cf1d8d8a8dee687d818d484686e8a",
+    "built_at": "2026-09-20T21:18:17Z",
+    "expires_at": "2026-12-19T21:15:47Z",
+    "integrity_at_build": "upstream_model_blake3_verified",
+    "platform_scope": "linux-x86_64-glibc2.39",
+    "run_id": 35538151476,
+    "runner": "ubuntu-24.04",
+    "tar_file": "semdup-toolchain.tar.gz",
+    "tar_sha256": "58894995a4a087be743a3b802a31df05677902c3b6829775382538b1a65bbbdb"
+  },
+  "setup_ms": 11951.974363997579,
+  "status": "READY"
+}
