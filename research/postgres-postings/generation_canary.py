@@ -7,6 +7,7 @@ import tempfile
 from pathlib import Path
 
 import psycopg
+from delivery import apply_delivery, export_delivery, verify_delivery
 from materialize import materialize, stage_manifest
 from mcp_canary import verify_mcp
 from prepare_accepted import prepare_accepted
@@ -52,8 +53,31 @@ def verify_generation(work: Path) -> None:
     with connection() as conn:
         reader = verify_reader(conn, item, str(first["generation_id"]), work / "split/search.sqlite", baseline)
     mcp = asyncio.run(verify_mcp(root, work, item, str(first["generation_id"]), connection))
-    print(json.dumps({**first, "reader": reader, "mcp": mcp, "rollback_verified": True, "replay_verified": True,
-                      "git_revision": os.environ["EXPECTED_SHA"]}, sort_keys=True))
+    receipt = {**first, "reader": reader, "mcp": mcp, "rollback_verified": True,
+               "replay_verified": True, "git_revision": os.environ["EXPECTED_SHA"]}
+    delivery = work / "delivery"
+    export_delivery(work, receipt, delivery)
+    identity = str(first["generation_id"])
+    with connection() as conn:
+        delivered = apply_delivery(conn, delivery, item, os.environ["EXPECTED_SHA"], identity)
+    if delivered != replay:
+        raise AssertionError("delivery replay differs")
+    baseline_file = delivery / "baseline.json"
+    original = baseline_file.read_bytes()
+    baseline_file.write_bytes(original + b" ")
+    try:
+        verify_delivery(delivery, item, os.environ["EXPECTED_SHA"], identity)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("altered delivery baseline accepted")
+    baseline_file.write_bytes(original)
+    if os.environ.get("RS_EXPORT_PUBLIC_BIGNUM_STAGE") == "1":
+        import shutil
+
+        shutil.copytree(delivery, Path(os.environ["RUNNER_TEMP"]) / "pg-bignum-delivery")
+    print(json.dumps({**receipt, "delivery_verified": True}, sort_keys=True))
+
 
 
 def main() -> None:
