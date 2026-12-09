@@ -1,0 +1,62 @@
+{
+  "baseline": [
+    {
+      "largest_child_peak_kib": 65964,
+      "python_peak_kib": 34172,
+      "total_cpu_ms": 545.7299999999999,
+      "wall_ms": 412.572125
+    },
+    {
+      "largest_child_peak_kib": 66420,
+      "python_peak_kib": 34172,
+      "total_cpu_ms": 832.8420000000001,
+      "wall_ms": 576.368148
+    },
+    {
+      "largest_child_peak_kib": 66024,
+      "python_peak_kib": 34172,
+      "total_cpu_ms": 651.264,
+      "wall_ms": 507.890917
+    }
+  ],
+  "combined": [
+    {
+      "largest_child_peak_kib": 66868,
+      "python_peak_kib": 34172,
+      "total_cpu_ms": 630.628,
+      "wall_ms": 405.816264
+    },
+    {
+      "largest_child_peak_kib": 67380,
+      "python_peak_kib": 34172,
+      "total_cpu_ms": 583.4540000000001,
+      "wall_ms": 408.585182
+    },
+    {
+      "largest_child_peak_kib": 67152,
+      "python_peak_kib": 34172,
+      "total_cpu_ms": 570.5089999999999,
+      "wall_ms": 443.860466
+    }
+  ],
+  "compact": [
+    {
+      "largest_child_peak_kib": 61224,
+      "python_peak_kib": 34172,
+      "total_cpu_ms": 398.93100000000004,
+      "wall_ms": 276.912492
+    },
+    {
+      "largest_child_peak_kib": 61836,
+      "python_peak_kib": 34172,
+      "total_cpu_ms": 351.751,
+      "wall_ms": 244.050993
+    },
+    {
+      "largest_child_peak_kib": 61928,
+      "python_peak_kib": 34172,
+      "total_cpu_ms": 374.363,
+      "wall_ms": 273.375796
+    }
+  ]
+}

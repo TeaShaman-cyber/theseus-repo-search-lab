@@ -1,0 +1,42 @@
+{
+  "changed_grade": {
+    "baseline": "ValueError",
+    "combined": "ValueError",
+    "compact": "ValueError"
+  },
+  "changed_node": {
+    "baseline": "ValueError",
+    "combined": "ValueError",
+    "compact": "ValueError"
+  },
+  "dangling_endpoint": {
+    "baseline": "ValueError",
+    "combined": "ValueError",
+    "compact": "ValueError"
+  },
+  "duplicate_edge": {
+    "baseline": "ValueError",
+    "combined": "ValueError",
+    "compact": "ValueError"
+  },
+  "extra_node": {
+    "baseline": "ValueError",
+    "combined": "ValueError",
+    "compact": "ValueError"
+  },
+  "missing_edge": {
+    "baseline": "ValueError",
+    "combined": "ValueError",
+    "compact": "ValueError"
+  },
+  "unknown_view_endpoint": {
+    "baseline": "ValueError",
+    "combined": "ValueError",
+    "compact": "ValueError"
+  },
+  "wrong_view": {
+    "baseline": "ValueError",
+    "combined": "ValueError",
+    "compact": "ValueError"
+  }
+}

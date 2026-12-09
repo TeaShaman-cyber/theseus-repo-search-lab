@@ -1,0 +1,203 @@
+[
+  {
+    "artifact": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+    "edges": 703,
+    "median_ms": {
+      "baseline": 71.3489405,
+      "combined": 31.591326,
+      "compact": 43.904495
+    },
+    "nodes": 153,
+    "output_bytes": {
+      "baseline": 142812,
+      "combined": 142812,
+      "compact": 98409
+    },
+    "pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+    "samples": [
+      {
+        "order": [
+          "combined",
+          "baseline",
+          "compact"
+        ],
+        "wall_ms": {
+          "baseline": 73.598547,
+          "combined": 34.303867,
+          "compact": 41.878414
+        }
+      },
+      {
+        "order": [
+          "compact",
+          "baseline",
+          "combined"
+        ],
+        "wall_ms": {
+          "baseline": 69.099334,
+          "combined": 28.878785,
+          "compact": 55.897897
+        }
+      },
+      {
+        "order": [
+          "combined",
+          "compact",
+          "baseline"
+        ],
+        "wall_ms": {
+          "baseline": 53.108168,
+          "combined": 25.739293,
+          "compact": 45.930576
+        }
+      },
+      {
+        "order": [
+          "baseline",
+          "compact",
+          "combined"
+        ],
+        "wall_ms": {
+          "baseline": 78.904428,
+          "combined": 38.875571,
+          "compact": 40.567948
+        }
+      }
+    ],
+    "source": "bignum-memory"
+  },
+  {
+    "artifact": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+    "edges": 24998,
+    "median_ms": {
+      "baseline": 219.3159095,
+      "combined": 201.814199,
+      "compact": 147.2762935
+    },
+    "nodes": 1823,
+    "output_bytes": {
+      "baseline": 4583627,
+      "combined": 4583627,
+      "compact": 3024914
+    },
+    "pin": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+    "samples": [
+      {
+        "order": [
+          "baseline",
+          "compact",
+          "combined"
+        ],
+        "wall_ms": {
+          "baseline": 191.160562,
+          "combined": 240.710891,
+          "compact": 168.25745
+        }
+      },
+      {
+        "order": [
+          "combined",
+          "compact",
+          "baseline"
+        ],
+        "wall_ms": {
+          "baseline": 237.910646,
+          "combined": 430.488767,
+          "compact": 178.199312
+        }
+      },
+      {
+        "order": [
+          "combined",
+          "baseline",
+          "compact"
+        ],
+        "wall_ms": {
+          "baseline": 258.101368,
+          "combined": 162.917507,
+          "compact": 126.295137
+        }
+      },
+      {
+        "order": [
+          "compact",
+          "baseline",
+          "combined"
+        ],
+        "wall_ms": {
+          "baseline": 200.721173,
+          "combined": 119.484685,
+          "compact": 119.10697
+        }
+      }
+    ],
+    "source": "fixing-the-fixpoint"
+  },
+  {
+    "artifact": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+    "edges": 60490,
+    "median_ms": {
+      "baseline": 463.17488649999996,
+      "combined": 512.9198605,
+      "compact": 297.46421899999996
+    },
+    "nodes": 5511,
+    "output_bytes": {
+      "baseline": 11622944,
+      "combined": 11622944,
+      "compact": 8344225
+    },
+    "pin": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827",
+    "samples": [
+      {
+        "order": [
+          "combined",
+          "baseline",
+          "compact"
+        ],
+        "wall_ms": {
+          "baseline": 465.510725,
+          "combined": 329.338985,
+          "compact": 293.812596
+        }
+      },
+      {
+        "order": [
+          "compact",
+          "baseline",
+          "combined"
+        ],
+        "wall_ms": {
+          "baseline": 361.452266,
+          "combined": 584.476437,
+          "compact": 297.893944
+        }
+      },
+      {
+        "order": [
+          "compact",
+          "combined",
+          "baseline"
+        ],
+        "wall_ms": {
+          "baseline": 460.839048,
+          "combined": 493.97699,
+          "compact": 297.034494
+        }
+      },
+      {
+        "order": [
+          "baseline",
+          "combined",
+          "compact"
+        ],
+        "wall_ms": {
+          "baseline": 524.238751,
+          "combined": 531.862731,
+          "compact": 309.826196
+        }
+      }
+    ],
+    "source": "provenance-lean"
+  }
+]
