@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "cold_ms": 9004.50126,
+    "cold_verify_ms": 386.457616,
+    "graph_bytes": 798720,
+    "output_bytes": null,
+    "warm_ms": 8338.200124,
+    "warm_verify_ms": 402.521766
+  },
+  "strict_full": {
+    "cold_ms": 10070.03302,
+    "cold_verify_ms": 767.782051,
+    "graph_bytes": 798720,
+    "output_bytes": 17128873,
+    "warm_ms": 8357.683369,
+    "warm_verify_ms": 615.652556
+  },
+  "strict_view": {
+    "cold_ms": 9078.928673,
+    "cold_verify_ms": 399.66276,
+    "graph_bytes": 798720,
+    "output_bytes": 8674561,
+    "warm_ms": 14051.246092,
+    "warm_verify_ms": 507.468258
+  }
+}

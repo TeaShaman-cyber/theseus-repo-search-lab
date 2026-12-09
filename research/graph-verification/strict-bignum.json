@@ -1,0 +1,168 @@
+{
+  "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+  "edges": 703,
+  "full_rebuild": {
+    "full_logical_match": true,
+    "split_pin_equal": true,
+    "split_receipt_equal": true,
+    "status": "CREATED",
+    "wall_ms": 298.735571
+  },
+  "median": {
+    "baseline": {
+      "cold_ms": 229.99474049999998,
+      "cold_verify_ms": 69.7041595,
+      "warm_ms": 168.19369899999998,
+      "warm_verify_ms": 67.5982885
+    },
+    "strict_full": {
+      "cold_ms": 363.35675,
+      "cold_verify_ms": 97.87564850000001,
+      "warm_ms": 214.4256565,
+      "warm_verify_ms": 83.788528
+    },
+    "strict_view": {
+      "cold_ms": 275.36826399999995,
+      "cold_verify_ms": 50.954576,
+      "warm_ms": 162.6107745,
+      "warm_verify_ms": 53.505303
+    }
+  },
+  "nodes": 153,
+  "samples": [
+    {
+      "order": [
+        "strict_view",
+        "baseline",
+        "strict_full"
+      ],
+      "results": {
+        "baseline": {
+          "cold_ms": 229.328209,
+          "cold_verify_ms": 50.940006,
+          "graph_bytes": 798720,
+          "output_bytes": null,
+          "warm_ms": 164.477581,
+          "warm_verify_ms": 63.483004
+        },
+        "strict_full": {
+          "cold_ms": 243.186298,
+          "cold_verify_ms": 50.653756,
+          "graph_bytes": 798720,
+          "output_bytes": 198739,
+          "warm_ms": 117.159367,
+          "warm_verify_ms": 51.627857
+        },
+        "strict_view": {
+          "cold_ms": 191.298614,
+          "cold_verify_ms": 32.355289,
+          "graph_bytes": 798720,
+          "output_bytes": 103018,
+          "warm_ms": 129.864927,
+          "warm_verify_ms": 48.052403
+        }
+      }
+    },
+    {
+      "order": [
+        "strict_full",
+        "baseline",
+        "strict_view"
+      ],
+      "results": {
+        "baseline": {
+          "cold_ms": 230.661272,
+          "cold_verify_ms": 55.590047,
+          "graph_bytes": 798720,
+          "output_bytes": null,
+          "warm_ms": 141.490143,
+          "warm_verify_ms": 59.505164
+        },
+        "strict_full": {
+          "cold_ms": 160.573932,
+          "cold_verify_ms": 48.939484,
+          "graph_bytes": 798720,
+          "output_bytes": 198739,
+          "warm_ms": 108.467111,
+          "warm_verify_ms": 37.627699
+        },
+        "strict_view": {
+          "cold_ms": 143.270402,
+          "cold_verify_ms": 31.300506,
+          "graph_bytes": 798720,
+          "output_bytes": 103018,
+          "warm_ms": 108.817933,
+          "warm_verify_ms": 32.561071
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "strict_view",
+        "strict_full"
+      ],
+      "results": {
+        "baseline": {
+          "cold_ms": 229.27409,
+          "cold_verify_ms": 83.818272,
+          "graph_bytes": 798720,
+          "output_bytes": null,
+          "warm_ms": 227.870828,
+          "warm_verify_ms": 105.438006
+        },
+        "strict_full": {
+          "cold_ms": 483.527202,
+          "cold_verify_ms": 145.097541,
+          "graph_bytes": 798720,
+          "output_bytes": 198739,
+          "warm_ms": 311.691946,
+          "warm_verify_ms": 154.488716
+        },
+        "strict_view": {
+          "cold_ms": 428.389671,
+          "cold_verify_ms": 69.553863,
+          "graph_bytes": 798720,
+          "output_bytes": 103018,
+          "warm_ms": 258.509581,
+          "warm_verify_ms": 92.090115
+        }
+      }
+    },
+    {
+      "order": [
+        "strict_full",
+        "strict_view",
+        "baseline"
+      ],
+      "results": {
+        "baseline": {
+          "cold_ms": 466.260613,
+          "cold_verify_ms": 195.361853,
+          "graph_bytes": 798720,
+          "output_bytes": null,
+          "warm_ms": 171.909817,
+          "warm_verify_ms": 71.713573
+        },
+        "strict_full": {
+          "cold_ms": 628.928427,
+          "cold_verify_ms": 205.529976,
+          "graph_bytes": 798720,
+          "output_bytes": 198739,
+          "warm_ms": 366.964543,
+          "warm_verify_ms": 115.949199
+        },
+        "strict_view": {
+          "cold_ms": 359.437914,
+          "cold_verify_ms": 88.335696,
+          "graph_bytes": 798720,
+          "output_bytes": 103018,
+          "warm_ms": 195.356622,
+          "warm_verify_ms": 58.958203
+        }
+      }
+    }
+  ],
+  "source": "bignum-memory",
+  "split_pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb"
+}

@@ -1,0 +1,168 @@
+{
+  "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+  "edges": 24998,
+  "full_rebuild": {
+    "full_logical_match": true,
+    "split_pin_equal": true,
+    "split_receipt_equal": true,
+    "status": "CREATED",
+    "wall_ms": 1825.238383
+  },
+  "median": {
+    "baseline": {
+      "cold_ms": 988.862755,
+      "cold_verify_ms": 214.7869715,
+      "warm_ms": 848.3771065000001,
+      "warm_verify_ms": 194.75257549999998
+    },
+    "strict_full": {
+      "cold_ms": 1337.7836885,
+      "cold_verify_ms": 353.30445050000003,
+      "warm_ms": 1080.6079035,
+      "warm_verify_ms": 347.982777
+    },
+    "strict_view": {
+      "cold_ms": 1070.700447,
+      "cold_verify_ms": 176.892024,
+      "warm_ms": 789.4451985000001,
+      "warm_verify_ms": 150.7525465
+    }
+  },
+  "nodes": 1823,
+  "samples": [
+    {
+      "order": [
+        "strict_view",
+        "baseline",
+        "strict_full"
+      ],
+      "results": {
+        "baseline": {
+          "cold_ms": 1346.776465,
+          "cold_verify_ms": 224.759432,
+          "graph_bytes": 798720,
+          "output_bytes": null,
+          "warm_ms": 842.575089,
+          "warm_verify_ms": 198.601657
+        },
+        "strict_full": {
+          "cold_ms": 950.072198,
+          "cold_verify_ms": 208.636164,
+          "graph_bytes": 798720,
+          "output_bytes": 6230933,
+          "warm_ms": 819.969686,
+          "warm_verify_ms": 237.409391
+        },
+        "strict_view": {
+          "cold_ms": 1184.577726,
+          "cold_verify_ms": 241.213034,
+          "graph_bytes": 798720,
+          "output_bytes": 3159350,
+          "warm_ms": 1118.697622,
+          "warm_verify_ms": 142.55247
+        }
+      }
+    },
+    {
+      "order": [
+        "strict_full",
+        "baseline",
+        "strict_view"
+      ],
+      "results": {
+        "baseline": {
+          "cold_ms": 950.863338,
+          "cold_verify_ms": 167.950466,
+          "graph_bytes": 798720,
+          "output_bytes": null,
+          "warm_ms": 854.179124,
+          "warm_verify_ms": 190.903494
+        },
+        "strict_full": {
+          "cold_ms": 1553.590346,
+          "cold_verify_ms": 343.732219,
+          "graph_bytes": 798720,
+          "output_bytes": 6230933,
+          "warm_ms": 1035.866335,
+          "warm_verify_ms": 281.883539
+        },
+        "strict_view": {
+          "cold_ms": 946.141277,
+          "cold_verify_ms": 142.160098,
+          "graph_bytes": 798720,
+          "output_bytes": 3159350,
+          "warm_ms": 798.599146,
+          "warm_verify_ms": 162.56246
+        }
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "strict_view",
+        "strict_full"
+      ],
+      "results": {
+        "baseline": {
+          "cold_ms": 990.938182,
+          "cold_verify_ms": 313.66033,
+          "graph_bytes": 798720,
+          "output_bytes": null,
+          "warm_ms": 880.173799,
+          "warm_verify_ms": 211.324971
+        },
+        "strict_full": {
+          "cold_ms": 1121.977031,
+          "cold_verify_ms": 362.876682,
+          "graph_bytes": 798720,
+          "output_bytes": 6230933,
+          "warm_ms": 1125.349472,
+          "warm_verify_ms": 438.384723
+        },
+        "strict_view": {
+          "cold_ms": 956.823168,
+          "cold_verify_ms": 139.505423,
+          "graph_bytes": 798720,
+          "output_bytes": 3159350,
+          "warm_ms": 722.883047,
+          "warm_verify_ms": 158.952623
+        }
+      }
+    },
+    {
+      "order": [
+        "strict_full",
+        "strict_view",
+        "baseline"
+      ],
+      "results": {
+        "baseline": {
+          "cold_ms": 986.787328,
+          "cold_verify_ms": 204.814511,
+          "graph_bytes": 798720,
+          "output_bytes": null,
+          "warm_ms": 757.987288,
+          "warm_verify_ms": 154.351875
+        },
+        "strict_full": {
+          "cold_ms": 1612.403405,
+          "cold_verify_ms": 402.133198,
+          "graph_bytes": 798720,
+          "output_bytes": 6230933,
+          "warm_ms": 1292.152919,
+          "warm_verify_ms": 414.082015
+        },
+        "strict_view": {
+          "cold_ms": 1241.704942,
+          "cold_verify_ms": 211.62395,
+          "graph_bytes": 798720,
+          "output_bytes": 3159350,
+          "warm_ms": 780.291251,
+          "warm_verify_ms": 123.355985
+        }
+      }
+    }
+  ],
+  "source": "fixing-the-fixpoint",
+  "split_pin": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20"
+}

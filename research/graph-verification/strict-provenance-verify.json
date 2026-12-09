@@ -1,0 +1,63 @@
+{
+  "median_ms": {
+    "baseline": 593.0264775,
+    "strict_full": 696.8462045,
+    "strict_view": 399.306863
+  },
+  "output_bytes": {
+    "baseline": null,
+    "strict_full": 17128873,
+    "strict_view": 8674561
+  },
+  "samples": [
+    {
+      "order": [
+        "strict_view",
+        "baseline",
+        "strict_full"
+      ],
+      "wall_ms": {
+        "baseline": 611.761939,
+        "strict_full": 860.079261,
+        "strict_view": 360.245979
+      }
+    },
+    {
+      "order": [
+        "strict_full",
+        "baseline",
+        "strict_view"
+      ],
+      "wall_ms": {
+        "baseline": 417.348754,
+        "strict_full": 643.642908,
+        "strict_view": 375.213445
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "strict_view",
+        "strict_full"
+      ],
+      "wall_ms": {
+        "baseline": 597.224465,
+        "strict_full": 641.426766,
+        "strict_view": 423.400281
+      }
+    },
+    {
+      "order": [
+        "strict_full",
+        "strict_view",
+        "baseline"
+      ],
+      "wall_ms": {
+        "baseline": 588.82849,
+        "strict_full": 750.049501,
+        "strict_view": 489.755545
+      }
+    }
+  ],
+  "source": "provenance-lean"
+}
