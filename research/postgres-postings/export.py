@@ -1,5 +1,4 @@
 """Research-only exporter of an exact accepted split into private CSV staging."""
-import argparse
 import csv
 import json
 import re
@@ -34,7 +33,7 @@ def export(repository: Path, source_id: str, split: Path, out: Path) -> dict[str
     item = next((i for i in cat.corpora if i.source_id == source_id), None)
     if item is None:
         raise ValueError("unknown accepted corpus")
-    coverage = strict_json_loads((repository / "producer/coverage" / (source_id + ".json")).read_text(encoding="utf-8"))
+    coverage = strict_json_loads((repository / "producer/coverage" / (item.source_id + ".json")).read_text(encoding="utf-8"))
     if not isinstance(coverage, dict) or not isinstance(coverage.get("split_evidence"), dict):
         raise TypeError("invalid coverage receipt")
     receipt = coverage["split_evidence"].get("split")
@@ -46,7 +45,7 @@ def export(repository: Path, source_id: str, split: Path, out: Path) -> dict[str
     with tempfile.TemporaryDirectory(prefix=".pg-postings-", dir=out.parent) as tmp:
         stage = Path(tmp) / "stage"
         stage.mkdir(mode=0o700)
-        with closing(sqlite3.connect((split / "search.sqlite").resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        with closing(sqlite3.connect((split / "search.sqlite").resolve().as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
             db.execute("BEGIN")
             meta = dict(db.execute("SELECT key,value FROM meta"))
             if meta.get("artifact_identity") != item.artifact_identity:
@@ -78,9 +77,7 @@ def export(repository: Path, source_id: str, split: Path, out: Path) -> dict[str
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source_id")
-    parser.add_argument("split", type=Path)
-    parser.add_argument("out", type=Path)
-    args = parser.parse_args()
-    print(json.dumps(export(Path(__file__).resolve().parents[2], args.source_id, args.split, args.out)))
+    # All paths fixed relative to a private, quiescent caller-owned workspace.
+    source_id = Path("source-id.txt").read_text(encoding="utf-8").strip()
+    print(json.dumps(export(Path(__file__).resolve().parents[2], source_id,
+                            Path("split"), Path("stage"))))

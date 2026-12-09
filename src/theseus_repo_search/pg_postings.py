@@ -71,6 +71,10 @@ def verify_exact_split(item: AcceptedCorpus, root: Path, receipt: dict[str, obje
             or item.split_projection_sha256 is None
             or split_projection_sha256(receipt) != item.split_projection_sha256):
         raise ValueError("unaccepted split identity")
+    for suffix in ("-wal", "-shm", "-journal"):
+        sidecar = root / ("search.sqlite" + suffix)
+        if sidecar.exists() or sidecar.is_symlink():
+            raise ValueError("unverified SQLite sidecar")
     files = receipt.get("files")
     if not isinstance(files, dict) or set(files) != {"search.sqlite", "nodes.csv", "edges.csv"}:
         raise ValueError("invalid split file receipt")

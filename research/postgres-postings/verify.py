@@ -4,6 +4,7 @@ import json
 import math
 import random
 import sqlite3
+import uuid
 from contextlib import closing
 from pathlib import Path
 
@@ -11,7 +12,7 @@ from theseus_repo_search.pg_postings import tokenize_phrases
 
 
 def prepare(db_path: Path, out: Path) -> None:
-    with closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+    with closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
         db.execute("CREATE VIRTUAL TABLE temp.control_vocab USING fts5vocab(main,sources_fts,row)")
         db.execute("CREATE VIRTUAL TABLE temp.control_inst USING fts5vocab(main,sources_fts,instance)")
         terms = list(db.execute("SELECT term,doc,cnt FROM temp.control_vocab ORDER BY doc DESC,term"))
@@ -43,9 +44,16 @@ def prepare(db_path: Path, out: Path) -> None:
             ).fetchall()
             count = db.execute("SELECT count(*) FROM sources_fts WHERE sources_fts MATCH ?",(query,)).fetchone()[0]
             baseline.append({"terms":ts,"op":op,"phrases":tokenize_phrases(db,ts),"rows":rows,"count":count})
-    (out/"baseline.json").write_text(json.dumps(baseline,ensure_ascii=False),encoding="utf-8")
+    for filename in ("baseline.json", "query.sql", "query.out"):
+        path = out / filename
+        if path.exists() or path.is_symlink():
+            raise FileExistsError("use a fresh private verification directory")
+    run_id = uuid.uuid4().hex
+    (out/"baseline.json").write_text(
+        json.dumps({"run_id": run_id, "controls": baseline},ensure_ascii=False),encoding="utf-8")
+
     commands = ["\\set ON_ERROR_STOP on","\\pset format unaligned","\\pset tuples_only on","\\timing on",
-                "SET statement_timeout='15s';"]
+                "SET statement_timeout='15s';", "\\echo RUN "+run_id]
     for i,c in enumerate(baseline):
         commands += [f"\\echo CASE {i}",
                      "\\set phrases_hex "+json.dumps(c["phrases"],ensure_ascii=False).encode().hex(),
@@ -54,8 +62,11 @@ def prepare(db_path: Path, out: Path) -> None:
 
 
 def verify(out: Path) -> dict[str, object]:
-    base = json.loads((out/"baseline.json").read_text(encoding="utf-8"))
+    receipt = json.loads((out/"baseline.json").read_text(encoding="utf-8"))
+    base = receipt["controls"]
     lines = (out/"query.out").read_text(encoding="utf-8").splitlines()
+    if [line for line in lines if line.startswith("RUN ")] != ["RUN "+receipt["run_id"]]:
+        raise ValueError("verification run identity mismatch")
     results: list[dict[str, object]] = []
     for i,line in enumerate(lines):
         if not line.startswith("CASE "):
@@ -78,19 +89,18 @@ def verify(out: Path) -> dict[str, object]:
                         "timing":lines[i+2]})
     if len(results) != len(base):
         raise ValueError("incomplete controls")
-    return {"controls":len(results),"results":results}
+    return {"run_id":receipt["run_id"],"controls":len(results),"results":results}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command",required=True)
-    prep = sub.add_parser("prepare")
-    prep.add_argument("sqlite",type=Path)
-    prep.add_argument("out",type=Path)
-    check = sub.add_parser("verify")
-    check.add_argument("out",type=Path)
+    sub.add_parser("prepare")
+
+    sub.add_parser("verify")
+
     args = parser.parse_args()
     if args.command == "prepare":
-        prepare(args.sqlite,args.out)
+        prepare(Path("split/search.sqlite"),Path("."))
     else:
-        print(json.dumps(verify(args.out),ensure_ascii=False))
+        print(json.dumps(verify(Path(".")),ensure_ascii=False))

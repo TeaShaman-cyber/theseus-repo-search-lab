@@ -60,6 +60,39 @@ class AcceptedByteTests(unittest.TestCase):
                                   "a" * 64, "d" * 64,
                                   split_projection_sha256=split_projection_sha256(receipt))
             verify_exact_split(item, root, receipt)
+            for name in ("search.sqlite-wal", "search.sqlite-shm", "search.sqlite-journal"):
+                sidecar = root / name
+                sidecar.touch()
+                with self.assertRaisesRegex(ValueError, "sidecar"):
+                    verify_exact_split(item, root, receipt)
+                sidecar.unlink()
             (root / "search.sqlite").write_bytes(b"x" * len(b"search.sqlite"))
             with self.assertRaisesRegex(ValueError, "identity mismatch"):
                 verify_exact_split(item, root, receipt)
+
+
+class VerificationReceiptTests(unittest.TestCase):
+    def test_old_transcript_is_rejected(self):
+        import importlib.util
+        import json
+        import tempfile
+        from pathlib import Path
+
+        path = Path(__file__).resolve().parents[1] / "research/postgres-postings/verify.py"
+        spec = importlib.util.spec_from_file_location("pg_verify_fixture", path)
+        assert spec is not None
+        assert spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "baseline.json").write_text(json.dumps({
+                "run_id": "new-run", "controls": [
+                    {"terms": ["a"], "op": "OR", "rows": [], "count": 0}
+                ],
+            }))
+            (root / "query.out").write_text(
+                'RUN old-run\nCASE 0\n{"count":0,"rows":[]}\nTime: 1 ms\n'
+            )
+            with self.assertRaisesRegex(ValueError, "run identity"):
+                module.verify(root)

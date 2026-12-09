@@ -14,22 +14,25 @@ version-controlled coverage receipt byte-for-byte, and that receipt must
 match the catalog split pin and artifact identity. Different physical
 layouts fail closed; qualification of alternative layouts through the
 canonical logical verifier is future work. Use an owned private quiescent
-scratch directory. Run from the repository root with PYTHONPATH=src:.
-
-    python research/postgres-postings/export.py clrs-lean /private/split /private/run/stage
-    cp research/postgres-postings/{schema,load,scorer}.sql /private/run/
-    python research/postgres-postings/verify.py prepare /private/split/search.sqlite /private/run
+scratch directory. Reject any SQLite WAL/SHM/journal sidecar, then open
+only the verified immutable main-file bytes. Use fixed names under a fresh
+private working directory: split/ contains the three files, source-id.txt
+contains the catalog source ID. There are no caller-controlled CLI paths.
+Set PYTHONPATH to the repository root and its src directory, then run
+the repository's research/postgres-postings/export.py from the private
+directory (no arguments). Copy schema.sql, load.sql and scorer.sql into
+that directory. Run verify.py prepare there (no path arguments).
 
 Run load.sql from that private run directory against a **disposable**
 PostgreSQL 17 database with an existing authorized psql route. It creates
 a fixed fresh candidate schema in one transaction, never overwrites an
 existing schema. Run query.sql in the same directory through psql, redirect
-stdout to query.out, then run verify.py verify /private/run. Do not select
+stdout to query.out, then run verify.py verify there. The verification
+preparation refuses pre-existing receipts/transcripts and emits a fresh
+run identity that must match the executed transcript. Do not select
 this schema in a live catalog. The caller owns temporary data cleanup and
-connection setup. CLI argument paths above are illustrative, not installed
-runtime configuration. Export uses the existing provenance validator for
-legacy and v2 revision columns and normalizes their names to source_revision;
-only legacy CLRS has been exercised end to end here.
+connection setup. Export uses the existing provenance validator for
+legacy and v2 revision columns and normalizes their names to source_revision.
 
 The scorer accepts a JSON array of tokenized phrases (hex encoded in the
 psql test harness), AND/OR mode and fixed top20. It counts contiguous
@@ -81,3 +84,16 @@ read back in full; final nine metadata rows include exact catalog split pin.
 Focused regression tests 3/3, Ruff and Mypy on changed Python PASS;
 repository dev/check 1221 tests PASS (existing shared SpecD toolchain linked).
 No full SQL CRAP or hosted MCP acceptance claimed.
+
+
+## Serving capability donor
+
+Session Search #64 / merged PR #66 and its terminal receipt
+receipts/064-federated-serving-final.public.json demonstrate independent
+SQL-created serving logins with no neon_superuser membership, bounded
+reader capability and no direct raw-table SELECT. Reuse the authority
+pattern in sql/neon/002_federated_shard_privileges.sql and the separate
+READY/activation capabilities in migrations 005/006, not the existing
+credentials, role names or schema. Repo Search still needs its own
+generation-bound search/context/identity functions and independently
+qualified reader. No live role change in this research slice.
