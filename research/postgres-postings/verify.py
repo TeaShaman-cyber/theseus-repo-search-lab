@@ -5,13 +5,14 @@ import math
 import random
 import sqlite3
 import uuid
+from collections.abc import Sequence
 from contextlib import closing
 from pathlib import Path
 
 from theseus_repo_search.pg_postings import tokenize_phrases
 
 
-def prepare(db_path: Path, out: Path) -> None:
+def prepare(db_path: Path, out: Path, *, extra_controls: Sequence[tuple[list[str], str]] = ()) -> None:
     with closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
         db.execute("CREATE VIRTUAL TABLE temp.control_vocab USING fts5vocab(main,sources_fts,row)")
         db.execute("CREATE VIRTUAL TABLE temp.control_inst USING fts5vocab(main,sources_fts,instance)")
@@ -34,6 +35,7 @@ def prepare(db_path: Path, out: Path) -> None:
             "HAVING n>256 ORDER BY n DESC,term LIMIT 5"
         ).fetchall()
         controls += [([term],"OR") for term,_ in overflow]
+        controls.extend(extra_controls)
         baseline = []
         for ts, op in controls:
             query = (" " + op + " ").join('"' + term.replace('"','""') + '"' for term in ts)

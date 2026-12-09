@@ -97,3 +97,18 @@ READY/activation capabilities in migrations 005/006, not the existing
 credentials, role names or schema. Repo Search still needs its own
 generation-bound search/context/identity functions and independently
 qualified reader. No live role change in this research slice.
+
+## Automated parity QA
+
+Run `tools/ci/postgres-postings` from the repository. The same endpoint
+runs on pull requests in the PostgreSQL postings parity workflow. It
+creates only a disposable, network-isolated PostgreSQL 17 container
+(pinned image, no published ports, no cloud credentials) and a synthetic
+SQLite FTS5 fixture. It compares all five CSV-value tables, then verifies
+a fresh SQLite-derived oracle against actual SQL results. The fixture
+exercises phrases across field boundaries, frequency 403, repeated
+terms, Unicode, punctuation-only phrases, AND/OR, missing hits, common
+terms and deterministic ties with more than 20 candidates. Cleanup
+removes its own container, anonymous volume and scratch. This is a
+parity gate, not evidence of live Neon import, SQL CRAP, generation
+lifecycle, reader authentication or hosted MCP acceptance.
