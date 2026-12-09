@@ -14,6 +14,13 @@ CACHE=${THESEUS_REPO_SEARCH_DEV_CACHE:-/tmp/theseus-repo-search-dev}
 export PYTHONPYCACHEPREFIX="$CACHE/pycache"
 mkdir -p "$PYTHONPYCACHEPREFIX"
 
+printf '%s\n' '== changed Python Ruff (L0) =='
+if command -v ruff >/dev/null 2>&1 && git merge-base HEAD "${THESEUS_DEV_BASE_REF:-origin/main}" >/dev/null 2>&1; then
+    python3 scripts/check_changed_python.py
+else
+    printf '%s\n' 'CHANGED_RUFF_UNAVAILABLE: local tool or baseline missing; hosted Heavy Python remains required'
+fi
+
 printf '%s\n' '== helper SpecD QA =='
 ./tools/dev/specd-check
 python3 tools/specd/check-graph.py
