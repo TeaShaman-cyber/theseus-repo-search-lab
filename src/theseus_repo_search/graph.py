@@ -10,7 +10,7 @@ from .errors import RepoSearchError
 from .projection import (
     ProjectionProvenance,
     QueryConnection,
-    read_projection_provenance,
+    _validate_projection_provenance,
 )
 
 MAX_DEPTH = 5
@@ -70,7 +70,7 @@ def _metadata(
         tuple(root_modules_raw),
         boundary,
         producer_kind,
-        read_projection_provenance(conn),
+        _validate_projection_provenance(conn, meta),
     )
 
 

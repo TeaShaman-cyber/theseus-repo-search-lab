@@ -53,9 +53,9 @@ class SplitCatalogTests(unittest.TestCase):
         item = self.load(split_projection_sha256="a" * 64)
         client = Mock()
         client.get_database.return_value = {"hostname": "fixture.invalid"}
-        client.query_rows.side_effect = [
-            [(item.artifact_identity,)],
-            [("projection_profile", "repo-search-split-v1"), ("split_projection_sha256", "b" * 64)],
+        client.query_rows.return_value = [
+            ("artifact_identity", item.artifact_identity),
+            ("projection_profile", "repo-search-split-v1"), ("split_projection_sha256", "b" * 64),
         ]
         with self.assertRaisesRegex(RepoSearchError, "receipt"):
             connect_corpus(item, client)

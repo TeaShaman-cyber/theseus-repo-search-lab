@@ -77,15 +77,23 @@ def connect_corpus(item: AcceptedCorpus, client: TursoHttpClient) -> ReadConnect
 
 def verify_corpus_connection(item: AcceptedCorpus, conn: ReadConnection) -> ReadConnection:
     """Bind any externally resolved read connection to the accepted artifact."""
-    row = conn.execute("SELECT value FROM meta WHERE key='artifact_identity'").fetchone()
-    if row != (item.artifact_identity,):
+    if item.split_projection_sha256 is None:
+        row = conn.execute("SELECT value FROM meta WHERE key='artifact_identity'").fetchone()
+        if row != (item.artifact_identity,):
+            raise RepoSearchError("TURSO_DATABASE_IDENTITY_MISMATCH", "database does not match accepted artifact")
+        return conn
+    rows = conn.execute(
+        "SELECT key,value FROM meta WHERE key IN ('artifact_identity','projection_profile','split_projection_sha256') ORDER BY key"
+    ).fetchall()
+    identities = [row for row in rows if row and row[0] == "artifact_identity"]
+    if identities != [("artifact_identity", item.artifact_identity)]:
         raise RepoSearchError("TURSO_DATABASE_IDENTITY_MISMATCH", "database does not match accepted artifact")
-    if item.split_projection_sha256 is not None:
-        rows = conn.execute(
-            "SELECT key,value FROM meta WHERE key IN ('projection_profile','split_projection_sha256') ORDER BY key"
-        ).fetchall()
-        if rows != [("projection_profile", PROFILE), ("split_projection_sha256", item.split_projection_sha256)]:
-            raise RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "split projection receipt or profile mismatch")
+    if rows != [
+        ("artifact_identity", item.artifact_identity),
+        ("projection_profile", PROFILE),
+        ("split_projection_sha256", item.split_projection_sha256),
+    ]:
+        raise RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "split projection receipt or profile mismatch")
     return conn
 
 

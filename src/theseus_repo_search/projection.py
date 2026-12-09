@@ -176,6 +176,11 @@ def _table_columns(conn: QueryConnection, table: str) -> set[str]:
 
 def read_projection_provenance(conn: QueryConnection) -> ProjectionProvenance:
     meta = {str(key): str(value) for key, value in conn.execute("SELECT key, value FROM meta")}
+    return _validate_projection_provenance(conn, meta)
+
+
+def _validate_projection_provenance(conn: QueryConnection, meta: dict[str, str]) -> ProjectionProvenance:
+    """Validate metadata already read within the current operation."""
     node_columns = _table_columns(conn, "nodes")
     source_columns = _table_columns(conn, "sources")
     source_binding_policy = meta.get("source_binding_policy")

@@ -1,0 +1,287 @@
+[
+  {
+    "source": "clrs-lean",
+    "query": "CLRS.Chapter17.amortizedCost",
+    "operation": "deps",
+    "order": [
+      "baseline",
+      "candidate"
+    ],
+    "exact_equal": true,
+    "baseline": {
+      "wall_ms": 1156.324,
+      "status": "FOUND",
+      "returncode": 0,
+      "stages": {
+        "graph.cache": {
+          "calls": 1,
+          "ms": 2.976
+        },
+        "turso.query": {
+          "calls": 7,
+          "ms": 380.162
+        },
+        "turso.connect": {
+          "calls": 1,
+          "ms": 833.977
+        },
+        "duckdb.query": {
+          "calls": 2,
+          "ms": 32.345
+        }
+      }
+    },
+    "candidate": {
+      "wall_ms": 716.799,
+      "status": "FOUND",
+      "returncode": 0,
+      "stages": {
+        "graph.cache": {
+          "calls": 1,
+          "ms": 3.043
+        },
+        "turso.query": {
+          "calls": 5,
+          "ms": 124.712
+        },
+        "turso.connect": {
+          "calls": 1,
+          "ms": 424.9
+        },
+        "duckdb.query": {
+          "calls": 2,
+          "ms": 29.381
+        }
+      }
+    },
+    "edges": 8
+  },
+  {
+    "source": "clrs-lean",
+    "query": "CLRS.Chapter17.amortizedCost",
+    "operation": "deps",
+    "order": [
+      "candidate",
+      "baseline"
+    ],
+    "exact_equal": true,
+    "baseline": {
+      "wall_ms": 728.486,
+      "status": "FOUND",
+      "returncode": 0,
+      "stages": {
+        "graph.cache": {
+          "calls": 1,
+          "ms": 2.942
+        },
+        "turso.query": {
+          "calls": 7,
+          "ms": 130.124
+        },
+        "turso.connect": {
+          "calls": 1,
+          "ms": 407.258
+        },
+        "duckdb.query": {
+          "calls": 2,
+          "ms": 36.855
+        }
+      }
+    },
+    "candidate": {
+      "wall_ms": 699.138,
+      "status": "FOUND",
+      "returncode": 0,
+      "stages": {
+        "graph.cache": {
+          "calls": 1,
+          "ms": 4.445
+        },
+        "turso.query": {
+          "calls": 5,
+          "ms": 112.059
+        },
+        "turso.connect": {
+          "calls": 1,
+          "ms": 407.199
+        },
+        "duckdb.query": {
+          "calls": 2,
+          "ms": 28.596
+        }
+      }
+    },
+    "edges": 8
+  },
+  {
+    "source": "clrs-lean",
+    "query": "CLRS.Chapter17.amortizedCost",
+    "operation": "deps",
+    "order": [
+      "candidate",
+      "baseline"
+    ],
+    "exact_equal": true,
+    "baseline": {
+      "wall_ms": 980.43,
+      "status": "FOUND",
+      "returncode": 0,
+      "stages": {
+        "graph.cache": {
+          "calls": 1,
+          "ms": 2.855
+        },
+        "turso.query": {
+          "calls": 7,
+          "ms": 175.517
+        },
+        "turso.connect": {
+          "calls": 1,
+          "ms": 635.811
+        },
+        "duckdb.query": {
+          "calls": 2,
+          "ms": 31.569
+        }
+      }
+    },
+    "candidate": {
+      "wall_ms": 691.156,
+      "status": "FOUND",
+      "returncode": 0,
+      "stages": {
+        "graph.cache": {
+          "calls": 1,
+          "ms": 3.69
+        },
+        "turso.query": {
+          "calls": 5,
+          "ms": 95.653
+        },
+        "turso.connect": {
+          "calls": 1,
+          "ms": 420.321
+        },
+        "duckdb.query": {
+          "calls": 2,
+          "ms": 29.492
+        }
+      }
+    },
+    "edges": 8
+  },
+  {
+    "source": "zeta23",
+    "query": "lean:CS.bounded",
+    "operation": "deps",
+    "order": [
+      "baseline",
+      "candidate"
+    ],
+    "exact_equal": true,
+    "baseline": {
+      "wall_ms": 771.449,
+      "status": "FOUND",
+      "returncode": 0,
+      "stages": {
+        "graph.cache": {
+          "calls": 1,
+          "ms": 1.249
+        },
+        "turso.query": {
+          "calls": 7,
+          "ms": 200.048
+        },
+        "turso.connect": {
+          "calls": 1,
+          "ms": 494.305
+        },
+        "duckdb.query": {
+          "calls": 2,
+          "ms": 18.747
+        }
+      }
+    },
+    "candidate": {
+      "wall_ms": 829.98,
+      "status": "FOUND",
+      "returncode": 0,
+      "stages": {
+        "graph.cache": {
+          "calls": 1,
+          "ms": 1.215
+        },
+        "turso.query": {
+          "calls": 5,
+          "ms": 97.48
+        },
+        "turso.connect": {
+          "calls": 1,
+          "ms": 574.657
+        },
+        "duckdb.query": {
+          "calls": 2,
+          "ms": 19.335
+        }
+      }
+    },
+    "edges": 16
+  },
+  {
+    "source": "formal-conjectures-riemann",
+    "query": "lean:ERH.ExtendedRiemannHypothesis",
+    "operation": "deps",
+    "order": [
+      "candidate",
+      "baseline"
+    ],
+    "exact_equal": true,
+    "baseline": {
+      "wall_ms": 739.204,
+      "status": "FOUND",
+      "returncode": 0,
+      "stages": {
+        "graph.cache": {
+          "calls": 1,
+          "ms": 1.086
+        },
+        "turso.query": {
+          "calls": 7,
+          "ms": 161.048
+        },
+        "turso.connect": {
+          "calls": 1,
+          "ms": 416.684
+        },
+        "duckdb.query": {
+          "calls": 2,
+          "ms": 16.313
+        }
+      }
+    },
+    "candidate": {
+      "wall_ms": 997.043,
+      "status": "FOUND",
+      "returncode": 0,
+      "stages": {
+        "graph.cache": {
+          "calls": 1,
+          "ms": 0.998
+        },
+        "turso.query": {
+          "calls": 5,
+          "ms": 267.527
+        },
+        "turso.connect": {
+          "calls": 1,
+          "ms": 717.924
+        },
+        "duckdb.query": {
+          "calls": 2,
+          "ms": 27.378
+        }
+      }
+    },
+    "edges": 1
+  }
+]
