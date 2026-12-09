@@ -96,3 +96,34 @@ class VerificationReceiptTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(ValueError, "run identity"):
                 module.verify(root)
+
+    def test_explicit_controls_include_phrase_boundary_and_overflow(self):
+        import importlib.util
+        import json
+        import tempfile
+        from pathlib import Path
+
+        path = Path(__file__).resolve().parents[1] / "research/postgres-postings/verify.py"
+        spec = importlib.util.spec_from_file_location("pg_verify_controls", path)
+        assert spec is not None
+        assert spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with sqlite3.connect(root / "fixture.sqlite") as db:
+                db.executescript("""
+                    CREATE TABLE sources(id TEXT PRIMARY KEY, source_path TEXT,
+                    source_start_line INTEGER, declaration_hint TEXT, text TEXT);
+                    CREATE VIRTUAL TABLE sources_fts USING fts5(
+                    declaration_hint,text,content='sources',content_rowid='rowid',tokenize='unicode61');
+                    INSERT INTO sources VALUES ('a','A',1,'left','right');
+                    INSERT INTO sources VALUES ('b','B',1,NULL,'left right');
+                    INSERT INTO sources_fts(sources_fts) VALUES ('rebuild');
+                """)
+            module.prepare(root / "fixture.sqlite", root, extra_controls=[
+                (["left right"], "OR"), (["left","right"], "AND"),
+            ])
+            controls = json.loads((root / "baseline.json").read_text())["controls"]
+            self.assertEqual(controls[-2]["count"], 1)
+            self.assertEqual(controls[-1]["count"], 2)

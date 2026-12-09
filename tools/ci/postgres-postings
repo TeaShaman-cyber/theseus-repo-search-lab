@@ -1,0 +1,62 @@
+#!/bin/sh
+set -eu
+ROOT=$(git rev-parse --show-toplevel)
+# Only the disposable service provided by the hosted QA job is supported.
+# Do not point this fixture loader at a real corpus database.
+[ "${GITHUB_ACTIONS:-}" = true ] && [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ] || {
+    echo "Hosted Actions fixture service required" >&2
+    exit 2
+}
+PGHOST=127.0.0.1
+PGDATABASE=repo_search_ci
+PGUSER=postgres
+PGSSLMODE=disable
+PGCONNECT_TIMEOUT=5
+export PGHOST PGDATABASE PGUSER PGSSLMODE PGCONNECT_TIMEOUT
+: "${PGPORT:?CI service port required}"
+: "${PGPASSWORD:?CI fixture password required}"
+unset PGSERVICE PGSERVICEFILE PGHOSTADDR PGOPTIONS
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+trap 'exit 1' HUP INT TERM
+cp "$ROOT"/research/postgres-postings/schema.sql "$ROOT"/research/postgres-postings/load.sql "$ROOT"/research/postgres-postings/scorer.sql "$work/"
+cd "$work"
+export PYTHONPATH="$ROOT/src:$ROOT"
+python3 "$ROOT/research/postgres-postings/fixture.py"
+version=$(psql -X -v ON_ERROR_STOP=1 -Atqc "SELECT current_setting('server_version_num')")
+case "$version" in
+    17????) ;;
+    *) echo 'PostgreSQL 17 required' >&2; exit 1 ;;
+esac
+psql -X -U postgres -f load.sql
+for name in meta nodes sources lengths postings; do
+    case "$name" in
+        meta) order='key COLLATE "C"' ;;
+        nodes) order='id COLLATE "C"' ;;
+        sources|lengths) order='doc' ;;
+        postings) order='term COLLATE "C",doc,field' ;;
+    esac
+    psql -X -U postgres -qAt -v ON_ERROR_STOP=1 \
+        -c "\\copy (SELECT * FROM rs_postings_candidate.$name ORDER BY $order) TO STDOUT WITH (FORMAT csv,NULL '\\N')" > "$name-out.csv"
+done
+python3 - <<'READBACK'
+import csv
+from pathlib import Path
+for name in ("meta", "nodes", "sources", "lengths", "postings"):
+    with Path("stage", name + ".csv").open(newline="", encoding="utf-8") as a, Path(name + "-out.csv").open(newline="", encoding="utf-8") as b:
+        count = 0
+        for expected, observed in zip(csv.reader(a), csv.reader(b), strict=True):
+            if expected != observed:
+                raise ValueError(f"{name} readback mismatch at row {count}")
+            count += 1
+        print("POSTGRES_READBACK_PASS", name, count)
+READBACK
+psql -X -U postgres -f query.sql > query.out
+python3 "$ROOT/research/postgres-postings/verify.py" verify > verified.json
+python3 - <<'PY'
+import json
+from pathlib import Path
+r = json.loads(Path("verified.json").read_text())
+print("POSTGRES_POSTINGS_PARITY_PASS", r["controls"], "max_error",
+      max(x["max_abs_error"] for x in r["results"]))
+PY
