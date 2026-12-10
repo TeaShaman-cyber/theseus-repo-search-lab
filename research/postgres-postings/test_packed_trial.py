@@ -1,8 +1,9 @@
 """Research-only scorer transformation; actual parity runs in hosted PostgreSQL."""
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
-from packed_trial import packed_statement
+from packed_trial import fixture_target, packed_statement
 
 SCORER = (Path(__file__).resolve().parents[1] /
           "stateless-serving/pg_reader/scorer.sql").read_text()
@@ -25,3 +26,12 @@ class PackedTrialTests(unittest.TestCase):
             packed_statement("SELECT 1")
         with self.assertRaises(ValueError):
             packed_statement(SCORER.replace("rs_postings_candidate.postings", "other"))
+
+    def test_only_exact_local_ci_connection_is_admitted(self):
+        target = {"host": "127.0.0.1", "hostaddr": "127.0.0.1", "port": 32768,
+                  "dbname": "repo_search_ci", "user": "postgres"}
+        self.assertTrue(fixture_target(SimpleNamespace(**target), "32768"))
+        for key, value in (("host", "remote.invalid"), ("hostaddr", "192.0.2.1"),
+                           ("port", 5432), ("dbname", "repo_search"), ("user", "reader")):
+            with self.subTest(key=key):
+                self.assertFalse(fixture_target(SimpleNamespace(**{**target, key: value}), "32768"))

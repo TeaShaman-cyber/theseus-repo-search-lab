@@ -101,11 +101,19 @@ def _row(conn, query, params=()):
     return row
 
 
+def fixture_target(info, expected_port: str) -> bool:
+    # Docker maps a local client socket to a non-loopback container address.
+    return (info.host == info.hostaddr == "127.0.0.1"
+            and str(info.port) == expected_port
+            and info.dbname == "repo_search_ci" and info.user == "postgres")
+
+
 def verify_packed_trial(conn, schema: str, work: Path) -> dict[str, Any]:
     if (os.environ.get("GITHUB_ACTIONS") != "true"
             or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"):
         raise RuntimeError("hosted disposable fixture only")
-    if _row(conn, "SELECT current_database(),host(inet_server_addr())") != ("repo_search_ci", "127.0.0.1"):
+    if (not fixture_target(conn.info, os.environ["PGPORT"])
+            or _row(conn, "SELECT current_database(),current_user") != ("repo_search_ci", "postgres")):
         raise RuntimeError("unexpected fixture target")
     controls_dir = work / "packed-controls"
     controls_dir.mkdir()
