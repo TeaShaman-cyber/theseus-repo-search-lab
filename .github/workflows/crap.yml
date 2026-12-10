@@ -51,6 +51,7 @@ jobs:
           RS_PREPARED_TOKEN: ${{ github.token }}
           RS_POSTGRES_MEASURE: "1"
           PGPORT: ${{ job.services.postgres.ports['5432'] }}
+          FIXTURE_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
           PGPASSWORD: local-fixture-only
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
