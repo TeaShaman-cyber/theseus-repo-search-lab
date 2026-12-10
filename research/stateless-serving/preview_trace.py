@@ -1,6 +1,7 @@
 """Bounded observed spans for in-process prepared queries, not CLI traces."""
 import logging
 import os
+import re
 import time
 import uuid
 
@@ -35,7 +36,8 @@ class PreviewTrace:
         scope.scope.name="theseus.repo-search.prepared.v1" if prepared else "theseus.repo-search.federated.v1"
         root_id=os.urandom(8)
         attributes={ATTR+key:record[key] for key in
-            ("operation","status","cli_revision","catalog_sha256","artifact_identity","elapsed_ms","hits")
+            ("operation","status","cli_revision","catalog_sha256","artifact_identity","elapsed_ms","hits",
+             "searched_corpora","unavailable_corpora")
             if record.get(key) is not None}
         attributes[ATTR+"request_ref"]=ref
         attributes[ATTR+"journal_status"]=journal_status
@@ -48,10 +50,16 @@ class PreviewTrace:
         attributes[ATTR+"export.observed_spans"]=3
         attributes[ATTR+"export.omitted_spans"]=0
         attributes[ATTR+"runtime"]=runtime
+        pg = record.get("postgres_observations")
+        if pg:
+            attributes[ATTR+"postgres_retry_count"] = pg["retry_count"]
+            attributes[ATTR+"postgres_observations_status"] = pg["status"]
+            attributes[ATTR+"postgres_skipped"] = pg["skipped"]
+        query_id = os.urandom(8)
         end=self.stamp()
         for name,sid,parent,start,finish,error,attrs in (
             ("repo_search.request",root_id,b"",self.start_ns,end,False,attributes),
-            ("repo_search.prepared_query" if prepared else "repo_search.federated_query",os.urandom(8),root_id,self.start_ns,query_end,False,{ATTR+"request_ref":ref}),
+            ("repo_search.prepared_query" if prepared else "repo_search.federated_query",query_id,root_id,self.start_ns,query_end,False,{ATTR+"request_ref":ref}),
             ("repo_search.journal",os.urandom(8),root_id,journal_start,journal_end,journal_status!="RECORDED",{ATTR+"request_ref":ref,ATTR+"journal_status":journal_status}),
         ):
             if not self.start_ns<=start<=finish<=end:
@@ -61,6 +69,42 @@ class PreviewTrace:
             for key,value in sorted(attrs.items()):
                 put_attribute(span,key,value)
             if error: span.status.code=2
+        if pg:
+            # Prioritize actual failures and retries if the bounded export cannot
+            # carry every healthy attempt. The private journal retains more rows.
+            rows = sorted(pg["attempts"], key=lambda r: (r["outcome"] == "OK" and r["attempt"] == 1,
+                                                        r["start_offset_ns"]))
+            for row in rows:
+                start = self.start_ns + row["start_offset_ns"]
+                finish = self.start_ns + row["end_offset_ns"]
+                if not self.start_ns <= start <= finish <= query_end:
+                    raise ValueError("INVALID_POSTGRES_ATTEMPT_TIME")
+                name = "repo_search.postgres_admission" if row["outcome"] == "SKIPPED" else "repo_search.postgres_attempt"
+                span = scope.spans.add(trace_id=bytes.fromhex(self.trace_id), span_id=os.urandom(8),
+                                       parent_span_id=query_id, name=name, kind=1,
+                                       start_time_unix_nano=start, end_time_unix_nano=finish)
+                put_attribute(span, ATTR+"request_ref", ref)
+                for key in ("shard_id", "source_id", "artifact_identity", "generation_id", "attempt",
+                            "stage", "outcome", "error_class", "connection_scope"):
+                    value = row[key]
+                    if value is None:
+                        continue
+                    valid = (type(value) is int and 0 <= value <= 2 if key == "attempt"
+                             else isinstance(value, str) and bool(re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", value)))
+                    if not valid:
+                        raise ValueError("INVALID_POSTGRES_ATTEMPT_ATTRIBUTE")
+                    put_attribute(span, ATTR+key, value)
+                if row["outcome"] == "ERROR":
+                    span.status.code = 2
+                if request.ByteSize() > MAX_BYTES - 256:
+                    del scope.spans[-1]
+                    break
+            total = 3 + pg["started"] + pg["skipped"]
+            for attribute in scope.spans[0].attributes:
+                if attribute.key == ATTR+"export.observed_spans":
+                    attribute.value.int_value = total
+                elif attribute.key == ATTR+"export.omitted_spans":
+                    attribute.value.int_value = total-len(scope.spans)
         if request.ByteSize()>MAX_BYTES:
             raise ValueError("PREVIEW_TRACE_TOO_LARGE")
         return request.SerializeToString(deterministic=True)

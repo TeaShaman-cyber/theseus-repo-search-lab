@@ -7,6 +7,7 @@ and independently accepted generation pin. No cloud configuration here.
 from __future__ import annotations
 
 import sqlite3
+import time
 from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,8 @@ from theseus_repo_search.pg_postings import tokenize_phrases
 from theseus_repo_search.projection import _validate_projection_metadata
 from theseus_repo_search.retrieval import SearchHit, SearchMode, search_connection
 from theseus_repo_search.turso_query import ReadCursor
+
+from .observations import pg_failure
 
 HERE = Path(__file__).resolve().parent
 _FIELDS = "id, source_revision, source_path, source_start_line, source_end_line, declaration_hint, text"
@@ -169,7 +172,7 @@ def _ranked_statement():
 
 
 @contextmanager
-def open_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str):
+def open_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str, *, deadline=None):
     """One verified read-only snapshot for lexical or graph-context retrieval."""
     if not conn.autocommit:
         raise ValueError("independent autocommit connection required")
@@ -178,18 +181,25 @@ def open_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str):
         with conn.transaction():
             conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
             conn.execute("SET LOCAL statement_timeout = '15s'")
+            if deadline is not None:
+                remaining = int((deadline - time.monotonic()) * 1000)
+                if remaining <= 0:
+                    raise RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "PostgreSQL read deadline exhausted",
+                                          transport_class="DEADLINE")
+                conn.execute("SELECT set_config('transaction_timeout', %s, true)",
+                             (f"{remaining}ms",))
             provenance, meta, columns = _identity(conn, schema, item, identity)
             conn.execute(sql.SQL("SET LOCAL search_path = pg_catalog, {}, pg_temp").format(sql.Identifier(schema)))
             yield LookupConnection(conn, meta, columns), provenance
-    except Error:
-        raise RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "generation read failed") from None
+    except Error as exc:
+        raise pg_failure(exc, "QUERY") from None
 
 
 def search_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str, query: str,
-                      *, limit: int = 10, mode: SearchMode = "discovery") -> list[SearchHit]:
+                      *, limit: int = 10, mode: SearchMode = "discovery", deadline=None) -> list[SearchHit]:
     if not 1 <= limit <= 50 or not 1 <= len(query) <= 512 or mode not in ("discovery", "evidence"):
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "invalid search bounds")
-    with open_generation(conn, item, identity) as (lookup, provenance):
+    with open_generation(conn, item, identity, deadline=deadline) as (lookup, provenance):
         def lexical(terms: list[str], operator: str, count: int):
             with closing(sqlite3.connect(":memory:")) as tokenizer:
                 phrases = tokenize_phrases(tokenizer, terms)

@@ -22,12 +22,14 @@ WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent
 
 
 def record_query(journal, revision, operation, call, *args, sender=None, runtime="prepared-split-preview"):
+    from pg_reader.observations import capture_postgres
     from preview_trace import PreviewTrace
     trace = PreviewTrace()
     started = time.monotonic()
     enabled = runtime == "federated-preview" and capture_window_open(
         os.environ.get("REPO_SEARCH_LEXICAL_OBSERVATIONS_WINDOW"), time.time())
-    with (capture_lexical_attempts() if enabled else nullcontext(None)) as observations:
+    with (capture_lexical_attempts() if enabled else nullcontext(None)) as observations, \
+            capture_postgres(trace.start_monotonic) as postgres:
         result = call(*args)
     query_end = trace.stamp()
     payload = result if operation != "context" or runtime != "prepared-split-preview" else {
@@ -46,6 +48,10 @@ def record_query(journal, revision, operation, call, *args, sender=None, runtime
               "stage_summary":{}, **summarize(operation,payload)}
     if observations is not None:
         record["lexical_observations"] = observations.receipt()
+    pg = postgres.receipt()
+    if pg["status"] != "NOT_OBSERVED":
+        record["postgres_observations"] = pg
+        record["postgres_retry_count"] = pg["retry_count"]
     record["trace_id"] = trace.trace_id
     if runtime not in ("prepared-split-preview","federated-preview"):
         raise ValueError("INVALID_RESEARCH_RUNTIME")
@@ -62,7 +68,8 @@ def record_query(journal, revision, operation, call, *args, sender=None, runtime
         status = "RECORDED"
     journal_end = trace.stamp()
     telemetry = trace.export(record,query_end,journal_start,journal_end,status,sender)
-    return {**result,"request_ref":ref,"journal_status":status,"trace_id":trace.trace_id,
+    summary = {"postgres_retry_count": pg["retry_count"], "postgres_observations_status": pg["status"]} if pg["status"] != "NOT_OBSERVED" else {}
+    return {**result, **summary,"request_ref":ref,"journal_status":status,"trace_id":trace.trace_id,
             "telemetry_status":telemetry}
 
 

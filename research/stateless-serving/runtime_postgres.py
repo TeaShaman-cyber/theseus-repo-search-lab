@@ -1,5 +1,6 @@
 """Explicit operator-owned Neon read configuration, never supplied by MCP callers."""
 import re
+import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
@@ -80,13 +81,41 @@ def select_generation_pins(catalog, rows):
     return pins, frozenset(ambiguous)
 
 
-def discover_generation_pins(catalog, conn):
+def physical_locations(pins, rows):
+    """Derive physical placement from observed local/FDW relation metadata."""
+    by_schema: dict[str, dict[str, tuple[str, str | None]]] = {}
+    for schema, table, kind, server in rows:
+        by_schema.setdefault(schema, {})[table] = (kind, server)
+    result = {}
+    for source, identity in pins.items():
+        tables = by_schema.get(generation_schema(identity), {})
+        if set(tables) != set(TABLES):
+            continue
+        shapes = set(tables.values())
+        if shapes == {("r", None)}:
+            result[source] = "shard-01"
+        elif len(shapes) == 1:
+            kind, server = next(iter(shapes))
+            if kind == "f" and isinstance(server, str) and re.fullmatch(r"repo_search_shard_(0[2-9]|[1-9][0-9])", server):
+                result[source] = "shard-" + server[-2:]
+    return result
+
+
+def discover_generation_pins(catalog, conn, *, locations=None):
     """Bounded two-query inventory in one read-only database snapshot."""
+    from pg_reader.observations import active_deadline
     from psycopg import sql
 
     with conn.transaction():
         conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         conn.execute("SET LOCAL statement_timeout = '5s'")
+        deadline = active_deadline()
+        if deadline is not None:
+            remaining = int((deadline - time.monotonic()) * 1000)
+            if remaining <= 0:
+                raise RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "Inventory deadline exhausted",
+                                      transport_class="DEADLINE")
+            conn.execute("SELECT set_config('transaction_timeout', %s, true)", (f"{remaining}ms",))
         conn.execute("SET LOCAL search_path = pg_catalog, pg_temp")
         schemas = [row[0] for row in conn.execute(
             """SELECT n.nspname FROM pg_catalog.pg_namespace n
@@ -110,7 +139,17 @@ def discover_generation_pins(catalog, conn):
         rows = conn.execute(statement).fetchall()
         if len(rows) != len(schemas) or {row[0] for row in rows} != set(schemas):
             raise RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "invalid generation receipt cardinality")
-        return select_generation_pins(catalog, rows)
+        pins, ambiguous = select_generation_pins(catalog, rows)
+        if locations is not None:
+            relation_rows = conn.execute(
+                """SELECT n.nspname,c.relname,c.relkind,s.srvname
+                   FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                   LEFT JOIN pg_foreign_table f ON f.ftrelid=c.oid
+                   LEFT JOIN pg_foreign_server s ON s.oid=f.ftserver
+                   WHERE n.nspname=ANY(%s) AND c.relname=ANY(%s)""",
+                (schemas, list(TABLES))).fetchall()
+            locations.update(physical_locations(pins, relation_rows))
+        return pins, ambiguous
 
 
 def connection_factory(options):
@@ -122,12 +161,20 @@ def connection_factory(options):
 
     @contextmanager
     def connect(_):
+        from pg_reader.observations import active_deadline, pg_failure
+
+        deadline = active_deadline()
+        timeout = min(8, int(deadline - time.monotonic())) if deadline is not None else 8
+        if timeout < 2:
+            raise RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "Connection budget exhausted",
+                                  transport_class="DEADLINE")
         try:
-            with psycopg.connect(**options, sslrootcert=certifi.where(),
-                                 autocommit=True, prepare_threshold=None, connect_timeout=8) as conn:
-                yield conn
-        except psycopg.Error:
-            raise RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "generation connection failed") from None
+            conn = psycopg.connect(**options, sslrootcert=certifi.where(),
+                                   autocommit=True, prepare_threshold=None, connect_timeout=timeout)
+        except psycopg.Error as exc:
+            raise pg_failure(exc, "CONNECT") from None
+        with conn:
+            yield conn
 
     return connect
 
@@ -139,11 +186,13 @@ def build_reader(catalog, options):
 def discovered_reader(catalog, connect):
     from pg_reader.federated_reader import PostgresFederatedReader
 
+    locations: dict[str, str] = {}
+
     def discover():
         with connect(None) as conn:
-            return discover_generation_pins(catalog, conn)
+            return discover_generation_pins(catalog, conn, locations=locations)
 
-    return PostgresFederatedReader(catalog, None, connect, discover=discover)
+    return PostgresFederatedReader(catalog, None, connect, discover=discover, locations=locations, gateway_connect=True)
 
 
 def merge_shard_pins(inventories):
@@ -215,7 +264,8 @@ def published_reader(catalog, document, connect):
     def open_selected(item):
         return connect(routes[item.source_id])
 
-    return PostgresFederatedReader(catalog, pins, open_selected)
+    return PostgresFederatedReader(catalog, pins, open_selected,
+                                   locations={name: route.shard_id for name, route in routes.items()})
 
 
 def configured_postgres(catalog, env):

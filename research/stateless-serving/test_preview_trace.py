@@ -161,3 +161,62 @@ class PreviewTraceTests(unittest.TestCase):
             self.assertEqual(attrs["repo_search.lexical_retry_outcome"].string_value, "RECOVERED")
             self.assertEqual(attrs["repo_search.lexical_retry_first_ms"].int_value, 5001)
             self.assertEqual(attrs["repo_search.lexical_retry_second_ms"].int_value, 42)
+
+    def test_postgres_attempts_correlate_journal_and_tempo_even_outside_verbose_window(self):
+        from pg_reader.observations import active_postgres
+
+        from theseus_repo_search.accepted_catalog import AcceptedCorpus
+        from theseus_repo_search.errors import RepoSearchError
+
+        item = AcceptedCorpus("sample", "tag", "asset", "receipt", "descriptor", "a"*64, "b"*64)
+        def query():
+            capture = active_postgres()
+            capture.add("shard-10", item, "c"*64, 1, "QUERY", time.monotonic_ns(),
+                        RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "PRIVATE_ERROR", transport_class="TIMEOUT"))
+            capture.add("shard-10", item, "c"*64, 2, "QUERY", time.monotonic_ns())
+            return {"status": "FOUND", "hits": [], "searched_corpora": 1, "unavailable_corpora": 0}
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Journal(Path(tmp)/"events.sqlite")
+            sender = Mock(return_value={"delivery": "ACCEPTED_NOT_VERIFIED"})
+            result = record_query(journal, "c"*40, "search", query, sender=sender, runtime="federated-preview")
+            row = journal.get("requests", result["request_ref"])
+            self.assertEqual(row["postgres_retry_count"], 1)
+            self.assertEqual(result["postgres_retry_count"], 1)
+            self.assertEqual(journal.review(1)["problem_requests"][0]["request_ref"], result["request_ref"])
+            self.assertNotIn("postgres_observations", journal.review(1)["problem_requests"][0])
+            self.assertNotIn("postgres_observations", result)
+            wire = sender.call_args.args[0]
+            self.assertNotIn(b"PRIVATE_ERROR", wire)
+            spans = ExportTraceServiceRequest.FromString(wire).resource_spans[0].scope_spans[0].spans
+            attempts = [s for s in spans if s.name == "repo_search.postgres_attempt"]
+            self.assertEqual(len(attempts), 2)
+            self.assertEqual(attempts[0].status.code, 2)
+            for span in attempts:
+                self.assertEqual(span.parent_span_id, spans[1].span_id)
+                attrs = {a.key: a.value for a in span.attributes}
+                self.assertEqual(attrs["repo_search.request_ref"].string_value, result["request_ref"])
+                self.assertEqual(attrs["repo_search.shard_id"].string_value, "shard-10")
+                self.assertEqual(attrs["repo_search.generation_id"].string_value, "c"*64)
+
+    def test_postgres_export_is_bounded_and_reports_omitted_spans(self):
+        from pg_reader.observations import active_postgres
+
+        from theseus_repo_search.accepted_catalog import AcceptedCorpus
+
+        item = AcceptedCorpus("x"*128, "tag", "asset", "receipt", "descriptor", "a"*64, "b"*64)
+        def query():
+            capture = active_postgres()
+            for _ in range(200):
+                capture.add("shard-10", item, "c"*64, 1, "QUERY", time.monotonic_ns())
+            return {"status": "FOUND", "hits": []}
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Journal(Path(tmp)/"events.sqlite")
+            sender = Mock(return_value={"delivery": "ACCEPTED_NOT_VERIFIED"})
+            result = record_query(journal, "c"*40, "search", query, sender=sender, runtime="federated-preview")
+            wire = sender.call_args.args[0]
+            self.assertLessEqual(len(wire), 32768)
+            spans = ExportTraceServiceRequest.FromString(wire).resource_spans[0].scope_spans[0].spans
+            attrs = {a.key: a.value for a in spans[0].attributes}
+            self.assertEqual(attrs["repo_search.export.observed_spans"].int_value, 203)
+            self.assertEqual(attrs["repo_search.export.omitted_spans"].int_value, 203-len(spans))
+            self.assertEqual(journal.get("requests", result["request_ref"])["postgres_observations"]["status"], "TRUNCATED")

@@ -80,9 +80,10 @@ class PostgresJournal(FeedbackJournal):
         require(type(limit) is int and 1 <= limit <= 100, "INVALID_REVIEW_LIMIT")
         with self._transaction() as conn:
             requests = conn.execute(
-                "SELECT record - 'lexical_observations' FROM repo_search_journal.requests WHERE record->>'status' IN "
+                "SELECT record - 'lexical_observations' - 'postgres_observations' FROM repo_search_journal.requests WHERE record->>'status' IN "
                 "('UNKNOWN','DEGRADED','BLOCKED','UNAVAILABLE','ERROR','BLOCKED_IDENTITY') "
                 "OR jsonb_typeof(record->'lexical_retry') = 'object' "
+                "OR record->>'postgres_retry_count' <> '0' "
                 "ORDER BY record->>'received_at' DESC, ref LIMIT %s", (limit,)).fetchall()
             feedback = conn.execute(
                 "SELECT record - 'notes' FROM repo_search_journal.feedback "

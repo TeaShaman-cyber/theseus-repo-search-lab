@@ -94,6 +94,8 @@ def list_count(value):
 IO_FAILURE_CLASSES = frozenset({
     "TIMEOUT", "DNS", "TLS", "HTTP_DISCONNECTED", "CONNECTION_REFUSED",
     "CONNECTION_RESET", "HTTP_PROTOCOL", "OTHER_IO",
+    "CANCELED", "CONNECTION_LOST", "CONNECTION", "AUTH", "SQL_ERROR",
+    "CONNECTION_UNKNOWN", "DEADLINE", "SHARD_CIRCUIT_OPEN", "GATEWAY_CIRCUIT_OPEN",
 })
 
 
@@ -109,6 +111,7 @@ def expected_http_class(status):
 
 FAILURE_STAGES = frozenset({
     "CONNECT_IDENTITY", "PROVENANCE", "EXACT_LOOKUP", "FTS_MATCH_RANK", "BIND_HITS",
+    "CONNECT", "QUERY", "INVENTORY", "PIN", "ADMISSION",
 })
 
 
@@ -284,11 +287,12 @@ class Journal(FeedbackJournal):
                 "SELECT record FROM requests WHERE json_extract(record,'$.status') IN "
                 "('UNKNOWN','DEGRADED','BLOCKED','UNAVAILABLE','ERROR','BLOCKED_IDENTITY') "
                 "OR json_type(record,'$.lexical_retry') = 'object' "
+                "OR json_extract(record,'$.postgres_retry_count') > 0 "
                 "ORDER BY json_extract(record,'$.received_at') DESC, ref LIMIT ?", (limit,)).fetchall()
             feedback = conn.execute(
                 "SELECT record FROM feedback ORDER BY json_extract(record,'$.received_at') DESC, ref LIMIT ?",
                 (limit,)).fetchall()
-        return {"problem_requests": [{k: v for k, v in json.loads(row[0]).items() if k != "lexical_observations"}
+        return {"problem_requests": [{k: v for k, v in json.loads(row[0]).items() if k not in ("lexical_observations", "postgres_observations")}
                                      for row in requests],
                 "feedback": [{k: v for k, v in json.loads(row[0]).items() if k != "notes"} for row in feedback],
                 "limit_per_collection": limit}

@@ -128,6 +128,18 @@ jobs:
           if test "${statuses[0]}" -ne 0; then exit "${statuses[0]}"; fi
           if test "${statuses[1]}" -ne 0; then exit "${statuses[1]}"; fi
           jq -e --arg sha "$GITHUB_SHA" '.status=="VERIFIED" and .git_revision==$sha and .search.controls>0' "$RUNNER_TEMP/pg-live-receipt.json"
+      - name: Observe selected shard logical capacity
+        if: always() && steps.direct_sql.outcome == 'success'
+        timeout-minutes: 2
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          RS_SHARD_ID: ${{ needs.plan.outputs.shard }}
+          PYTHONPATH: ${{ github.workspace }}/src
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B research/postgres-postings/neon_capacity.py > "$RUNNER_TEMP/pg-capacity-receipt.json"
+          jq -r '.shards[] | [.shard_id,.status,.logical_bytes,.limit_bytes,.used_basis_points] | @tsv' "$RUNNER_TEMP/pg-capacity-receipt.json"
       - name: Preserve terminal step outcomes
         if: always()
         timeout-minutes: 1
@@ -170,6 +182,7 @@ jobs:
             ${{ runner.temp }}/pg-live-step-outcomes.json
             ${{ runner.temp }}/pg-live-exit-code.txt
             ${{ runner.temp }}/pg-control-plane-receipt.json
+            ${{ runner.temp }}/pg-capacity-receipt.json
           if-no-files-found: error
           retention-days: 7
 

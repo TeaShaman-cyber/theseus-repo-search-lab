@@ -76,6 +76,19 @@ class PortableJournalTests(unittest.TestCase):
             self.assertEqual(observed["status"], "FOUND")
             self.assertEqual(observed["lexical_retry"], retry)
 
+    def test_postgres_recovered_retry_is_visible_without_bulky_attempt_rows(self):
+        template = self.journal.get("requests", self.request("FOUND"))
+        ref = uuid.uuid4().hex
+        row = {**template, "request_ref": ref, "postgres_retry_count": 1,
+               "postgres_observations": {"status": "COMPLETE", "attempts": [{"outcome": "ERROR"}]}}
+        for journal in (self.journal, self.local):
+            self.assertEqual(journal.put("requests", ref, row), "RECORDED")
+            self.assertEqual(journal.get("requests", ref), row)
+            observed = next(r for r in journal.review(100)["problem_requests"] if r["request_ref"] == ref)
+            self.assertEqual(observed["status"], "FOUND")
+            self.assertEqual(observed["postgres_retry_count"], 1)
+            self.assertNotIn("postgres_observations", observed)
+
     def test_conflicting_record_cannot_overwrite(self):
         ref = self.request()
         row = self.journal.get("requests", ref)
