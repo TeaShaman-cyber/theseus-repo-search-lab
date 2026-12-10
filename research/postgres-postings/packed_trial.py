@@ -15,27 +15,39 @@ from verify import compare_case, prepare
 HERE = Path(__file__).resolve().parent
 POSTINGS = "rs_postings_candidate.postings"
 INSERT_AT = "stats AS MATERIALIZED ("
-EXPAND = """
+QUERY_TERMS = """
 query_terms AS MATERIALIZED (
  SELECT DISTINCT t.term COLLATE "C" AS term
  FROM q CROSS JOIN LATERAL jsonb_array_elements_text(q.terms) AS t(term)
 ),
-trial_postings AS MATERIALIZED (
- SELECT b.term,p.doc,p.field,p.positions
- FROM query_terms t JOIN pg_temp.rs_packed_trial b ON b.term=t.term
- CROSS JOIN LATERAL jsonb_to_recordset(b.payload)
- AS p(doc bigint,field smallint,positions integer[])
-),
 """
-UNPACK = """SELECT b.term,p.doc,p.field,p.positions FROM pg_temp.rs_packed_trial b
- CROSS JOIN LATERAL jsonb_to_recordset(b.payload)
- AS p(doc bigint,field smallint,positions integer[])"""
+DECODE = {
+    "jsonb": (
+        "p.doc,p.field,p.positions",
+        "pg_temp.rs_packed_trial",
+        "jsonb_to_recordset(b.payload) AS p(doc bigint,field smallint,positions integer[])",
+    ),
+    "array": (
+        "p.doc,p.field,b.positions[p.lo:p.hi] AS positions",
+        "pg_temp.rs_array_trial",
+        "unnest(b.docs,b.fields,b.starts,b.ends) AS p(doc,field,lo,hi)",
+    ),
+}
 
 
-def packed_statement(canonical: str) -> str:
+def unpack(layout, *, query_terms=False):
+    if layout not in DECODE:
+        raise ValueError("unknown trial layout")
+    fields, table, lateral = DECODE[layout]
+    source = f"query_terms t JOIN {table} b ON b.term=t.term" if query_terms else f"{table} b"
+    return f"SELECT b.term,{fields} FROM {source} CROSS JOIN LATERAL {lateral}"
+
+
+def packed_statement(canonical: str, *, layout="jsonb") -> str:
     if canonical.count(INSERT_AT) != 1 or canonical.count(POSTINGS) != 3:
         raise ValueError("unexpected canonical scorer shape")
-    return canonical.replace(POSTINGS, "trial_postings").replace(INSERT_AT, EXPAND + INSERT_AT)
+    expansion = QUERY_TERMS + "trial_postings AS MATERIALIZED (\n " + unpack(layout, query_terms=True) + "\n),\n"
+    return canonical.replace(POSTINGS, "trial_postings").replace(INSERT_AT, expansion + INSERT_AT)
 
 
 def statement(text: str, schema: str):
@@ -55,7 +67,36 @@ def _build(conn, original):
     """).format(original))
     conn.execute("ALTER TABLE pg_temp.rs_packed_trial ADD PRIMARY KEY(term,block)")
     conn.execute("ANALYZE pg_temp.rs_packed_trial")
-    unpacked = sql.SQL(UNPACK)
+    conn.execute(sql.SQL("""
+        CREATE TEMP TABLE rs_array_trial ON COMMIT DROP AS
+        WITH numbered AS MATERIALIZED (
+          SELECT *, (row_number() OVER (PARTITION BY term ORDER BY doc,field)-1)/128 AS block
+          FROM {}
+        ), boundaries AS (
+          SELECT *, sum(cardinality(positions)) OVER (
+            PARTITION BY term,block ORDER BY doc,field ROWS UNBOUNDED PRECEDING)::integer AS hi
+          FROM numbered
+        ), heads AS (
+          SELECT term,block,array_agg(doc ORDER BY doc,field) AS docs,
+            array_agg(field ORDER BY doc,field) AS fields,
+            array_agg(hi-cardinality(positions)+1 ORDER BY doc,field) AS starts,
+            array_agg(hi ORDER BY doc,field) AS ends
+          FROM boundaries GROUP BY term,block
+        ), flat AS (
+          SELECT term,block,array_agg(p.pos ORDER BY doc,field,p.ordinal) AS positions
+          FROM numbered CROSS JOIN LATERAL unnest(positions) WITH ORDINALITY AS p(pos,ordinal)
+          GROUP BY term,block
+        )
+        SELECT * FROM heads JOIN flat USING(term,block)
+    """).format(original))
+    conn.execute("ALTER TABLE pg_temp.rs_array_trial ADD PRIMARY KEY(term,block)")
+    conn.execute("ANALYZE pg_temp.rs_array_trial")
+    for layout in DECODE:
+        _verify_roundtrip(conn, original, layout)
+
+
+def _verify_roundtrip(conn, original, layout):
+    unpacked = sql.SQL(unpack(layout))
     mismatch = conn.execute(sql.SQL("""
         SELECT EXISTS (
           (SELECT term,doc,field,positions FROM {} EXCEPT ALL {})
@@ -78,12 +119,15 @@ def _timed(conn, query, control):
 
 def _measure(conn, schema, controls):
     text = (HERE.parent / "stateless-serving/pg_reader/scorer.sql").read_text()
-    queries = [statement(text, schema), statement(packed_statement(text), schema)]
-    timings: list[list[float]] = [[], []]
+    queries = [statement(text, schema),
+               statement(packed_statement(text), schema),
+               statement(packed_statement(text, layout="array"), schema)]
+    timings: list[list[float]] = [[], [], []]
     errors = []
-    for repeat in range(2):
+    for repeat in range(3):
         for index, control in enumerate(controls):
-            for route in ((0, 1) if (index+repeat)%2 == 0 else (1, 0)):
+            for shift in range(3):
+                route = (index+repeat+shift)%3
                 actual, elapsed = _timed(conn, queries[route], control)
                 errors.append(compare_case(control, actual, index))
                 timings[route].append(elapsed)
@@ -91,7 +135,8 @@ def _measure(conn, schema, controls):
         return {"median_ms": statistics.median(values), "p95_ms": sorted(values)[
             (95*len(values)+99)//100-1], "queries": len(values)}
     return {"controls": len(controls), "max_abs_error": max(errors),
-            "baseline": summary(timings[0]), "packed": summary(timings[1])}
+            "baseline": summary(timings[0]), "packed": summary(timings[1]),
+            "array": summary(timings[2])}
 
 
 def _row(conn, query, params=()):
@@ -136,10 +181,14 @@ def verify_packed_trial(conn, schema: str, work: Path) -> dict[str, Any]:
                 sql.Literal(schema+".postings"), original))
         packed_bytes, blocks = _row(conn, "SELECT pg_total_relation_size('pg_temp.rs_packed_trial'::regclass),"
                                    "count(*) FROM pg_temp.rs_packed_trial")
+        array_bytes, array_blocks = _row(conn, "SELECT pg_total_relation_size('pg_temp.rs_array_trial'::regclass),"
+                                         "count(*) FROM pg_temp.rs_array_trial")
+        if array_blocks != blocks:
+            raise AssertionError("different block partition")
         other = _row(conn, "SELECT sum(pg_total_relation_size(c.oid)) FROM pg_class c JOIN pg_namespace n"
                      " ON n.oid=c.relnamespace WHERE n.nspname=%s AND c.relkind='r' AND c.relname<>'postings'",
                      (schema,))[0]
         report = _measure(conn, schema, controls)
     return {**report, "roundtrip": True, "phrase_nonempty": phrase_nonempty,
             "rows": rows, "blocks": blocks, "baseline_bytes": base_bytes,
-            "packed_bytes": packed_bytes, "other_bytes": int(other)}
+            "packed_bytes": packed_bytes, "array_bytes": array_bytes, "other_bytes": int(other)}

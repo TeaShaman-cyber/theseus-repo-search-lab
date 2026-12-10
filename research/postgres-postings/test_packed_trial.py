@@ -35,3 +35,13 @@ class PackedTrialTests(unittest.TestCase):
                            ("port", 5432), ("dbname", "repo_search"), ("user", "reader")):
             with self.subTest(key=key):
                 self.assertFalse(fixture_target(SimpleNamespace(**{**target, key: value}), "32768"))
+
+    def test_native_arrays_expand_same_query_terms_without_jsonb_records(self):
+        actual = packed_statement(SCORER, layout="array")
+        self.assertIn("JOIN pg_temp.rs_array_trial", actual)
+        self.assertIn("unnest(b.docs,b.fields,b.starts,b.ends)", actual)
+        self.assertIn("b.positions[p.lo:p.hi]", actual)
+        self.assertNotIn("jsonb_to_recordset", actual)
+        self.assertNotIn("rs_postings_candidate.postings", actual)
+        with self.assertRaises(ValueError):
+            packed_statement(SCORER, layout="unknown")
