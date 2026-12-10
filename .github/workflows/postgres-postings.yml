@@ -14,7 +14,7 @@ concurrency:
 jobs:
   postgres-postings:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres@sha256:e711be2c7ff64c9eb8883fc87571621be6caa2f943d825a49e5d20ac5b0221d7
@@ -58,6 +58,7 @@ jobs:
         run: |
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_hosted_materialize.py
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_block_readback.py
+          "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_fixture_traffic.py
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_prepare_candidate.py
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_postgres_observability.py
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_neon_capacity.py
@@ -65,6 +66,7 @@ jobs:
       - name: Recover accepted release and verify transactional generation
         env:
           GH_TOKEN: ${{ github.token }}
+          FIXTURE_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
           PGPORT: ${{ job.services.postgres.ports['5432'] }}
           PGPASSWORD: local-fixture-only
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -77,7 +79,7 @@ jobs:
           trap 'rm -rf "$work"' EXIT
           cd "$work"
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/generation_canary.py" > receipt.json
-          jq -e --arg sha "$EXPECTED_SHA" '.status=="VERIFIED" and .rollback_verified and .replay_verified and .block_readback_candidate.mutation_rejected and .block_readback_candidate.blocks>0 and .multi_shard_transition.fdw_gateway.traffic_candidate.direct_parity and .created and .git_revision==$sha and .manifest.source_id=="bignum-memory" and .rows.nodes>0 and .rows.sources>0 and .search.controls>0 and .reader.controls>0 and .reader.exact>0 and .reader.lexical>0 and .reader.wrong_pin_denied and .mcp.parity and .mcp.calls==8 and .mcp.context_edges>0 and .mcp.context_chunks>0 and .mcp.graph_unavailable_preserved and .transition.same_app and .transition.before==1 and .transition.pending_unavailable==1 and .transition.after==2 and .transition.frozen_snapshot and .multi_shard_transition.fdw_gateway.single_gateway_dsn and .multi_shard_transition.fdw_gateway.searched_corpora==2 and .multi_shard_transition.fdw_gateway.remote_hits>0 and .multi_shard_transition.fdw_gateway.current_discovery==true and .multi_shard_transition.fdw_gateway.postings_predicate_pushdown_observed==true' receipt.json
+          jq -e --arg sha "$EXPECTED_SHA" '.status=="VERIFIED" and .rollback_verified and .replay_verified and .block_readback_candidate.mutation_rejected and .block_readback_candidate.blocks>0 and .egress_scale.mutations_rejected==3 and .egress_scale.rollback_verified and .egress_scale.rows.postings>1000000 and .multi_shard_transition.fdw_gateway.traffic_candidate.direct_parity and .created and .git_revision==$sha and .manifest.source_id=="bignum-memory" and .rows.nodes>0 and .rows.sources>0 and .search.controls>0 and .reader.controls>0 and .reader.exact>0 and .reader.lexical>0 and .reader.wrong_pin_denied and .mcp.parity and .mcp.calls==8 and .mcp.context_edges>0 and .mcp.context_chunks>0 and .mcp.graph_unavailable_preserved and .transition.same_app and .transition.before==1 and .transition.pending_unavailable==1 and .transition.after==2 and .transition.frozen_snapshot and .multi_shard_transition.fdw_gateway.single_gateway_dsn and .multi_shard_transition.fdw_gateway.searched_corpora==2 and .multi_shard_transition.fdw_gateway.remote_hits>0 and .multi_shard_transition.fdw_gateway.current_discovery==true and .multi_shard_transition.fdw_gateway.postings_predicate_pushdown_observed==true' receipt.json
           cp receipt.json "$RUNNER_TEMP/pg-generation-receipt.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:

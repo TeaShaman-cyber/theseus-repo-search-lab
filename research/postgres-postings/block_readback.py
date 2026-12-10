@@ -23,6 +23,18 @@ ORDERS = {
 }
 
 
+# Built-in PostgreSQL type OIDs; ordinary doc is bigint, compact doc is integer.
+TYPE_OIDS = {
+    'meta': (25,25), 'nodes': (25,25,25,25,25,23,23,25),
+    'sources': (20,25,25,25,23,23,25,25,25),
+    'lengths': (20,23), 'postings': (25,20,21,1007),
+}
+
+
+def expected_types(table: str, compact: bool) -> tuple[int, ...]:
+    return tuple(23 if compact and oid == 20 else oid for oid in TYPE_OIDS[table])
+
+
 def encode_field(value: str | None) -> bytes:
     if value is None:
         return b'N'
@@ -69,7 +81,7 @@ def block_statement(schema: str, table: str) -> sql.Composed:
         table=sql.Identifier(schema, table), size=sql.Literal(BLOCK_ROWS))
 
 
-def verify_blocks(conn: Connection[Any], stage: Path, schema: str) -> dict[str, Any]:
+def verify_blocks(conn: Connection[Any], stage: Path, schema: str, *, compact: bool = False) -> dict[str, Any]:
     counts: dict[str, int] = {}
     response_blocks = 0
     for table, fields in COLUMNS.items():
@@ -77,6 +89,8 @@ def verify_blocks(conn: Connection[Any], stage: Path, schema: str) -> dict[str, 
             cur.execute(sql.SQL('SELECT * FROM {} LIMIT 0').format(sql.Identifier(schema, table)))
             if tuple(col.name for col in cur.description or ()) != fields:
                 raise ValueError('column identity mismatch')
+            if tuple(col.type_code for col in cur.description or ()) != expected_types(table, compact):
+                raise ValueError('column type mismatch')
         expected = list(block_digests(stage / (table + '.csv'), len(fields)))
         observed = conn.execute(block_statement(schema, table), (len(expected)+1,)).fetchall()
         if expected != observed:
