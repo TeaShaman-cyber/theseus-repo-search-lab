@@ -291,3 +291,23 @@ public route document. Do not publish a route from a planning estimate.
 The existing hosted canary checks healthy and degraded coverage
 using two isolated PostgreSQL databases with injected connection failure.
 The current production single-shard path is unchanged.
+
+## Single-DSN FDW gateway qualification (#401)
+
+A hosted PostgreSQL canary now exercises a second physical database through
+`postgres_fdw` while the Python reader keeps one connection to the gateway.
+The remote schema is imported as foreign tables, the gateway's read role gets
+only SELECT/USAGE, and a distinct remote login is read-only. The canary checks
+that the unchanged scorer returns real hits for both accepted corpora and that
+`EXPLAIN VERBOSE` contains remote SQL for postings, lengths and sources.
+This specifically guards against a design that silently pulls complete
+postings into the gateway for local joins.
+
+This is a research qualification, not a production migration. The existing
+Vercel DSN, current direct reader, and live MCP remain unchanged. Production
+adoption still requires a reviewed idempotent installer for the FDW server,
+fixed remote reader role, foreign generation schema and published-route
+catalog, plus independent Neon readback. The intended steady state is one
+gateway DSN in Vercel; a single organization-scoped Neon API key in GitHub
+Actions resolves fixed-role connection URIs on demand. No per-shard Vercel
+environment variable or manual MCP credential registration is intended.

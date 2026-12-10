@@ -3,6 +3,7 @@ import asyncio
 import copy
 import json
 import os
+import sqlite3
 import tempfile
 from pathlib import Path
 
@@ -23,6 +24,98 @@ def connection(database="repo_search_ci"):
                            dbname=database, user="postgres",
                            password=os.environ["PGPASSWORD"], sslmode="disable",
                            connect_timeout=5, autocommit=True)
+
+
+def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remote_generation, remote_connect):
+    """Serve a remote accepted generation through one gateway DB connection."""
+    from contextlib import closing, contextmanager
+
+    from pg_reader.reader import _ranked_statement, open_generation
+    from psycopg import sql
+    from psycopg.types.json import Jsonb
+    from runtime_postgres import published_reader
+
+    from theseus_repo_search.pg_postings import tokenize_phrases
+
+    schema = generation_schema(remote_generation)
+    server = "repo_search_fdw_shard02"
+    remote_role = "repo_search_fdw_remote"
+    remote_password = "local-fixture-only"
+    with connection() as conn:
+        host, port = conn.execute(
+            "SELECT inet_server_addr()::text,inet_server_port()"
+        ).fetchone()
+        if not host or not port:
+            raise AssertionError("gateway PostgreSQL address unavailable")
+        if conn.execute("SELECT 1 FROM pg_roles WHERE rolname=%s", (remote_role,)).fetchone() is None:
+            conn.execute(sql.SQL(
+                "CREATE ROLE {} LOGIN PASSWORD {} NOSUPERUSER NOCREATEDB NOCREATEROLE"
+            ).format(sql.Identifier(remote_role), sql.Literal(remote_password)))
+        conn.execute("CREATE EXTENSION IF NOT EXISTS postgres_fdw")
+        conn.execute(sql.SQL(
+            "CREATE SERVER {} FOREIGN DATA WRAPPER postgres_fdw "
+            "OPTIONS (host {}, port {}, dbname {}, sslmode {})"
+        ).format(sql.Identifier(server), sql.Literal(host), sql.Literal(str(port)),
+                 sql.Literal("repo_search_ci_shard02"), sql.Literal("disable")))
+        for local_role in ("postgres", "repo_search_reader"):
+            conn.execute(sql.SQL(
+                "CREATE USER MAPPING FOR {} SERVER {} OPTIONS (user {}, password {})"
+            ).format(sql.Identifier(local_role), sql.Identifier(server),
+                     sql.Literal(remote_role), sql.Literal(remote_password)))
+        conn.execute(sql.SQL("GRANT USAGE ON FOREIGN SERVER {} TO repo_search_reader").format(
+            sql.Identifier(server)))
+        conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+        conn.execute(sql.SQL("IMPORT FOREIGN SCHEMA {} FROM SERVER {} INTO {}").format(
+            sql.Identifier(schema), sql.Identifier(server), sql.Identifier(schema)))
+        conn.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO repo_search_reader").format(
+            sql.Identifier(schema)))
+        conn.execute(sql.SQL("GRANT SELECT ON ALL TABLES IN SCHEMA {} TO repo_search_reader").format(
+            sql.Identifier(schema)))
+
+    with remote_connect() as conn:
+        conn.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(
+            sql.Identifier(schema), sql.Identifier(remote_role)))
+        conn.execute(sql.SQL("GRANT SELECT ON ALL TABLES IN SCHEMA {} TO {}").format(
+            sql.Identifier(schema), sql.Identifier(remote_role)))
+        if conn.execute("SELECT has_database_privilege(%s,current_database(),'CREATE')",
+                        (remote_role,)).fetchone() != (False,):
+            raise AssertionError("FDW remote reader has database CREATE")
+
+    routes = {"schema": "theseus.repo-search.published-routes.v1", "routes": [
+        {"source_id": corpus.source_id, "artifact_identity": corpus.artifact_identity,
+         "split_pin": corpus.split_projection_sha256, "generation_id": identity,
+         "shard_id": shard}
+        for corpus, identity, shard in (
+            (local_item, local_generation, "shard-01"),
+            (remote_item, remote_generation, "shard-02"),
+        )
+    ]}
+
+    @contextmanager
+    def gateway_connect(_route):
+        with connection() as conn:
+            conn.execute("SET ROLE repo_search_reader")
+            yield conn
+
+    result = published_reader(catalog, routes, gateway_connect).search_catalog(
+        catalog, query="readBytesLE", mode="evidence", limit=5)
+    if result.searched_corpora != 2 or result.unavailable_corpora or not result.hits:
+        raise AssertionError("single-DSN FDW gateway search did not preserve corpus coverage")
+
+    with gateway_connect(None) as conn, open_generation(conn, remote_item, remote_generation):
+        with closing(sqlite3.connect(":memory:")) as tokenizer:
+            phrases = tokenize_phrases(tokenizer, ["readBytesLE"])
+        plan = conn.execute(
+            sql.SQL("EXPLAIN (VERBOSE,COSTS OFF) ") + sql.SQL(_ranked_statement()),
+            (Jsonb(phrases), "OR", 10),
+        ).fetchall()
+    plan_text = "\n".join(str(row[0]) for row in plan)
+    if ("Remote SQL:" not in plan_text or "postings" not in plan_text
+            or "lengths" not in plan_text or "sources" not in plan_text):
+        raise AssertionError("FDW scorer is not pushed to the remote shard")
+    return {"same_gateway_connection": True, "searched_corpora": result.searched_corpora,
+            "hits": len(result.hits), "remote_sql_pushdown": True,
+            "plan_sha256": __import__("hashlib").sha256(plan_text.encode()).hexdigest()}
 
 
 def verify_generation(work: Path) -> None:
@@ -169,6 +262,10 @@ def verify_generation(work: Path) -> None:
     multi["published_route_healthy_coverage"] = 2
     multi["published_route_degraded_coverage"] = 1
     multi["published_route_healthy_hits_preserved"] = True
+    fdw = verify_fdw_gateway(catalog, item, str(first["generation_id"]), selected,
+                             generation_id(stage_manifest(second_work / "stage", selected)),
+                             second_connection)
+    multi["fdw_gateway"] = fdw
     print(json.dumps({**first, "reader": reader, "mcp": mcp, "transition": transition, "multi_shard_transition": multi,
                       "rollback_verified": True, "replay_verified": True,
                       "git_revision": os.environ["EXPECTED_SHA"]}, sort_keys=True))
