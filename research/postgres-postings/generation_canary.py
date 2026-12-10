@@ -97,25 +97,35 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
             conn.execute("SET ROLE repo_search_reader")
             yield conn
 
-    result = published_reader(catalog, routes, gateway_connect).search_catalog(
-        catalog, query="readBytesLE", mode="evidence", limit=5)
-    if result.searched_corpora != 2 or result.unavailable_corpora or not result.hits:
-        raise AssertionError("single-DSN FDW gateway search did not preserve corpus coverage")
+    try:
+        result = published_reader(catalog, routes, gateway_connect).search_catalog(
+            catalog, query="readBytesLE", mode="evidence", limit=5)
+        if result.searched_corpora != 2 or result.unavailable_corpora or not result.hits:
+            raise AssertionError("single-DSN FDW gateway search did not preserve corpus coverage")
 
-    with gateway_connect(None) as conn, open_generation(conn, remote_item, remote_generation):
-        with closing(sqlite3.connect(":memory:")) as tokenizer:
-            phrases = tokenize_phrases(tokenizer, ["readBytesLE"])
-        plan = conn.execute(
-            sql.SQL("EXPLAIN (VERBOSE,COSTS OFF) ") + sql.SQL(_ranked_statement()),
-            (Jsonb(phrases), "OR", 10),
-        ).fetchall()
-    plan_text = "\n".join(str(row[0]) for row in plan)
-    if ("Remote SQL:" not in plan_text or "postings" not in plan_text
-            or "lengths" not in plan_text or "sources" not in plan_text):
-        raise AssertionError("FDW scorer is not pushed to the remote shard")
-    return {"same_gateway_connection": True, "searched_corpora": result.searched_corpora,
-            "hits": len(result.hits), "remote_sql_pushdown": True,
-            "plan_sha256": __import__("hashlib").sha256(plan_text.encode()).hexdigest()}
+        with gateway_connect(None) as conn, open_generation(conn, remote_item, remote_generation):
+            with closing(sqlite3.connect(":memory:")) as tokenizer:
+                phrases = tokenize_phrases(tokenizer, ["readBytesLE"])
+            plan = conn.execute(
+                sql.SQL("EXPLAIN (VERBOSE,COSTS OFF) ") + sql.SQL(_ranked_statement()),
+                (Jsonb(phrases), "OR", 10),
+            ).fetchall()
+        plan_text = "\n".join(str(row[0]) for row in plan)
+        if ("Remote SQL:" not in plan_text or "postings" not in plan_text
+                or "lengths" not in plan_text or "sources" not in plan_text):
+            raise AssertionError("FDW scorer is not pushed to the remote shard")
+        return {"same_gateway_connection": True, "searched_corpora": result.searched_corpora,
+                "hits": len(result.hits), "remote_sql_pushdown": True,
+                "plan_sha256": __import__("hashlib").sha256(plan_text.encode()).hexdigest()}
+    finally:
+        with connection() as conn:
+            conn.execute(sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(sql.Identifier(schema)))
+            conn.execute(sql.SQL("DROP USER MAPPING IF EXISTS FOR repo_search_reader SERVER {}").format(
+                sql.Identifier(server)))
+            conn.execute(sql.SQL("DROP USER MAPPING IF EXISTS FOR postgres SERVER {}").format(
+                sql.Identifier(server)))
+            conn.execute(sql.SQL("DROP SERVER IF EXISTS {}").format(sql.Identifier(server)))
+
 
 
 def verify_generation(work: Path) -> None:
@@ -192,8 +202,6 @@ def verify_generation(work: Path) -> None:
     if multi != {"same_app": True, "before": 1, "pending_unavailable": 1,
                  "after": 2, "frozen_snapshot": True}:
         raise AssertionError("cross-shard transition failed")
-    transition = asyncio.run(verify_data_transition(
-        root, item, connection, lambda expected: publish(expected, connection)))
     from contextlib import contextmanager
     from dataclasses import replace
 
@@ -266,6 +274,8 @@ def verify_generation(work: Path) -> None:
                              generation_id(stage_manifest(second_work / "stage", selected)),
                              second_connection)
     multi["fdw_gateway"] = fdw
+    transition = asyncio.run(verify_data_transition(
+        root, item, connection, lambda expected: publish(expected, connection)))
     print(json.dumps({**first, "reader": reader, "mcp": mcp, "transition": transition, "multi_shard_transition": multi,
                       "rollback_verified": True, "replay_verified": True,
                       "git_revision": os.environ["EXPECTED_SHA"]}, sort_keys=True))
