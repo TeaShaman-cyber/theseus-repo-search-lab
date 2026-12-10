@@ -15,6 +15,7 @@ from typing import Any
 
 from psycopg import Connection, sql
 from psycopg.types.json import Jsonb
+from shard_plan import POINCARE_CAPACITY_BYTES, compact_layout
 from verify import compare_case
 
 from theseus_repo_search.accepted_catalog import AcceptedCorpus
@@ -32,12 +33,28 @@ ORDERS = {
 }
 
 
+def layout_files(item: AcceptedCorpus) -> tuple[Path, Path]:
+    if compact_layout(item):
+        return HERE / "schema-compact.sql", HERE / "finish-compact.sql"
+    return HERE / "schema.sql", HERE / "finish.sql"
+
+
+def statement_timeout(item: AcceptedCorpus) -> str:
+    return "300s" if compact_layout(item) else "90s"
+
+
+def check_compact_size(conn: Connection[Any], item: AcceptedCorpus) -> None:
+    if compact_layout(item):
+        row = conn.execute("SELECT pg_database_size(current_database())").fetchone()
+        if row is None or type(row[0]) is not int or not 0 <= row[0] <= POINCARE_CAPACITY_BYTES:
+            raise GenerationValidationError("CAPACITY_LIMIT", "compact database size exceeds qualification")
+
+
 def stage_manifest(stage: Path, item: AcceptedCorpus) -> dict[str, object]:
     if item.split_projection_sha256 is None:
         raise ValueError("unaccepted split")
-    layout = hashlib.sha256(
-        (HERE / "schema.sql").read_bytes() + b"\0" + (HERE / "finish.sql").read_bytes()
-    ).hexdigest()
+    schema_file, finish_file = layout_files(item)
+    layout = hashlib.sha256(schema_file.read_bytes() + b"\0" + finish_file.read_bytes()).hexdigest()
     manifest = build_manifest(stage, source_id=item.source_id,
                               artifact_identity=item.artifact_identity,
                               split_pin=item.split_projection_sha256, layout_sha256=layout)
@@ -64,8 +81,8 @@ def _table(schema: str, table: str) -> sql.Identifier:
     return sql.Identifier(schema, table)
 
 
-def _apply(conn: Connection[Any], name: str, schema: str) -> None:
-    for line in (HERE / name).read_text(encoding="utf-8").splitlines():
+def _apply(conn: Connection[Any], path: Path, schema: str) -> None:
+    for line in path.read_text(encoding="utf-8").splitlines():
         if line.strip():
             conn.execute(_template(line, schema))
 
@@ -162,14 +179,15 @@ def materialize(conn: Connection[Any], stage: Path, item: AcceptedCorpus,
     receipt_table = sql.Identifier(schema, "generation_receipt")
     lock = int.from_bytes(bytes.fromhex(identity)[:8], "big", signed=True)
     with conn.transaction():
-        conn.execute("SET LOCAL statement_timeout = '90s'")
+        conn.execute("SELECT set_config('statement_timeout', %s, true)", (statement_timeout(item),))
         conn.execute("SET LOCAL search_path = pg_catalog, pg_temp")
         conn.execute("SELECT pg_advisory_xact_lock(%s)", (lock,))
         exists = conn.execute("SELECT oid FROM pg_namespace WHERE nspname=%s", (schema,)).fetchone()
         if exists is None:
-            _apply(conn, "schema.sql", schema)
+            schema_file, finish_file = layout_files(item)
+            _apply(conn, schema_file, schema)
             _copy_in(conn, stage, schema)
-            _apply(conn, "finish.sql", schema)
+            _apply(conn, finish_file, schema)
         else:
             rows = conn.execute(sql.SQL("SELECT generation_id,manifest,status FROM {}").format(
                 receipt_table)).fetchall()
@@ -187,5 +205,6 @@ def materialize(conn: Connection[Any], stage: Path, item: AcceptedCorpus,
                          (identity, Jsonb(manifest)))
             if grant_reader:
                 grant_verified_reader(conn, schema)
+        check_compact_size(conn, item)
     return {"generation_id": identity, "schema": schema, "status": "VERIFIED",
             "created": exists is None, "rows": counts, "search": parity, "manifest": manifest}

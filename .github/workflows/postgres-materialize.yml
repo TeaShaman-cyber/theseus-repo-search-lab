@@ -60,7 +60,7 @@ jobs:
       group: neon-materialize-${{ needs.plan.outputs.shard }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: ${{ needs.plan.outputs.shard == '10' && 50 || 35 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -110,7 +110,7 @@ jobs:
           jq -e --arg shard "$RS_SHARD_ID" '.status=="RESOLVED" and .shard_id==$shard and .role=="repo_search_loader" and .database=="repo_search"' "$RUNNER_TEMP/pg-control-plane-receipt.json"
       - name: Direct Neon transaction and independent readback
         id: direct_sql
-        timeout-minutes: 9
+        timeout-minutes: ${{ needs.plan.outputs.shard == '10' && 24 || 9 }}
         env:
           REPO_SEARCH_POSTGRES_LOAD_DSN_FILE: ${{ runner.temp }}/rs-pg-load/loader-dsn
           RS_SHARD_ID: ${{ needs.plan.outputs.shard }}
