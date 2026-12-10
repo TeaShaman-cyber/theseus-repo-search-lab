@@ -1,6 +1,7 @@
 """Explicit operator-owned Neon read configuration, never supplied by MCP callers."""
 import re
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 
 from theseus_repo_search.errors import RepoSearchError
@@ -112,7 +113,7 @@ def discover_generation_pins(catalog, conn):
         return select_generation_pins(catalog, rows)
 
 
-def build_reader(catalog, options):
+def connection_factory(options):
     try:
         import certifi
         import psycopg
@@ -128,7 +129,11 @@ def build_reader(catalog, options):
         except psycopg.Error:
             raise RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "generation connection failed") from None
 
-    return discovered_reader(catalog, connect)
+    return connect
+
+
+def build_reader(catalog, options):
+    return discovered_reader(catalog, connection_factory(options))
 
 
 def discovered_reader(catalog, connect):
@@ -141,8 +146,72 @@ def discovered_reader(catalog, connect):
     return PostgresFederatedReader(catalog, None, connect, discover=discover)
 
 
+def merge_shard_pins(inventories):
+    """No arbitrary selection, including identical receipts on two shards."""
+    pins: dict[str, str] = {}
+    locations: dict[str, int] = {}
+    ambiguous: set[str] = set()
+    for shard, (local, conflicts) in enumerate(inventories):
+        ambiguous.update(conflicts)
+        for name, identity in local.items():
+            if name in pins:
+                ambiguous.add(name)
+            else:
+                pins[name] = identity
+                locations[name] = shard
+    for name in ambiguous:
+        pins.pop(name, None)
+        locations.pop(name, None)
+    return pins, frozenset(ambiguous), locations
+
+
+def discovered_shard_reader(catalog, connections):
+    from pg_reader.federated_reader import PostgresFederatedReader
+
+    locations: dict[str, int] = {}
+
+    def inventory(connect):
+        with connect(None) as conn:
+            return discover_generation_pins(catalog, conn)
+
+    def discover():
+        # No global uniqueness claim is possible with an unreadable shard.
+        # Fail closed rather than silently accepting a potentially ambiguous pin.
+        try:
+            with ThreadPoolExecutor(max_workers=min(len(connections), 4)) as pool:
+                observed = tuple(pool.map(inventory, connections))
+        except RepoSearchError as exc:
+            raise RepoSearchError(exc.code, "PostgreSQL shard inventory failed") from None
+        pins, ambiguous, selected = merge_shard_pins(observed)
+        locations.update(selected)
+        return pins, ambiguous
+
+    def connect(item):
+        return connections[locations[item.source_id]](item)
+
+    return PostgresFederatedReader(catalog, None, connect, discover=discover)
+
+
+def build_shard_reader(catalog, options):
+    return discovered_shard_reader(catalog, tuple(connection_factory(o) for o in options))
+
+
 def configured_postgres(catalog, env):
     options = connection_options(env.get("REPO_SEARCH_POSTGRES_READ_DSN"))
     if "REPO_SEARCH_POSTGRES_GENERATIONS" in env:
         raise RepoSearchError("BLOCKED_QUERY_PROFILE", "remove legacy static generation routing")
-    return build_reader(catalog, options)
+    prefix = "REPO_SEARCH_POSTGRES_READ_DSN_"
+    shards = [options]
+    targets = {(options["host"].replace("-pooler.", "."), options["dbname"])}
+    for key in sorted(k for k in env if k.startswith(prefix)):
+        if not re.fullmatch(r"0[2-9]|1[0-6]", key[len(prefix):]):
+            raise RepoSearchError("BLOCKED_QUERY_PROFILE", "invalid PostgreSQL shard slot")
+        additional = connection_options(env[key])
+        target = (additional["host"].replace("-pooler.", "."), additional["dbname"])
+        if target in targets:
+            raise RepoSearchError("BLOCKED_QUERY_PROFILE", "duplicate PostgreSQL shard target")
+        targets.add(target)
+        shards.append(additional)
+    if len(shards) == 1:
+        return build_reader(catalog, options)
+    return build_shard_reader(catalog, tuple(shards))

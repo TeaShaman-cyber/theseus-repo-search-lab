@@ -16,9 +16,11 @@ from reader_canary import verify_reader
 from theseus_repo_search.pg_generation import generation_id, generation_schema
 
 
-def connection():
+def connection(database="repo_search_ci"):
+    if database not in ("repo_search_ci", "repo_search_ci_shard02"):
+        raise ValueError("unknown disposable fixture database")
     return psycopg.connect(host="127.0.0.1", hostaddr="127.0.0.1", port=os.environ["PGPORT"],
-                           dbname="repo_search_ci", user="postgres",
+                           dbname=database, user="postgres",
                            password=os.environ["PGPASSWORD"], sslmode="disable",
                            connect_timeout=5, autocommit=True)
 
@@ -73,20 +75,58 @@ def verify_generation(work: Path) -> None:
             raise AssertionError("reader has database CREATE")
         reader = verify_reader(conn, item, str(first["generation_id"]), work / "split/search.sqlite", baseline)
     mcp = asyncio.run(verify_mcp(root, work, item, str(first["generation_id"]), connection))
-    def publish_second(expected):
-        second_work = work / "second"
-        second_work.mkdir()
-        selected = prepare_accepted(root, second_work, expected.source_id)
+    second_work = work / "second"
+    second_work.mkdir()
+    selected = prepare_accepted(root, second_work, "theseus-digamma")
+    second_baseline = json.loads((second_work / "baseline.json").read_text())
+
+    def second_connection():
+        return connection("repo_search_ci_shard02")
+
+    def publish(expected, factory):
         if selected != expected:
             raise AssertionError("second catalog entry differs")
-        second_baseline = json.loads((second_work / "baseline.json").read_text())
-        with connection() as conn:
+        with factory() as conn:
             result = materialize(conn, second_work / "stage", selected, second_baseline, grant_reader=True)
         if not result["created"] or result["status"] != "VERIFIED":
             raise AssertionError("second generation was not published")
 
-    transition = asyncio.run(verify_data_transition(root, item, connection, publish_second))
-    print(json.dumps({**first, "reader": reader, "mcp": mcp, "transition": transition,
+    with connection() as conn:
+        conn.execute("CREATE DATABASE repo_search_ci_shard02")
+    multi = asyncio.run(verify_data_transition(
+        root, item, connection, lambda expected: publish(expected, second_connection),
+        second_connect=second_connection))
+    if multi != {"same_app": True, "before": 1, "pending_unavailable": 1,
+                 "after": 2, "frozen_snapshot": True}:
+        raise AssertionError("cross-shard transition failed")
+    transition = asyncio.run(verify_data_transition(
+        root, item, connection, lambda expected: publish(expected, connection)))
+    from contextlib import contextmanager
+    from dataclasses import replace
+
+    from runtime_postgres import discovered_shard_reader
+
+    from theseus_repo_search.accepted_catalog import load_accepted_catalog
+
+    def restricted(factory):
+        @contextmanager
+        def connect(_):
+            with factory() as conn:
+                conn.execute("SET ROLE repo_search_reader")
+                yield conn
+        return connect
+
+    accepted = load_accepted_catalog(root / "producer/accepted-corpora.json")
+    catalog = replace(accepted, corpora=(item, selected))
+    multi_reader = discovered_shard_reader(catalog, (restricted(connection), restricted(second_connection)))
+    # Digamma is now genuinely present on both fixture databases.
+    result = multi_reader.search_catalog(catalog, query="readBytesLE", mode="evidence", limit=5)
+    if (result.searched_corpora != 1 or len(result.unavailable_corpora) != 1
+            or result.unavailable_corpora[0].source_id != selected.source_id
+            or result.unavailable_corpora[0].code != "BLOCKED_PROJECTION_INTEGRITY"):
+        raise AssertionError("cross-shard duplicate was not explicitly denied")
+    multi["duplicate_denied"] = True
+    print(json.dumps({**first, "reader": reader, "mcp": mcp, "transition": transition, "multi_shard_transition": multi,
                       "rollback_verified": True, "replay_verified": True,
                       "git_revision": os.environ["EXPECTED_SHA"]}, sort_keys=True))
 

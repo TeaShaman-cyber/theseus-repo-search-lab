@@ -206,3 +206,33 @@ class ReaderGrantTests(unittest.TestCase):
             f'GRANT SELECT ON TABLE "rs_pg_fixture"."{table}" TO "repo_search_reader"'
             for table in ("meta", "nodes", "sources", "lengths", "postings", "generation_receipt")
         })
+
+
+class MultiShardFailureTests(unittest.TestCase):
+    def test_failed_inventory_never_routes_to_other_shard(self):
+        from contextlib import contextmanager
+        from unittest.mock import patch
+
+        from runtime_postgres import discovered_shard_reader
+
+        from theseus_repo_search.accepted_catalog import AcceptedCatalog, AcceptedCorpus
+        from theseus_repo_search.errors import RepoSearchError
+        item = AcceptedCorpus('sample', 'tag', 'asset', 'receipt', 'descriptor',
+                              'a'*64, 'b'*64, split_projection_sha256='c'*64)
+        catalog = AcceptedCatalog('theseus.repo-search.accepted-catalog.v1', 'owner/repo', (item,))
+
+        @contextmanager
+        def unavailable(_):
+            raise RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "fixture unavailable")
+            yield
+
+        @contextmanager
+        def first(_):
+            yield Mock()
+
+        reader = discovered_shard_reader(catalog, (first, unavailable))
+        with patch("runtime_postgres.discover_generation_pins",
+                   return_value=({"sample": "a"*64}, frozenset())):
+            for _ in range(2):
+                with self.assertRaisesRegex(RepoSearchError, "inventory"):
+                    reader._pin(item)
