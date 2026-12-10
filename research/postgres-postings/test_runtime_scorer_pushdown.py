@@ -38,8 +38,9 @@ class RuntimeScorerPushdownTests(unittest.TestCase):
             with self.subTest(docs=docs):
                 conn = Mock()
                 conn.execute.side_effect = [Mock(fetchall=Mock(return_value=keys)), Mock(fetchall=Mock(return_value=docs))]
-                with self.assertRaises(RepoSearchError):
+                with self.assertRaises(RepoSearchError) as caught:
                     ranked_hydrated(conn, [["theorem"]], "OR", 1)
+                self.assertEqual(caught.exception.code, "BLOCKED_PROJECTION_INTEGRITY")
         conn = Mock()
         conn.execute.return_value.fetchall.return_value = []
         self.assertEqual(ranked_hydrated(conn, [["theorem"]], "OR", 1), [])
@@ -60,6 +61,37 @@ class RuntimeScorerPushdownTests(unittest.TestCase):
             self.assertEqual(search_generation(conn, item, "identity", "theorem", limit=1), rows)
             hydrated.assert_called_once_with(conn, [["theorem"]], "OR", 1)
             conn.execute.assert_not_called()
+
+    def test_invalid_ranking_bounds_rejected_before_query(self):
+        from unittest.mock import Mock
+
+        from pg_reader.reader import ranked_hydrated
+
+        for operator, count in (("OR", 0), ("AND", 51), ("INVALID", 10)):
+            with self.subTest(operator=operator, count=count):
+                conn = Mock()
+                with self.assertRaisesRegex(ValueError, "invalid ranked query bounds"):
+                    ranked_hydrated(conn, [["theorem"]], operator, count)
+                conn.execute.assert_not_called()
+
+    def test_invalid_ranked_keys_rejected_before_hydration(self):
+        from unittest.mock import Mock
+
+        from pg_reader.reader import ranked_hydrated
+
+        from theseus_repo_search.errors import RepoSearchError
+
+        first = (7, -2.0, "B.lean", 2)
+        second = (3, -1.0, "A.lean", 1)
+        for keys, count in (([first, second], 1), ([first, first], 2)):
+            with self.subTest(keys=keys, count=count):
+                conn = Mock()
+                conn.execute.return_value.fetchall.return_value = keys
+                with self.assertRaises(RepoSearchError) as caught:
+                    ranked_hydrated(conn, [["theorem"]], "OR", count)
+                self.assertEqual(caught.exception.code, "BLOCKED_PROJECTION_INTEGRITY")
+                self.assertEqual(conn.execute.call_count, 1)
+                self.assertEqual(conn.execute.call_args.args[1][-1], count)
 
     def test_runtime_terms_are_deduplicated_in_first_seen_order(self):
         phrases = [["alpha"], ["beta", "alpha"], ["beta", "gamma"]]
