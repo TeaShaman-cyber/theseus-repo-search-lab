@@ -31,6 +31,7 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
     from contextlib import closing, contextmanager
 
     from fdw_gateway import install_gateway
+    from pg_reader.observations import capture_postgres
     from pg_reader.reader import _ranked_statement, _runtime_terms, open_generation
     from psycopg import sql
     from psycopg.types.json import Jsonb
@@ -125,7 +126,57 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
             if "Remote SQL:" in line
         ]
         postings_sql = [statement for statement in remote_sql if ".postings" in statement]
+        # Induce a genuine failure exclusively in the disposable local fixture.
+        # The gateway receipt remains intact: only the remote destination is absent.
+        with connection() as conn:
+            conn.execute("ALTER SERVER repo_search_shard_02 OPTIONS (SET dbname 'repo_search_ci_absent_fixture')")
+        try:
+            with capture_postgres() as observed:
+                degraded = discovered_reader(catalog, restricted).search_catalog(
+                    catalog, query="readBytesLE", mode="evidence", limit=5)
+            attempts = observed.receipt()
+            if (degraded.searched_corpora != 1
+                    or [x.source_id for x in degraded.unavailable_corpora] != [remote_item.source_id]
+                    or not degraded.hits or any(h.source_id != local_item.source_id for h in degraded.hits)
+                    or not any(a["shard_id"] == "shard-02" and a["outcome"] == "ERROR"
+                               for a in attempts["attempts"])):
+                raise AssertionError("FDW unavailable-shard isolation or telemetry mismatch")
+        finally:
+            with connection() as conn:
+                conn.execute("ALTER SERVER repo_search_shard_02 OPTIONS (SET dbname 'repo_search_ci_shard02')")
+
+        # A real PostgreSQL statement timeout on the first read attempt, then
+        # a new connection and the same exact accepted generation.
+        first_timeout = True
+
+        @contextmanager
+        def transient(target):
+            nonlocal first_timeout
+            with restricted(target) as conn:
+                if target == remote_item and first_timeout:
+                    first_timeout = False
+                    with conn.transaction():
+                        conn.execute("SET LOCAL statement_timeout='5ms'")
+                        conn.execute("SELECT pg_sleep(0.05)")
+                    raise AssertionError("expected fixture statement timeout")
+                yield conn
+
+        with capture_postgres() as observed:
+            recovered = discovered_reader(catalog, transient).search_catalog(
+                catalog, query="lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+                source_id=remote_item.source_id, mode="evidence", limit=1)
+        retry_receipt = observed.receipt()
+        retry_rows = [a for a in retry_receipt["attempts"] if a["source_id"] == remote_item.source_id]
+        if (recovered.searched_corpora != 1 or recovered.unavailable_corpora or not recovered.hits
+                or retry_receipt["retry_count"] != 1
+                or [a["outcome"] for a in retry_rows] != ["ERROR", "OK"]
+                or retry_rows[0]["error_class"] != "TIMEOUT"
+                or any(a["generation_id"] != remote_generation or a["shard_id"] != "shard-02"
+                       for a in retry_rows)):
+            raise AssertionError("PostgreSQL timeout recovery or exact pin mismatch")
         return {
+            "failure_matrix": {"remote_unavailable": attempts, "timeout_recovered": retry_receipt,
+                               "healthy_hits_preserved": True, "recovery_verified": True},
             "single_gateway_dsn": True,
             "current_discovery": True,
             "searched_corpora": result.searched_corpora,

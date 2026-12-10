@@ -1,0 +1,37 @@
+name: Neon shard capacity observation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capacity:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: neon-control-plane
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Observe provider logical sizes without opening database connections
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          PYTHONPATH: ${{ github.workspace }}/src
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -B research/postgres-postings/neon_capacity.py > "$RUNNER_TEMP/pg-capacity-receipt.json"
+          jq -r '.shards[] | [.shard_id,.status,.logical_bytes,.limit_bytes,.used_basis_points] | @tsv' "$RUNNER_TEMP/pg-capacity-receipt.json"
+          jq -e '.status == "OBSERVED"' "$RUNNER_TEMP/pg-capacity-receipt.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: postgres-capacity-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pg-capacity-receipt.json
+          if-no-files-found: error
+          retention-days: 7
