@@ -23,7 +23,7 @@ from materialize import (
 )
 from psycopg import sql
 from runtime_postgres import connection_options
-from shard_plan import capacity_reservation, shard_config
+from shard_plan import capacity_reservation, compact_layout, shard_config
 
 from theseus_repo_search.accepted_catalog import load_accepted_catalog
 from theseus_repo_search.errors import RepoSearchError
@@ -98,12 +98,13 @@ def verify_existing(conn, stage, item, baseline):
             sql.Identifier(schema, "generation_receipt"))).fetchall()
         if rows != [(identity, manifest, "VERIFIED")]:
             raise LoaderFailure("RECEIPT_MISMATCH", "existing generation receipt mismatch")
-        counts, parity = verify_data(conn, stage, schema, baseline)
+        counts, parity = verify_data(conn, stage, schema, baseline, compact=compact_layout(item))
         if stage_manifest(stage, item) != manifest:
             raise LoaderFailure("STAGE_CHANGED", "stage changed during verification")
         check_compact_size(conn, item)
     return {"generation_id": identity, "schema": schema, "status": "VERIFIED",
-            "created": False, "rows": counts, "search": parity, "manifest": manifest}
+            "created": False, "rows": counts, "search": parity, "manifest": manifest,
+            "readback_profile": "ordered-sha256-block-v1"}
 
 
 def loader_options(dsn: str, shard_id: str = "01") -> dict[str, Any]:

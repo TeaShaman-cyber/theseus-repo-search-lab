@@ -363,3 +363,34 @@ The hosted canary performs publication while `SET ROLE repo_search_owner` with
 database CREATE plus FDW USAGE, then verifies the current `discovered_reader`, a positive
 remote hit, and the local-receipt/foreign-data-table layout. Query-plan pushdown
 remains diagnostic evidence rather than a qualified performance invariant.
+
+## Ordered block readback (#461)
+
+The materializer and independent fresh post-commit verifier use
+`ordered-sha256-block-v1` instead of streaming all tables back to the client.
+The immutable manifest, generation identity, schema layout and search oracle
+are unchanged; the operation receipt names the verification profile. Each
+checked-in table layout binds exact ordered columns and built-in PostgreSQL
+type OIDs. Values are framed as N for null or V + UTF-8 byte length + colon +
+value bytes; canonical row SHA-256 digests are concatenated in fixed primary
+key order in blocks of 4096 and hashed again. Exact block ordinals, row counts
+and hashes must match the independently parsed, manifest-pinned stage.
+The expected CSV exporter rejects the literal null marker and NUL text.
+Digest/schema mismatch fails closed; no automatic fallback to full COPY.
+The original streaming CSV oracle remains a separate disposable-fixture test.
+This changes the readback evidence method, not the generation schema or
+reader permissions. The old manifest is not relabeled or rewritten.
+
+Hosted Poincare qualification 48641072850 (exact 402e940, artifact
+16453818319) independently matched the same accepted compact generation
+with 6,301,052 postings: 379,999,635 external TX bytes in 13.115725s for
+CSV versus 146,315 bytes in 31.082325s for block hashes (1583 blocks).
+Counters are isolated service interface bytes, not billed Neon transfer.
+Synthetic 1,048,640-posting qualification additionally rejected null/empty,
+column type and array-order mutations with rollback. Hosted measurements do
+not establish latency or compute-unit cost on the smaller managed instance.
+The full Poincare pilot is manually dispatched only; the normal CI compares
+against the exact CSV oracle on smaller fixtures and exercises the actual
+transactional import, replay, independent verifier and scorer.
+No live load, production topology change, or billing upgrade is implied by
+this code change; quota admission and serving egress remain separate gates.

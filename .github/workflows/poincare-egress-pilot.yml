@@ -1,0 +1,70 @@
+name: Poincare hosted egress qualification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: poincare-egress-pilot-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  poincare-egress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres@sha256:e711be2c7ff64c9eb8883fc87571621be6caa2f943d825a49e5d20ac5b0221d7
+        env:
+          POSTGRES_DB: repo_search_ci
+          POSTGRES_PASSWORD: local-fixture-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d repo_search_ci"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - name: Install existing locked PostgreSQL driver
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv export --project research/portable-journal --python 3.12 --locked --format requirements-txt --no-dev --no-emit-project --no-header | cmp - research/portable-journal/requirements.lock
+          UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/rs-pg-generation-venv" uv sync --project research/portable-journal --python 3.12 --locked --no-build
+          uv pip install --python "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" --require-hashes -r gateway/requirements.lock
+      - name: Measure complete Poincare generation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIXTURE_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          PGPORT: ${{ job.services.postgres.ports['5432'] }}
+          PGPASSWORD: local-fixture-only
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src:${{ github.workspace }}/research/stateless-serving:${{ github.workspace }}/gateway
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          cd "$work"
+          "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/egress_poincare_canary.py" | tee "$RUNNER_TEMP/poincare-egress.json"
+          jq -e '.status=="PASS" and .source_id=="poincare-proof-endpoints" and .independent_readback and .compact.rows.postings==6301052 and .compact_network.external_tx_bytes < .csv_network.external_tx_bytes' "$RUNNER_TEMP/poincare-egress.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: poincare-egress
+          path: ${{ runner.temp }}/poincare-egress.json
+          if-no-files-found: error

@@ -177,18 +177,35 @@ class FailureLocationTests(unittest.TestCase):
 
 
 class SharedParityDiagnosticsTests(unittest.TestCase):
+    def test_compact_readback_is_default_and_never_falls_back_to_csv(self):
+        from unittest.mock import patch
+
+        from materialize import GenerationValidationError, verify_data
+        with (patch("materialize.verify_blocks", return_value={"rows": {"sources": 1}}) as blocks,
+              patch("materialize._readback") as csv_oracle,
+              patch("materialize._search_controls", return_value={"controls": 1}) as scorer):
+            conn, stage = Mock(), Mock()
+            self.assertEqual(verify_data(conn, stage, "fixture", {}, compact=True),
+                             ({"sources": 1}, {"controls": 1}))
+            blocks.assert_called_once_with(conn, stage, "fixture", compact=True)
+            blocks.side_effect = ValueError("bad digest")
+            with self.assertRaisesRegex(GenerationValidationError, "generation readback mismatch"):
+                verify_data(conn, stage, "fixture", {})
+            csv_oracle.assert_not_called()
+            scorer.assert_called_once()
+
     def test_shared_validation_distinguishes_rows_and_scorer(self):
         from unittest.mock import patch
 
         from hosted_materialize import failure_receipt
         from materialize import verify_data
 
-        for target, code in (("_readback", "ROWS_MISMATCH"),
+        for target, code in (("verify_blocks", "ROWS_MISMATCH"),
                              ("_search_controls", "SCORER_MISMATCH")):
             with self.subTest(target=target), \
-                    patch("materialize._readback", return_value={"sources": 1}) as rows, \
+                    patch("materialize.verify_blocks", return_value={"rows": {"sources": 1}}) as rows, \
                     patch("materialize._search_controls", return_value={"controls": 1}) as scorer:
-                (rows if target == "_readback" else scorer).side_effect = ValueError("fixture-private-value")
+                (rows if target == "verify_blocks" else scorer).side_effect = ValueError("fixture-private-value")
                 with self.assertRaises(ValueError) as caught:
                     verify_data(Mock(), Mock(), "fixture", {})
                 receipt = failure_receipt(caught.exception, {"phase": "MATERIALIZE"})
