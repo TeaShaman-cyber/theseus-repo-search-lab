@@ -1,0 +1,5 @@
+tests/fixtures/lean_axioms/ResearchSelection.lean:5:8: warning: declaration uses `sorry`
+'ResearchSelection.ordinaryHypothesis' does not depend on any axioms
+'ResearchSelection.admitted' depends on axioms: [sorryAx]
+'ResearchSelection.transitive' depends on axioms: [sorryAx]
+'ResearchSelection.conditional' depends on axioms: [ResearchSelection.additional]
