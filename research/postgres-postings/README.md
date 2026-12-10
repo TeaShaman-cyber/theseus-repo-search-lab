@@ -299,10 +299,11 @@ A hosted PostgreSQL canary now exercises a second physical database through
 The remote schema is imported as foreign tables, the gateway's read role gets
 only SELECT/USAGE, and a distinct remote login is read-only. The canary checks
 that the unchanged scorer returns a source-scoped positive hit from the remote
-Digamma corpus and that `EXPLAIN VERBOSE` contains remote SQL for postings,
-lengths and sources. Every remote postings statement must contain a remote
-`WHERE` predicate; this guards against silently pulling the complete postings
-table into the gateway for local joins.
+Digamma corpus. The canary also records a hash of `EXPLAIN VERBOSE`, whether
+remote SQL was observed, and whether every observed postings statement carried
+a remote `WHERE` predicate. That last property is diagnostic evidence only:
+query-plan efficiency is not yet a qualified acceptance invariant, so this
+candidate must not be described as proving predicate pushdown.
 
 This is a research qualification, not a production migration. The existing
 Vercel DSN, current direct reader, and live MCP remain unchanged. Production

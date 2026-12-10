@@ -130,14 +130,17 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
             if "Remote SQL:" in line
         ]
         postings_sql = [statement for statement in remote_sql if ".postings" in statement]
-        if (not postings_sql or any(" WHERE " not in statement.upper() for statement in postings_sql)
-                or not any(".lengths" in statement for statement in remote_sql)
-                or not any(".sources" in statement for statement in remote_sql)):
-            raise AssertionError("FDW scorer has an unfiltered postings scan or missing remote tables")
-        return {"single_gateway_dsn": True, "searched_corpora": result.searched_corpora,
-                "hits": len(result.hits), "remote_hits": len(remote_result.hits),
-                "remote_sql_pushdown": True,
-                "plan_sha256": __import__("hashlib").sha256(plan_text.encode()).hexdigest()}
+        return {
+            "single_gateway_dsn": True,
+            "searched_corpora": result.searched_corpora,
+            "hits": len(result.hits),
+            "remote_hits": len(remote_result.hits),
+            "remote_sql_observed": bool(remote_sql),
+            "postings_predicate_pushdown_observed": bool(postings_sql) and all(
+                " WHERE " in statement.upper() for statement in postings_sql
+            ),
+            "plan_sha256": __import__("hashlib").sha256(plan_text.encode()).hexdigest(),
+        }
     finally:
         with connection() as conn:
             conn.execute(sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(sql.Identifier(schema)))
