@@ -1,0 +1,63 @@
+{
+  "exact_receipts": 6,
+  "median": {
+    "baseline": {
+      "cpu_ms": 3386.667175,
+      "rss_kib": 33396.0,
+      "wall_ms": 3388.102916
+    },
+    "native": {
+      "cpu_ms": 3474.045095,
+      "rss_kib": 33240.0,
+      "wall_ms": 3498.6407775
+    }
+  },
+  "phase": "split",
+  "samples": [
+    {
+      "order": [
+        "baseline",
+        "native"
+      ],
+      "results": {
+        "baseline": {
+          "cpu_ms": 3210.485418,
+          "full_pin": "5fddeed7815caae057e62228397769fdc6d25c6eb33fa8d0e98f7892bc953ea5",
+          "rss_kib": 33388,
+          "split_pin": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827",
+          "wall_ms": 3211.676898
+        },
+        "native": {
+          "cpu_ms": 3379.180671,
+          "full_pin": "5fddeed7815caae057e62228397769fdc6d25c6eb33fa8d0e98f7892bc953ea5",
+          "rss_kib": 33140,
+          "split_pin": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827",
+          "wall_ms": 3382.259875
+        }
+      }
+    },
+    {
+      "order": [
+        "native",
+        "baseline"
+      ],
+      "results": {
+        "baseline": {
+          "cpu_ms": 3562.848932,
+          "full_pin": "5fddeed7815caae057e62228397769fdc6d25c6eb33fa8d0e98f7892bc953ea5",
+          "rss_kib": 33404,
+          "split_pin": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827",
+          "wall_ms": 3564.528934
+        },
+        "native": {
+          "cpu_ms": 3568.909519,
+          "full_pin": "5fddeed7815caae057e62228397769fdc6d25c6eb33fa8d0e98f7892bc953ea5",
+          "rss_kib": 33340,
+          "split_pin": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827",
+          "wall_ms": 3615.02168
+        }
+      }
+    }
+  ],
+  "source": "provenance-lean"
+}

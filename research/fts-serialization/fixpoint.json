@@ -1,0 +1,181 @@
+{
+  "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+  "full_pin": "59870e3b2357a2a2b227aa2dc878f5db190799620d5c8d14300c605ac136a717",
+  "median": {
+    "1024": {
+      "cpu_ms": 155.250838,
+      "wall_ms": 155.940055
+    },
+    "256": {
+      "cpu_ms": 154.1608415,
+      "wall_ms": 154.212271
+    },
+    "4096": {
+      "cpu_ms": 168.3689205,
+      "wall_ms": 168.4826385
+    },
+    "native": {
+      "cpu_ms": 120.90441849999999,
+      "wall_ms": 120.9623165
+    },
+    "ordered_drain": {
+      "cpu_ms": 95.343304,
+      "wall_ms": 95.9230735
+    },
+    "unordered_drain": {
+      "cpu_ms": 74.2401135,
+      "wall_ms": 74.374801
+    }
+  },
+  "postings_sha256": "b40c9a7bd06afda964ae70e0fcaa90d71f145799a084a4f1eba46569d7124d8c",
+  "rows": 89488,
+  "samples": [
+    {
+      "order": [
+        "256",
+        "1024",
+        "unordered_drain",
+        "native",
+        "4096",
+        "ordered_drain"
+      ],
+      "results": {
+        "1024": {
+          "cpu_ms": 162.879886,
+          "wall_ms": 163.146873
+        },
+        "256": {
+          "cpu_ms": 158.723718,
+          "wall_ms": 158.80779
+        },
+        "4096": {
+          "cpu_ms": 191.918392,
+          "wall_ms": 192.07207
+        },
+        "native": {
+          "cpu_ms": 138.989845,
+          "wall_ms": 139.059643
+        },
+        "ordered_drain": {
+          "cpu_ms": 98.01142,
+          "wall_ms": 98.04055
+        },
+        "unordered_drain": {
+          "cpu_ms": 103.910282,
+          "wall_ms": 103.926052
+        }
+      }
+    },
+    {
+      "order": [
+        "ordered_drain",
+        "4096",
+        "native",
+        "unordered_drain",
+        "1024",
+        "256"
+      ],
+      "results": {
+        "1024": {
+          "cpu_ms": 140.122094,
+          "wall_ms": 140.247029
+        },
+        "256": {
+          "cpu_ms": 159.696346,
+          "wall_ms": 171.254344
+        },
+        "4096": {
+          "cpu_ms": 141.568844,
+          "wall_ms": 141.617474
+        },
+        "native": {
+          "cpu_ms": 119.039597,
+          "wall_ms": 119.076518
+        },
+        "ordered_drain": {
+          "cpu_ms": 97.69513,
+          "wall_ms": 98.47551
+        },
+        "unordered_drain": {
+          "cpu_ms": 74.782753,
+          "wall_ms": 74.997448
+        }
+      }
+    },
+    {
+      "order": [
+        "256",
+        "1024",
+        "native",
+        "unordered_drain",
+        "4096",
+        "ordered_drain"
+      ],
+      "results": {
+        "1024": {
+          "cpu_ms": 147.62179,
+          "wall_ms": 148.733237
+        },
+        "256": {
+          "cpu_ms": 137.129551,
+          "wall_ms": 137.252814
+        },
+        "4096": {
+          "cpu_ms": 144.950698,
+          "wall_ms": 145.146993
+        },
+        "native": {
+          "cpu_ms": 119.284052,
+          "wall_ms": 119.36701
+        },
+        "ordered_drain": {
+          "cpu_ms": 92.970016,
+          "wall_ms": 93.09049
+        },
+        "unordered_drain": {
+          "cpu_ms": 73.697474,
+          "wall_ms": 73.752154
+        }
+      }
+    },
+    {
+      "order": [
+        "ordered_drain",
+        "4096",
+        "unordered_drain",
+        "native",
+        "1024",
+        "256"
+      ],
+      "results": {
+        "1024": {
+          "cpu_ms": 193.588648,
+          "wall_ms": 193.626124
+        },
+        "256": {
+          "cpu_ms": 149.597965,
+          "wall_ms": 149.616752
+        },
+        "4096": {
+          "cpu_ms": 191.787143,
+          "wall_ms": 191.818284
+        },
+        "native": {
+          "cpu_ms": 122.524785,
+          "wall_ms": 122.557623
+        },
+        "ordered_drain": {
+          "cpu_ms": 92.991478,
+          "wall_ms": 93.805597
+        },
+        "unordered_drain": {
+          "cpu_ms": 72.290111,
+          "wall_ms": 72.397223
+        }
+      }
+    }
+  ],
+  "source": "fixing-the-fixpoint",
+  "source_unchanged": true,
+  "sqlite_version": "3.45.1"
+}

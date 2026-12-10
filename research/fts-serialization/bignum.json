@@ -1,0 +1,181 @@
+{
+  "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+  "full_pin": "550c07f6b646d1fd865155890b41127d163e2ac9a7a2f3a871002fa51fd18804",
+  "median": {
+    "1024": {
+      "cpu_ms": 22.189267,
+      "wall_ms": 22.9734145
+    },
+    "256": {
+      "cpu_ms": 22.609084000000003,
+      "wall_ms": 22.67431
+    },
+    "4096": {
+      "cpu_ms": 22.7431545,
+      "wall_ms": 22.7446175
+    },
+    "native": {
+      "cpu_ms": 20.0215605,
+      "wall_ms": 20.017143500000003
+    },
+    "ordered_drain": {
+      "cpu_ms": 14.4432185,
+      "wall_ms": 14.438998000000002
+    },
+    "unordered_drain": {
+      "cpu_ms": 13.022436500000001,
+      "wall_ms": 13.047761
+    }
+  },
+  "postings_sha256": "7b8696eb2b64f137fe51871f36a40444c2f150d9cc8ca81fc8152650f9b71428",
+  "rows": 15537,
+  "samples": [
+    {
+      "order": [
+        "256",
+        "1024",
+        "unordered_drain",
+        "native",
+        "4096",
+        "ordered_drain"
+      ],
+      "results": {
+        "1024": {
+          "cpu_ms": 22.06571,
+          "wall_ms": 23.610374
+        },
+        "256": {
+          "cpu_ms": 22.493155,
+          "wall_ms": 22.627599
+        },
+        "4096": {
+          "cpu_ms": 23.151352,
+          "wall_ms": 23.161321
+        },
+        "native": {
+          "cpu_ms": 21.079123,
+          "wall_ms": 21.074667
+        },
+        "ordered_drain": {
+          "cpu_ms": 16.190256,
+          "wall_ms": 16.166139
+        },
+        "unordered_drain": {
+          "cpu_ms": 12.932287,
+          "wall_ms": 12.975026
+        }
+      }
+    },
+    {
+      "order": [
+        "ordered_drain",
+        "4096",
+        "native",
+        "unordered_drain",
+        "1024",
+        "256"
+      ],
+      "results": {
+        "1024": {
+          "cpu_ms": 22.009047,
+          "wall_ms": 22.005082
+        },
+        "256": {
+          "cpu_ms": 22.725013,
+          "wall_ms": 22.721021
+        },
+        "4096": {
+          "cpu_ms": 22.334957,
+          "wall_ms": 22.327914
+        },
+        "native": {
+          "cpu_ms": 18.963998,
+          "wall_ms": 18.95962
+        },
+        "ordered_drain": {
+          "cpu_ms": 15.176063,
+          "wall_ms": 15.171117
+        },
+        "unordered_drain": {
+          "cpu_ms": 13.112586,
+          "wall_ms": 13.120496
+        }
+      }
+    },
+    {
+      "order": [
+        "256",
+        "1024",
+        "native",
+        "unordered_drain",
+        "4096",
+        "ordered_drain"
+      ],
+      "results": {
+        "1024": {
+          "cpu_ms": 25.131463,
+          "wall_ms": 25.156516
+        },
+        "256": {
+          "cpu_ms": 24.576892,
+          "wall_ms": 24.573057
+        },
+        "4096": {
+          "cpu_ms": 31.333442,
+          "wall_ms": 35.652581
+        },
+        "native": {
+          "cpu_ms": 23.896631,
+          "wall_ms": 24.185078
+        },
+        "ordered_drain": {
+          "cpu_ms": 13.601813,
+          "wall_ms": 13.685296
+        },
+        "unordered_drain": {
+          "cpu_ms": 20.751011,
+          "wall_ms": 20.765035
+        }
+      }
+    },
+    {
+      "order": [
+        "ordered_drain",
+        "4096",
+        "unordered_drain",
+        "native",
+        "1024",
+        "256"
+      ],
+      "results": {
+        "1024": {
+          "cpu_ms": 22.312824,
+          "wall_ms": 22.336455
+        },
+        "256": {
+          "cpu_ms": 22.303179,
+          "wall_ms": 22.298719
+        },
+        "4096": {
+          "cpu_ms": 21.666433,
+          "wall_ms": 21.675361
+        },
+        "native": {
+          "cpu_ms": 18.385249,
+          "wall_ms": 18.475283
+        },
+        "ordered_drain": {
+          "cpu_ms": 13.710374,
+          "wall_ms": 13.706879
+        },
+        "unordered_drain": {
+          "cpu_ms": 12.309011,
+          "wall_ms": 12.32021
+        }
+      }
+    }
+  ],
+  "source": "bignum-memory",
+  "source_unchanged": true,
+  "sqlite_version": "3.45.1"
+}

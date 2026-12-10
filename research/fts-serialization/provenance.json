@@ -1,0 +1,109 @@
+{
+  "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+  "full_pin": "5fddeed7815caae057e62228397769fdc6d25c6eb33fa8d0e98f7892bc953ea5",
+  "median": {
+    "1024": {
+      "cpu_ms": 2284.440701,
+      "wall_ms": 2285.5113060000003
+    },
+    "256": {
+      "cpu_ms": 2496.3406379999997,
+      "wall_ms": 2505.301765
+    },
+    "4096": {
+      "cpu_ms": 2548.246169,
+      "wall_ms": 2551.443307
+    },
+    "native": {
+      "cpu_ms": 2055.652868,
+      "wall_ms": 2061.2165665
+    },
+    "ordered_drain": {
+      "cpu_ms": 1757.164037,
+      "wall_ms": 1758.647688
+    },
+    "unordered_drain": {
+      "cpu_ms": 1320.798622,
+      "wall_ms": 1325.0751034999998
+    }
+  },
+  "postings_sha256": "5e0c02111d032b016217aea5c696cd236074c51fbaab0042e228876eda6b7deb",
+  "rows": 1089013,
+  "samples": [
+    {
+      "order": [
+        "256",
+        "1024",
+        "unordered_drain",
+        "native",
+        "4096",
+        "ordered_drain"
+      ],
+      "results": {
+        "1024": {
+          "cpu_ms": 2318.505761,
+          "wall_ms": 2319.085697
+        },
+        "256": {
+          "cpu_ms": 2619.919559,
+          "wall_ms": 2621.355774
+        },
+        "4096": {
+          "cpu_ms": 2824.126955,
+          "wall_ms": 2829.928329
+        },
+        "native": {
+          "cpu_ms": 2227.950126,
+          "wall_ms": 2238.570358
+        },
+        "ordered_drain": {
+          "cpu_ms": 1837.168365,
+          "wall_ms": 1839.591268
+        },
+        "unordered_drain": {
+          "cpu_ms": 1451.122714,
+          "wall_ms": 1457.497069
+        }
+      }
+    },
+    {
+      "order": [
+        "ordered_drain",
+        "4096",
+        "native",
+        "unordered_drain",
+        "1024",
+        "256"
+      ],
+      "results": {
+        "1024": {
+          "cpu_ms": 2250.375641,
+          "wall_ms": 2251.936915
+        },
+        "256": {
+          "cpu_ms": 2372.761717,
+          "wall_ms": 2389.247756
+        },
+        "4096": {
+          "cpu_ms": 2272.365383,
+          "wall_ms": 2272.958285
+        },
+        "native": {
+          "cpu_ms": 1883.35561,
+          "wall_ms": 1883.862775
+        },
+        "ordered_drain": {
+          "cpu_ms": 1677.159709,
+          "wall_ms": 1677.704108
+        },
+        "unordered_drain": {
+          "cpu_ms": 1190.47453,
+          "wall_ms": 1192.653138
+        }
+      }
+    }
+  ],
+  "source": "provenance-lean",
+  "source_unchanged": true,
+  "sqlite_version": "3.45.1"
+}
