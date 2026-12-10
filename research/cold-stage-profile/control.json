@@ -1,0 +1,9 @@
+{
+  "same_tree_rename": true,
+  "descriptor_change_rejected_despite_same_tree": true,
+  "artifact_change_rejected_despite_same_db": true,
+  "independent_copy_equal_bytes_distinct_inode": true,
+  "normal_db_change_rejected": true,
+  "source_unchanged": true,
+  "scratch_removed": true
+}

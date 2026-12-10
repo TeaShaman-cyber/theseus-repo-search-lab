@@ -1,0 +1,117 @@
+{
+  "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+  "calls": [
+    {
+      "cpu_ms": 21.505473,
+      "operation": "artifact",
+      "phase": "build_projection",
+      "wall_ms": 21.555112
+    },
+    {
+      "cpu_ms": 37.709359,
+      "operation": "fingerprint",
+      "phase": "build_projection",
+      "wall_ms": 37.725662
+    },
+    {
+      "cpu_ms": 1.847843,
+      "operation": "quick_check",
+      "phase": "post_build_quick_check",
+      "wall_ms": 1.846099
+    },
+    {
+      "cpu_ms": 20.713573,
+      "operation": "artifact",
+      "phase": "stage_full_verify",
+      "wall_ms": 20.729376
+    },
+    {
+      "cpu_ms": 2.615625,
+      "operation": "quick_check",
+      "phase": "stage_full_verify",
+      "wall_ms": 1.838998
+    },
+    {
+      "cpu_ms": 35.753624,
+      "operation": "fingerprint",
+      "phase": "stage_full_verify",
+      "wall_ms": 35.790278
+    },
+    {
+      "cpu_ms": 21.572592,
+      "operation": "artifact",
+      "phase": "final_full_verify",
+      "wall_ms": 21.67905
+    },
+    {
+      "cpu_ms": 1.511729,
+      "operation": "quick_check",
+      "phase": "final_full_verify",
+      "wall_ms": 1.511009
+    },
+    {
+      "cpu_ms": 31.379729,
+      "operation": "fingerprint",
+      "phase": "final_full_verify",
+      "wall_ms": 31.429955
+    }
+  ],
+  "diagnostic_bytes": 1312264,
+  "legacy_catalog": "817bc0b9886c63a861ad0a38141c50c66d5ac56c40da6dd3efebb75582af4e4a",
+  "phases": [
+    {
+      "cpu_ms": 1.573261,
+      "phase": "copy_existing_artifact",
+      "rss_highwater_kib": 31460,
+      "wall_ms": 8.668878
+    },
+    {
+      "cpu_ms": 73.128293,
+      "phase": "build_projection",
+      "rss_highwater_kib": 35404,
+      "wall_ms": 109.782933
+    },
+    {
+      "cpu_ms": 1.867983,
+      "phase": "post_build_quick_check",
+      "rss_highwater_kib": 35404,
+      "wall_ms": 1.867892
+    },
+    {
+      "cpu_ms": 59.597495,
+      "phase": "stage_full_verify",
+      "rss_highwater_kib": 35548,
+      "wall_ms": 59.658229
+    },
+    {
+      "cpu_ms": 2.109456,
+      "phase": "stage_physical_diagnostic",
+      "rss_highwater_kib": 35548,
+      "wall_ms": 2.108037
+    },
+    {
+      "cpu_ms": 0.048993,
+      "phase": "rename",
+      "rss_highwater_kib": 35548,
+      "wall_ms": 0.048794
+    },
+    {
+      "cpu_ms": 2.534484,
+      "phase": "final_physical_diagnostic",
+      "rss_highwater_kib": 35548,
+      "wall_ms": 2.533254
+    },
+    {
+      "cpu_ms": 54.87781,
+      "phase": "final_full_verify",
+      "rss_highwater_kib": 35676,
+      "wall_ms": 55.04495
+    }
+  ],
+  "projection_fingerprint": "550c07f6b646d1fd865155890b41127d163e2ac9a7a2f3a871002fa51fd18804",
+  "same_physical_identity": true,
+  "scratch_removed": true,
+  "source": "bignum-memory",
+  "source_db_unchanged": true,
+  "split_pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb"
+}
