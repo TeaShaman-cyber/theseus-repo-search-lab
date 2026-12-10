@@ -57,6 +57,9 @@ def request_federation(base, env, headers):
     if env.get("REPO_SEARCH_GRAPH_BACKEND") == "layerbase":
         graph_connection = layerbase_connection(env.get("REPO_SEARCH_LAYERBASE_DSN"))
         base = _configured_reader(load_catalog(), None, env, "duckdb", graph_connection)
+    elif base is not None and base.lexical_backend == "postgres" and env.get("REPO_SEARCH_LEXICAL_BACKEND") == "postgres":
+        base = _configured_reader(base.catalog, base.graphs, env, base.executable,
+                                  base.graph_connection)
     if base is None:
         return None
     return Federation(base.catalog, base.reader,

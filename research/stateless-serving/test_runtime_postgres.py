@@ -1,11 +1,13 @@
 """Operator selection and strict endpoint contract without cloud I/O."""
 import unittest
+from dataclasses import replace
 from unittest.mock import Mock, patch
 
 from runtime_postgres import configured_postgres, connection_options
 from test_runtime_federation import CATALOG, ITEM
 
 from theseus_repo_search.errors import RepoSearchError
+from theseus_repo_search.pg_generation import generation_id, generation_schema
 
 DSN = "postgresql://fixture:synthetic@ep-fixture-pooler.c-1.eu-central-1.aws.neon.tech/repo_search?sslmode=require&channel_binding=require"
 
@@ -31,17 +33,71 @@ class RuntimePostgresTests(unittest.TestCase):
         with self.assertRaisesRegex(RepoSearchError, "not configured"):
             configured_postgres(CATALOG, {})
 
-    def test_operator_generation_map_only(self):
-        env = {"REPO_SEARCH_POSTGRES_READ_DSN": DSN,
-               "REPO_SEARCH_POSTGRES_GENERATIONS": '{"sample":"' + "d"*64 + '"}'}
+    def test_dsn_alone_configures_dynamic_reader(self):
+        env = {"REPO_SEARCH_POSTGRES_READ_DSN": DSN}
         with patch("runtime_postgres.build_reader") as build:
             self.assertIs(configured_postgres(CATALOG, env), build.return_value)
-            self.assertEqual(build.call_args.args[0], CATALOG)
-            self.assertEqual(build.call_args.args[1], {ITEM.source_id: "d"*64})
-        for raw in ('{"other":"' + "d"*64 + '"}', '{"sample":"bad"}',
-                    '{"sample":"' + "d"*64 + '","sample":"' + "e"*64 + '"}', '[]'):
-            with self.subTest(raw=raw), self.assertRaises(RepoSearchError):
-                configured_postgres(CATALOG, {**env, "REPO_SEARCH_POSTGRES_GENERATIONS": raw})
+            self.assertEqual(build.call_args.args, (CATALOG, connection_options(DSN)))
+
+    def test_static_map_is_not_a_steady_state_configuration(self):
+        env = {"REPO_SEARCH_POSTGRES_READ_DSN": DSN,
+               "REPO_SEARCH_POSTGRES_GENERATIONS": '{"sample":"' + "d"*64 + '"}'}
+        with patch("runtime_postgres.build_reader") as build, self.assertRaises(RepoSearchError):
+            configured_postgres(CATALOG, env)
+        build.assert_not_called()
+
+    @staticmethod
+    def receipt(item, layout="d"*64):
+        manifest = {"profile": "repo-search-postings-generation-v1",
+                    "source_id": item.source_id, "artifact_identity": item.artifact_identity,
+                    "split_pin": item.split_projection_sha256, "layout_sha256": layout,
+                    "files": {name + ".csv": {"bytes": 1, "sha256": "0"*64}
+                              for name in ("meta", "nodes", "sources", "lengths", "postings")}}
+        identity = generation_id(manifest)
+        return (generation_schema(identity), identity, manifest, "VERIFIED")
+
+    def test_data_only_addition_and_replacement(self):
+        from runtime_postgres import select_generation_pins
+
+        second = replace(ITEM, source_id="second", artifact_identity="e"*64)
+        expanded = replace(CATALOG, corpora=(ITEM, second))
+        old = self.receipt(ITEM)
+        added = self.receipt(second)
+        self.assertEqual(select_generation_pins(CATALOG, [old, added]),
+                         ({"sample": old[1]}, frozenset()))
+        self.assertEqual(select_generation_pins(expanded, [old, added]),
+                         ({"sample": old[1], "second": added[1]}, frozenset()))
+        updated = replace(ITEM, artifact_identity="f"*64, split_projection_sha256="1"*64)
+        refreshed = replace(expanded, corpora=(updated, second))
+        self.assertEqual(select_generation_pins(refreshed, [old, added]),
+                         ({"second": added[1]}, frozenset()))
+        new = self.receipt(updated)
+        self.assertEqual(select_generation_pins(refreshed, [old, new, added]),
+                         ({"sample": new[1], "second": added[1]}, frozenset()))
+
+    def test_multiple_matching_generations_are_not_selected(self):
+        from runtime_postgres import select_generation_pins
+
+        second = replace(ITEM, source_id="second")
+        expanded = replace(CATALOG, corpora=(ITEM, second))
+        added = self.receipt(second)
+        self.assertEqual(select_generation_pins(expanded, [
+            self.receipt(ITEM), self.receipt(ITEM, "e"*64), added]),
+            ({"second": added[1]}, frozenset({"sample"})))
+
+    def test_invalid_receipt_cannot_be_selected(self):
+        from runtime_postgres import select_generation_pins
+
+        schema, identity, manifest, _ = self.receipt(ITEM)
+        for row in ((schema, identity, manifest, "LOADING"),
+                    (generation_schema("f"*64), identity, manifest, "VERIFIED"),
+                    (schema, identity, {**manifest, "layout_sha256": "f"*64}, "VERIFIED")):
+            with self.subTest(row=row), self.assertRaisesRegex(RepoSearchError, "receipt"):
+                select_generation_pins(CATALOG, [row])
+        invalid = {**manifest, "files": {}}
+        invalid_id = generation_id(invalid)
+        with self.assertRaisesRegex(RepoSearchError, "receipt"):
+            select_generation_pins(CATALOG, [(generation_schema(invalid_id), invalid_id, invalid, "VERIFIED")])
 
     def test_runtime_selection_never_calls_legacy_reader(self):
         from runtime_federation import _configured_reader, request_federation
