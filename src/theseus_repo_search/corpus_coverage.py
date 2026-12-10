@@ -104,8 +104,15 @@ def coverage_report(raw, nodes, edges, sources, plan, producer_kind):
             "lexical_only_paths":lexical_only}
 
 
-def validate_live_witness(result, witness, source_id, identity, nodes, edges):
-    if (result.get("backend") != "turso+kusto" or result.get("graph_status") not in ("FOUND", "DEGRADED")
+def validate_live_witness(result, witness, source_id, identity, nodes, edges, *,
+                          expected_backend="turso+kusto"):
+    # Historical coverage receipts retain their original route. A future
+    # PostgreSQL receipt must opt in explicitly, never relabel Turso evidence.
+    if expected_backend not in ("turso+kusto", "postgres+kusto"):
+        raise ValueError("unsupported live witness backend")
+    if (result.get("backend") != expected_backend
+            or (expected_backend == "postgres+kusto" and result.get("lexical_status") != "FOUND")
+            or result.get("graph_status") not in ("FOUND", "DEGRADED")
             or result.get("searched_corpora") != 1
             or result.get("unavailable_corpora") != 0 or result.get("graph_unavailable") != []):
         raise ValueError("live witness requires both backends without unavailable seeds")
