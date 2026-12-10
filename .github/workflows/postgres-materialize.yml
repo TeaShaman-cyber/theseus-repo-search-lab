@@ -172,3 +172,84 @@ jobs:
             ${{ runner.temp }}/pg-control-plane-receipt.json
           if-no-files-found: error
           retention-days: 7
+
+  publish_gateway:
+    needs: [plan, materialize]
+    if: github.ref == 'refs/heads/main' && needs.plan.outputs.shard != '01'
+    environment: neon-control-plane
+    concurrency:
+      group: neon-gateway-${{ needs.plan.outputs.shard }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - name: Install locked SQL driver
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/rs-pg-gateway-venv" uv sync --project research/portable-journal --python 3.12 --locked --no-build
+          mkdir "$RUNNER_TEMP/rs-pg-gateway"
+      - name: Resolve ephemeral gateway owner URI
+        id: gateway_uri
+        timeout-minutes: 2
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          RS_SHARD_ID: '01'
+          NEON_ROLE: repo_search_owner
+          REPO_SEARCH_POSTGRES_LOAD_DSN_FILE: ${{ runner.temp }}/rs-pg-gateway/gateway-owner-dsn
+          PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/research/stateless-serving:${{ github.workspace }}/research/postgres-postings
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          "$RUNNER_TEMP/rs-pg-gateway-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/neon_control_plane.py" > "$RUNNER_TEMP/pg-gateway-control-receipt.json"
+          jq -e '.status=="RESOLVED" and .shard_id=="01" and .role=="repo_search_owner"' "$RUNNER_TEMP/pg-gateway-control-receipt.json"
+      - name: Resolve ephemeral remote reader URI
+        id: remote_uri
+        timeout-minutes: 2
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          RS_SHARD_ID: ${{ needs.plan.outputs.shard }}
+          NEON_ROLE: repo_search_reader
+          REPO_SEARCH_POSTGRES_LOAD_DSN_FILE: ${{ runner.temp }}/rs-pg-gateway/remote-reader-dsn
+          PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/research/stateless-serving:${{ github.workspace }}/research/postgres-postings
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          "$RUNNER_TEMP/rs-pg-gateway-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/neon_control_plane.py" > "$RUNNER_TEMP/pg-remote-control-receipt.json"
+          jq -e --arg shard "$RS_SHARD_ID" '.status=="RESOLVED" and .shard_id==$shard and .role=="repo_search_reader"' "$RUNNER_TEMP/pg-remote-control-receipt.json"
+      - name: Publish verified remote generations into gateway
+        id: publish
+        timeout-minutes: 4
+        env:
+          RS_SHARD_ID: ${{ needs.plan.outputs.shard }}
+          REPO_SEARCH_GATEWAY_LOAD_DSN_FILE: ${{ runner.temp }}/rs-pg-gateway/gateway-owner-dsn
+          REPO_SEARCH_REMOTE_READ_DSN_FILE: ${{ runner.temp }}/rs-pg-gateway/remote-reader-dsn
+          PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/research/stateless-serving:${{ github.workspace }}/research/postgres-postings
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/rs-pg-gateway-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/fdw_gateway.py" | tee "$RUNNER_TEMP/pg-gateway-receipt.json"
+          jq -e --arg shard "$RS_SHARD_ID" '.status=="VERIFIED" and .shard_id==$shard and (.sources|length)>0 and (.generations|length)==(.sources|length)' "$RUNNER_TEMP/pg-gateway-receipt.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        timeout-minutes: 2
+        with:
+          name: postgres-gateway-receipt-${{ github.run_id }}-${{ github.run_attempt }}-${{ needs.plan.outputs.shard }}
+          path: |
+            ${{ runner.temp }}/pg-gateway-receipt.json
+            ${{ runner.temp }}/pg-gateway-control-receipt.json
+            ${{ runner.temp }}/pg-remote-control-receipt.json
+          if-no-files-found: warn
+          retention-days: 7
