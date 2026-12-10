@@ -295,13 +295,14 @@ The current production single-shard path is unchanged.
 ## Single-DSN FDW gateway qualification (#401)
 
 A hosted PostgreSQL canary now exercises a second physical database through
-`postgres_fdw` while the Python reader keeps one connection to the gateway.
+`postgres_fdw` while the Python reader keeps one configured gateway DSN.
 The remote schema is imported as foreign tables, the gateway's read role gets
 only SELECT/USAGE, and a distinct remote login is read-only. The canary checks
-that the unchanged scorer returns real hits for both accepted corpora and that
-`EXPLAIN VERBOSE` contains remote SQL for postings, lengths and sources.
-This specifically guards against a design that silently pulls complete
-postings into the gateway for local joins.
+that the unchanged scorer returns a source-scoped positive hit from the remote
+Digamma corpus and that `EXPLAIN VERBOSE` contains remote SQL for postings,
+lengths and sources. Every remote postings statement must contain a remote
+`WHERE` predicate; this guards against silently pulling the complete postings
+table into the gateway for local joins.
 
 This is a research qualification, not a production migration. The existing
 Vercel DSN, current direct reader, and live MCP remain unchanged. Production

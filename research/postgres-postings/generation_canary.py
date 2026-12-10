@@ -40,7 +40,7 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
     schema = generation_schema(remote_generation)
     server = "repo_search_fdw_shard02"
     remote_role = "repo_search_fdw_remote"
-    remote_password = "local-fixture-only"
+    remote_password = os.environ["PGPASSWORD"]
     with connection() as conn:
         host, port = conn.execute(
             "SELECT host(inet_server_addr()),inet_server_port()"
@@ -98,10 +98,23 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
             yield conn
 
     try:
-        result = published_reader(catalog, routes, gateway_connect).search_catalog(
-            catalog, query="readBytesLE", mode="evidence", limit=5)
+        reader = published_reader(catalog, routes, gateway_connect)
+        result = reader.search_catalog(catalog, query="readBytesLE", mode="evidence", limit=5)
         if result.searched_corpora != 2 or result.unavailable_corpora or not result.hits:
             raise AssertionError("single-DSN FDW gateway search did not preserve corpus coverage")
+        remote_result = reader.search_catalog(
+            catalog,
+            query="lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+            source_id=remote_item.source_id,
+            mode="evidence",
+            limit=1,
+        )
+        if (remote_result.searched_corpora != 1 or remote_result.unavailable_corpora
+                or len(remote_result.hits) != 1
+                or remote_result.hits[0].source_id != remote_item.source_id
+                or remote_result.hits[0].hit.declaration_id
+                   != "lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero"):
+            raise AssertionError("remote FDW generation did not return its positive witness")
 
         with gateway_connect(None) as conn, open_generation(conn, remote_item, remote_generation):
             with closing(sqlite3.connect(":memory:")) as tokenizer:
@@ -111,11 +124,19 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
                 (Jsonb(phrases), "OR", 10),
             ).fetchall()
         plan_text = "\n".join(str(row[0]) for row in plan)
-        if ("Remote SQL:" not in plan_text or "postings" not in plan_text
-                or "lengths" not in plan_text or "sources" not in plan_text):
-            raise AssertionError("FDW scorer is not pushed to the remote shard")
-        return {"same_gateway_connection": True, "searched_corpora": result.searched_corpora,
-                "hits": len(result.hits), "remote_sql_pushdown": True,
+        remote_sql = [
+            line.split("Remote SQL:", 1)[1].strip()
+            for line in plan_text.splitlines()
+            if "Remote SQL:" in line
+        ]
+        postings_sql = [statement for statement in remote_sql if ".postings" in statement]
+        if (not postings_sql or any(" WHERE " not in statement.upper() for statement in postings_sql)
+                or not any(".lengths" in statement for statement in remote_sql)
+                or not any(".sources" in statement for statement in remote_sql)):
+            raise AssertionError("FDW scorer has an unfiltered postings scan or missing remote tables")
+        return {"single_gateway_dsn": True, "searched_corpora": result.searched_corpora,
+                "hits": len(result.hits), "remote_hits": len(remote_result.hits),
+                "remote_sql_pushdown": True,
                 "plan_sha256": __import__("hashlib").sha256(plan_text.encode()).hexdigest()}
     finally:
         with connection() as conn:
