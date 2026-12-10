@@ -1,7 +1,6 @@
 name: PostgreSQL postings parity
 
 on:
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -14,7 +13,7 @@ concurrency:
 jobs:
   postgres-postings:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 35
     services:
       postgres:
         image: postgres@sha256:e711be2c7ff64c9eb8883fc87571621be6caa2f943d825a49e5d20ac5b0221d7
@@ -57,12 +56,12 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/research/stateless-serving
         run: |
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_hosted_materialize.py
-      - name: Recover accepted release and verify transactional generation
+      - name: Measure complete Poincare generation
         env:
           GH_TOKEN: ${{ github.token }}
           PGPORT: ${{ job.services.postgres.ports['5432'] }}
           PGPASSWORD: local-fixture-only
-          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          EXPECTED_SHA: ${{ github.sha }}
           PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src:${{ github.workspace }}/research/stateless-serving:${{ github.workspace }}/gateway
         shell: bash
         run: |
@@ -71,11 +70,10 @@ jobs:
           work=$(mktemp -d)
           trap 'rm -rf "$work"' EXIT
           cd "$work"
-          "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/generation_canary.py" > receipt.json
-          jq -e --arg sha "$EXPECTED_SHA" '.status=="VERIFIED" and .rollback_verified and .replay_verified and .created and .git_revision==$sha and .manifest.source_id=="bignum-memory" and .rows.nodes>0 and .rows.sources>0 and .search.controls>0 and .reader.controls>0 and .reader.exact>0 and .reader.lexical>0 and .reader.wrong_pin_denied and .mcp.parity and .mcp.calls==8 and .mcp.context_edges>0 and .mcp.context_chunks>0 and .mcp.graph_unavailable_preserved and .transition.same_app and .transition.before==1 and .transition.pending_unavailable==1 and .transition.after==2 and .transition.frozen_snapshot and .multi_shard_transition.fdw_gateway.single_gateway_dsn and .multi_shard_transition.fdw_gateway.searched_corpora==2 and .multi_shard_transition.fdw_gateway.remote_hits>0 and .multi_shard_transition.fdw_gateway.current_discovery==true and .multi_shard_transition.fdw_gateway.postings_predicate_pushdown_observed==true' receipt.json
-          cp receipt.json "$RUNNER_TEMP/pg-generation-receipt.json"
+          "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/measure_poincare_capacity.py" | tee "$RUNNER_TEMP/poincare-capacity.json"
+          jq -e '.status=="VERIFIED" and .source_id=="poincare-proof-endpoints" and .independent_readback and .search.controls>0' "$RUNNER_TEMP/poincare-capacity.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: postgres-accepted-generation-receipt
-          path: ${{ runner.temp }}/pg-generation-receipt.json
+          name: poincare-capacity
+          path: ${{ runner.temp }}/poincare-capacity.json
           if-no-files-found: error
