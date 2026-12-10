@@ -7,6 +7,7 @@ from contextlib import contextmanager
 
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.pg_generation import TABLES, generation_id, generation_schema
+from theseus_repo_search.query_stage_events import measured, observe
 
 
 def connection_options(dsn):
@@ -101,6 +102,7 @@ def physical_locations(pins, rows):
     return result
 
 
+@measured("postgres.inventory")
 def discover_generation_pins(catalog, conn, *, locations=None):
     """Bounded two-query inventory in one read-only database snapshot."""
     from pg_reader.observations import active_deadline
@@ -169,8 +171,9 @@ def connection_factory(options):
             raise RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "Connection budget exhausted",
                                   transport_class="DEADLINE")
         try:
-            conn = psycopg.connect(**options, sslrootcert=certifi.where(),
-                                   autocommit=True, prepare_threshold=None, connect_timeout=timeout)
+            with observe("postgres.connect"):
+                conn = psycopg.connect(**options, sslrootcert=certifi.where(),
+                                       autocommit=True, prepare_threshold=None, connect_timeout=timeout)
         except psycopg.Error as exc:
             raise pg_failure(exc, "CONNECT") from None
         with conn:

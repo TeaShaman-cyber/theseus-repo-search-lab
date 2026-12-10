@@ -73,6 +73,8 @@ if [ "${RS_POSTGRES_MEASURE:-0}" = 1 ]; then
         # Retain exact pinned wheels and run the same canary as the parity job.
         uv pip install --python "$out/gateway-venv/bin/python" --require-hashes -r research/portable-journal/requirements.lock
         py="$out/gateway-venv/bin/python"
+        PYTHONPATH="$PWD/src:$PWD/research/stateless-serving:$PWD/research/postgres-postings" \
+            "$py" -m coverage run -m unittest discover -s research/postgres-postings -p test_workbench_reader_profile.py
         PYTHONPATH="$PWD:$PWD/src:$PWD/research/stateless-serving:$PWD/gateway" \
             GH_TOKEN="$prepared_token" "$py" -m coverage run research/postgres-postings/generation_canary.py
     ) >"$out/postgres-tests.log" 2>&1 || { cat "$out/postgres-tests.log"; exit 1; }

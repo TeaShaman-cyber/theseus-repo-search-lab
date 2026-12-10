@@ -50,3 +50,18 @@ class WorkbenchReaderProfileTests(unittest.TestCase):
                 reader_options(ENV, run=run)
             self.assertEqual(raised.exception.code, "UNAVAILABLE_POSTGRES_AUTH")
             self.assertNotIn("PRIVATE", str(raised.exception))
+
+    def test_missing_and_invalid_shape_are_fail_closed(self):
+        for env, stdout in (({}, b"{}"), (ENV, b'{"uri":42}'), (ENV, b"x"*8193)):
+            with self.subTest(env=env, size=len(stdout)), self.assertRaises(RepoSearchError):
+                reader_options(env, run=Mock(return_value=Mock(stdout=stdout)))
+
+    def test_builder_receives_exact_validated_read_options(self):
+        from unittest.mock import patch
+
+        from workbench_postgres import configured_workbench_postgres
+        with patch("workbench_postgres.build_reader") as build:
+            self.assertIs(configured_workbench_postgres("catalog", {"REPO_SEARCH_POSTGRES_READ_DSN": URI}),
+                          build.return_value)
+        self.assertEqual(build.call_args.args[0], "catalog")
+        self.assertEqual(build.call_args.args[1]["user"], "repo_search_reader")

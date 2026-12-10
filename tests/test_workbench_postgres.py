@@ -62,3 +62,39 @@ class WorkbenchPostgresTests(unittest.TestCase):
         self.assertEqual(data["status"], "FOUND")
         reader.open.assert_called_once_with(ITEM)
         self.assertIs(payload.call_args.args[1].search, conn)
+
+    def test_backend_and_reader_configuration(self):
+        with patch.dict(os.environ, {"REPO_SEARCH_LEXICAL_BACKEND": "other"}, clear=True), self.assertRaises(RepoSearchError):
+            cli._workbench_backend()
+        with patch.object(cli, "import_module", side_effect=ImportError):
+            with self.assertRaises(RepoSearchError) as raised:
+                cli._workbench_postgres_reader(CATALOG)
+            self.assertEqual(raised.exception.code, "UNAVAILABLE_POSTGRES_AUTH")
+        with patch.object(cli, "import_module") as loader:
+            reader = cli._workbench_postgres_reader(CATALOG)
+            self.assertIs(reader, loader.return_value.configured_workbench_postgres.return_value)
+            self.assertEqual(loader.return_value.configured_workbench_postgres.call_args.args[0], CATALOG)
+
+    def test_postgres_offline_map_and_overlap_dispatch(self):
+        with patch.object(cli, "freshness_report", return_value={"status": "CURRENT"}):
+            rc, result = self.invoke("freshness")
+            self.assertEqual(rc, 0)
+            self.assertEqual(result["lexical_backend"], "postgres")
+        rc, result = self.invoke("startup")
+        self.assertEqual(rc, 0)
+        self.assertIn("postgres", result["components"])
+        self.assertNotIn("turso", result["components"])
+        reader = Mock()
+        with patch.object(cli, "scan_catalog_overlap", return_value={"status":"CANDIDATE"}) as scan:
+            rc, result = self.invoke("overlap", reader=reader)
+        self.assertEqual(rc, 0)
+        self.assertEqual(scan.call_args.args, (CATALOG, reader.open))
+
+    def test_full_entry_is_not_silently_routed_to_turso(self):
+        from dataclasses import replace
+
+        catalog = replace(CATALOG, corpora=(replace(ITEM, split_projection_sha256=None),))
+        args = cli.build_parser().parse_args(["query", "context", "sample", "theorem"])
+        with self.assertRaises(RepoSearchError) as raised:
+            cli._turso_graph_query_payload(args, catalog=catalog, postgres=Mock())
+        self.assertEqual(raised.exception.code, "UNAVAILABLE_POSTGRES_CORPUS")

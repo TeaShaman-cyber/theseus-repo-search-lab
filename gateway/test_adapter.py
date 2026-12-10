@@ -284,3 +284,16 @@ class GatewayTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class PostgresRetrySummaryTests(unittest.TestCase):
+    def test_valid_local_retry_summary_and_untrusted_fields(self):
+        from adapter import summarize
+        result = {"status": "FOUND", "postgres_retry_count": 1,
+                  "postgres_observations_status": "COMPLETE", "PRIVATE": "SECRET"}
+        payload = summarize("search", result)
+        self.assertEqual(payload["postgres_retry_count"], 1)
+        self.assertEqual(payload["postgres_observations_status"], "COMPLETE")
+        self.assertNotIn("SECRET", str(payload))
+        for changes in ({"postgres_retry_count": True}, {"postgres_retry_count": 101},
+                        {"postgres_observations_status": "PRIVATE"}):
+            self.assertNotIn("postgres_retry_count", summarize("search", {**result, **changes}))

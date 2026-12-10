@@ -3,7 +3,8 @@ import json
 
 PREFIX = b"REPO_SEARCH_STAGE_V1 "
 STAGES = frozenset({"turso.connect", "turso.query", "kusto.connect", "kusto.query",
-                    "duckdb.query", "graph.cache"})
+                    "duckdb.query", "graph.cache", "postgres.resolve", "postgres.connect",
+                    "postgres.inventory", "postgres.identity", "postgres.query"})
 MAX_EVENTS = 512
 FIELDS = {"stage", "start_unix_ns", "duration_ns", "outcome"}
 

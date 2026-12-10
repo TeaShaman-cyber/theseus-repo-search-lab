@@ -20,6 +20,7 @@ from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.pg_generation import generation_id, generation_schema
 from theseus_repo_search.pg_postings import tokenize_phrases
 from theseus_repo_search.projection import _validate_projection_metadata
+from theseus_repo_search.query_stage_events import measured, observe
 from theseus_repo_search.retrieval import SearchHit, SearchMode, search_connection
 from theseus_repo_search.turso_query import ReadCursor
 
@@ -112,9 +113,11 @@ class LookupConnection:
         translated = _LOOKUPS.get(statement)
         if translated is None:
             raise RepoSearchError("BLOCKED_QUERY_PROFILE", "unsupported PostgreSQL lookup")
-        return self._conn.execute(sql.SQL(translated), parameters)
+        with observe("postgres.query"):
+            return self._conn.execute(sql.SQL(translated), parameters)
 
 
+@measured("postgres.identity")
 def _identity(conn: Connection[Any], schema: str, item: AcceptedCorpus, identity: str):
     query = sql.SQL("""
       SELECT r.generation_id, r.manifest, r.status,
@@ -212,10 +215,11 @@ def search_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str
         def lexical(terms: list[str], operator: str, count: int):
             with closing(sqlite3.connect(":memory:")) as tokenizer:
                 phrases = tokenize_phrases(tokenizer, terms)
-            return conn.execute(
-                sql.SQL(_ranked_statement()),
-                (Jsonb(phrases), _runtime_terms(phrases), operator, count),
-            ).fetchall()
+            with observe("postgres.query"):
+                return conn.execute(
+                    sql.SQL(_ranked_statement()),
+                    (Jsonb(phrases), _runtime_terms(phrases), operator, count),
+                ).fetchall()
 
         return search_connection(lookup, query, limit=limit, mode=mode,
                                  provenance=provenance, lexical_reader=lexical)

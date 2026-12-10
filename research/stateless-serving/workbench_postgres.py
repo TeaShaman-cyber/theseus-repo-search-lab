@@ -8,8 +8,10 @@ from runtime_postgres import build_reader, connection_options
 from shard_plan import shard_config
 
 from theseus_repo_search.errors import RepoSearchError
+from theseus_repo_search.query_stage_events import measured
 
 
+@measured("postgres.resolve")
 def reader_options(env, *, run=subprocess.run):
     config = shard_config("01")
     uri = env.get("REPO_SEARCH_POSTGRES_READ_DSN")

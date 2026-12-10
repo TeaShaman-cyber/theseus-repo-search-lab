@@ -17,7 +17,8 @@ from typing import ParamSpec, TypeVar
 
 PREFIX = "REPO_SEARCH_STAGE_V1 "
 STAGES = frozenset({"turso.connect", "turso.query", "kusto.connect", "kusto.query",
-                    "duckdb.query", "graph.cache"})
+                    "duckdb.query", "graph.cache", "postgres.resolve", "postgres.connect",
+                    "postgres.inventory", "postgres.identity", "postgres.query"})
 MAX_EVENTS = 512
 _lock = threading.Lock()
 _count = 0
