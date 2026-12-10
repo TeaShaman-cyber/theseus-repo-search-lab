@@ -130,6 +130,35 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
             if "Remote SQL:" in line
         ]
         postings_sql = [statement for statement in remote_sql if ".postings" in statement]
+        # Actual foreign scan row counts/estimated widths, not billed bytes.
+        with closing(sqlite3.connect(":memory:")) as tokenizer:
+            phrases = tokenize_phrases(tokenizer, ["theorem"])
+        params = (Jsonb(phrases), _runtime_terms(phrases), "OR", 10)
+        statement = sql.SQL(_ranked_statement())
+        with restricted(None) as gateway, open_generation(gateway, remote_item, remote_generation):
+            plan_json = gateway.execute(sql.SQL("EXPLAIN (ANALYZE, VERBOSE, FORMAT JSON) ") + statement, params).fetchone()[0]
+            gateway_rows = gateway.execute(statement, params).fetchall()
+        with remote_connect() as direct, open_generation(direct, remote_item, remote_generation):
+            direct_rows = direct.execute(statement, params).fetchall()
+        import math
+        if not direct_rows or len(direct_rows) != len(gateway_rows) or any(
+            a[:-1] != b[:-1] or not math.isclose(a[-1], b[-1], abs_tol=1e-12, rel_tol=1e-12)
+            for a,b in zip(direct_rows, gateway_rows, strict=True)
+        ):
+            raise AssertionError("direct ranking and FDW result differ")
+        def scans(node):
+            rows = []
+            if node.get("Node Type") == "Foreign Scan":
+                rows.append({"relation": node.get("Relation Name"), "rows": node["Actual Rows"],
+                             "loops": node["Actual Loops"], "estimated_width": node["Plan Width"]})
+            for child in node.get("Plans", []):
+                rows.extend(scans(child))
+            return rows
+        traffic = {"query": "theorem", "returned_rows": len(direct_rows),
+                   "foreign_scans": scans(plan_json[0]["Plan"]), "direct_parity": True}
+        if not traffic["foreign_scans"]:
+            raise AssertionError("foreign scans missing from actual plan")
+
         # Induce a genuine failure exclusively in the disposable local fixture.
         # The gateway receipt remains intact: only the remote destination is absent.
         with connection() as conn:
@@ -192,6 +221,7 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
                 " WHERE " in statement.upper() for statement in postings_sql
             ),
             "plan_sha256": __import__("hashlib").sha256(plan_text.encode()).hexdigest(),
+            "traffic_candidate": traffic,
         }
     finally:
         with connection() as conn:
@@ -240,6 +270,27 @@ def verify_generation(work: Path) -> None:
         after = conn.execute("SELECT oid FROM pg_namespace WHERE nspname=%s", (schema,)).fetchone()
     if not first["created"] or replay["created"] or before is None or before != after:
         raise AssertionError("generation replay not idempotent")
+
+    # Candidate only: compare exact ordered block hashes with the unchanged
+    # CSV oracle on the same fixture, then prove a changed value is detected.
+    from block_readback import verify_blocks
+    from psycopg import sql
+
+    with connection() as conn, conn.transaction():
+        conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        compact = verify_blocks(conn, stage, schema)
+        if compact["rows"] != first["rows"]:
+            raise AssertionError("block versus CSV row counts differ")
+    with connection() as conn, conn.transaction(force_rollback=True):
+        conn.execute(sql.SQL("UPDATE {} SET value=value||'fixture' WHERE key='artifact_identity'").format(sql.Identifier(schema,"meta")))
+        try:
+            verify_blocks(conn, stage, schema)
+        except ValueError as exc:
+            if str(exc) != "meta block digest mismatch":
+                raise
+        else:
+            raise AssertionError("changed row passed compact verification")
+    compact["mutation_rejected"] = True
 
     def unexpected_write():
         raise AssertionError("existing generation must not be written")
@@ -355,7 +406,7 @@ def verify_generation(work: Path) -> None:
         raise AssertionError("cross-shard duplicate was not explicitly denied")
     multi["duplicate_denied"] = True
     print(json.dumps({**first, "reader": reader, "mcp": mcp, "transition": transition, "multi_shard_transition": multi,
-                      "rollback_verified": True, "replay_verified": True,
+                      "rollback_verified": True, "replay_verified": True, "block_readback_candidate": compact,
                       "git_revision": os.environ["EXPECTED_SHA"]}, sort_keys=True))
 
 
