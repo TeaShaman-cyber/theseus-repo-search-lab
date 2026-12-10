@@ -47,3 +47,10 @@ diagnostic text nor query arguments are included. A global 46-corpus search
 produced 462 observed backend calls in one live canary; exporting every call
 remotely requires an explicit volume/retention policy. The existing CLI
 credentials, catalog and retrieval algorithms remain unchanged.
+
+For the explicitly selected PostgreSQL workbench profile, the same private
+local stage protocol accepts postgres.resolve (fixed reader resolution),
+postgres.connect, postgres.inventory, postgres.identity and postgres.query.
+The bounded lexical capture status and retry count survive the local gateway
+summary; no query or credential is exported. As with other local stages,
+this is not delivery to cloud Tempo, nor a hard wall-clock guarantee.

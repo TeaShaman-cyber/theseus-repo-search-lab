@@ -43,3 +43,30 @@ class OverlapTests(unittest.TestCase):
         result = overlap_groups(rows)
         self.assertEqual(result["shared_names"], 1)
         self.assertTrue(result["groups"][0]["possible_generated_name"])
+
+    def test_reader_scan_keeps_healthy_results_and_rejects_bad_pages(self):
+        from contextlib import nullcontext
+        from unittest.mock import Mock
+
+        from theseus_repo_search.accepted_catalog import AcceptedCatalog, AcceptedCorpus
+        from theseus_repo_search.overlap import scan_catalog_overlap
+
+        catalog = AcceptedCatalog("theseus.repo-search.accepted-catalog.v1", "owner/repo", tuple(
+            AcceptedCorpus(name, "tag", "asset", "receipt", "descriptor", "a"*64, "b"*64)
+            for name in ("healthy", "oversize", "short", "duplicate")))
+        rows = [("lean:A.mono", "thm", None, "A.lean")]
+        def open_reader(item):
+            counts = {"healthy": 1, "oversize": 100001, "short": 2, "duplicate": 2}
+            db = Mock()
+            db.execute.side_effect = [
+                Mock(**{"fetchone.return_value": (counts[item.source_id],)}),
+                Mock(**{"fetchall.return_value": rows * (2 if item.source_id == "duplicate" else 1)}),
+            ]
+            return nullcontext(db)
+        result = scan_catalog_overlap(catalog, open_reader, backend="postgres")
+        self.assertEqual(result["status"], "DEGRADED")
+        self.assertEqual(result["searched_sources"], ["healthy"])
+        self.assertEqual(result["scanned_nodes"], 1)
+        self.assertEqual({r["source_id"]:r["code"] for r in result["unavailable"]},
+                         {"oversize":"BLOCKED_QUERY_BOUNDS", "short":"DEGRADED_OVERLAP_SCAN",
+                          "duplicate":"DEGRADED_OVERLAP_SCAN"})

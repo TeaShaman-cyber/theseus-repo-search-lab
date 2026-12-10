@@ -6,10 +6,11 @@ import os
 import sqlite3
 import subprocess
 import sys
-from contextlib import nullcontext
+from contextlib import ExitStack, nullcontext
 from dataclasses import asdict
 from functools import partial
 from hashlib import sha256
+from importlib import import_module
 from pathlib import Path
 
 from .accepted_catalog import (
@@ -61,7 +62,7 @@ from .multicorpus import (
     search_local_catalog,
 )
 from .normalize import normalize_leandepviz
-from .overlap import catalog_overlap
+from .overlap import catalog_overlap, scan_catalog_overlap
 from .producer_config import (
     LeanArchiveSource,
     LeanGitSource,
@@ -965,7 +966,7 @@ def _path_context_payload(path: dict[str, object], context: dict[str, object],
     }
 
 
-def _turso_graph_query_payload(args: argparse.Namespace, *, catalog: AcceptedCatalog | None = None) -> dict[str, object]:
+def _turso_graph_query_payload(args: argparse.Namespace, *, catalog: AcceptedCatalog | None = None, postgres=None) -> dict[str, object]:
     if catalog is None:
         try:
             catalog = load_accepted_catalog(args.catalog)
@@ -986,10 +987,15 @@ def _turso_graph_query_payload(args: argparse.Namespace, *, catalog: AcceptedCat
         cache = Path(os.environ.get("REPO_SEARCH_GRAPH_CACHE", str(Path.home() / ".cache/theseus-repo-search")))
         db = ensure_serving_graph(catalog, item, repository_root=args.catalog.resolve().parent.parent,
                                   cache_root=cache, executable=executable)
-    conn: QueryConnection = connect_corpus(item, _turso_client(args))
-    if db is not None:
-        conn = SplitGraphConnection(conn, db, executable=executable)
-    with (conn if isinstance(conn, SplitGraphConnection) else nullcontext(conn)):
+    with ExitStack() as stack:
+        if postgres is not None:
+            if db is None:
+                raise RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "PostgreSQL graph requires a split corpus")
+            conn: QueryConnection = stack.enter_context(postgres.open(item))
+        else:
+            conn = connect_corpus(item, _turso_client(args))
+        if db is not None:
+            conn = stack.enter_context(SplitGraphConnection(conn, db, executable=executable))
         if args.operation == "path-context":
             source = args.name if args.name.startswith("lean:") else "lean:" + args.name
             target = args.target if args.target.startswith("lean:") else "lean:" + args.target
@@ -1024,6 +1030,8 @@ def _turso_graph_query_payload(args: argparse.Namespace, *, catalog: AcceptedCat
                                  source_links_loader=(partial(reviewed_source_links, item)
                                                       if args.operation == "context" else None))
             payload = _turso_graph_payload(result, conn, item, catalog)
+    if postgres is not None:
+        payload["lexical_backend"] = "postgres"
     return payload
 
 
@@ -1147,7 +1155,25 @@ def agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog, *, 
 
 
 
-def _agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog) -> dict[str, object]:
+def _workbench_backend() -> str:
+    backend = os.environ.get("REPO_SEARCH_LEXICAL_BACKEND", "turso")
+    if backend not in ("turso", "postgres"):
+        raise RepoSearchError("BLOCKED_QUERY_PROFILE", "unknown workbench lexical backend")
+    return backend
+
+
+def _workbench_postgres_reader(catalog: AcceptedCatalog):
+    try:
+        runtime = import_module("workbench_postgres")
+    except ImportError:
+        raise RepoSearchError("UNAVAILABLE_POSTGRES_AUTH", "use the repository workbench launcher with locked PostgreSQL dependencies") from None
+    return runtime.configured_workbench_postgres(catalog, os.environ)
+
+
+def _agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog, *, postgres=None) -> dict[str, object]:
+    if postgres is not None:
+        return agent_search_payload(args, catalog, search_catalog=postgres.search_catalog,
+                                    graph_client=_agent_kusto_client, lexical_backend="postgres")
     return agent_search_payload(args, catalog,
         search_catalog=lambda c, **kwargs: search_turso_catalog(c, _turso_client(args), **kwargs),
         graph_client=_agent_kusto_client)
@@ -1156,16 +1182,19 @@ def _workbench_inventory(operation: str, catalog: AcceptedCatalog | None) -> int
     root = Path(__file__).resolve().parents[2]
     if operation == "freshness":
         result = freshness_report(root, catalog)
+        result["lexical_backend"] = _workbench_backend()
+        if result["lexical_backend"] == "postgres":
+            result["graph_backend"] = "local-duckdb for split entries; kusto for reachability"
         _emit(result)
         return 0 if result["status"] == "CURRENT" else 2
-    _emit({**query_startup(catalog), "checkout": checkout_identity(root),
+    _emit({**query_startup(catalog, lexical_backend=_workbench_backend()), "checkout": checkout_identity(root),
            "freshness": "NOT_CHECKED; run repo-search query freshness"})
     return 0
 
 
 def _cmd_agent_query(args: argparse.Namespace) -> int:
     if args.operation == "capabilities":
-        _emit(query_capabilities())
+        _emit(query_capabilities(lexical_backend=_workbench_backend()))
         return 0
     if args.operation == "search-page":
         _emit(read_page(args.snapshot, args.cursor))
@@ -1204,21 +1233,31 @@ def _cmd_agent_query(args: argparse.Namespace) -> int:
             payload = reach(item, client, args.name, depth=args.depth, limit=args.limit, reverse=args.reverse)
         _emit({**payload, "catalog_sha256": accepted_catalog_sha256(catalog)})
         return 0
+    backend = _workbench_backend()
+    postgres = _workbench_postgres_reader(catalog) if backend == "postgres" else None
     args.organization = args.organization or os.environ.get("REPO_SEARCH_TURSO_ORGANIZATION")
-    if not args.organization:
+    if postgres is None and not args.organization:
         raise RepoSearchError("BLOCKED_QUERY_PROFILE", "set REPO_SEARCH_TURSO_ORGANIZATION or --organization")
     args.platform_base_url = args.platform_base_url or os.environ.get(
         "REPO_SEARCH_TURSO_PLATFORM_URL", "https://api.turso.tech"
     )
     args.platform_token_env = args.platform_token_env or os.environ.get("REPO_SEARCH_TURSO_TOKEN_ENV")
     if args.operation == "overlap":
-        _emit(catalog_overlap(catalog, _turso_client(args), limit=args.limit,
-                              occurrence_limit=args.occurrences, raw=args.raw))
+        options = {"limit": args.limit, "occurrence_limit": args.occurrences, "raw": args.raw}
+        if postgres is not None:
+            _emit(scan_catalog_overlap(catalog, postgres.open, backend="postgres", **options))
+        else:
+            _emit(catalog_overlap(catalog, _turso_client(args), **options))
         return 0
     if args.operation in ("search", "graph-search", "discover"):
         if args.operation == "discover":
             validate_discovery_limit(args.context_limit)
-        payload = _agent_search_payload(args, catalog)
+        capture = (import_module("pg_reader.observations").capture_postgres()
+                   if postgres is not None else nullcontext(None))
+        with capture as observations:
+            payload = (_agent_search_payload(args, catalog, postgres=postgres) if postgres is not None
+                       else _agent_search_payload(args, catalog))
+        pg_summary = observations.receipt() if observations is not None else None
         if args.operation == "discover":
             def read_context(source: str, root: str) -> dict[str, object]:
                 context_args = argparse.Namespace(**vars(args))
@@ -1227,7 +1266,7 @@ def _cmd_agent_query(args: argparse.Namespace) -> int:
                 context_args.depth, context_args.max_edges = CONTEXT_DEPTH, CONTEXT_MAX_EDGES
                 context_args.token_budget = CONTEXT_TOKEN_BUDGET
                 try:
-                    return _turso_graph_query_payload(context_args, catalog=catalog)
+                    return _turso_graph_query_payload(context_args, catalog=catalog, **({"postgres": postgres} if postgres is not None else {}))
                 except RepoSearchError as exc:
                     return _error_payload(exc)
                 except TimeoutError:
@@ -1236,9 +1275,15 @@ def _cmd_agent_query(args: argparse.Namespace) -> int:
                     return _error_payload(RepoSearchError("UNAVAILABLE_PROJECTION", f"SQLite projection unavailable: {exc}"))
 
             payload = compose_discovery(catalog, payload, read_context, context_limit=args.context_limit)
+        if pg_summary is not None:
+            payload.update(postgres_retry_count=pg_summary["retry_count"],
+                           postgres_observations_status=pg_summary["status"])
         if args.operation == "search" and args.snapshot is not None:
             payload = create_snapshot(args.snapshot, payload, args.limit)
         _emit(payload)
+        return 0
+    if postgres is not None:
+        _emit(_turso_graph_query_payload(args, catalog=catalog, postgres=postgres))
         return 0
     return _cmd_turso_graph(args, catalog=catalog)
 

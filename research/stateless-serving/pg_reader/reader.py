@@ -20,6 +20,7 @@ from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.pg_generation import generation_id, generation_schema
 from theseus_repo_search.pg_postings import tokenize_phrases
 from theseus_repo_search.projection import _validate_projection_metadata
+from theseus_repo_search.query_stage_events import measured, observe
 from theseus_repo_search.retrieval import SearchHit, SearchMode, search_connection
 from theseus_repo_search.turso_query import ReadCursor
 
@@ -37,6 +38,15 @@ _SUFFIX = ("translate(id, '" + _ASCII_UPPER + "', '" + _ASCII_LOWER +
 
 def _lookup_statements() -> dict[str, str]:
     result = {
+        "SELECT count(*) FROM nodes": "SELECT count(*) FROM nodes",
+        ("SELECT n.id,n.kind,p.kind,n.source_path FROM nodes n "
+         "LEFT JOIN nodes p ON p.id=substr(n.id,1,length(n.id)-length(n.name)-1) "
+         "AND substr(n.id,-length(n.name)-1)='.'||n.name "
+         "ORDER BY n.id LIMIT 2000 OFFSET ?"):
+            ("SELECT n.id,n.kind,p.kind,n.source_path FROM nodes n "
+             "LEFT JOIN nodes p ON p.id=substr(n.id,1,length(n.id)-length(n.name)-1) "
+             "AND right(n.id,length(n.name)+1)='.'||n.name "
+             'ORDER BY n.id COLLATE "C" LIMIT 2000 OFFSET %s'),
         "SELECT id FROM nodes WHERE id = ?": "SELECT id FROM nodes WHERE id = %s",
         "SELECT id FROM nodes WHERE id LIKE ? ORDER BY id":
             'SELECT id FROM nodes WHERE ' + _SUFFIX + ' ORDER BY id COLLATE "C"',
@@ -103,9 +113,11 @@ class LookupConnection:
         translated = _LOOKUPS.get(statement)
         if translated is None:
             raise RepoSearchError("BLOCKED_QUERY_PROFILE", "unsupported PostgreSQL lookup")
-        return self._conn.execute(sql.SQL(translated), parameters)
+        with observe("postgres.query"):
+            return self._conn.execute(sql.SQL(translated), parameters)
 
 
+@measured("postgres.identity")
 def _identity(conn: Connection[Any], schema: str, item: AcceptedCorpus, identity: str):
     query = sql.SQL("""
       SELECT r.generation_id, r.manifest, r.status,
@@ -203,10 +215,11 @@ def search_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str
         def lexical(terms: list[str], operator: str, count: int):
             with closing(sqlite3.connect(":memory:")) as tokenizer:
                 phrases = tokenize_phrases(tokenizer, terms)
-            return conn.execute(
-                sql.SQL(_ranked_statement()),
-                (Jsonb(phrases), _runtime_terms(phrases), operator, count),
-            ).fetchall()
+            with observe("postgres.query"):
+                return conn.execute(
+                    sql.SQL(_ranked_statement()),
+                    (Jsonb(phrases), _runtime_terms(phrases), operator, count),
+                ).fetchall()
 
         return search_connection(lookup, query, limit=limit, mode=mode,
                                  provenance=provenance, lexical_reader=lexical)

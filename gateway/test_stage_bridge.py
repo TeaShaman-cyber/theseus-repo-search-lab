@@ -55,3 +55,12 @@ class BridgeTests(unittest.TestCase):
         events, status, _ = collect_events(b"\n".join([row()] * 513), 90, 150)
         self.assertEqual(len(events), 512)
         self.assertEqual(status, "PARTIAL")
+
+    def test_postgres_stage_events_are_allowed_and_bounded(self):
+        names = ("postgres.resolve", "postgres.connect", "postgres.inventory",
+                 "postgres.identity", "postgres.query")
+        raw = b"\n".join(row(stage=name) for name in names)
+        events, status, diagnostic = collect_events(raw, 90, 150)
+        self.assertEqual(status, "OBSERVED")
+        self.assertEqual(set(stage_summary(events)), set(names))
+        self.assertEqual(diagnostic, b"")

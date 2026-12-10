@@ -176,6 +176,13 @@ def retry_metadata(value):
         "second_elapsed_ms", "outcome", "second_code", "second_transport_class", "second_http_status")}}
 
 
+def postgres_retry_metadata(result):
+    retries, status = result.get("postgres_retry_count"), result.get("postgres_observations_status")
+    if type(retries) is int and 0 <= retries <= 100 and status in ("COMPLETE", "TRUNCATED", "NOT_OBSERVED"):
+        return {"postgres_retry_count": retries, "postgres_observations_status": status}
+    return {}
+
+
 def summarize(operation, result):
     nested = result.get("discovery")
     payload = nested if isinstance(nested, dict) else result
@@ -192,6 +199,7 @@ def summarize(operation, result):
             "source_id": scope if isinstance(scope, str) and SOURCE.fullmatch(scope) else None,
             "artifact_identity": identity if isinstance(identity, str) and DIGEST.fullmatch(identity) else None,
             **retry_metadata(payload.get("lexical_retry")),
+            **postgres_retry_metadata(result),
             "lexical_failures": failure_rows(payload.get("unavailable")),
             "graph_failures": failure_rows(payload.get("graph_unavailable")),
             "catalog_sha256": digest if isinstance(digest, str) and DIGEST.fullmatch(digest) else None,
