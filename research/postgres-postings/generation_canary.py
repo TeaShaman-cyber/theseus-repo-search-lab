@@ -219,14 +219,6 @@ def verify_generation(work: Path) -> None:
 
     accepted = load_accepted_catalog(root / "producer/accepted-corpora.json")
     catalog = replace(accepted, corpora=(item, selected))
-    multi_reader = discovered_shard_reader(catalog, (restricted(connection), restricted(second_connection)))
-    # Digamma is now genuinely present on both fixture databases.
-    result = multi_reader.search_catalog(catalog, query="readBytesLE", mode="evidence", limit=5)
-    if (result.searched_corpora != 1 or len(result.unavailable_corpora) != 1
-            or result.unavailable_corpora[0].source_id != selected.source_id
-            or result.unavailable_corpora[0].code != "BLOCKED_PROJECTION_INTEGRITY"):
-        raise AssertionError("cross-shard duplicate was not explicitly denied")
-    multi["duplicate_denied"] = True
     # The published placement identifies one verified location per accepted
     # source. The unused duplicate from the earlier fixture must not dictate
     # availability of the authoritative placement.
@@ -276,6 +268,14 @@ def verify_generation(work: Path) -> None:
     multi["fdw_gateway"] = fdw
     transition = asyncio.run(verify_data_transition(
         root, item, connection, lambda expected: publish(expected, connection)))
+    multi_reader = discovered_shard_reader(catalog, (restricted(connection), restricted(second_connection)))
+    # Digamma is now genuinely present on both fixture databases.
+    result = multi_reader.search_catalog(catalog, query="readBytesLE", mode="evidence", limit=5)
+    if (result.searched_corpora != 1 or len(result.unavailable_corpora) != 1
+            or result.unavailable_corpora[0].source_id != selected.source_id
+            or result.unavailable_corpora[0].code != "BLOCKED_PROJECTION_INTEGRITY"):
+        raise AssertionError("cross-shard duplicate was not explicitly denied")
+    multi["duplicate_denied"] = True
     print(json.dumps({**first, "reader": reader, "mcp": mcp, "transition": transition, "multi_shard_transition": multi,
                       "rollback_verified": True, "replay_verified": True,
                       "git_revision": os.environ["EXPECTED_SHA"]}, sort_keys=True))
