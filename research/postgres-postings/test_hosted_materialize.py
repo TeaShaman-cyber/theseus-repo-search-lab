@@ -236,3 +236,49 @@ class MultiShardFailureTests(unittest.TestCase):
             for _ in range(2):
                 with self.assertRaisesRegex(RepoSearchError, "inventory"):
                     reader._pin(item)
+
+
+class PublishedRoutingReadTests(unittest.TestCase):
+    def test_selected_shard_failure_preserves_healthy_source(self):
+        from contextlib import contextmanager
+        from dataclasses import replace
+        from unittest.mock import patch
+
+        from runtime_postgres import published_reader
+
+        from theseus_repo_search.accepted_catalog import AcceptedCatalog, AcceptedCorpus
+        from theseus_repo_search.errors import RepoSearchError
+
+        item = AcceptedCorpus("sample", "tag", "asset", "receipt", "descriptor",
+                              "a"*64, "b"*64, split_projection_sha256="c"*64)
+        second = replace(item, source_id="second", artifact_identity="d"*64)
+        catalog = AcceptedCatalog("theseus.repo-search.accepted-catalog.v1",
+                                  "owner/repo", (item, second))
+        records = {"schema": "theseus.repo-search.published-routes.v1", "routes": [
+            {"source_id": i.source_id, "artifact_identity": i.artifact_identity,
+             "split_pin": i.split_projection_sha256, "generation_id": g*64,
+             "shard_id": s}
+            for i, g, s in ((item, "e", "shard-01"), (second, "f", "shard-02"))
+        ]}
+        selected = []
+
+        @contextmanager
+        def connect(route):
+            selected.append(route.shard_id)
+            if route.shard_id == "shard-02":
+                raise psycopg.errors.ConnectionFailure()
+            yield Mock()
+
+        reader = published_reader(catalog, records, connect)
+        with patch("pg_reader.federated_reader.search_generation", return_value=[]):
+            result = reader.search_catalog(catalog, query="fixture", mode="evidence", limit=2)
+            self.assertEqual(result.searched_corpora, 1)
+            self.assertEqual([x.source_id for x in result.unavailable_corpora], ["second"])
+            self.assertEqual(result.unavailable_corpora[0].code, "UNAVAILABLE_POSTGRES_CORPUS")
+            selected.clear()
+            result = reader.search_catalog(catalog, query="fixture", source_id="sample",
+                                           mode="evidence", limit=2)
+            self.assertEqual(result.searched_corpora, 1)
+            self.assertEqual(selected, ["shard-01"])
+            with self.assertRaises(RepoSearchError), reader.open(second):
+                self.fail("unavailable shard opened")

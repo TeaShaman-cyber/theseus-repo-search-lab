@@ -268,3 +268,26 @@ explicit availability tradeoff, not automatic failover. Single-shard
 configuration retains the existing path. New generations in any
 configured shard require no deployment or per-corpus credential.
 Adding a physical shard remains an operator configuration operation.
+
+## Published placement candidate (#401)
+
+The multi-DSN discovery pilot requires every configured shard to answer
+before global uniqueness can be established. The Session Search donor
+instead publishes one authoritative route per accepted generation.
+The transport-neutral published-route candidate binds source ID,
+artifact identity, split pin, generation hash and opaque shard ID in
+an immutable request snapshot. Duplicate source entries are invalid;
+stale or absent entries are unavailable. The selected storage adapter
+must still verify the generation receipt against the accepted corpus.
+A failed selected shard no longer makes an unrelated healthy source
+unavailable.
+
+This is a candidate seam, not a new live authority or deployment.
+The operator still needs a reviewed publication mechanism tied to
+independent materialization acceptance, and an automatically managed
+read transport that does not require user enrollment per physical
+shard. Do not put database URLs or management credentials in the
+public route document. Do not publish a route from a planning estimate.
+The existing hosted canary checks healthy and degraded coverage
+using two isolated PostgreSQL databases with injected connection failure.
+The current production single-shard path is unchanged.

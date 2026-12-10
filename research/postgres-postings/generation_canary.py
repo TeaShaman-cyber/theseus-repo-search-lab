@@ -126,6 +126,49 @@ def verify_generation(work: Path) -> None:
             or result.unavailable_corpora[0].code != "BLOCKED_PROJECTION_INTEGRITY"):
         raise AssertionError("cross-shard duplicate was not explicitly denied")
     multi["duplicate_denied"] = True
+    # The published placement identifies one verified location per accepted
+    # source. The unused duplicate from the earlier fixture must not dictate
+    # availability of the authoritative placement.
+    from runtime_postgres import published_reader
+
+    routes = {"schema": "theseus.repo-search.published-routes.v1", "routes": [
+        {"source_id": corpus.source_id, "artifact_identity": corpus.artifact_identity,
+         "split_pin": corpus.split_projection_sha256, "generation_id": identity,
+         "shard_id": shard}
+        for corpus, identity, shard in (
+            (item, first["generation_id"], "shard-01"),
+            (selected, generation_id(stage_manifest(second_work / "stage", selected)), "shard-02"),
+        )
+    ]}
+    healthy_connections = {"shard-01": restricted(connection),
+                           "shard-02": restricted(second_connection)}
+
+    def route_connection(route):
+        return healthy_connections[route.shard_id](None)
+
+    routed = published_reader(catalog, routes, route_connection)
+    healthy = routed.search_catalog(catalog, query="readBytesLE", mode="evidence", limit=5)
+    if healthy.searched_corpora != 2 or healthy.unavailable_corpora:
+        raise AssertionError("published placement healthy coverage differs")
+    if not healthy.hits:
+        raise AssertionError("positive healthy search witness missing")
+
+    @contextmanager
+    def unavailable_connection(route):
+        if route.shard_id == "shard-02":
+            raise psycopg.errors.ConnectionFailure()
+        with route_connection(route) as conn:
+            yield conn
+
+    degraded = published_reader(catalog, routes, unavailable_connection).search_catalog(
+        catalog, query="readBytesLE", mode="evidence", limit=5)
+    if (degraded.searched_corpora != 1 or len(degraded.unavailable_corpora) != 1
+            or degraded.unavailable_corpora[0].source_id != selected.source_id
+            or not degraded.hits or any(h.source_id != item.source_id for h in degraded.hits)):
+        raise AssertionError("published placement did not preserve healthy hits")
+    multi["published_route_healthy_coverage"] = 2
+    multi["published_route_degraded_coverage"] = 1
+    multi["published_route_healthy_hits_preserved"] = True
     print(json.dumps({**first, "reader": reader, "mcp": mcp, "transition": transition, "multi_shard_transition": multi,
                       "rollback_verified": True, "replay_verified": True,
                       "git_revision": os.environ["EXPECTED_SHA"]}, sort_keys=True))
