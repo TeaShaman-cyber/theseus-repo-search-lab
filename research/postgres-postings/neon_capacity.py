@@ -25,7 +25,10 @@ def _timestamp(value):
     parsed = datetime.fromisoformat(value)
     if parsed.tzinfo is None:
         raise ValueError("missing timestamp timezone")
-    return parsed.astimezone(UTC)
+    try:
+        return parsed.astimezone(UTC)
+    except OverflowError as exc:
+        raise ValueError("timestamp outside UTC range") from exc
 
 
 def network_row(shard, project, now):

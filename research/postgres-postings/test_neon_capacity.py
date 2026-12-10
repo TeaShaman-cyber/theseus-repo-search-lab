@@ -40,6 +40,23 @@ class NeonCapacityTests(unittest.TestCase):
         self.assertEqual(result["network_status"],"OBSERVED")
         self.assertEqual(result["shards"][0]["network"]["status"],"OK")
 
+    def test_timestamp_overflow_preserves_storage_observation(self):
+        from datetime import UTC, datetime
+
+        from neon_capacity import network_plan, network_row
+        now = datetime(2026, 12, 10, 20, tzinfo=UTC)
+        cfg = SHARDS["10"]
+        project = {"id": cfg["project_id"], "branch_logical_size_limit_bytes": 1073741824,
+                   "data_transfer_bytes": 10, "consumption_period_start": "0001-01-01T00:00:00+01:00",
+                   "consumption_period_end": "2027-01-01T00:00:00Z"}
+        branch = {"id": cfg["branch_id"], "project_id": cfg["project_id"], "logical_size": 100}
+        result = capacity_snapshot(lambda _, resource: project if resource == "project" else branch,
+                                   shards=("10",), now=now)
+        self.assertEqual(result["status"], "OBSERVED")
+        self.assertEqual(result["network_status"], "DEGRADED")
+        row = network_row("10", {**project, "consumption_period_start": "2026-12-09T00:00:00Z"}, now)
+        self.assertEqual(network_plan({**row, "period_start": project["consumption_period_start"]}, 1, now)["status"], "UNKNOWN")
+
     def test_exact_provider_identity_and_bytes(self):
         shard = "10"
         cfg = SHARDS[shard]
