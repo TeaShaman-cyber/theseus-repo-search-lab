@@ -7,6 +7,7 @@ from generation_canary import connection
 from hosted_materialize import verify_existing
 from materialize import materialize
 from prepare_accepted import prepare_accepted
+from reader_canary import verify_reader
 
 from theseus_repo_search.pg_generation import generation_schema
 
@@ -34,6 +35,8 @@ def main():
             (generation_schema(result["generation_id"]),),
         ).fetchall()
         version = conn.execute("SHOW server_version").fetchone()[0]
+        reader = verify_reader(conn, item, result["generation_id"], work / "split/search.sqlite", baseline)
+
     print(json.dumps({
         "status": "VERIFIED", "source_id": item.source_id,
         "git_revision": os.environ["EXPECTED_SHA"], "generation_id": result["generation_id"],
@@ -41,7 +44,8 @@ def main():
         "postgres_version": version, "sqlite_bytes": (work / "split/search.sqlite").stat().st_size,
         "database_bytes_before": before, "database_bytes_after": after,
         "relation_bytes": dict(relations), "rows": result["rows"], "search": result["search"],
-        "independent_readback": True,
+        "independent_readback": True, "reader": reader,
+        "under_900_mib": after < 900 * 1024**2,
     }, sort_keys=True))
 
 
