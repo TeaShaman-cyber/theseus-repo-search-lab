@@ -8,7 +8,7 @@ from pathlib import Path
 
 import psycopg
 from hosted_materialize import reconcile, verify_existing
-from materialize import materialize, stage_manifest
+from materialize import GenerationValidationError, materialize, stage_manifest
 from mcp_canary import verify_mcp
 from prepare_accepted import prepare_accepted
 from reader_canary import verify_reader
@@ -34,8 +34,8 @@ def verify_generation(work: Path) -> None:
     with connection() as conn:
         try:
             materialize(conn, stage, item, bad)
-        except ValueError as exc:
-            if "search membership/order mismatch" not in str(exc):
+        except GenerationValidationError as exc:
+            if exc.code != "SCORER_MISMATCH":
                 raise
         else:
             raise AssertionError("incorrect search oracle accepted")

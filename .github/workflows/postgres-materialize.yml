@@ -32,7 +32,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     environment: neon-materialize-01
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -43,6 +43,8 @@ jobs:
           version: "0.13.7"
           enable-cache: false
       - name: Install locked SQL driver
+        id: install
+        timeout-minutes: 5
         shell: bash
         run: |
           set -euo pipefail
@@ -50,6 +52,8 @@ jobs:
           uv export --project research/portable-journal --python 3.12 --locked --format requirements-txt --no-dev --no-emit-project --no-header | cmp - research/portable-journal/requirements.lock
           UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/rs-pg-load-venv" uv sync --project research/portable-journal --python 3.12 --locked --no-build
       - name: Prepare exact accepted corpus
+        id: prepare
+        timeout-minutes: 12
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_ID: ${{ inputs.source_id }}
@@ -63,6 +67,8 @@ jobs:
           printf '%s\n' "$SOURCE_ID" > source-id.txt
           "$RUNNER_TEMP/rs-pg-load-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/prepare_accepted.py"
       - name: Direct Neon transaction and independent readback
+        id: direct_sql
+        timeout-minutes: 9
         env:
           REPO_SEARCH_POSTGRES_LOAD_DSN: ${{ secrets.REPO_SEARCH_POSTGRES_LOAD_DSN }}
           RS_LOAD_MODE: ${{ inputs.operation }}
@@ -71,12 +77,51 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/rs-pg-load"
+          set +e
           "$RUNNER_TEMP/rs-pg-load-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/hosted_materialize.py" | tee "$RUNNER_TEMP/pg-live-receipt.json"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${statuses[0]}" > "$RUNNER_TEMP/pg-live-exit-code.txt"
+          if test "${statuses[0]}" -ne 0; then exit "${statuses[0]}"; fi
+          if test "${statuses[1]}" -ne 0; then exit "${statuses[1]}"; fi
           jq -e --arg sha "$GITHUB_SHA" '.status=="VERIFIED" and .git_revision==$sha and .search.controls>0' "$RUNNER_TEMP/pg-live-receipt.json"
+      - name: Preserve terminal step outcomes
+        if: always()
+        timeout-minutes: 1
+        env:
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          PREPARE_OUTCOME: ${{ steps.prepare.outcome }}
+          SQL_OUTCOME: ${{ steps.direct_sql.outcome }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq -n --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
+            --arg sha "$GITHUB_SHA" --arg install "$INSTALL_OUTCOME" \
+            --arg prepare "$PREPARE_OUTCOME" --arg sql "$SQL_OUTCOME" \
+            '{run_id:$run,run_attempt:$attempt,git_revision:$sha,install:$install,prepare:$prepare,direct_sql:$sql}' \
+            > "$RUNNER_TEMP/pg-live-step-outcomes.json"
+          {
+            echo '### Direct Neon materialization'
+            printf 'Run %s / attempt %s — %s\n\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA"
+            printf 'Install: %s; prepare: %s; SQL: %s\n\n' "$INSTALL_OUTCOME" "$PREPARE_OUTCOME" "$SQL_OUTCOME"
+            if test -s "$RUNNER_TEMP/pg-live-receipt.json"; then
+              if jq '{status,phase,error_code,error_class,sqlstate,generation_id,created,search,frames}' "$RUNNER_TEMP/pg-live-receipt.json" > "$RUNNER_TEMP/pg-live-summary.json"; then
+                sed 's/^/    /' "$RUNNER_TEMP/pg-live-summary.json"
+              else
+                echo 'Application receipt unreadable; consult runner logs and target readback. Execution state unknown.'
+              fi
+            else
+              echo 'Application receipt missing; consult runner logs and target readback. Execution state unknown.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
+        timeout-minutes: 2
         with:
-          name: postgres-live-generation-receipt
-          path: ${{ runner.temp }}/pg-live-receipt.json
-          if-no-files-found: warn
+          name: postgres-live-generation-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/pg-live-receipt.json
+            ${{ runner.temp }}/pg-live-step-outcomes.json
+            ${{ runner.temp }}/pg-live-exit-code.txt
+          if-no-files-found: error
           retention-days: 7
