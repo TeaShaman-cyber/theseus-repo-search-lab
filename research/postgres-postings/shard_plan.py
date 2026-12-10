@@ -47,6 +47,74 @@ SHARDS: dict[str, ShardConfig] = {
         "host": "ep-long-bonus-bhrafwzu.c-10.eu-central-1.aws.neon.tech",
         "sources": SHARD_02_SOURCES,
     },
+    "03": {
+        "project_id": "shiny-rain-81805680",
+        "branch_id": "br-hidden-haze-bhycc5qd",
+        "host": "ep-orange-leaf-bh3cbtvv.c-10.eu-central-1.aws.neon.tech",
+        "sources": (
+            "anthropic-fermats-last-theorem",
+        ),
+    },
+    "04": {
+        "project_id": "lingering-breeze-99394245",
+        "branch_id": "br-orange-butterfly-bg5xn02r",
+        "host": "ep-hidden-paper-bglef6va.c-9.eu-central-1.aws.neon.tech",
+        "sources": (
+            "openai-matrix-exponent",
+            "openai-prime-gaps-186",
+            "anthropic-eth",
+        ),
+    },
+    "05": {
+        "project_id": "rough-night-30353435",
+        "branch_id": "br-sweet-shadow-bgumcdkl",
+        "host": "ep-damp-shadow-bgsz1i0v.c-9.eu-central-1.aws.neon.tech",
+        "sources": (
+            "openai-euler",
+            "leanprover-community-riemann-readable",
+        ),
+    },
+    "06": {
+        "project_id": "sparkling-bonus-83149845",
+        "branch_id": "br-royal-poetry-bgxbhwfx",
+        "host": "ep-falling-surf-bgt82jzi.c-9.eu-central-1.aws.neon.tech",
+        "sources": (
+            "openai-ten-proofs-gap-cvp",
+            "openai-ten-proofs-metric-codes",
+            "openai-ten-proofs-quantum-repetition",
+        ),
+    },
+    "07": {
+        "project_id": "round-heart-95601270",
+        "branch_id": "br-plain-hall-bgn3h2e3",
+        "host": "ep-round-voice-bgzicu0p.c-9.eu-central-1.aws.neon.tech",
+        "sources": (
+            "openai-ten-proofs-connes-rigidity",
+            "openai-ten-proofs-ehrhart",
+            "openai-ten-proofs-sphere-packing",
+            "formal-conjectures-riemann",
+        ),
+    },
+    "08": {
+        "project_id": "late-firefly-00307318",
+        "branch_id": "br-icy-wind-bhhmsh27",
+        "host": "ep-aged-violet-bhcavfpm.c-10.eu-central-1.aws.neon.tech",
+        "sources": (
+            "openai-ten-proofs-non-sofic",
+            "openai-ten-proofs-permanent",
+            "openai-ten-proofs-compactness-degeneracy",
+            "provenance-lean",
+        ),
+    },
+    "09": {
+        "project_id": "steep-butterfly-51595874",
+        "branch_id": "br-divine-sunset-bhaei1sr",
+        "host": "ep-curly-field-bhou0v04.c-10.eu-central-1.aws.neon.tech",
+        "sources": (
+            "openai-ten-proofs-multicolor",
+            "anthropic-3sum-apsp",
+        ),
+    },
 }
 CAPACITY_BYTES = 700 * 1024**2
 
