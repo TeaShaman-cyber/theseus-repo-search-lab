@@ -72,6 +72,46 @@ class LoaderOptionsTests(unittest.TestCase):
                 loader_options(uri)
 
 
+
+
+class MultiShardLoaderTests(unittest.TestCase):
+    def test_loader_options_are_bound_to_selected_shard(self):
+        from shard_plan import shard_config
+
+        for shard in ("01", "02"):
+            cfg = shard_config(shard)
+            uri = f"postgresql://repo_search_loader:fixture@{cfg['host']}/repo_search?sslmode=require"
+            self.assertEqual(loader_options(uri, shard)["host"], cfg["host"])
+        cfg = shard_config("02")
+        uri = f"postgresql://repo_search_loader:fixture@{cfg['host']}/repo_search?sslmode=require"
+        with self.assertRaisesRegex(ValueError, "unexpected loader"):
+            loader_options(uri, "01")
+
+class LoaderFileTests(unittest.TestCase):
+    def test_loader_uri_file_requires_private_regular_file(self):
+        import os
+        import tempfile
+        from pathlib import Path
+
+        from hosted_materialize import read_loader_uri
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "dsn"
+            path.write_text("postgresql://fixture", encoding="utf-8")
+            path.chmod(0o600)
+            self.assertEqual(read_loader_uri(str(path)), "postgresql://fixture")
+            path.chmod(0o644)
+            with self.assertRaisesRegex(ValueError, "unsafe loader"):
+                read_loader_uri(str(path))
+            target = Path(directory) / "target"
+            target.write_text("postgresql://fixture", encoding="utf-8")
+            target.chmod(0o600)
+            link = Path(directory) / "link"
+            os.symlink(target, link)
+            with self.assertRaisesRegex(ValueError, "loader connection file"):
+                read_loader_uri(str(link))
+
+
 class VerificationMismatchTests(unittest.TestCase):
     def test_postcommit_missing_is_not_replayed(self):
         apply = Mock(return_value={**RESULT, "created": True})

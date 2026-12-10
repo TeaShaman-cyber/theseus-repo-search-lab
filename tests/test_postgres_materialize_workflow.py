@@ -15,6 +15,15 @@ class HostedMaterializeWorkflowTests(unittest.TestCase):
         self.assertIn("fromJSON(needs.plan.outputs.sources)", materialize)
         self.assertIn("if: github.ref == 'refs/heads/main'", materialize)
 
+    def test_one_control_plane_secret_replaces_per_shard_dsns(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("environment: neon-control-plane", text)
+        self.assertIn("NEON_API_KEY: " + "$" + "{{ secrets.NEON_API_KEY }}", text)
+        self.assertIn("REPO_SEARCH_POSTGRES_LOAD_DSN_FILE", text)
+        self.assertNotIn("secrets.REPO_SEARCH_POSTGRES_LOAD_DSN", text)
+        self.assertNotIn("REPO_SEARCH_POSTGRES_READ_DSN_02", text)
+        self.assertIn("needs.plan.outputs.shard", text)
+
     def test_batch_is_serial_and_preserves_independent_outcomes(self):
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("max-parallel: 1", text)

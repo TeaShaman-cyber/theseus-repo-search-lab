@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 import sys
 import time
 import traceback
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Any
 
@@ -20,14 +21,14 @@ from materialize import (
 )
 from psycopg import sql
 from runtime_postgres import connection_options
-from shard_plan import CAPACITY_BYTES, SHARD_SOURCES, reserve_bytes
+from shard_plan import CAPACITY_BYTES, reserve_bytes, shard_config
 
 from theseus_repo_search.accepted_catalog import load_accepted_catalog
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.pg_generation import generation_id, generation_schema
 
-# This first shard is an operator-owned fixed routing boundary, not a workflow input.
-HOST = "ep-solitary-bonus-bhhptjtr.c-10.eu-central-1.aws.neon.tech"
+# Compatibility alias for existing focused tests; routing comes from shard_config().
+HOST = str(shard_config("01")["host"])
 ROLE = "repo_search_loader"
 DATABASE = "repo_search"
 RETRYABLE = frozenset(("08000", "08003", "08006", "40001", "40P01", "57P01", "57P02", "57P03"))
@@ -102,19 +103,48 @@ def verify_existing(conn, stage, item, baseline):
             "created": False, "rows": counts, "search": parity, "manifest": manifest}
 
 
-def loader_options(dsn: str) -> dict[str, Any]:
+def loader_options(dsn: str, shard_id: str = "01") -> dict[str, Any]:
     try:
         options = connection_options(dsn)
     except RepoSearchError:
         raise LoaderFailure("LOADER_DSN_INVALID", "invalid loader connection configuration") from None
+    expected_host = str(shard_config(shard_id)["host"])
     for field, expected, code in (
-        ("host", HOST, "LOADER_HOST_MISMATCH"),
+        ("host", expected_host, "LOADER_HOST_MISMATCH"),
         ("dbname", DATABASE, "LOADER_DATABASE_MISMATCH"),
         ("user", ROLE, "LOADER_ROLE_MISMATCH"),
     ):
         if options[field] != expected:
             raise LoaderFailure(code, "unexpected loader connection target")
     return options
+
+
+
+def read_loader_uri(path_text: str) -> str:
+    if not path_text:
+        raise LoaderFailure("LOADER_DSN_FILE_MISSING", "loader connection file missing")
+    path = Path(path_text)
+    flags = os.O_RDONLY
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    try:
+        fd = os.open(path, flags)
+    except OSError:
+        raise LoaderFailure("LOADER_DSN_FILE_MISSING", "loader connection file unavailable") from None
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_mode & 0o077 or info.st_size > 4096:
+            raise LoaderFailure("LOADER_DSN_FILE_PERMISSIONS", "unsafe loader connection file")
+        raw = os.read(fd, 4097)
+    finally:
+        os.close(fd)
+    try:
+        value = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        raise LoaderFailure("LOADER_DSN_INVALID", "invalid loader connection configuration") from None
+    if not value or value.strip() != value:
+        raise LoaderFailure("LOADER_DSN_INVALID", "invalid loader connection configuration")
+    return value
 
 
 def mark_phase(context: dict[str, Any], phase: str) -> None:
@@ -143,8 +173,11 @@ def main(context: dict[str, Any]):
     root = Path(__file__).resolve().parents[2]
     work = Path.cwd()
     source = (work / "source-id.txt").read_text(encoding="utf-8").strip()
-    if source not in SHARD_SOURCES:
-        raise LoaderFailure("UNASSIGNED_SOURCE", "source not assigned to shard 01")
+    shard_id = os.environ["RS_SHARD_ID"]
+    config = shard_config(shard_id)
+    if source not in config["sources"]:
+        raise LoaderFailure("UNASSIGNED_SOURCE", "source not assigned to selected shard")
+    context["shard_id"] = shard_id
     catalog = load_accepted_catalog(root / "producer/accepted-corpora.json")
     item = next((entry for entry in catalog.corpora if entry.source_id == source), None)
     if item is None or item.split_projection_sha256 is None:
@@ -153,7 +186,13 @@ def main(context: dict[str, Any]):
     baseline = json.loads((work / "baseline.json").read_text(encoding="utf-8"))
     context.update(source_id=source, generation_id=generation_id(stage_manifest(stage, item)))
     mark_phase(context, "CONFIGURATION")
-    options = loader_options(os.environ.get("REPO_SEARCH_POSTGRES_LOAD_DSN", ""))
+    dsn_path = os.environ.get("REPO_SEARCH_POSTGRES_LOAD_DSN_FILE", "")
+    dsn = read_loader_uri(dsn_path)
+    try:
+        options = loader_options(dsn, shard_id)
+    finally:
+        with suppress(OSError):
+            Path(dsn_path).unlink()
 
     @contextmanager
     def connect():
@@ -188,7 +227,8 @@ def main(context: dict[str, Any]):
     print(json.dumps({**result, "git_revision": os.environ["GITHUB_SHA"],
                       "run_id": os.environ["GITHUB_RUN_ID"],
                       "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
-                      "operation": os.environ["RS_LOAD_MODE"]}, sort_keys=True))
+                      "operation": os.environ["RS_LOAD_MODE"],
+                      "shard_id": shard_id}, sort_keys=True))
 
 
 if __name__ == "__main__":
