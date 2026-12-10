@@ -149,16 +149,20 @@ def install_gateway(
         elif observed != expected_server:
             raise LoaderFailure("FDW_SERVER_MISMATCH", "existing foreign server differs")
 
-        conn.execute(sql.SQL("DROP USER MAPPING IF EXISTS FOR {} SERVER {}").format(
-            sql.Identifier(READER_ROLE), sql.Identifier(server)))
-        conn.execute(sql.SQL(
-            "CREATE USER MAPPING FOR {} SERVER {} OPTIONS (user {},password {})"
-        ).format(
-            sql.Identifier(READER_ROLE),
-            sql.Identifier(server),
-            sql.Literal(str(remote_options["user"])),
-            sql.Literal(str(remote_options["password"])),
-        ))
+        local_user = conn.execute("SELECT current_user").fetchone()[0]
+        if local_user != "repo_search_loader":
+            raise LoaderFailure("FDW_GATEWAY_IDENTITY", "unexpected FDW installer role")
+        for mapped_role in (local_user, READER_ROLE):
+            conn.execute(sql.SQL("DROP USER MAPPING IF EXISTS FOR {} SERVER {}").format(
+                sql.Identifier(mapped_role), sql.Identifier(server)))
+            conn.execute(sql.SQL(
+                "CREATE USER MAPPING FOR {} SERVER {} OPTIONS (user {},password {})"
+            ).format(
+                sql.Identifier(mapped_role),
+                sql.Identifier(server),
+                sql.Literal(str(remote_options["user"])),
+                sql.Literal(str(remote_options["password"])),
+            ))
         conn.execute(sql.SQL("GRANT USAGE ON FOREIGN SERVER {} TO {}").format(
             sql.Identifier(server), sql.Identifier(READER_ROLE)))
 
@@ -204,6 +208,8 @@ def install_gateway(
             for table in (*TABLES, "generation_receipt"):
                 conn.execute(sql.SQL("GRANT SELECT ON TABLE {} TO {}").format(
                     sql.Identifier(schema, table), sql.Identifier(READER_ROLE)))
+        conn.execute(sql.SQL("DROP USER MAPPING FOR {} SERVER {}").format(
+            sql.Identifier(local_user), sql.Identifier(server)))
     return {
         "status": "VERIFIED",
         "shard_id": shard_id,
