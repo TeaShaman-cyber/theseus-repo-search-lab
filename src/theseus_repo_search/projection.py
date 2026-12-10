@@ -418,16 +418,25 @@ def _hash_json_member(digest, key: str, *, first: bool) -> None:
     digest.update(b":")
 
 
-def _fingerprint_rows(conn: sqlite3.Connection, edges, metadata) -> str:
-    fts_schema, fts_averages, revision_column = _logical_fingerprint_context(conn)
-    digest = sha256()
-    digest.update(b"{")
+class _DigestFanout:
+    """Feed the same canonical bytes to independent hash streams."""
 
-    _hash_json_member(digest, "edges", first=True)
-    _hash_json_rows(
-        digest,
-        edges,
-    )
+    def __init__(self, digests):
+        self.digests = digests
+
+    def update(self, data: bytes) -> None:
+        for digest in self.digests:
+            digest.update(data)
+
+
+def _fingerprint_streams(conn: sqlite3.Connection, streams) -> tuple[str, ...]:
+    fts_schema, fts_averages, revision_column = _logical_fingerprint_context(conn)
+    digests = tuple(sha256() for _ in streams)
+    for target, (edges, _) in zip(digests, streams, strict=True):
+        target.update(b"{")
+        _hash_json_member(target, "edges", first=True)
+        _hash_json_rows(target, edges)
+    digest = digests[0] if len(digests) == 1 else _DigestFanout(digests)
 
     _hash_json_member(digest, "fts_averages", first=False)
     digest.update(_canonical_json(fts_averages))
@@ -462,11 +471,9 @@ def _fingerprint_rows(conn: sqlite3.Connection, edges, metadata) -> str:
     _hash_json_member(digest, "fts_schema", first=False)
     digest.update(_canonical_json(fts_schema))
 
-    _hash_json_member(digest, "meta", first=False)
-    _hash_json_rows(
-        digest,
-        metadata,
-    )
+    for target, (_, metadata) in zip(digests, streams, strict=True):
+        _hash_json_member(target, "meta", first=False)
+        _hash_json_rows(target, metadata)
 
     _hash_json_member(digest, "nodes", first=False)
     _hash_json_rows(
@@ -487,7 +494,17 @@ def _fingerprint_rows(conn: sqlite3.Connection, edges, metadata) -> str:
         ),
     )
     digest.update(b"}")
-    return digest.hexdigest()
+    return tuple(target.hexdigest() for target in digests)
+
+
+
+def _fingerprint_rows(conn: sqlite3.Connection, edges, metadata) -> str:
+    return _fingerprint_streams(conn, ((edges, metadata),))[0]
+
+
+def _fingerprint_pair(conn: sqlite3.Connection, edges, metadata, search_metadata) -> tuple[str, str]:
+    full, search = _fingerprint_streams(conn, ((edges, metadata), ((), search_metadata)))
+    return full, search
 
 
 def projection_fingerprint(db_path: Path) -> str:

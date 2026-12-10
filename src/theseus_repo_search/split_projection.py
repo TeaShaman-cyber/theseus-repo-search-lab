@@ -19,7 +19,7 @@ from .projection import (
     _FTS_STATEMENT,
     _V1_SCHEMA_STATEMENTS,
     _V2_SCHEMA_STATEMENTS,
-    _fingerprint_rows,
+    _fingerprint_pair,
 )
 
 PROFILE = "repo-search-split-v1"
@@ -68,6 +68,8 @@ def _inspect(root: Path, expected_full: str) -> dict[str, object]:
         raise ValueError("invalid expected full projection fingerprint")
     conn = _read_only(root / "search.sqlite")
     try:
+        # Both fingerprints must describe the same SQLite read snapshot.
+        conn.execute("BEGIN")
         schema = conn.execute("PRAGMA table_info(meta)").fetchall()
         if schema != [(0, "key", "TEXT", 0, None, 1), (1, "value", "TEXT", 1, None, 0)]:
             raise ValueError("invalid metadata table schema")
@@ -115,10 +117,12 @@ def _inspect(root: Path, expected_full: str) -> dict[str, object]:
                 edges += 1
                 yield row
 
-        actual = _fingerprint_rows(conn, counted_edges(), sorted(metadata.items()))
+        actual, search_fp = _fingerprint_pair(
+            conn, counted_edges(), sorted(metadata.items()),
+            sorted({**metadata, "projection_profile": PROFILE}.items()),
+        )
         if actual != expected_full:
             raise ValueError("split pair differs from accepted full projection fingerprint")
-        search_fp = _fingerprint_rows(conn, (), sorted({**metadata, "projection_profile": PROFILE}.items()))
         sources = conn.execute("SELECT count(*) FROM sources").fetchone()[0]
     finally:
         conn.close()
