@@ -318,3 +318,23 @@ catalog, plus independent Neon readback. The intended steady state is one
 gateway DSN in Vercel; a single organization-scoped Neon API key in GitHub
 Actions resolves fixed-role connection URIs on demand. No per-shard Vercel
 environment variable or manual MCP credential registration is intended.
+
+## One control-plane credential for all Neon shards (#401)
+
+The hosted materializer derives the physical shard from versioned Git placement.
+It does not accept a caller-supplied project, branch, host, database or role.
+A single organization-scoped `NEON_API_KEY`, held only by the protected
+`neon-control-plane` GitHub environment, calls Neon `GET
+/projects/{project_id}/connection_uri` for the Git-owned project/branch and the
+fixed `repo_search_loader` role. The returned URI is independently checked
+against the expected host/database/role, written once to a runner-local regular
+file with mode `0600`, consumed and unlinked by the loader, and never written to
+GitHub secrets, artifacts, Vercel, or the public route catalog. The SQL step does
+not receive the management API key.
+
+This removes per-shard loader DSN enrollment. Adding a corpus already assigned
+to a configured shard is a data operation; adding a new physical shard remains
+a reviewed Git placement/infrastructure operation. No organization API key is
+created by repository code. The key must be provisioned once through the Neon
+admin boundary and stored in the protected environment before the live workflow
+can use this path.

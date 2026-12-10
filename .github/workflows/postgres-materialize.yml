@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       source_id:
-        description: Assigned accepted source ID, or shard-01 for the entire shard
+        description: Assigned accepted source ID, or shard-NN for a configured shard
         required: true
         default: bignum-memory
         type: string
@@ -20,10 +20,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: neon-materialize-01
-  cancel-in-progress: false
-
 jobs:
   plan:
     if: github.ref == 'refs/heads/main'
@@ -31,6 +27,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       sources: ${{ steps.selection.outputs.sources }}
+      shard: ${{ steps.selection.outputs.shard }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -45,8 +42,10 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          sources=$(python3 -B research/postgres-postings/shard_plan.py)
-          printf 'sources=%s\n' "$sources" >> "$GITHUB_OUTPUT"
+          selection=$(OUTPUT_KIND=selection python3 -B research/postgres-postings/shard_plan.py)
+          sources=$(jq -c '.sources' <<<"$selection")
+          shard=$(jq -r '.shard_id' <<<"$selection")
+          printf 'sources=%s\nshard=%s\n' "$sources" "$shard" >> "$GITHUB_OUTPUT"
   materialize:
     needs: plan
     name: Materialize or verify ${{ matrix.source }}
@@ -56,7 +55,10 @@ jobs:
       matrix:
         source: ${{ fromJSON(needs.plan.outputs.sources) }}
     if: github.ref == 'refs/heads/main'
-    environment: neon-materialize-01
+    environment: neon-control-plane
+    concurrency:
+      group: neon-materialize-${{ needs.plan.outputs.shard }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -92,11 +94,26 @@ jobs:
           cd "$RUNNER_TEMP/rs-pg-load"
           printf '%s\n' "$SOURCE_ID" > source-id.txt
           "$RUNNER_TEMP/rs-pg-load-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/prepare_accepted.py"
+      - name: Resolve ephemeral fixed-role Neon loader URI
+        id: resolve
+        timeout-minutes: 2
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          RS_SHARD_ID: ${{ needs.plan.outputs.shard }}
+          REPO_SEARCH_POSTGRES_LOAD_DSN_FILE: ${{ runner.temp }}/rs-pg-load/loader-dsn
+          PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/research/stateless-serving:${{ github.workspace }}/research/postgres-postings
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          "$RUNNER_TEMP/rs-pg-load-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/neon_control_plane.py" > "$RUNNER_TEMP/pg-control-plane-receipt.json"
+          jq -e --arg shard "$RS_SHARD_ID" '.status=="RESOLVED" and .shard_id==$shard and .role=="repo_search_loader" and .database=="repo_search"' "$RUNNER_TEMP/pg-control-plane-receipt.json"
       - name: Direct Neon transaction and independent readback
         id: direct_sql
         timeout-minutes: 9
         env:
-          REPO_SEARCH_POSTGRES_LOAD_DSN: ${{ secrets.REPO_SEARCH_POSTGRES_LOAD_DSN }}
+          REPO_SEARCH_POSTGRES_LOAD_DSN_FILE: ${{ runner.temp }}/rs-pg-load/loader-dsn
+          RS_SHARD_ID: ${{ needs.plan.outputs.shard }}
           RS_LOAD_MODE: ${{ inputs.operation }}
           PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/research/stateless-serving
         shell: bash
@@ -117,20 +134,22 @@ jobs:
         env:
           INSTALL_OUTCOME: ${{ steps.install.outcome }}
           PREPARE_OUTCOME: ${{ steps.prepare.outcome }}
+          RESOLVE_OUTCOME: ${{ steps.resolve.outcome }}
           SQL_OUTCOME: ${{ steps.direct_sql.outcome }}
           SOURCE_ID: ${{ matrix.source }}
+          RS_SHARD_ID: ${{ needs.plan.outputs.shard }}
         shell: bash
         run: |
           set -euo pipefail
           jq -n --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
-            --arg sha "$GITHUB_SHA" --arg source "$SOURCE_ID" --arg install "$INSTALL_OUTCOME" \
-            --arg prepare "$PREPARE_OUTCOME" --arg sql "$SQL_OUTCOME" \
-            '{run_id:$run,run_attempt:$attempt,git_revision:$sha,source_id:$source,install:$install,prepare:$prepare,direct_sql:$sql}' \
+            --arg sha "$GITHUB_SHA" --arg source "$SOURCE_ID" --arg shard "$RS_SHARD_ID" --arg install "$INSTALL_OUTCOME" \
+            --arg prepare "$PREPARE_OUTCOME" --arg resolve "$RESOLVE_OUTCOME" --arg sql "$SQL_OUTCOME" \
+            '{run_id:$run,run_attempt:$attempt,git_revision:$sha,source_id:$source,shard_id:$shard,install:$install,prepare:$prepare,resolve:$resolve,direct_sql:$sql}' \
             > "$RUNNER_TEMP/pg-live-step-outcomes.json"
           {
             echo '### Direct Neon materialization'
             printf 'Run %s / attempt %s — %s\n\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA"
-            printf 'Install: %s; prepare: %s; SQL: %s\n\n' "$INSTALL_OUTCOME" "$PREPARE_OUTCOME" "$SQL_OUTCOME"
+            printf 'Install: %s; prepare: %s; resolve: %s; SQL: %s\n\n' "$INSTALL_OUTCOME" "$PREPARE_OUTCOME" "$RESOLVE_OUTCOME" "$SQL_OUTCOME"
             if test -s "$RUNNER_TEMP/pg-live-receipt.json"; then
               if jq '{status,phase,error_code,error_class,sqlstate,generation_id,created,search,frames}' "$RUNNER_TEMP/pg-live-receipt.json" > "$RUNNER_TEMP/pg-live-summary.json"; then
                 sed 's/^/    /' "$RUNNER_TEMP/pg-live-summary.json"
@@ -150,5 +169,6 @@ jobs:
             ${{ runner.temp }}/pg-live-receipt.json
             ${{ runner.temp }}/pg-live-step-outcomes.json
             ${{ runner.temp }}/pg-live-exit-code.txt
+            ${{ runner.temp }}/pg-control-plane-receipt.json
           if-no-files-found: error
           retention-days: 7
