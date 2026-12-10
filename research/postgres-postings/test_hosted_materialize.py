@@ -216,7 +216,7 @@ class ShardPlanTests(unittest.TestCase):
         from shard_plan import planned_sources
 
         with self.assertRaises(ValueError):
-            planned_sources(Path(__file__).resolve().parents[2], "poincare-proof-endpoints")
+            planned_sources(Path(__file__).resolve().parents[2], "not-an-accepted-source")
 
     def test_capacity_admission_is_bounded(self):
         from shard_plan import CAPACITY_BYTES, reserve_bytes

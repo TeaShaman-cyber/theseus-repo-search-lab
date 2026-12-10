@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from typing import TypedDict
 
-from theseus_repo_search.accepted_catalog import load_accepted_catalog
+from theseus_repo_search.accepted_catalog import AcceptedCorpus, load_accepted_catalog
 
 
 class ShardConfig(TypedDict):
@@ -115,8 +115,40 @@ SHARDS: dict[str, ShardConfig] = {
             "anthropic-3sum-apsp",
         ),
     },
+    "10": {
+        "project_id": "hidden-star-30669990",
+        "branch_id": "br-shy-forest-bhmfyoru",
+        "host": "ep-muddy-firefly-bhp4bxqb.c-10.eu-central-1.aws.neon.tech",
+        "sources": ("poincare-proof-endpoints",),
+    },
 }
 CAPACITY_BYTES = 700 * 1024**2
+POINCARE_CAPACITY_BYTES = 900 * 1024**2
+POINCARE_RESERVATION_BYTES = 875 * 1024**2
+POINCARE_SQLITE_BYTES = 256102400
+POINCARE_SOURCE = "poincare-proof-endpoints"
+POINCARE_ARTIFACT = "18cfe03363dbed559f00b79c97e3a82cb387c770c208c3b5751f129fa2ef3797"
+POINCARE_SPLIT = "47b781dccea0da361083501168a700afeb102753db10279d9d0c0760ee16fe7b"
+
+
+def compact_layout(item: AcceptedCorpus) -> bool:
+    """Only the fully measured accepted revision qualifies (run 48571771594)."""
+    if item.source_id != POINCARE_SOURCE:
+        return False
+    if (item.artifact_identity, item.split_projection_sha256) != (POINCARE_ARTIFACT, POINCARE_SPLIT):
+        raise ValueError("compact layout requires exact qualified Poincare revision")
+    return True
+
+
+def capacity_reservation(sqlite_bytes: int, item: AcceptedCorpus | None, shard_id: str) -> tuple[int, int]:
+    if item is not None and compact_layout(item):
+        if shard_id != "10" or sqlite_bytes != POINCARE_SQLITE_BYTES:
+            raise ValueError("Poincare capacity qualification mismatch")
+        return POINCARE_CAPACITY_BYTES, POINCARE_RESERVATION_BYTES
+    if shard_id == "10":
+        raise ValueError("dedicated Poincare shard")
+    return CAPACITY_BYTES, reserve_bytes(sqlite_bytes)
+
 
 
 def shard_config(shard_id: str) -> ShardConfig:

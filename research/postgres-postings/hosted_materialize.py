@@ -15,13 +15,15 @@ import certifi
 import psycopg
 from materialize import (
     GenerationValidationError,
+    check_compact_size,
     materialize,
     stage_manifest,
+    statement_timeout,
     verify_data,
 )
 from psycopg import sql
 from runtime_postgres import connection_options
-from shard_plan import CAPACITY_BYTES, reserve_bytes, shard_config
+from shard_plan import capacity_reservation, shard_config
 
 from theseus_repo_search.accepted_catalog import load_accepted_catalog
 from theseus_repo_search.errors import RepoSearchError
@@ -88,7 +90,7 @@ def verify_existing(conn, stage, item, baseline):
     schema = generation_schema(identity)
     with conn.transaction():
         conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-        conn.execute("SET LOCAL statement_timeout = '90s'")
+        conn.execute("SELECT set_config('statement_timeout', %s, true)", (statement_timeout(item),))
         conn.execute("SET LOCAL search_path = pg_catalog, pg_temp")
         if conn.execute("SELECT oid FROM pg_namespace WHERE nspname=%s", (schema,)).fetchone() is None:
             return None
@@ -99,6 +101,7 @@ def verify_existing(conn, stage, item, baseline):
         counts, parity = verify_data(conn, stage, schema, baseline)
         if stage_manifest(stage, item) != manifest:
             raise LoaderFailure("STAGE_CHANGED", "stage changed during verification")
+        check_compact_size(conn, item)
     return {"generation_id": identity, "schema": schema, "status": "VERIFIED",
             "created": False, "rows": counts, "search": parity, "manifest": manifest}
 
@@ -153,11 +156,12 @@ def mark_phase(context: dict[str, Any], phase: str) -> None:
                      sort_keys=True), file=sys.stderr, flush=True)
 
 
-def ensure_capacity(conn, sqlite_bytes: int) -> int:
+def ensure_capacity(conn, sqlite_bytes: int, item=None, shard_id: str = "01") -> int:
     row = conn.execute("SELECT pg_database_size(current_database())").fetchone()
     if row is None or not isinstance(row[0], int) or row[0] < 0:
         raise LoaderFailure("CAPACITY_UNKNOWN", "database capacity unavailable")
-    if row[0] + reserve_bytes(sqlite_bytes) > CAPACITY_BYTES:
+    capacity, reservation = capacity_reservation(sqlite_bytes, item, shard_id)
+    if row[0] + reservation > capacity:
         raise LoaderFailure("CAPACITY_LIMIT", "shard capacity reservation exceeded")
     return row[0]
 
@@ -219,7 +223,7 @@ def main(context: dict[str, Any]):
         with connect() as conn:
             mark_phase(context, "CAPACITY")
             context["database_bytes_before"] = ensure_capacity(
-                conn, (work / "split/search.sqlite").stat().st_size)
+                conn, (work / "split/search.sqlite").stat().st_size, item, shard_id)
             mark_phase(context, "MATERIALIZE")
             return materialize(conn, stage, item, baseline, grant_reader=True)
 
