@@ -34,6 +34,8 @@ class HostedMaterializeWorkflowTests(unittest.TestCase):
         self.assertIn("REPO_SEARCH_GATEWAY_LOAD_DSN_FILE", text)
         self.assertIn("REPO_SEARCH_REMOTE_READ_DSN_FILE", text)
         self.assertIn("fdw_gateway.py", text)
+        self.assertIn('.role=="repo_search_loader" and .database=="repo_search"', text)
+        self.assertIn('.shard_id=="01" and .role=="repo_search_owner"', text)
 
     def test_batch_is_serial_and_preserves_independent_outcomes(self):
         text = WORKFLOW.read_text(encoding="utf-8")

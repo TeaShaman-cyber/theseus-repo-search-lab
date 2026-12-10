@@ -107,7 +107,7 @@ jobs:
           set -euo pipefail
           umask 077
           "$RUNNER_TEMP/rs-pg-load-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/neon_control_plane.py" > "$RUNNER_TEMP/pg-control-plane-receipt.json"
-          jq -e --arg shard "$RS_SHARD_ID" '.status=="RESOLVED" and .shard_id==$shard and .role=="repo_search_owner" and .database=="repo_search"' "$RUNNER_TEMP/pg-control-plane-receipt.json"
+          jq -e --arg shard "$RS_SHARD_ID" '.status=="RESOLVED" and .shard_id==$shard and .role=="repo_search_loader" and .database=="repo_search"' "$RUNNER_TEMP/pg-control-plane-receipt.json"
       - name: Direct Neon transaction and independent readback
         id: direct_sql
         timeout-minutes: 9
@@ -213,7 +213,7 @@ jobs:
           set -euo pipefail
           umask 077
           "$RUNNER_TEMP/rs-pg-gateway-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/neon_control_plane.py" > "$RUNNER_TEMP/pg-gateway-control-receipt.json"
-          jq -e '.status=="RESOLVED" and .shard_id=="01" and .role=="repo_search_loader"' "$RUNNER_TEMP/pg-gateway-control-receipt.json"
+          jq -e '.status=="RESOLVED" and .shard_id=="01" and .role=="repo_search_owner"' "$RUNNER_TEMP/pg-gateway-control-receipt.json"
       - name: Resolve ephemeral remote reader URI
         id: remote_uri
         timeout-minutes: 2
