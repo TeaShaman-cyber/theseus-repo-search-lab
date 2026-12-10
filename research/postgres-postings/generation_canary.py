@@ -158,6 +158,8 @@ def verify_generation(work: Path) -> None:
         conn.execute("CREATE ROLE repo_search_reader NOLOGIN")
         conn.execute("CREATE ROLE repo_search_loader NOLOGIN")
         conn.execute("GRANT CREATE ON DATABASE repo_search_ci TO repo_search_loader")
+        conn.execute("CREATE EXTENSION postgres_fdw")
+        conn.execute("GRANT USAGE ON FOREIGN DATA WRAPPER postgres_fdw TO repo_search_loader")
         try:
             materialize(conn, stage, item, bad, grant_reader=True)
         except GenerationValidationError as exc:

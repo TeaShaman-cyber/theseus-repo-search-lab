@@ -125,7 +125,14 @@ def install_gateway(
     with conn.transaction():
         conn.execute("SET LOCAL statement_timeout = '90s'")
         conn.execute("SET LOCAL search_path = pg_catalog, pg_temp")
-        conn.execute("CREATE EXTENSION IF NOT EXISTS postgres_fdw")
+        extension = conn.execute(
+            "SELECT 1 FROM pg_extension WHERE extname='postgres_fdw'"
+        ).fetchone()
+        allowed = conn.execute(
+            "SELECT has_foreign_data_wrapper_privilege(current_user,'postgres_fdw','USAGE')"
+        ).fetchone()
+        if extension is None or allowed != (True,):
+            raise LoaderFailure("FDW_BOOTSTRAP_MISSING", "gateway FDW bootstrap missing")
         observed = _server_options(conn, server)
         if observed is None:
             conn.execute(sql.SQL(
