@@ -1,0 +1,127 @@
+{
+  "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+  "full_pin": "550c07f6b646d1fd865155890b41127d163e2ac9a7a2f3a871002fa51fd18804",
+  "median": {
+    "callback": {
+      "cpu_ms": 24.505028,
+      "wall_ms": 24.499741
+    },
+    "fused": {
+      "cpu_ms": 26.0692955,
+      "wall_ms": 26.51383
+    },
+    "separate": {
+      "cpu_ms": 24.649414999999998,
+      "wall_ms": 24.651887000000002
+    }
+  },
+  "plan_without_callback": [
+    [
+      4,
+      0,
+      0,
+      "SCAN v VIRTUAL TABLE INDEX 0:"
+    ],
+    [
+      8,
+      0,
+      0,
+      "SEARCH s USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+    ],
+    [
+      28,
+      0,
+      0,
+      "USE TEMP B-TREE FOR ORDER BY"
+    ]
+  ],
+  "postings_sha256": "7b8696eb2b64f137fe51871f36a40444c2f150d9cc8ca81fc8152650f9b71428",
+  "samples": [
+    {
+      "order": [
+        "callback",
+        "separate",
+        "fused"
+      ],
+      "results": {
+        "callback": {
+          "cpu_ms": 23.847717,
+          "wall_ms": 23.845054
+        },
+        "fused": {
+          "cpu_ms": 27.311625,
+          "wall_ms": 27.30661
+        },
+        "separate": {
+          "cpu_ms": 24.906475,
+          "wall_ms": 24.910526
+        }
+      }
+    },
+    {
+      "order": [
+        "fused",
+        "separate",
+        "callback"
+      ],
+      "results": {
+        "callback": {
+          "cpu_ms": 24.608218,
+          "wall_ms": 24.603389
+        },
+        "fused": {
+          "cpu_ms": 25.726266,
+          "wall_ms": 25.72105
+        },
+        "separate": {
+          "cpu_ms": 24.889139,
+          "wall_ms": 24.899298
+        }
+      }
+    },
+    {
+      "order": [
+        "separate",
+        "fused",
+        "callback"
+      ],
+      "results": {
+        "callback": {
+          "cpu_ms": 24.438072,
+          "wall_ms": 24.432829
+        },
+        "fused": {
+          "cpu_ms": 26.412325,
+          "wall_ms": 32.402543
+        },
+        "separate": {
+          "cpu_ms": 23.965023,
+          "wall_ms": 23.976775
+        }
+      }
+    },
+    {
+      "order": [
+        "callback",
+        "fused",
+        "separate"
+      ],
+      "results": {
+        "callback": {
+          "cpu_ms": 24.571984,
+          "wall_ms": 24.566653
+        },
+        "fused": {
+          "cpu_ms": 22.825693,
+          "wall_ms": 22.821127
+        },
+        "separate": {
+          "cpu_ms": 24.409691,
+          "wall_ms": 24.404476
+        }
+      }
+    }
+  ],
+  "source": "bignum-memory",
+  "source_unchanged": true
+}

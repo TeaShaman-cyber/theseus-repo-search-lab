@@ -1,0 +1,85 @@
+{
+  "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+  "full_pin": "5fddeed7815caae057e62228397769fdc6d25c6eb33fa8d0e98f7892bc953ea5",
+  "median": {
+    "callback": {
+      "cpu_ms": 2533.7472325,
+      "wall_ms": 2534.499549
+    },
+    "fused": {
+      "cpu_ms": 3013.8345085,
+      "wall_ms": 3019.2654425
+    },
+    "separate": {
+      "cpu_ms": 2775.2567755,
+      "wall_ms": 2776.907894
+    }
+  },
+  "plan_without_callback": [
+    [
+      4,
+      0,
+      0,
+      "SCAN v VIRTUAL TABLE INDEX 0:"
+    ],
+    [
+      8,
+      0,
+      0,
+      "SEARCH s USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+    ],
+    [
+      28,
+      0,
+      0,
+      "USE TEMP B-TREE FOR ORDER BY"
+    ]
+  ],
+  "postings_sha256": "5e0c02111d032b016217aea5c696cd236074c51fbaab0042e228876eda6b7deb",
+  "samples": [
+    {
+      "order": [
+        "callback",
+        "separate",
+        "fused"
+      ],
+      "results": {
+        "callback": {
+          "cpu_ms": 2615.102624,
+          "wall_ms": 2615.760899
+        },
+        "fused": {
+          "cpu_ms": 2659.122304,
+          "wall_ms": 2668.346117
+        },
+        "separate": {
+          "cpu_ms": 2528.618057,
+          "wall_ms": 2529.213317
+        }
+      }
+    },
+    {
+      "order": [
+        "fused",
+        "separate",
+        "callback"
+      ],
+      "results": {
+        "callback": {
+          "cpu_ms": 2452.391841,
+          "wall_ms": 2453.238199
+        },
+        "fused": {
+          "cpu_ms": 3368.546713,
+          "wall_ms": 3370.184768
+        },
+        "separate": {
+          "cpu_ms": 3021.895494,
+          "wall_ms": 3024.602471
+        }
+      }
+    }
+  ],
+  "source": "provenance-lean",
+  "source_unchanged": true
+}

@@ -1,0 +1,113 @@
+{
+  "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+  "full_pin": "5fddeed7815caae057e62228397769fdc6d25c6eb33fa8d0e98f7892bc953ea5",
+  "median": {
+    "fused": {
+      "cpu_ms": 2277.332131,
+      "wall_ms": 2278.0963205
+    },
+    "separate": {
+      "cpu_ms": 2572.3521195,
+      "wall_ms": 2574.706953
+    }
+  },
+  "plans": {
+    "base": [
+      [
+        4,
+        0,
+        0,
+        "SCAN v VIRTUAL TABLE INDEX 0:"
+      ],
+      [
+        8,
+        0,
+        0,
+        "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)"
+      ],
+      [
+        18,
+        0,
+        0,
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    ],
+    "fused": [
+      [
+        4,
+        0,
+        0,
+        "SCAN v VIRTUAL TABLE INDEX 0:"
+      ],
+      [
+        8,
+        0,
+        0,
+        "SEARCH s USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+      ],
+      [
+        28,
+        0,
+        0,
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    ],
+    "orphan": [
+      [
+        9,
+        0,
+        0,
+        "SCAN v VIRTUAL TABLE INDEX 0:"
+      ],
+      [
+        13,
+        0,
+        0,
+        "SEARCH s USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+      ],
+      [
+        20,
+        0,
+        0,
+        "USE TEMP B-TREE FOR DISTINCT"
+      ]
+    ]
+  },
+  "postings_sha256": "5e0c02111d032b016217aea5c696cd236074c51fbaab0042e228876eda6b7deb",
+  "samples": [
+    {
+      "order": [
+        false,
+        true
+      ],
+      "results": {
+        "fused": {
+          "cpu_ms": 2250.220023,
+          "wall_ms": 2251.013125
+        },
+        "separate": {
+          "cpu_ms": 2595.463332,
+          "wall_ms": 2598.577997
+        }
+      }
+    },
+    {
+      "order": [
+        true,
+        false
+      ],
+      "results": {
+        "fused": {
+          "cpu_ms": 2304.444239,
+          "wall_ms": 2305.179516
+        },
+        "separate": {
+          "cpu_ms": 2549.240907,
+          "wall_ms": 2550.835909
+        }
+      }
+    }
+  ],
+  "source": "provenance-lean",
+  "source_unchanged": true
+}

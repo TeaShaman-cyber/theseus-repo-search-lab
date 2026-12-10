@@ -1,0 +1,145 @@
+{
+  "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+  "full_pin": "59870e3b2357a2a2b227aa2dc878f5db190799620d5c8d14300c605ac136a717",
+  "median": {
+    "fused": {
+      "cpu_ms": 163.50694650000003,
+      "wall_ms": 163.6705935
+    },
+    "separate": {
+      "cpu_ms": 152.1193215,
+      "wall_ms": 152.14594599999998
+    }
+  },
+  "plans": {
+    "base": [
+      [
+        4,
+        0,
+        0,
+        "SCAN v VIRTUAL TABLE INDEX 0:"
+      ],
+      [
+        8,
+        0,
+        0,
+        "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)"
+      ],
+      [
+        18,
+        0,
+        0,
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    ],
+    "fused": [
+      [
+        4,
+        0,
+        0,
+        "SCAN v VIRTUAL TABLE INDEX 0:"
+      ],
+      [
+        8,
+        0,
+        0,
+        "SEARCH s USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+      ],
+      [
+        28,
+        0,
+        0,
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    ],
+    "orphan": [
+      [
+        9,
+        0,
+        0,
+        "SCAN v VIRTUAL TABLE INDEX 0:"
+      ],
+      [
+        13,
+        0,
+        0,
+        "SEARCH s USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+      ],
+      [
+        20,
+        0,
+        0,
+        "USE TEMP B-TREE FOR DISTINCT"
+      ]
+    ]
+  },
+  "postings_sha256": "b40c9a7bd06afda964ae70e0fcaa90d71f145799a084a4f1eba46569d7124d8c",
+  "samples": [
+    {
+      "order": [
+        false,
+        true
+      ],
+      "results": {
+        "fused": {
+          "cpu_ms": 204.66002,
+          "wall_ms": 205.132803
+        },
+        "separate": {
+          "cpu_ms": 148.785283,
+          "wall_ms": 148.817773
+        }
+      }
+    },
+    {
+      "order": [
+        true,
+        false
+      ],
+      "results": {
+        "fused": {
+          "cpu_ms": 152.67954,
+          "wall_ms": 152.81209
+        },
+        "separate": {
+          "cpu_ms": 145.015008,
+          "wall_ms": 145.264027
+        }
+      }
+    },
+    {
+      "order": [
+        true,
+        false
+      ],
+      "results": {
+        "fused": {
+          "cpu_ms": 160.654557,
+          "wall_ms": 160.922838
+        },
+        "separate": {
+          "cpu_ms": 155.45336,
+          "wall_ms": 155.474119
+        }
+      }
+    },
+    {
+      "order": [
+        false,
+        true
+      ],
+      "results": {
+        "fused": {
+          "cpu_ms": 166.359336,
+          "wall_ms": 166.418349
+        },
+        "separate": {
+          "cpu_ms": 173.90592,
+          "wall_ms": 173.949305
+        }
+      }
+    }
+  ],
+  "source": "fixing-the-fixpoint",
+  "source_unchanged": true
+}

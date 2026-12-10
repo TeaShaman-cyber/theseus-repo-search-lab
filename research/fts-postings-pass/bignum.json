@@ -1,0 +1,145 @@
+{
+  "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+  "full_pin": "550c07f6b646d1fd865155890b41127d163e2ac9a7a2f3a871002fa51fd18804",
+  "median": {
+    "fused": {
+      "cpu_ms": 24.0698155,
+      "wall_ms": 24.0852755
+    },
+    "separate": {
+      "cpu_ms": 22.314601,
+      "wall_ms": 22.317891
+    }
+  },
+  "plans": {
+    "base": [
+      [
+        4,
+        0,
+        0,
+        "SCAN v VIRTUAL TABLE INDEX 0:"
+      ],
+      [
+        8,
+        0,
+        0,
+        "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)"
+      ],
+      [
+        18,
+        0,
+        0,
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    ],
+    "fused": [
+      [
+        4,
+        0,
+        0,
+        "SCAN v VIRTUAL TABLE INDEX 0:"
+      ],
+      [
+        8,
+        0,
+        0,
+        "SEARCH s USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+      ],
+      [
+        28,
+        0,
+        0,
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    ],
+    "orphan": [
+      [
+        9,
+        0,
+        0,
+        "SCAN v VIRTUAL TABLE INDEX 0:"
+      ],
+      [
+        13,
+        0,
+        0,
+        "SEARCH s USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+      ],
+      [
+        20,
+        0,
+        0,
+        "USE TEMP B-TREE FOR DISTINCT"
+      ]
+    ]
+  },
+  "postings_sha256": "7b8696eb2b64f137fe51871f36a40444c2f150d9cc8ca81fc8152650f9b71428",
+  "samples": [
+    {
+      "order": [
+        false,
+        true
+      ],
+      "results": {
+        "fused": {
+          "cpu_ms": 22.969519,
+          "wall_ms": 22.980389
+        },
+        "separate": {
+          "cpu_ms": 22.145622,
+          "wall_ms": 22.143506
+        }
+      }
+    },
+    {
+      "order": [
+        true,
+        false
+      ],
+      "results": {
+        "fused": {
+          "cpu_ms": 24.187407,
+          "wall_ms": 24.221247
+        },
+        "separate": {
+          "cpu_ms": 22.48358,
+          "wall_ms": 22.492276
+        }
+      }
+    },
+    {
+      "order": [
+        true,
+        false
+      ],
+      "results": {
+        "fused": {
+          "cpu_ms": 23.952224,
+          "wall_ms": 23.949304
+        },
+        "separate": {
+          "cpu_ms": 21.7311,
+          "wall_ms": 21.73852
+        }
+      }
+    },
+    {
+      "order": [
+        false,
+        true
+      ],
+      "results": {
+        "fused": {
+          "cpu_ms": 24.923511,
+          "wall_ms": 24.919009
+        },
+        "separate": {
+          "cpu_ms": 24.318333,
+          "wall_ms": 24.314168
+        }
+      }
+    }
+  ],
+  "source": "bignum-memory",
+  "source_unchanged": true
+}
