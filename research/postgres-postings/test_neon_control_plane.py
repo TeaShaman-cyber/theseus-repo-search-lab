@@ -39,6 +39,26 @@ class NeonControlPlaneTests(unittest.TestCase):
         self.assertEqual(batch["shard_id"], "02")
         self.assertEqual(batch["sources"], ["openai-navier-stokes", "clrs-lean"])
 
+    def test_planned_expansion_covers_at_least_55_accepted_sources(self):
+        from shard_plan import SHARDS
+
+        from theseus_repo_search.accepted_catalog import load_accepted_catalog
+
+        root = Path(__file__).resolve().parents[2]
+        accepted = {item.source_id for item in load_accepted_catalog(
+            root / "producer/accepted-corpora.json").corpora}
+        sources = []
+        self.assertTrue({f"{i:02}" for i in range(1, 10)} <= set(SHARDS))
+        for shard in SHARDS:
+            selection = planned_selection(root, f"shard-{shard}")
+            sources.extend(selection["sources"])
+            for source in selection["sources"]:
+                self.assertEqual(planned_selection(root, source),
+                                 {"shard_id": shard, "sources": [source]})
+        self.assertEqual(len(sources), len(set(sources)))
+        self.assertGreaterEqual(len(sources), 55)
+        self.assertTrue(set(sources) <= accepted)
+
     def test_resolver_uses_git_owned_project_branch_and_fixed_role(self):
         cfg = shard_config("02")
         uri = (
