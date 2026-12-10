@@ -1,5 +1,5 @@
 {
-  "purpose": "Mathlib Analysis bounded five-root Fourier expansion, preserve previous inner-product root witnesses (#399).",
+  "purpose": "Mathlib Analysis bounded five-root Fourier expansion; secondary observed direct-edge witnesses after two preregistered source-reference expectations failed in the raw elaborated graph (#399). Original witnesses preserved separately; not a claim that the missing direct edges are present.",
   "producer_kind": "lean-dep-viz",
   "required_modules": [
     "Mathlib.Analysis.InnerProductSpace.Basic",
@@ -2765,13 +2765,13 @@
       "declaration": "UnitAddTorus.hasSum_prod_mFourierCoeff",
       "source_path": "Mathlib/Analysis/Fourier/AddCircleMulti.lean",
       "direction": "forward",
-      "neighbor": "UnitAddTorus.mFourierBasis_repr"
+      "neighbor": "UnitAddTorus.mFourierBasis"
     },
     {
       "declaration": "hasSum_sq_fourierCoeff",
       "source_path": "Mathlib/Analysis/Fourier/AddCircle.lean",
       "direction": "forward",
-      "neighbor": "fourierBasis_repr"
+      "neighbor": "fourierBasis"
     },
     {
       "declaration": "hasSum_sq_fourierCoeffOn",
