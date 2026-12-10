@@ -229,7 +229,9 @@ Retry is bounded to three attempts for the explicit transient SQLSTATE
 allowlist after successful absence reconciliation. A failed readback,
 permission error, unclassified transport error or integrity mismatch is
 terminal; do not infer absent state. Receipt includes Git revision and
-Actions run/attempt; no connection details. No activation or serving-role
-grant is performed. New schemas are owned by the loader, whose database
+Actions run/attempt; no connection details. Newly created verified schemas grant USAGE and SELECT on the six known
+tables to the dedicated reader inside the same transaction. Existing
+generations are not modified; no catalog activation is performed. New
+schemas are owned by the loader, whose database
 CREATE privilege is not prefix-restricted. Pilot routing is not yet a
 capacity plan for all accepted corpora.

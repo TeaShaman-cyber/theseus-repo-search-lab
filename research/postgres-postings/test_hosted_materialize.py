@@ -191,3 +191,18 @@ class ShardPlanTests(unittest.TestCase):
             ensure_capacity(conn, 10)
         conn.execute.return_value.fetchone.return_value = (CAPACITY_BYTES - 50,)
         self.assertEqual(ensure_capacity(conn, 10), CAPACITY_BYTES - 50)
+
+
+class ReaderGrantTests(unittest.TestCase):
+    def test_grants_are_fixed_to_the_verified_generation_and_read_only_role(self):
+        from materialize import grant_verified_reader
+
+        conn = Mock()
+        grant_verified_reader(conn, "rs_pg_fixture")
+        statements = [entry.args[0].as_string() for entry in conn.execute.call_args_list]
+        self.assertEqual(statements[0], 'GRANT USAGE ON SCHEMA "rs_pg_fixture" TO "repo_search_reader"')
+        self.assertEqual(len(statements), 7)
+        self.assertEqual(set(statements[1:]), {
+            f'GRANT SELECT ON TABLE "rs_pg_fixture"."{table}" TO "repo_search_reader"'
+            for table in ("meta", "nodes", "sources", "lengths", "postings", "generation_receipt")
+        })

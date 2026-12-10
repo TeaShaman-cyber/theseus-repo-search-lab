@@ -141,8 +141,19 @@ def verify_data(conn: Connection[Any], stage: Path, schema: str,
     return counts, parity
 
 
+READER_ROLE = "repo_search_reader"
+
+
+def grant_verified_reader(conn: Connection[Any], schema: str) -> None:
+    role = sql.Identifier(READER_ROLE)
+    conn.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(sql.Identifier(schema), role))
+    for table in (*TABLES, "generation_receipt"):
+        conn.execute(sql.SQL("GRANT SELECT ON TABLE {} TO {}").format(
+            sql.Identifier(schema, table), role))
+
+
 def materialize(conn: Connection[Any], stage: Path, item: AcceptedCorpus,
-                baseline: dict[str, Any]) -> dict[str, object]:
+                baseline: dict[str, Any], *, grant_reader: bool = False) -> dict[str, object]:
     if not conn.autocommit:
         raise ValueError("an independent autocommit connection is required")
     manifest = stage_manifest(stage, item)
@@ -174,5 +185,7 @@ def materialize(conn: Connection[Any], stage: Path, item: AcceptedCorpus,
             ).format(receipt_table))
             conn.execute(sql.SQL("INSERT INTO {} VALUES (%s,%s,'VERIFIED')").format(receipt_table),
                          (identity, Jsonb(manifest)))
+            if grant_reader:
+                grant_verified_reader(conn, schema)
     return {"generation_id": identity, "schema": schema, "status": "VERIFIED",
             "created": exists is None, "rows": counts, "search": parity, "manifest": manifest}

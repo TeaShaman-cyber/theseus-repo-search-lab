@@ -182,7 +182,7 @@ def main(context: dict[str, Any]):
             context["database_bytes_before"] = ensure_capacity(
                 conn, (work / "split/search.sqlite").stat().st_size)
             mark_phase(context, "MATERIALIZE")
-            return materialize(conn, stage, item, baseline)
+            return materialize(conn, stage, item, baseline, grant_reader=True)
 
     result = reconcile(os.environ["RS_LOAD_MODE"], verify, apply, time.sleep)
     print(json.dumps({**result, "git_revision": os.environ["GITHUB_SHA"],
