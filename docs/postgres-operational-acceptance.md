@@ -78,6 +78,23 @@ shard 01..10: 692174848, 531120128, 404594688, 573014016, 598007808,
 493912064, 573300736, 546258944, 240541696, 872341504. Each limit
 1073741824 bytes. Shard10 WARNING 81.24%, no additional corpus assigned.
 
+### Network pressure observation (#461)
+
+The same project GET now separately reports `data_transfer_bytes`, the
+provider consumption period and an explicit Free-plan planning limit of
+5,000,000,000 bytes per project (Neon Free FAQ and actual December 10 alert).
+The nested `network` status is independent of logical storage: a failed
+branch lookup does not erase a valid project transfer observation. The
+existing v1 storage fields and status remain unchanged; `network_status`
+reports completeness of the separate meter. Provider meter age is UNKNOWN;
+local observation time is not evidence that the underlying meter is fresh.
+The optional pure `network_plan` helper reserves 1 GB (20%) and rejects an
+unknown/expired period, locally stale snapshot (>10 minutes), negative or
+missing reservation, or planned total above 4 GB. `PLANNING_OK` explicitly
+means NOT_AUTHORIZED for live intake. Neither this observer nor the planning
+helper changes provider quotas, protected loader authority, traffic routing,
+credentials or billing. No automatic new intake is authorized by this result.
+
 ## Qualification
 
 Deterministic tests cover exact pin, one retry per failure domain, no retry

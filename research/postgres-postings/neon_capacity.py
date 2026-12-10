@@ -13,6 +13,66 @@ from shard_plan import SHARDS, shard_config
 
 API_ROOT = "https://console.neon.tech/api/v2"
 MAX_RESPONSE = 65536
+# Planning policy for the current Free projects; not a provider quota mutation.
+NETWORK_LIMIT_BYTES = 5_000_000_000
+NETWORK_RESERVE_BYTES = 1_000_000_000
+NETWORK_SAMPLE_MAX_AGE_SECONDS = 600
+
+
+def _timestamp(value):
+    if not isinstance(value, str):
+        raise TypeError("missing timestamp")
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None:
+        raise ValueError("missing timestamp timezone")
+    try:
+        return parsed.astimezone(UTC)
+    except OverflowError as exc:
+        raise ValueError("timestamp outside UTC range") from exc
+
+
+def network_row(shard, project, now):
+    base = {"metric": "data_transfer_bytes", "policy_limit_bytes": NETWORK_LIMIT_BYTES,
+            "observed_at": now.isoformat(), "provider_meter_age": "UNKNOWN"}
+    if not isinstance(project, dict) or project.get("id") != shard_config(shard)["project_id"]:
+        return {**base, "status": "UNKNOWN"}
+    used = project.get("data_transfer_bytes")
+    try:
+        start = _timestamp(project.get("consumption_period_start"))
+        end = _timestamp(project.get("consumption_period_end"))
+        if type(used) is not int or used < 0 or not start <= now < end:
+            raise ValueError("invalid transfer observation")
+    except (ValueError, TypeError):
+        return {**base, "status": "UNKNOWN"}
+    limit = NETWORK_LIMIT_BYTES
+    status = ("FULL" if used >= limit else "CRITICAL" if used * 10 >= limit * 9
+              else "WARNING" if used * 5 >= limit * 4 else "OK")
+    return {**base, "status": status, "used_bytes": used,
+            "remaining_bytes": max(0, limit-used), "used_basis_points": used*10000//limit,
+            "period_start": start.isoformat(), "period_end": end.isoformat()}
+
+
+def network_plan(row, reservation_bytes, now):
+    """Conservative planning only. Never grants production admission."""
+    unknown = {"status": "UNKNOWN", "admission": "NOT_AUTHORIZED"}
+    try:
+        observed = _timestamp(row.get("observed_at"))
+        start, end = _timestamp(row.get("period_start")), _timestamp(row.get("period_end"))
+        used = row.get("used_bytes")
+        if (row.get("status") not in ("OK", "WARNING", "CRITICAL", "FULL")
+                or row.get("metric") != "data_transfer_bytes"
+                or row.get("policy_limit_bytes") != NETWORK_LIMIT_BYTES
+                or type(used) is not int or used < 0
+                or type(reservation_bytes) is not int or reservation_bytes < 0
+                or not start <= observed <= now < end
+                or (now-observed).total_seconds() > NETWORK_SAMPLE_MAX_AGE_SECONDS):
+            return unknown
+    except (ValueError, TypeError, AttributeError):
+        return unknown
+    ceiling = NETWORK_LIMIT_BYTES - NETWORK_RESERVE_BYTES
+    return {"status": "PLANNING_OK" if used + reservation_bytes <= ceiling else "BLOCKED",
+            "admission": "NOT_AUTHORIZED", "planned_bytes": used + reservation_bytes,
+            "ceiling_bytes": ceiling, "provider_meter_age": "UNKNOWN"}
 
 
 def capacity_row(shard, project, branch):
@@ -34,24 +94,31 @@ def capacity_row(shard, project, branch):
             "branch_state": state if state in ("ready", "init", "archived") else "UNKNOWN"}
 
 
-def capacity_snapshot(read, *, shards=None):
+def capacity_snapshot(read, *, shards=None, now=None):
+    now = datetime.now(UTC) if now is None else now
     selected = tuple(sorted(SHARDS)) if shards is None else tuple(shards)
     if not selected or len(set(selected)) != len(selected) or set(selected) - set(SHARDS):
         raise ValueError("invalid capacity roster")
 
     def observe(shard):
-        cfg = shard_config(shard)
         try:
-            return capacity_row(shard, read(shard, "project"), read(shard, "branch"))
+            project = read(shard, "project")
         except (OSError, ValueError, TypeError, KeyError):
-            return {"shard_id": shard, "project_id": cfg["project_id"],
-                    "branch_id": cfg["branch_id"], "status": "UNKNOWN"}
+            project = None
+        try:
+            branch = read(shard, "branch") if project is not None else None
+        except (OSError, ValueError, TypeError, KeyError):
+            branch = None
+        return {**capacity_row(shard, project, branch), "network": network_row(shard, project, now)}
 
     with ThreadPoolExecutor(max_workers=min(4, len(selected))) as executor:
         rows = list(executor.map(observe, selected))
     observed = sum(row["status"] != "UNKNOWN" for row in rows)
+    network_observed = sum(row["network"]["status"] != "UNKNOWN" for row in rows)
     return {"schema": "theseus.repo-search-neon-capacity.v1",
-            "observed_at": datetime.now(UTC).isoformat(),
+            "observed_at": now.isoformat(),
+            "network_status": "OBSERVED" if network_observed == len(rows) else "DEGRADED",
+            "network_observed_shards": network_observed,
             "status": "OBSERVED" if observed == len(rows) else "DEGRADED",
             "selected_shards": len(rows), "observed_shards": observed, "shards": rows}
 
