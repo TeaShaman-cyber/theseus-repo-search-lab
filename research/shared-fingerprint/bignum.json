@@ -1,0 +1,104 @@
+{
+  "base_revision": "3bba33893d60f478c956bcd35139ebced37a166d",
+  "edges": 703,
+  "exact_receipts": 10,
+  "medians": {
+    "separate": {
+      "cpu_ms": 85.201532,
+      "rss_kib": 24606.0,
+      "wall_ms": 86.2015955
+    },
+    "shared": {
+      "cpu_ms": 49.9809235,
+      "rss_kib": 24768.0,
+      "wall_ms": 50.0538715
+    }
+  },
+  "nodes": 153,
+  "pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+  "samples": [
+    {
+      "order": [
+        "shared",
+        "separate"
+      ],
+      "results": {
+        "separate": {
+          "cpu_ms": 82.08563,
+          "pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+          "rss_kib": 24768,
+          "wall_ms": 83.971378
+        },
+        "shared": {
+          "cpu_ms": 54.094148,
+          "pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+          "rss_kib": 24768,
+          "wall_ms": 54.168652
+        }
+      }
+    },
+    {
+      "order": [
+        "separate",
+        "shared"
+      ],
+      "results": {
+        "separate": {
+          "cpu_ms": 91.232124,
+          "pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+          "rss_kib": 24552,
+          "wall_ms": 91.382813
+        },
+        "shared": {
+          "cpu_ms": 47.852409,
+          "pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+          "rss_kib": 24616,
+          "wall_ms": 47.895017
+        }
+      }
+    },
+    {
+      "order": [
+        "shared",
+        "separate"
+      ],
+      "results": {
+        "separate": {
+          "cpu_ms": 66.459751,
+          "pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+          "rss_kib": 24660,
+          "wall_ms": 66.540291
+        },
+        "shared": {
+          "cpu_ms": 45.163534,
+          "pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+          "rss_kib": 24768,
+          "wall_ms": 45.26713
+        }
+      }
+    },
+    {
+      "order": [
+        "separate",
+        "shared"
+      ],
+      "results": {
+        "separate": {
+          "cpu_ms": 88.317434,
+          "pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+          "rss_kib": 24508,
+          "wall_ms": 88.431813
+        },
+        "shared": {
+          "cpu_ms": 52.109438,
+          "pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+          "rss_kib": 24868,
+          "wall_ms": 52.212726
+        }
+      }
+    }
+  ],
+  "source": "bignum-memory",
+  "source_files_unchanged": true,
+  "sources": 499
+}

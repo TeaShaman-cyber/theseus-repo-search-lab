@@ -1,0 +1,64 @@
+{
+  "base_revision": "3bba33893d60f478c956bcd35139ebced37a166d",
+  "edges": 703,
+  "exact_receipts": 6,
+  "medians": {
+    "separate": {
+      "cpu_ms": 65.15864400000001,
+      "rss_kib": 24588.0,
+      "wall_ms": 65.2577825
+    },
+    "shared": {
+      "cpu_ms": 40.16996,
+      "rss_kib": 24810.0,
+      "wall_ms": 40.256980999999996
+    }
+  },
+  "nodes": 153,
+  "pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+  "samples": [
+    {
+      "order": [
+        "shared",
+        "separate"
+      ],
+      "results": {
+        "separate": {
+          "cpu_ms": 64.169666,
+          "pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+          "rss_kib": 24584,
+          "wall_ms": 64.3157
+        },
+        "shared": {
+          "cpu_ms": 41.993637,
+          "pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+          "rss_kib": 24748,
+          "wall_ms": 42.135073
+        }
+      }
+    },
+    {
+      "order": [
+        "separate",
+        "shared"
+      ],
+      "results": {
+        "separate": {
+          "cpu_ms": 66.147622,
+          "pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+          "rss_kib": 24592,
+          "wall_ms": 66.199865
+        },
+        "shared": {
+          "cpu_ms": 38.346283,
+          "pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+          "rss_kib": 24872,
+          "wall_ms": 38.378889
+        }
+      }
+    }
+  ],
+  "source": "bignum-memory",
+  "source_files_unchanged": true,
+  "sources": 499
+}
