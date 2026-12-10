@@ -4,13 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       source_id:
-        description: Accepted catalog source ID assigned to shard 01
+        description: Assigned accepted source ID, or shard-01 for the entire shard
         required: true
         default: bignum-memory
-        type: choice
-        options:
-          - bignum-memory
-          - zeta23
+        type: string
       operation:
         description: Verify existing generation or materialize an absent one
         required: true
@@ -28,7 +25,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sources: ${{ steps.selection.outputs.sources }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Validate versioned shard selection
+        id: selection
+        env:
+          SOURCE_SELECTION: ${{ inputs.source_id }}
+          PYTHONPATH: ${{ github.workspace }}/src
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          sources=$(python3 -B research/postgres-postings/shard_plan.py)
+          printf 'sources=%s\n' "$sources" >> "$GITHUB_OUTPUT"
   materialize:
+    needs: plan
+    name: Materialize or verify ${{ matrix.source }}
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        source: ${{ fromJSON(needs.plan.outputs.sources) }}
     if: github.ref == 'refs/heads/main'
     environment: neon-materialize-01
     runs-on: ubuntu-latest
@@ -56,7 +82,7 @@ jobs:
         timeout-minutes: 12
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_ID: ${{ inputs.source_id }}
+          SOURCE_ID: ${{ matrix.source }}
           PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src
         shell: bash
         run: |
@@ -92,13 +118,14 @@ jobs:
           INSTALL_OUTCOME: ${{ steps.install.outcome }}
           PREPARE_OUTCOME: ${{ steps.prepare.outcome }}
           SQL_OUTCOME: ${{ steps.direct_sql.outcome }}
+          SOURCE_ID: ${{ matrix.source }}
         shell: bash
         run: |
           set -euo pipefail
           jq -n --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
-            --arg sha "$GITHUB_SHA" --arg install "$INSTALL_OUTCOME" \
+            --arg sha "$GITHUB_SHA" --arg source "$SOURCE_ID" --arg install "$INSTALL_OUTCOME" \
             --arg prepare "$PREPARE_OUTCOME" --arg sql "$SQL_OUTCOME" \
-            '{run_id:$run,run_attempt:$attempt,git_revision:$sha,install:$install,prepare:$prepare,direct_sql:$sql}' \
+            '{run_id:$run,run_attempt:$attempt,git_revision:$sha,source_id:$source,install:$install,prepare:$prepare,direct_sql:$sql}' \
             > "$RUNNER_TEMP/pg-live-step-outcomes.json"
           {
             echo '### Direct Neon materialization'
@@ -118,7 +145,7 @@ jobs:
         if: always()
         timeout-minutes: 2
         with:
-          name: postgres-live-generation-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          name: postgres-live-generation-receipt-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.source }}
           path: |
             ${{ runner.temp }}/pg-live-receipt.json
             ${{ runner.temp }}/pg-live-step-outcomes.json

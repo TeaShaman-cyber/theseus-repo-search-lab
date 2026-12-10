@@ -20,6 +20,7 @@ from materialize import (
 )
 from psycopg import sql
 from runtime_postgres import connection_options
+from shard_plan import CAPACITY_BYTES, SHARD_SOURCES, reserve_bytes
 
 from theseus_repo_search.accepted_catalog import load_accepted_catalog
 from theseus_repo_search.errors import RepoSearchError
@@ -27,7 +28,6 @@ from theseus_repo_search.pg_generation import generation_id, generation_schema
 
 # This first shard is an operator-owned fixed routing boundary, not a workflow input.
 HOST = "ep-solitary-bonus-bhhptjtr.c-10.eu-central-1.aws.neon.tech"
-SHARD_SOURCES = frozenset(("bignum-memory", "zeta23"))
 ROLE = "repo_search_loader"
 DATABASE = "repo_search"
 RETRYABLE = frozenset(("08000", "08003", "08006", "40001", "40P01", "57P01", "57P02", "57P03"))
@@ -123,6 +123,15 @@ def mark_phase(context: dict[str, Any], phase: str) -> None:
                      sort_keys=True), file=sys.stderr, flush=True)
 
 
+def ensure_capacity(conn, sqlite_bytes: int) -> int:
+    row = conn.execute("SELECT pg_database_size(current_database())").fetchone()
+    if row is None or not isinstance(row[0], int) or row[0] < 0:
+        raise LoaderFailure("CAPACITY_UNKNOWN", "database capacity unavailable")
+    if row[0] + reserve_bytes(sqlite_bytes) > CAPACITY_BYTES:
+        raise LoaderFailure("CAPACITY_LIMIT", "shard capacity reservation exceeded")
+    return row[0]
+
+
 def main(context: dict[str, Any]):
     mark_phase(context, "HOSTED_AUTHORITY")
     if (os.environ.get("GITHUB_ACTIONS"), os.environ.get("RUNNER_ENVIRONMENT"),
@@ -169,6 +178,9 @@ def main(context: dict[str, Any]):
 
     def apply():
         with connect() as conn:
+            mark_phase(context, "CAPACITY")
+            context["database_bytes_before"] = ensure_capacity(
+                conn, (work / "split/search.sqlite").stat().st_size)
             mark_phase(context, "MATERIALIZE")
             return materialize(conn, stage, item, baseline)
 

@@ -154,3 +154,40 @@ class SharedParityDiagnosticsTests(unittest.TestCase):
                 receipt = failure_receipt(caught.exception, {"phase": "MATERIALIZE"})
                 self.assertEqual(receipt["error_code"], code)
                 self.assertNotIn("fixture-private-value", str(receipt))
+
+
+class ShardPlanTests(unittest.TestCase):
+    def test_wave_is_unique_and_admits_science_corpora(self):
+        from pathlib import Path
+
+        from shard_plan import planned_sources
+
+        root = Path(__file__).resolve().parents[2]
+        sources = planned_sources(root, "shard-01")
+        self.assertEqual(len(sources), 34)
+        self.assertEqual(len(set(sources)), len(sources))
+        self.assertIn("mathlib-analysis", sources)
+        self.assertIn("theseus-digamma", sources)
+        self.assertEqual(planned_sources(root, "zeta23"), ["zeta23"])
+
+    def test_unassigned_source_fails_before_load(self):
+        from pathlib import Path
+
+        from shard_plan import planned_sources
+
+        with self.assertRaises(ValueError):
+            planned_sources(Path(__file__).resolve().parents[2], "poincare-proof-endpoints")
+
+    def test_capacity_admission_is_bounded(self):
+        from shard_plan import CAPACITY_BYTES, reserve_bytes
+
+        self.assertEqual(reserve_bytes(10), 50)
+        self.assertEqual(reserve_bytes(0), 0)
+        from hosted_materialize import ensure_capacity
+
+        conn = Mock()
+        conn.execute.return_value.fetchone.return_value = (CAPACITY_BYTES - 49,)
+        with self.assertRaisesRegex(ValueError, "capacity"):
+            ensure_capacity(conn, 10)
+        conn.execute.return_value.fetchone.return_value = (CAPACITY_BYTES - 50,)
+        self.assertEqual(ensure_capacity(conn, 10), CAPACITY_BYTES - 50)
