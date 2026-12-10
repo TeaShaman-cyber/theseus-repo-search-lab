@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sqlite3
 from argparse import Namespace
 from contextlib import closing, contextmanager
 from dataclasses import replace
 from unittest.mock import patch
+from urllib.parse import quote
 
 import httpx2 as httpx
 from canary import create_app
@@ -176,7 +178,8 @@ async def verify_data_transition(root, first_item, connect, publish_second):
     env = {"REPO_SEARCH_GRAPH_BACKEND": "layerbase",
            "REPO_SEARCH_LEXICAL_BACKEND": "postgres",
            "REPO_SEARCH_POSTGRES_READ_DSN":
-               "postgresql://fixture:synthetic@ep-fixture.neon.tech/repo_search"}
+               "postgresql://fixture:" + quote(os.environ["PGPASSWORD"], safe="")
+               + "@ep-fixture.neon.tech/repo_search"}
 
     @contextmanager
     def restricted(_):
