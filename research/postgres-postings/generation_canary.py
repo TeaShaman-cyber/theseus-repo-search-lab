@@ -118,9 +118,9 @@ def verify_generation(work: Path) -> None:
 
     accepted = load_accepted_catalog(root / "producer/accepted-corpora.json")
     catalog = replace(accepted, corpora=(item, selected))
-    reader = discovered_shard_reader(catalog, (restricted(connection), restricted(second_connection)))
+    multi_reader = discovered_shard_reader(catalog, (restricted(connection), restricted(second_connection)))
     # Digamma is now genuinely present on both fixture databases.
-    result = reader.search_catalog(catalog, query="readBytesLE", mode="evidence", limit=5)
+    result = multi_reader.search_catalog(catalog, query="readBytesLE", mode="evidence", limit=5)
     if (result.searched_corpora != 1 or len(result.unavailable_corpora) != 1
             or result.unavailable_corpora[0].source_id != selected.source_id
             or result.unavailable_corpora[0].code != "BLOCKED_PROJECTION_INTEGRITY"):
