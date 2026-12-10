@@ -1,0 +1,11 @@
+{
+  "schema": "theseus.native-checkpoint-recovery.v1",
+  "plan": "producer/pilots/mathlib-analysis-fourier-candidate.json",
+  "producer_head": "d66014df7d82d5b3d696c8edfeced21ef23dede1",
+  "run_id": 48598919642,
+  "artifact_id": 16439893742,
+  "archive_sha256": "40da2fdf1a3aec8bbe2a6104c06339fdb8fac96af7229d59e6b0436bbe3a1d9d",
+  "raw_sha256": "0c42758b747af812b12fcf058c78be1f9afd26018ca1fb972220ce5e378b852a",
+  "receipt_sha256": "a0c368c43dac2359609cca9e9835da06da55f90e8a4aefca0692dc60faf5be0f",
+  "artifact_identity": "0ce5e23e7dbbb4c45a6a2b9c720b33c6ad50d3edfacc946e83db68cdbc2dbfb1"
+}
