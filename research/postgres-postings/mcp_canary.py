@@ -3,9 +3,13 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sqlite3
 from argparse import Namespace
 from contextlib import closing, contextmanager
+from dataclasses import replace
+from unittest.mock import patch
+from urllib.parse import quote
 
 import httpx2 as httpx
 from canary import create_app
@@ -158,3 +162,73 @@ async def verify_mcp(root, work, item, identity, connect):
             "graph_edges": graph_counts[1], "context_chunks": len(context["chunks"]),
             "context_edges": len(context["graph_edges"]), "parity": True,
             "graph_unavailable_preserved": True}
+
+
+async def verify_data_transition(root, first_item, connect, publish_second):
+    """Same ASGI app and config across an actual transactional data addition."""
+    from runtime_federation import request_federation
+    from runtime_postgres import discovered_reader
+
+    accepted = load_accepted_catalog(root / "producer/accepted-corpora.json")
+    second = next(i for i in accepted.corpora if i.source_id == "theseus-digamma")
+    initial = replace(accepted, corpora=(first_item,))
+    expanded = replace(accepted, corpora=(first_item, second))
+    active = [initial]
+    snapshots = []
+    env = {"REPO_SEARCH_GRAPH_BACKEND": "layerbase",
+           "REPO_SEARCH_LEXICAL_BACKEND": "postgres",
+           "REPO_SEARCH_POSTGRES_READ_DSN":
+               "postgresql://fixture:" + quote(os.environ["PGPASSWORD"], safe="")
+               + "@ep-fixture.neon.tech/repo_search"}
+
+    @contextmanager
+    def restricted(_):
+        with connect() as conn:
+            conn.execute("SET ROLE repo_search_reader")
+            yield conn
+
+    async def app(scope, receive, send):
+        federation = request_federation(None, env, ())
+        snapshots.append(federation)
+        server = create_app(None, federation=federation)
+        async with server.router.lifespan_context(server):
+            await server(scope, receive, send)
+
+    async def search(client, number, query, source_id=None):
+        args = {"query": query, "mode": "evidence", "limit": 5}
+        if source_id is not None:
+            args["source_id"] = source_id
+        response = await client.post("/mcp", json={"jsonrpc": "2.0", "id": number,
+            "method": "tools/call", "params": {"name": "repo_search", "arguments": args}})
+        response.raise_for_status()
+        result = response.json()["result"]
+        if result.get("isError"):
+            raise AssertionError("MCP transition failed")
+        return result.get("structuredContent") or json.loads(result["content"][0]["text"])
+
+    with (patch("runtime_federation.load_catalog", side_effect=lambda: active[0]),
+          patch("runtime_federation.layerbase_connection", return_value=None),
+          patch("runtime_postgres.build_reader", side_effect=lambda catalog, _: discovered_reader(catalog, restricted))):
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://127.0.0.1:8000",
+            headers={"Accept": "application/json, text/event-stream"},
+        ) as client:
+            before = await search(client, 1, "readBytesLE", first_item.source_id)
+            if before["status"] != "FOUND" or before["searched_corpora"] != 1:
+                raise AssertionError("initial generation not discovered")
+            active[0] = expanded
+            pending = await search(client, 2, "readBytesLE")
+            if pending["status"] != "DEGRADED" or pending["searched_corpora"] != 1 or pending["unavailable_corpora"] != 1:
+                raise AssertionError("unpublished generation not explicitly unavailable")
+            publish_second(second)
+            after = await search(client, 3, "lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero")
+            if (after["status"] != "FOUND" or after["searched_corpora"] != 2
+                    or after["unavailable_corpora"] != 0
+                    or not any(hit["source_id"] == second.source_id for hit in after["hits"])):
+                raise AssertionError("published generation not discovered")
+            frozen = snapshots[1].query("search", "readBytesLE", None, 5,
+                                        "evidence", False, 2, 30, False)
+            if frozen["searched_corpora"] != 1 or frozen["unavailable_corpora"] != 1:
+                raise AssertionError("in-flight request routing changed")
+    return {"same_app": True, "before": 1, "pending_unavailable": 1,
+            "after": 2, "frozen_snapshot": True}

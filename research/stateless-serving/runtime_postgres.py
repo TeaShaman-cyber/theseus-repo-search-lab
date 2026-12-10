@@ -4,8 +4,7 @@ import urllib.parse
 from contextlib import contextmanager
 
 from theseus_repo_search.errors import RepoSearchError
-from theseus_repo_search.json_contract import strict_json_loads
-from theseus_repo_search.pg_generation import generation_schema
+from theseus_repo_search.pg_generation import TABLES, generation_id, generation_schema
 
 
 def connection_options(dsn):
@@ -32,11 +31,91 @@ def connection_options(dsn):
         raise RepoSearchError("BLOCKED_QUERY_PROFILE", "invalid PostgreSQL reader configuration") from None
 
 
-def build_reader(catalog, pins, options):
+MAX_GENERATIONS = 256
+_SCHEMA = re.compile(r"rs_pg_[a-z2-7]{52}")
+_HEX = re.compile(r"[0-9a-f]{64}")
+
+
+def _valid_manifest_files(manifest):
+    files = manifest.get("files")
+    if not isinstance(files, dict) or set(files) != {table + ".csv" for table in TABLES}:
+        return False
+    return all(isinstance(entry, dict) and set(entry) == {"bytes", "sha256"}
+               and type(entry["bytes"]) is int and entry["bytes"] >= 0
+               and isinstance(entry["sha256"], str) and _HEX.fullmatch(entry["sha256"])
+               for entry in files.values())
+
+
+def select_generation_pins(catalog, rows):
+    """Select only exact accepted identities; never choose an ambiguous match."""
+    items = {item.source_id: item for item in catalog.corpora}
+    pins: dict[str, str] = {}
+    ambiguous: set[str] = set()
+    for schema, identity, manifest, status in rows:
+        try:
+            if (not isinstance(manifest, dict) or status != "VERIFIED"
+                    or manifest.get("profile") != "repo-search-postings-generation-v1"
+                    or not isinstance(identity, str) or generation_schema(identity) != schema
+                    or generation_id(manifest) != identity
+                    or not isinstance(manifest.get("source_id"), str)
+                    or not _valid_manifest_files(manifest)
+                    or any(not isinstance(manifest.get(k), str) or not _HEX.fullmatch(manifest[k])
+                           for k in ("artifact_identity", "split_pin", "layout_sha256"))):
+                raise ValueError("invalid generation receipt")
+        except (ValueError, TypeError, RecursionError):
+            raise RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "invalid PostgreSQL generation receipt") from None
+        name = manifest["source_id"]
+        item = items.get(name)
+        if (item is None or manifest["artifact_identity"] != item.artifact_identity
+                or manifest["split_pin"] != item.split_projection_sha256):
+            continue  # Unselected or old generations cannot enter the request snapshot.
+        if name in ambiguous:
+            continue
+        if name in pins:
+            del pins[name]
+            ambiguous.add(name)
+        else:
+            pins[name] = identity
+    return pins, frozenset(ambiguous)
+
+
+def discover_generation_pins(catalog, conn):
+    """Bounded two-query inventory in one read-only database snapshot."""
+    from psycopg import sql
+
+    with conn.transaction():
+        conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        conn.execute("SET LOCAL statement_timeout = '5s'")
+        conn.execute("SET LOCAL search_path = pg_catalog, pg_temp")
+        schemas = [row[0] for row in conn.execute(
+            """SELECT n.nspname FROM pg_catalog.pg_namespace n
+               JOIN pg_catalog.pg_class c ON c.relnamespace=n.oid
+               WHERE n.nspname ~ '^rs_pg_[a-z2-7]{52}$'
+                 AND c.relname='generation_receipt' AND c.relkind='r'
+                 AND pg_catalog.has_schema_privilege(n.oid,'USAGE')
+                 AND pg_catalog.has_table_privilege(c.oid,'SELECT')
+               ORDER BY n.nspname LIMIT %s""", (MAX_GENERATIONS + 1,)).fetchall()]
+        if len(schemas) > MAX_GENERATIONS:
+            raise RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "generation inventory exceeds bound")
+        if not schemas:
+            return {}, frozenset()
+        if any(not _SCHEMA.fullmatch(schema) for schema in schemas):
+            raise RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "invalid generation receipt schema")
+        statement = sql.SQL(" UNION ALL ").join(
+            sql.SQL("(SELECT {} AS schema, generation_id, CASE WHEN octet_length(manifest::text)<=8192 "
+                    "THEN manifest END, status FROM {} LIMIT 2)").format(
+                sql.Literal(schema), sql.Identifier(schema, "generation_receipt"))
+            for schema in schemas)
+        rows = conn.execute(statement).fetchall()
+        if len(rows) != len(schemas) or {row[0] for row in rows} != set(schemas):
+            raise RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "invalid generation receipt cardinality")
+        return select_generation_pins(catalog, rows)
+
+
+def build_reader(catalog, options):
     try:
         import certifi
         import psycopg
-        from pg_reader.federated_reader import PostgresFederatedReader
     except ImportError:
         raise RepoSearchError("UNAVAILABLE_POSTGRES_AUTH", "locked PostgreSQL driver unavailable") from None
 
@@ -49,22 +128,21 @@ def build_reader(catalog, pins, options):
         except psycopg.Error:
             raise RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "generation connection failed") from None
 
-    return PostgresFederatedReader(catalog, pins, connect)
+    return discovered_reader(catalog, connect)
+
+
+def discovered_reader(catalog, connect):
+    from pg_reader.federated_reader import PostgresFederatedReader
+
+    def discover():
+        with connect(None) as conn:
+            return discover_generation_pins(catalog, conn)
+
+    return PostgresFederatedReader(catalog, None, connect, discover=discover)
 
 
 def configured_postgres(catalog, env):
     options = connection_options(env.get("REPO_SEARCH_POSTGRES_READ_DSN"))
-    raw = env.get("REPO_SEARCH_POSTGRES_GENERATIONS")
-    if not raw:
-        raise RepoSearchError("UNAVAILABLE_POSTGRES_AUTH", "generation routing not configured")
-    try:
-        pins = strict_json_loads(raw)
-        allowed = {item.source_id for item in catalog.corpora}
-        if (not isinstance(pins, dict) or not pins or set(pins) - allowed
-                or any(not isinstance(value, str) for value in pins.values())):
-            raise ValueError("invalid generation routing map")
-        for identity in pins.values():
-            generation_schema(identity)
-    except (ValueError, TypeError, RecursionError):
-        raise RepoSearchError("BLOCKED_QUERY_PROFILE", "invalid PostgreSQL generation routing") from None
-    return build_reader(catalog, pins, options)
+    if "REPO_SEARCH_POSTGRES_GENERATIONS" in env:
+        raise RepoSearchError("BLOCKED_QUERY_PROFILE", "remove legacy static generation routing")
+    return build_reader(catalog, options)

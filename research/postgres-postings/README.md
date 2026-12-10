@@ -194,8 +194,21 @@ reader-only build use `--postgres`.
 Operator configuration, scoped to a protected deployment:
 `REPO_SEARCH_LEXICAL_BACKEND=postgres`,
 `REPO_SEARCH_POSTGRES_READ_DSN` (independently authorized restricted
-Neon login), and `REPO_SEARCH_POSTGRES_GENERATIONS` (JSON object from
-accepted source ID to independently verified generation SHA-256).
+Neon login). The prior deployment-local
+`REPO_SEARCH_POSTGRES_GENERATIONS` map was a pilot-only configuration and
+is rejected by this runtime. In the hosted Layerbase profile each request
+uses one fresh accepted catalog and lazily discovers readable VERIFIED
+generation receipts on the configured shard (maximum 256 schemas, two
+bounded queries under read-only repeatable read). The manifest hash,
+full schema identity, artifact and split pin must match. Duplicate
+matching generations block only that source; a corrupt inventory or failed
+discovery fails explicitly, never falling back to an old snapshot.
+One immutable routing snapshot is shared by all search workers and context
+calls in that request. A data-only addition or selected revision change
+requires no redeploy, secret or grant beyond the loader's existing atomic
+receipt and reader grant. A new physical shard remains an infrastructure
+operation. The fixed-catalog packaged graph experiment does not claim
+automatic Git catalog refresh.
 This first runtime profile is one physical shard; missing accepted
 generations report explicit partial coverage. TLS verify-full is
 mandatory, request parameters never choose the endpoint or credentials,
