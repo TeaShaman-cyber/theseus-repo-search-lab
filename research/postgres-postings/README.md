@@ -252,3 +252,19 @@ alone does not establish that prerequisite. New
 schemas are owned by the loader, whose database
 CREATE privilege is not prefix-restricted. Pilot routing is not yet a
 capacity plan for all accepted corpora.
+
+## Multiple reader shards (#401)
+
+The operator may configure additional physical shards with
+`REPO_SEARCH_POSTGRES_READ_DSN_02` through `_16`. The original
+unsuffixed setting is shard 01. The client API and accepted catalog
+remain unchanged. A request discovers each shard's verified receipts
+concurrently (up to four inventory workers), then fixes the unique
+source-to-generation-and-shard mapping. Duplicate source matches,
+including identical generations on different shards, are rejected
+for the affected source. An unavailable inventory fails the request
+closed because global uniqueness cannot be established; this is an
+explicit availability tradeoff, not automatic failover. Single-shard
+configuration retains the existing path. New generations in any
+configured shard require no deployment or per-corpus credential.
+Adding a physical shard remains an operator configuration operation.

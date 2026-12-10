@@ -39,6 +39,39 @@ class RuntimePostgresTests(unittest.TestCase):
             self.assertIs(configured_postgres(CATALOG, env), build.return_value)
             self.assertEqual(build.call_args.args, (CATALOG, connection_options(DSN)))
 
+    def test_additional_shard_is_configuration_not_corpus_map(self):
+        second = DSN.replace("ep-fixture-pooler", "ep-second")
+        with patch("runtime_postgres.build_shard_reader") as build:
+            self.assertIs(configured_postgres(CATALOG, {
+                "REPO_SEARCH_POSTGRES_READ_DSN": DSN,
+                "REPO_SEARCH_POSTGRES_READ_DSN_02": second,
+            }), build.return_value)
+            self.assertEqual(build.call_args.args,
+                             (CATALOG, (connection_options(DSN), connection_options(second))))
+
+    def test_invalid_or_duplicate_additional_shards_rejected(self):
+        for suffix, dsn in (("02", DSN), ("02", ""), ("99", DSN),
+                            ("01", DSN), ("bad", DSN)):
+            with self.subTest(suffix=suffix), self.assertRaises(RepoSearchError):
+                configured_postgres(CATALOG, {"REPO_SEARCH_POSTGRES_READ_DSN": DSN,
+                    "REPO_SEARCH_POSTGRES_READ_DSN_" + suffix: dsn})
+
+    def test_cross_shard_discovery_and_ambiguous_generation(self):
+        from runtime_postgres import merge_shard_pins
+        self.assertEqual(merge_shard_pins([
+            ({"sample": "a"*64}, frozenset()),
+            ({"second": "b"*64}, frozenset()),
+        ]), ({"sample": "a"*64, "second": "b"*64}, frozenset(),
+             {"sample": 0, "second": 1}))
+        self.assertEqual(merge_shard_pins([
+            ({"sample": "a"*64}, frozenset()),
+            ({"sample": "a"*64, "second": "b"*64}, frozenset()),
+        ]), ({"second": "b"*64}, frozenset({"sample"}), {"second": 1}))
+        self.assertEqual(merge_shard_pins([
+            ({"sample": "a"*64}, frozenset()),
+            ({}, frozenset({"sample"})),
+        ]), ({}, frozenset({"sample"}), {}))
+
     def test_static_map_is_not_a_steady_state_configuration(self):
         env = {"REPO_SEARCH_POSTGRES_READ_DSN": DSN,
                "REPO_SEARCH_POSTGRES_GENERATIONS": '{"sample":"' + "d"*64 + '"}'}

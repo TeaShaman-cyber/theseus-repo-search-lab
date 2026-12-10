@@ -164,10 +164,10 @@ async def verify_mcp(root, work, item, identity, connect):
             "graph_unavailable_preserved": True}
 
 
-async def verify_data_transition(root, first_item, connect, publish_second):
+async def verify_data_transition(root, first_item, connect, publish_second, *, second_connect=None):
     """Same ASGI app and config across an actual transactional data addition."""
     from runtime_federation import request_federation
-    from runtime_postgres import discovered_reader
+    from runtime_postgres import discovered_reader, discovered_shard_reader
 
     accepted = load_accepted_catalog(root / "producer/accepted-corpora.json")
     second = next(i for i in accepted.corpora if i.source_id == "theseus-digamma")
@@ -181,11 +181,26 @@ async def verify_data_transition(root, first_item, connect, publish_second):
                "postgresql://fixture:" + quote(os.environ["PGPASSWORD"], safe="")
                + "@ep-fixture.neon.tech/repo_search"}
 
-    @contextmanager
-    def restricted(_):
-        with connect() as conn:
-            conn.execute("SET ROLE repo_search_reader")
-            yield conn
+    def restricted_connection(factory):
+        @contextmanager
+        def restricted(_):
+            with factory() as conn:
+                conn.execute("SET ROLE repo_search_reader")
+                yield conn
+        return restricted
+
+    restricted = restricted_connection(connect)
+    if second_connect is not None:
+        env["REPO_SEARCH_POSTGRES_READ_DSN_02"] = env["REPO_SEARCH_POSTGRES_READ_DSN"].replace(
+            "@ep-fixture.", "@ep-fixture-second.")
+        second_reader = restricted_connection(second_connect)
+        builder = "runtime_postgres.build_shard_reader"
+        def make_reader(catalog, _):
+            return discovered_shard_reader(catalog, (restricted, second_reader))
+    else:
+        builder = "runtime_postgres.build_reader"
+        def make_reader(catalog, _):
+            return discovered_reader(catalog, restricted)
 
     async def app(scope, receive, send):
         federation = request_federation(None, env, ())
@@ -208,7 +223,7 @@ async def verify_data_transition(root, first_item, connect, publish_second):
 
     with (patch("runtime_federation.load_catalog", side_effect=lambda: active[0]),
           patch("runtime_federation.layerbase_connection", return_value=None),
-          patch("runtime_postgres.build_reader", side_effect=lambda catalog, _: discovered_reader(catalog, restricted))):
+          patch(builder, side_effect=make_reader)):
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://127.0.0.1:8000",
             headers={"Accept": "application/json, text/event-stream"},
