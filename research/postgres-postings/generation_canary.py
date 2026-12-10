@@ -32,8 +32,9 @@ def verify_generation(work: Path) -> None:
     bad = copy.deepcopy(baseline)
     bad["controls"][0]["count"] += 1
     with connection() as conn:
+        conn.execute("CREATE ROLE repo_search_reader NOLOGIN")
         try:
-            materialize(conn, stage, item, bad)
+            materialize(conn, stage, item, bad, grant_reader=True)
         except GenerationValidationError as exc:
             if exc.code != "SCORER_MISMATCH":
                 raise
@@ -47,7 +48,7 @@ def verify_generation(work: Path) -> None:
 
     def hosted_apply():
         with connection() as conn:
-            return materialize(conn, stage, item, baseline)
+            return materialize(conn, stage, item, baseline, grant_reader=True)
 
     first = reconcile("materialize", hosted_verify, hosted_apply, lambda _: None)
     with connection() as conn:
@@ -67,6 +68,9 @@ def verify_generation(work: Path) -> None:
     if {**first, "created": False} != replay:
         raise AssertionError("generation readback differs after restart")
     with connection() as conn:
+        conn.execute("SET ROLE repo_search_reader")
+        if conn.execute("SELECT has_database_privilege(current_user,current_database(),'CREATE')").fetchone() != (False,):
+            raise AssertionError("reader has database CREATE")
         reader = verify_reader(conn, item, str(first["generation_id"]), work / "split/search.sqlite", baseline)
     mcp = asyncio.run(verify_mcp(root, work, item, str(first["generation_id"]), connection))
     print(json.dumps({**first, "reader": reader, "mcp": mcp, "rollback_verified": True, "replay_verified": True,

@@ -1,0 +1,34 @@
+"""Offline guards for the hosted shard dispatch and evidence contract."""
+import unittest
+from pathlib import Path
+
+WORKFLOW = Path(".github/workflows/postgres-materialize.yml")
+
+
+class HostedMaterializeWorkflowTests(unittest.TestCase):
+    def test_plan_pins_main_and_materialize_uses_validated_selection(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        plan, materialize = text.split("\n  materialize:\n", 1)
+        self.assertIn("  plan:\n    if: github.ref == 'refs/heads/main'", plan)
+        self.assertIn('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"', plan)
+        self.assertIn("needs: plan", materialize)
+        self.assertIn("fromJSON(needs.plan.outputs.sources)", materialize)
+        self.assertIn("if: github.ref == 'refs/heads/main'", materialize)
+
+    def test_batch_is_serial_and_preserves_independent_outcomes(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("max-parallel: 1", text)
+        self.assertIn("fail-fast: false", text)
+        self.assertIn("source_id:$source", text)
+        expression = "$" + "{{ matrix.source }}"
+        self.assertIn("SOURCE_ID: " + expression, text)
+        self.assertIn(
+            "name: postgres-live-generation-receipt-"
+            + "$" + "{{ github.run_id }}-"
+            + "$" + "{{ github.run_attempt }}-" + expression,
+            text,
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -207,8 +207,17 @@ generation admission are independently qualified.
 ## Direct hosted materialization (shard 01 pilot)
 
 `postgres-materialize.yml` is manual-dispatch, main-only and serialized.
-The first shard admits Bignum and Zeta23; accepted catalog and exact split
-pin remain the source of truth. No live credentials are passed to PR CI.
+The versioned first-shard plan admits 34 assigned corpora, including
+Bignum, Zeta23, digamma and Mathlib. Dispatch an assigned source ID or
+`shard-01` to process the entire assignment with a one-at-a-time matrix.
+Every job independently recovers the accepted projection; receipts are
+keyed by run, attempt and source. Failures do not hide other outcomes.
+Before a new import, reserve five times the rebuilt SQLite projection
+size against observed database size and a 700 MiB working ceiling.
+This is a conservative estimate, not a hard Neon storage guarantee;
+the provider limit still applies. Existing generations remain read-only
+and do not consume a new reservation. The accepted catalog and exact
+split pin remain the source of truth. No live credentials are passed to PR CI.
 The protected environment `neon-materialize-01` provides
 `REPO_SEARCH_POSTGRES_LOAD_DSN` only to the direct SQL step. The loader
 requires the fixed nonpooled endpoint, database, non-admin SQL login and
@@ -220,7 +229,13 @@ Retry is bounded to three attempts for the explicit transient SQLSTATE
 allowlist after successful absence reconciliation. A failed readback,
 permission error, unclassified transport error or integrity mismatch is
 terminal; do not infer absent state. Receipt includes Git revision and
-Actions run/attempt; no connection details. No activation or serving-role
-grant is performed. New schemas are owned by the loader, whose database
+Actions run/attempt; no connection details. Newly created verified schemas grant USAGE and SELECT on the six known
+tables to the dedicated reader inside the same transaction. Existing
+generations are not modified; no catalog activation is performed. Before
+enabling new imports, independently verify that the fixed reader exists,
+has no administrative or database CREATE privilege, inherits no unintended
+roles, and has no unintended effective members. Existing-generation verification
+alone does not establish that prerequisite. New
+schemas are owned by the loader, whose database
 CREATE privilege is not prefix-restricted. Pilot routing is not yet a
 capacity plan for all accepted corpora.
