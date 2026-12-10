@@ -231,7 +231,11 @@ permission error, unclassified transport error or integrity mismatch is
 terminal; do not infer absent state. Receipt includes Git revision and
 Actions run/attempt; no connection details. Newly created verified schemas grant USAGE and SELECT on the six known
 tables to the dedicated reader inside the same transaction. Existing
-generations are not modified; no catalog activation is performed. New
+generations are not modified; no catalog activation is performed. Before
+enabling new imports, independently verify that the fixed reader exists,
+has no administrative or database CREATE privilege, inherits no unintended
+roles, and has no unintended effective members. Existing-generation verification
+alone does not establish that prerequisite. New
 schemas are owned by the loader, whose database
 CREATE privilege is not prefix-restricted. Pilot routing is not yet a
 capacity plan for all accepted corpora.
