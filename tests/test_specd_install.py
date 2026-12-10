@@ -107,7 +107,7 @@ class SpecdInstallTests(unittest.TestCase):
             shutil.copy2(p / name, shared / name)
         subprocess.run([str(shared / 'install-local')], check=True, env=self.env)
         launcher = self.root / 'bin/theseus-run'
-        launcher.write_text('#!/bin/sh\nexec "$@"\n')
+        launcher.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$HOME/managed-calls"\nexec "$@"\n')
         launcher.chmod(0o755)
         return shared
 
@@ -118,6 +118,10 @@ class SpecdInstallTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse((p / 'node_modules').exists())
         self.assertFalse((self.root / '.cache/theseus-specd').exists())
+        calls = (self.root / 'managed-calls').read_text().splitlines()
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(calls[0].endswith('/node_modules/.bin/specd --version'))
+        self.assertTrue(calls[1].startswith('node -e '))
 
     def test_managed_pin_drift_fails_without_installing(self):
         p = self.project('a')
@@ -139,4 +143,24 @@ class SpecdInstallTests(unittest.TestCase):
                                 capture_output=True, text=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), '0.2.0')
+        calls = (self.root / 'managed-calls').read_text().splitlines()
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(calls[0].endswith('/node_modules/.bin/specd --version'))
         self.assertTrue((p / 'node_modules').is_symlink())
+
+    def test_managed_native_failure_does_not_install_fallback(self):
+        p = self.project('a')
+        self.managed(p)
+        result = self.invoke(p, SPECD_CACHE_ROOT='', FAIL_NATIVE='1')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((p / 'node_modules').exists())
+        self.assertFalse((self.root / '.cache/theseus-specd').exists())
+
+    def test_ci_does_not_use_managed_launcher(self):
+        p = self.project('a')
+        self.managed(p)
+        result = self.invoke(p, SPECD_CACHE_ROOT='', CI='true')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.root / 'managed-calls').exists())
+        self.assertTrue((p / 'node_modules').is_dir())
+        self.assertFalse((p / 'node_modules').is_symlink())
