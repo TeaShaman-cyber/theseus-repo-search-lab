@@ -101,11 +101,16 @@ backend names. No Lean installation is needed for queries.
 ## QA cadence
 
 The canonical local gate is `./tools/dev/check`; run it for every implementation commit.
-For the helper SpecD QA, first use Node 22 and `./tools/specd/install`
+For the helper SpecD QA, use `./tools/specd/install` (Node 22 on portable hosts)
 (the locked development toolchain; not required for queries). See [AGENTS.md](AGENTS.md)
 for the scoped native change lifecycle.
 
-On local Linux, fresh worktrees share the locked SpecD installation under
+On managed Linux hosts with `theseus-run`, the project uses the existing Cloud Shell
+SpecD installation with managed Node 22 and exact manifest, lockfile and recipe
+parity; no project dependency link or install is required. Pin mismatch fails
+closed. All helper QA uses `tools/specd/run` without changing the caller PATH.
+For other local Linux hosts, or an explicit `SPECD_CACHE_ROOT`, use Node 22;
+fresh worktrees share the locked SpecD installation under
 `~/.cache/theseus-specd` (override with `SPECD_CACHE_ROOT`). Cache identity includes
 package and lockfile, installation recipe, Node version/ABI, platform, glibc and
 npm version. The installer serializes cold setup and validates the CLI and

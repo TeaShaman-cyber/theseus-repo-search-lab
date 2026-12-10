@@ -6,6 +6,12 @@ if [ -n "${CI:-}" ] || [ "$(uname -s)" != Linux ]; then
     test ! -L node_modules || { echo 'Remove the shared cache link before isolated installation' >&2; exit 1; }
     exec ./install-local
 fi
+# On managed local hosts reuse the exact shared pins and managed runtime.
+if ./run --managed-available; then
+    ./run --check-toolchain
+    printf '%s\n' 'SpecD managed shared toolchain'
+    exit
+fi
 # Existing physical installs retain the old isolated reinstall behavior.
 if [ -d node_modules ] && [ ! -L node_modules ]; then
     exec ./install-local

@@ -10,7 +10,7 @@ from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[2]
-CLI = ROOT / "tools/specd/node_modules/.bin/specd"
+CLI = ROOT / "tools/specd/run"
 ARCHIVE = ".specd/archive/"
 PREFIXES = ("src/theseus_repo_search/helper_",)
 EXACT = set()
