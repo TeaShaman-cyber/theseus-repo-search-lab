@@ -31,7 +31,7 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
     from contextlib import closing, contextmanager
 
     from fdw_gateway import install_gateway
-    from pg_reader.reader import _ranked_statement, open_generation
+    from pg_reader.reader import _ranked_statement, _runtime_terms, open_generation
     from psycopg import sql
     from psycopg.types.json import Jsonb
     from runtime_postgres import discovered_reader
@@ -116,7 +116,7 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
                 phrases = tokenize_phrases(tokenizer, ["readBytesLE"])
             plan = conn.execute(
                 sql.SQL("EXPLAIN (VERBOSE,COSTS OFF) ") + sql.SQL(_ranked_statement()),
-                (Jsonb(phrases), "OR", 10),
+                (Jsonb(phrases), _runtime_terms(phrases), "OR", 10),
             ).fetchall()
         plan_text = "\n".join(str(row[0]) for row in plan)
         remote_sql = [
