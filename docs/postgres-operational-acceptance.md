@@ -93,3 +93,47 @@ acceptance requires hosted CI, protected runtime qualification, existing
 alias/rollback/auth preservation, native 56/56 plus Poincare, independent
 journal and Tempo readback and actual capacity workflow receipt. #401
 remains open until these gates pass.
+
+## Candidate intake before catalog activation (#457)
+
+The serving catalog is the selection authority, not a loader queue. A new
+immutable release must first be independently prepared and qualified against
+an inactive candidate snapshot; loading it must not select it for production.
+The current reader already selects only the exact artifact identity and split
+pin in its request catalog. Two different generations of one source may
+therefore coexist, subject to the existing inventory and capacity limits.
+
+The first offline preparation slice uses a reviewed file at
+`producer/intake-candidates/<source-id>.json` with exactly these fields:
+
+- `schema`: `theseus.repo-search.intake-candidate.v1`;
+- `base_catalog_sha256`: exact digest of the current accepted catalog;
+- `replaces_artifact_identity`: exact predecessor, or null for a new source;
+- `shard_id`: explicit ordinary configured shard (`01`–`09`), not a host,
+  credential, or automatic capacity exception;
+- `corpus`: the exact prospective accepted-catalog row, including immutable
+  release tag/assets, descriptor/runner, artifact/fingerprint/split pins.
+
+The registry is separate from the serving catalog. `load_intake_candidate`
+constructs an in-memory full candidate snapshot and rejects stale base,
+predecessor drift, duplicate identities, malformed pins, and the dedicated
+Poincare shard. The current catalog is never rewritten. `prepare_candidate`
+uses the same immutable-package verification, split reconstruction, exact
+split-pin check, CSV export and FTS controls as the accepted preparation path.
+It writes only into its caller-owned fresh scratch directory, has no SQL
+loader or provider credential, and is not wired into the protected workflow.
+The tests exercise the actual package and projection code with a fake release
+transport, not live provider state. No candidate registry entry is admitted
+merely because this parser exists.
+
+Remaining lifecycle gates: verify actual immutable release and exact split
+receipt; review candidate placement/capacity against existing shards; qualify
+main-pinned candidate materialization and gateway visibility without changing
+active selection; separately verify Kusto and local DuckDB context; bind new
+versioned coverage receipts to the exact PostgreSQL generation and graph pins;
+review and activate the catalog only after those checks. A replacement may
+need a different existing shard from its predecessor, but changing active
+placement or retiring the old generation remains a separate reviewed step.
+Historical Turso receipts keep their route; the explicit PostgreSQL witness
+primitive requires lexical FOUND plus the existing graph and identity gates.
+Neither primitive changes current receipt capture/validation or cloud state.

@@ -88,6 +88,32 @@ class CorpusCoverageTests(unittest.TestCase):
                 validate_live_witness(bad,w,'m','a',3,2)
 
 
+    def test_postgres_witness_requires_explicit_route_and_retains_integrity_checks(self):
+        _raw,_n,_e,_s,p=fixture()
+        w=p['witnesses'][0]
+        hit={'source_id':'m','artifact_identity':'a','declaration_id':'lean:M.a','source_path':'M/Entry.lean'}
+        graph={'source_id':'m','artifact_identity':'a','root':'lean:M.a','backend':'kusto',
+               'found':True,'status':'FOUND','projection_nodes':3,'projection_edges':2,'direction':'forward',
+               'depth':1,'nodes':[{'id':'lean:M.b','depth':1}]}
+        result={'backend':'postgres+kusto','lexical_status':'FOUND','graph_status':'FOUND',
+                'searched_corpora':1,'unavailable_corpora':0,'hits':[hit],
+                'graphs':[graph],'graph_unavailable':[]}
+        validate_live_witness(result,w,'m','a',3,2,expected_backend='postgres+kusto')
+        with self.assertRaises(ValueError):
+            validate_live_witness(result,w,'m','a',3,2)
+        for bad in ({**result,'backend':'turso+kusto'}, {**result,'backend':'postgres'},
+                    {**result,'unavailable_corpora':1}, {**result,'graph_unavailable':[{}]},
+                    {**result,'lexical_status':'DEGRADED'},
+                    {**result,'hits':[{**hit,'artifact_identity':'other'}]},
+                    {**result,'graphs':[{**graph,'projection_edges':99}]},
+                    {**result,'graphs':[{**graph,'direction':'reverse'}]},
+                    {**result,'graphs':[{**graph,'nodes':[]}]}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                validate_live_witness(bad,w,'m','a',3,2,expected_backend='postgres+kusto')
+        with self.assertRaises(ValueError):
+            validate_live_witness(result,w,'m','a',3,2,expected_backend='unknown')
+
+
 class SelectionReceiptTests(unittest.TestCase):
     def test_added_and_replaced_entries_are_checked_not_unchanged_ones(self):
         from scripts.check_corpus_selection import changed_corpora

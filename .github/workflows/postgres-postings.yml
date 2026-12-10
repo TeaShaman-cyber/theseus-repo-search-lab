@@ -57,6 +57,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/research/stateless-serving
         run: |
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_hosted_materialize.py
+          "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_prepare_candidate.py
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_postgres_observability.py
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_neon_capacity.py
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_workbench_reader_profile.py
