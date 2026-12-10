@@ -3,5 +3,5 @@
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 export REPO_SEARCH_CATALOG="${REPO_SEARCH_CATALOG:-$ROOT/producer/accepted-corpora.json}"
-export PYTHONPATH="$ROOT/src:$ROOT"
-exec python3 -P -m theseus_repo_search "$@"
+export PYTHONPATH="$ROOT/src:$ROOT:$ROOT/research/stateless-serving:$ROOT/research/postgres-postings"
+exec "${REPO_SEARCH_PYTHON:-python3}" -P -m theseus_repo_search "$@"

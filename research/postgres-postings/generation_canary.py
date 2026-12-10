@@ -37,6 +37,7 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
     from psycopg.types.json import Jsonb
     from runtime_postgres import discovered_reader
 
+    from theseus_repo_search.overlap import scan_catalog_overlap
     from theseus_repo_search.pg_postings import tokenize_phrases
 
     schema = generation_schema(remote_generation)
@@ -88,6 +89,9 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
         result = reader.search_catalog(catalog, query="readBytesLE", mode="evidence", limit=5)
         if result.searched_corpora != 2 or result.unavailable_corpora or not result.hits:
             raise AssertionError("current discovery did not preserve two-corpus coverage")
+        overlap = scan_catalog_overlap(catalog, reader.open, backend="postgres")
+        if overlap["searched_corpora"] != 2 or overlap["unavailable_corpora"] or not overlap["scanned_nodes"]:
+            raise AssertionError("CLI overlap reader did not preserve coverage")
         remote_result = reader.search_catalog(
             catalog,
             query="lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
@@ -177,6 +181,7 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
         return {
             "failure_matrix": {"remote_unavailable": attempts, "timeout_recovered": retry_receipt,
                                "healthy_hits_preserved": True, "recovery_verified": True},
+            "workbench_overlap": {"searched_corpora": overlap["searched_corpora"], "scanned_nodes": overlap["scanned_nodes"]},
             "single_gateway_dsn": True,
             "current_discovery": True,
             "searched_corpora": result.searched_corpora,

@@ -37,14 +37,14 @@ def operation_help(name: str) -> str:
     return next(description for op, description, _, _ in _OPERATIONS if op == name)
 
 
-def query_capabilities() -> dict[str, object]:
+def query_capabilities(*, lexical_backend: str = "turso") -> dict[str, object]:
     return {
         "schema": "theseus.repo-search.query-capabilities.v1",
         "read_only": True,
         "availability": "NOT_CHECKED",
         "description": QUERY_DESCRIPTION,
         "operations": [
-            {"name": name, "description": description, "backends": list(backends),
+            {"name": name, "description": description, "backends": [lexical_backend if b == "turso" else b for b in backends],
              "example": "repo-search " + example}
             for name, description, backends, example in _OPERATIONS
         ],
@@ -61,11 +61,11 @@ def query_capabilities() -> dict[str, object]:
         },
         "routing": {
             "search": "Experimental --ranking coverage (discovery only) reranks bounded hint/text candidates by common literal query coverage before final Top-K/grouping. Default local-rank unchanged. Optional --snapshot PATH --candidate-budget 1..50 separates captured candidate depth from page size (--limit); creates a private local file, not a backend write.",
-            "graph-search": "Turso lexical Top-K followed by native Kusto reachability, at most 10 seeds, depth 1..3, graph-limit 1..50 per seed. Optional --grouped factors exact lexical text before global Top-K; graph expansion is representative-only. Group occurrences inherit hits[i] except text, remove omit keys, then apply overrides.",
+            "graph-search": lexical_backend + " lexical Top-K followed by native Kusto reachability, at most 10 seeds, depth 1..3, graph-limit 1..50 per seed. Optional --grouped factors exact lexical text before global Top-K; graph expansion is representative-only. Group occurrences inherit hits[i] except text, remove omit keys, then apply overrides.",
             "discover": "Fixed graph-search limit 5, depth 2, graph-limit 30; up to 2 distinct exact contexts in hit order, each depth 1, max-edges 30, 1000 estimated source tokens. Preserves omitted roots, unbound hits and independent statuses.",
             "reach": "Native Kusto reachability, depth 1..3, limit 1..500.",
             "reach-all": "Independent native Kusto reachability per corpus, depth 1..3, limit 1..500 per corpus.",
-            "typed_graph": "Turso for full entries; Turso source metadata/text plus local DuckDB graph for selected split entries.",
+            "typed_graph": lexical_backend + " source metadata/text plus local DuckDB graph for split entries; full entries require legacy Turso.",
         },
         "motherduck_role": "Verified graph storage for split intake, not a warm query backend.",
         "boundaries": [
@@ -78,11 +78,11 @@ def query_capabilities() -> dict[str, object]:
     }
 
 
-def query_startup(catalog: AcceptedCatalog | None) -> dict[str, object]:
+def query_startup(catalog: AcceptedCatalog | None, *, lexical_backend: str = "turso") -> dict[str, object]:
     """Small local orientation receipt; never imply a live provider check."""
     components = {
-        "turso": {
-            "role": "Lexical search and source evidence; full-entry graph compatibility",
+        lexical_backend: {
+            "role": "Lexical search and source evidence" + ("; full-entry graph compatibility" if lexical_backend == "turso" else ""),
             "check": "query search CovByVAdd --mode evidence --limit 5; inspect unavailable_corpora",
         },
         "kusto": {
@@ -119,7 +119,7 @@ def query_startup(catalog: AcceptedCatalog | None) -> dict[str, object]:
         "components": {
             name: {
                 **info,
-                "operations": [op for op, _, backends, _ in _OPERATIONS if name in backends],
+                "operations": [op for op, _, backends, _ in _OPERATIONS if name in [lexical_backend if b == "turso" else b for b in backends]],
             }
             for name, info in components.items()
         },

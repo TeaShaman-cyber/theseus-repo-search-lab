@@ -1,0 +1,48 @@
+"""Local operator route to the same pinned read-only PostgreSQL gateway."""
+from __future__ import annotations
+
+import json
+import subprocess
+
+from runtime_postgres import build_reader, connection_options
+from shard_plan import shard_config
+
+from theseus_repo_search.errors import RepoSearchError
+
+
+def reader_options(env, *, run=subprocess.run):
+    config = shard_config("01")
+    uri = env.get("REPO_SEARCH_POSTGRES_READ_DSN")
+    profile = env.get("REPO_SEARCH_NEON_CLI_PROFILE")
+    if not uri:
+        if not profile:
+            raise RepoSearchError("UNAVAILABLE_POSTGRES_AUTH", "configure an existing workbench reader profile")
+        # No arbitrary caller endpoint or role. The CLI's existing OS-keyring
+        # credential remains with the operator; only the fixed reader URI enters
+        # process memory. No stdout/stderr from the provider is propagated.
+        if profile != "theseus-monitoring-admin":
+            raise RepoSearchError("BLOCKED_QUERY_PROFILE", "unrecognized workbench Neon profile")
+        try:
+            result = run(["theseus-run", "neon", "--profile", profile, "api",
+                          "/projects/" + config["project_id"] + "/connection_uri",
+                          "-Q", "branch_id=" + config["branch_id"],
+                          "-Q", "database_name=repo_search", "-Q", "role_name=repo_search_reader",
+                          "-Q", "pooled=false", "--output", "json"],
+                         check=True, capture_output=True, timeout=20)
+            if len(result.stdout) > 8192:
+                raise ValueError("oversized response")
+            payload = json.loads(result.stdout)
+            if not isinstance(payload, dict) or set(payload) != {"uri"} or not isinstance(payload["uri"], str):
+                raise ValueError("invalid response")
+            uri = payload["uri"]
+        except (OSError, subprocess.SubprocessError, ValueError, TypeError):
+            raise RepoSearchError("UNAVAILABLE_POSTGRES_AUTH", "workbench reader resolution failed") from None
+    options = connection_options(uri)
+    if (options["host"], options["dbname"], options["user"]) != (
+            config["host"], "repo_search", "repo_search_reader"):
+        raise RepoSearchError("BLOCKED_QUERY_PROFILE", "workbench reader identity mismatch")
+    return options
+
+
+def configured_workbench_postgres(catalog, env):
+    return build_reader(catalog, reader_options(env))

@@ -37,6 +37,15 @@ _SUFFIX = ("translate(id, '" + _ASCII_UPPER + "', '" + _ASCII_LOWER +
 
 def _lookup_statements() -> dict[str, str]:
     result = {
+        "SELECT count(*) FROM nodes": "SELECT count(*) FROM nodes",
+        ("SELECT n.id,n.kind,p.kind,n.source_path FROM nodes n "
+         "LEFT JOIN nodes p ON p.id=substr(n.id,1,length(n.id)-length(n.name)-1) "
+         "AND substr(n.id,-length(n.name)-1)='.'||n.name "
+         "ORDER BY n.id LIMIT 2000 OFFSET ?"):
+            ("SELECT n.id,n.kind,p.kind,n.source_path FROM nodes n "
+             "LEFT JOIN nodes p ON p.id=substr(n.id,1,length(n.id)-length(n.name)-1) "
+             "AND right(n.id,length(n.name)+1)='.'||n.name "
+             'ORDER BY n.id COLLATE "C" LIMIT 2000 OFFSET %s'),
         "SELECT id FROM nodes WHERE id = ?": "SELECT id FROM nodes WHERE id = %s",
         "SELECT id FROM nodes WHERE id LIKE ? ORDER BY id":
             'SELECT id FROM nodes WHERE ' + _SUFFIX + ' ORDER BY id COLLATE "C"',

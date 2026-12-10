@@ -59,6 +59,7 @@ jobs:
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_hosted_materialize.py
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_postgres_observability.py
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_neon_capacity.py
+          "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_workbench_reader_profile.py
       - name: Recover accepted release and verify transactional generation
         env:
           GH_TOKEN: ${{ github.token }}

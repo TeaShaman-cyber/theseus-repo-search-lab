@@ -82,3 +82,36 @@ attestation against a hostile local Git configuration or concurrent writers.
 
 No query automatically installs or upgrades code. This contract does not
 replace #341 hosted catalog freshness and per-request identity qualification.
+
+## PostgreSQL workbench profile (#374, December 10)
+
+A CURRENT revision is not data-plane health. After the #401 migration the
+old workbench still selected Turso and reported 0/56. Select
+`REPO_SEARCH_LEXICAL_BACKEND=postgres` in the installed local launcher.
+Keep Kusto and local DuckDB unchanged; the CLI uses the same generation-
+pinned PostgreSQL reader as the cloud MCP for lexical search and source
+lookup, including discover, typed graph/context, path/evidence and overlap.
+Legacy unconfigured checkout use remains Turso; no automatic fallback.
+
+Use the existing lock `research/portable-journal/uv.lock` with Python 3.12
+and a workbench-owned environment, provisioned once with
+`UV_PROJECT_ENVIRONMENT=... uv sync --project research/portable-journal --python 3.12 --locked --no-build`.
+Set `REPO_SEARCH_PYTHON` to that environment's interpreter in the installed
+launcher. Do not install dependencies during queries. For the existing
+governed exe.dev operator, `REPO_SEARCH_NEON_CLI_PROFILE=theseus-monitoring-admin`
+selects the previously enrolled Neon OAuth profile. Only the fixed gateway
+reader role/database/branch in shard_plan is resolved using a GET per
+command; the URI stays in process memory, no new credential or credential
+transfer from Vercel. This is a local operator profile, not a production
+management credential. An explicit existing reader DSN may instead be
+supplied by the operator. Incorrect profile/role/host fails closed.
+
+Require actual installed broad search coverage, scoped discover with Kusto,
+local DuckDB deps/context and Poincare, plus cloud control at identical
+catalog digest. Startup/capabilities show selected lexical backend; freshness
+still reports availability NOT_CHECKED. Lexical retry count and capture
+status are explicit; direct CLI has no automatically persisted remote
+journal/Tempo receipt. Context omissions from the accepted graph boundary
+remain visible and must not be relabeled as transport failures. New
+workbench backend enrollment requires deliberate operator promotion; normal
+revision updates do not alter the profile.
