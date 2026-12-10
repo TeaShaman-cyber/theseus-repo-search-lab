@@ -1,11 +1,15 @@
 """Hosted Actions only: accepted generation rollback, import and replay."""
+import asyncio
 import copy
 import json
 import os
+import tempfile
 from pathlib import Path
 
 import psycopg
-from materialize import materialize, stage_manifest
+from hosted_materialize import reconcile, verify_existing
+from materialize import GenerationValidationError, materialize, stage_manifest
+from mcp_canary import verify_mcp
 from prepare_accepted import prepare_accepted
 from reader_canary import verify_reader
 
@@ -19,11 +23,8 @@ def connection():
                            connect_timeout=5, autocommit=True)
 
 
-def main() -> None:
-    if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
-        raise RuntimeError("hosted Actions fixture service required")
+def verify_generation(work: Path) -> None:
     root = Path(__file__).resolve().parents[2]
-    work = Path.cwd()
     item = prepare_accepted(root, work, "bignum-memory")
     stage = work / "stage"
     baseline = json.loads((work / "baseline.json").read_text(encoding="utf-8"))
@@ -33,26 +34,50 @@ def main() -> None:
     with connection() as conn:
         try:
             materialize(conn, stage, item, bad)
-        except ValueError as exc:
-            if "search membership/order mismatch" not in str(exc):
+        except GenerationValidationError as exc:
+            if exc.code != "SCORER_MISMATCH":
                 raise
         else:
             raise AssertionError("incorrect search oracle accepted")
         if conn.execute("SELECT oid FROM pg_namespace WHERE nspname=%s", (schema,)).fetchone() is not None:
             raise AssertionError("failed generation was not rolled back")
-        first = materialize(conn, stage, item, baseline)
-        before = conn.execute("SELECT oid FROM pg_namespace WHERE nspname=%s", (schema,)).fetchone()
+    def hosted_verify():
+        with connection() as conn:
+            return verify_existing(conn, stage, item, baseline)
+
+    def hosted_apply():
+        with connection() as conn:
+            return materialize(conn, stage, item, baseline)
+
+    first = reconcile("materialize", hosted_verify, hosted_apply, lambda _: None)
     with connection() as conn:
+        before = conn.execute("SELECT oid FROM pg_namespace WHERE nspname=%s", (schema,)).fetchone()
         replay = materialize(conn, stage, item, baseline)
         after = conn.execute("SELECT oid FROM pg_namespace WHERE nspname=%s", (schema,)).fetchone()
     if not first["created"] or replay["created"] or before is None or before != after:
         raise AssertionError("generation replay not idempotent")
+
+    def unexpected_write():
+        raise AssertionError("existing generation must not be written")
+
+    if reconcile("verify", hosted_verify, unexpected_write, lambda _: None) != replay:
+        raise AssertionError("hosted read-only verification differs")
+    if reconcile("materialize", hosted_verify, unexpected_write, lambda _: None) != replay:
+        raise AssertionError("hosted idempotent readback differs")
     if {**first, "created": False} != replay:
         raise AssertionError("generation readback differs after restart")
     with connection() as conn:
         reader = verify_reader(conn, item, str(first["generation_id"]), work / "split/search.sqlite", baseline)
-    print(json.dumps({**first, "reader": reader, "rollback_verified": True, "replay_verified": True,
+    mcp = asyncio.run(verify_mcp(root, work, item, str(first["generation_id"]), connection))
+    print(json.dumps({**first, "reader": reader, "mcp": mcp, "rollback_verified": True, "replay_verified": True,
                       "git_revision": os.environ["EXPECTED_SHA"]}, sort_keys=True))
+
+
+def main() -> None:
+    if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
+        raise RuntimeError("hosted Actions fixture service required")
+    with tempfile.TemporaryDirectory(prefix="rs-generation-") as directory:
+        verify_generation(Path(directory))
 
 
 if __name__ == "__main__":

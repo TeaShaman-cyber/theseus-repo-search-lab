@@ -19,7 +19,7 @@ unset PGSERVICE PGSERVICEFILE PGHOSTADDR PGOPTIONS
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 trap 'exit 1' HUP INT TERM
-cp "$ROOT"/research/postgres-postings/schema.sql "$ROOT"/research/postgres-postings/load.sql "$ROOT"/research/postgres-postings/scorer.sql "$ROOT"/research/postgres-postings/finish.sql "$work/"
+cp "$ROOT"/research/postgres-postings/schema.sql "$ROOT"/research/postgres-postings/load.sql "$ROOT"/research/stateless-serving/pg_reader/scorer.sql "$ROOT"/research/postgres-postings/finish.sql "$work/"
 cd "$work"
 export PYTHONPATH="$ROOT/src:$ROOT"
 python3 "$ROOT/research/postgres-postings/fixture.py"

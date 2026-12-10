@@ -71,6 +71,12 @@ jobs:
           jq -e --arg sha "$EXPECTED_SHA" '.status=="PASS" and .exact_parity==6 and .restart_parity and .code_identity.revision==$sha and (.code_identity.files | length > 0)' _canary_stage/receipt.json
           gateway/.venv/bin/python -B research/stateless-serving/stage_preview.py --prepared _canary_stage --out _canary_upload --journal
           test "$(cat _canary_upload/journal/revision.txt)" = "$EXPECTED_SHA"
+          cmp research/stateless-serving/pg_reader/reader.py _canary_upload/canary/pg_reader/reader.py
+          cmp research/stateless-serving/pg_reader/federated_reader.py _canary_upload/canary/pg_reader/federated_reader.py
+          cmp research/stateless-serving/pg_reader/scorer.sql _canary_upload/canary/pg_reader/scorer.sql
+          cmp research/stateless-serving/runtime_postgres.py _canary_upload/canary/runtime_postgres.py
+          test ! -e _canary_upload/canary/materialize.py
+
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: prepared-split-serving-receipt

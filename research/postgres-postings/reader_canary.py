@@ -8,8 +8,8 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from pg_reader.reader import open_generation, search_generation
 from psycopg import Connection
-from reader import search_generation
 
 from theseus_repo_search.accepted_catalog import AcceptedCorpus
 from theseus_repo_search.errors import RepoSearchError
@@ -64,5 +64,28 @@ def verify_reader(conn: Connection[Any], item: AcceptedCorpus, identity: str,
                 raise
         else:
             raise AssertionError("wrong accepted split pin permitted search")
+        for invalid_query, invalid_limit in (("", 5), ("x", 0), ("x", 51)):
+            try:
+                search_generation(conn, item, identity, invalid_query, limit=invalid_limit)
+            except RepoSearchError as exc:
+                if exc.code != "BLOCKED_QUERY_BOUNDS":
+                    raise
+            else:
+                raise AssertionError("invalid query permitted")
+        with open_generation(conn, item, identity) as (lookup, _):
+            try:
+                lookup.execute("SELECT unsupported_fixture_statement")
+            except RepoSearchError as exc:
+                if exc.code != "BLOCKED_QUERY_PROFILE":
+                    raise
+            else:
+                raise AssertionError("unknown lookup accepted")
+        try:
+            search_generation(conn, item, "0" * 64, "readBytesLE")
+        except RepoSearchError as exc:
+            if exc.code != "UNAVAILABLE_POSTGRES_CORPUS":
+                raise
+        else:
+            raise AssertionError("missing generation accepted")
     return {"controls": total, "nonempty": nonempty, "exact": exact,
             "lexical": lexical, "max_abs_error": max_error, "wrong_pin_denied": True}

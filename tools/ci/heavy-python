@@ -26,4 +26,6 @@ printf 'HEAVY_PYTHON_RESULT ruff=%s serving_ruff=%s mypy=%s serving_mypy=%s\n' "
 if [ "$ruff_code" -ne 0 ] || [ "$serving_ruff_code" -ne 0 ] || [ "$mypy_code" -ne 0 ] || [ "$serving_mypy_code" -ne 0 ]; then
     exit 1
 fi
+printf '%s\n' '== actual changed-file Ruff witness =='
+python3 -m unittest tests.test_changed_python.ChangedPythonTests.test_actual_ruff_import_order_rejects_then_accepts || exit 1
 printf '%s\n' 'HEAVY_PYTHON_PASS'

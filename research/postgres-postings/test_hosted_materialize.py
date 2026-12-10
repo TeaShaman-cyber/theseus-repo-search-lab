@@ -1,0 +1,156 @@
+"""Deterministic orchestration controls; no real cloud credentials."""
+import unittest
+from unittest.mock import Mock, call
+
+import psycopg
+from hosted_materialize import HOST, loader_options, reconcile
+
+RESULT = {"status": "VERIFIED", "created": False}
+
+
+class ReconcileTests(unittest.TestCase):
+    def test_existing_generation_is_read_only(self):
+        verify = Mock(return_value=RESULT)
+        apply = Mock()
+        self.assertEqual(reconcile("materialize", verify, apply, Mock()), RESULT)
+        apply.assert_not_called()
+
+    def test_verify_missing_never_writes(self):
+        apply = Mock()
+        with self.assertRaisesRegex(ValueError, "generation missing"):
+            reconcile("verify", Mock(return_value=None), apply, Mock())
+        apply.assert_not_called()
+
+    def test_transient_rollback_reconciles_then_retries(self):
+        verify = Mock(side_effect=[None, None, RESULT])
+        apply = Mock(side_effect=[psycopg.errors.SerializationFailure(), {**RESULT, "created": True}])
+        pause = Mock()
+        self.assertEqual(reconcile("materialize", verify, apply, pause)["created"], True)
+        self.assertEqual(apply.call_count, 2)
+        self.assertEqual(pause.call_args_list, [call(1)])
+
+    def test_commit_reply_lost_recovers_without_second_write(self):
+        verify = Mock(side_effect=[None, RESULT])
+        apply = Mock(side_effect=psycopg.errors.ConnectionFailure())
+        self.assertEqual(reconcile("materialize", verify, apply, Mock()), RESULT)
+        self.assertEqual(apply.call_count, 1)
+
+    def test_permission_denied_not_retried(self):
+        apply = Mock(side_effect=psycopg.errors.InsufficientPrivilege())
+        with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+            reconcile("materialize", Mock(return_value=None), apply, Mock())
+        self.assertEqual(apply.call_count, 1)
+
+    def test_unknown_postcondition_stops_retry(self):
+        apply = Mock(side_effect=psycopg.errors.ConnectionFailure())
+        verify = Mock(side_effect=[None, psycopg.errors.ConnectionFailure()])
+        with self.assertRaises(psycopg.errors.ConnectionFailure):
+            reconcile("materialize", verify, apply, Mock())
+        self.assertEqual(apply.call_count, 1)
+
+    def test_retry_budget_is_finite(self):
+        apply = Mock(side_effect=psycopg.errors.SerializationFailure())
+        pause = Mock()
+        with self.assertRaises(psycopg.errors.SerializationFailure):
+            reconcile("materialize", Mock(return_value=None), apply, pause)
+        self.assertEqual(apply.call_count, 3)
+        self.assertEqual(pause.call_args_list, [call(1), call(2)])
+
+
+class LoaderOptionsTests(unittest.TestCase):
+    def test_scoped_direct_connection_requires_verified_tls(self):
+        opts = loader_options(f"postgresql://repo_search_loader:fixture@{HOST}/repo_search?sslmode=require")
+        self.assertEqual(opts["sslmode"], "verify-full")
+        self.assertEqual(opts["user"], "repo_search_loader")
+
+    def test_owner_or_other_endpoint_is_not_admitted(self):
+        for uri in (
+            f"postgresql://repo_search_owner:fixture@{HOST}/repo_search",
+            "postgresql://repo_search_loader:fixture@ep-other.neon.tech/repo_search",
+        ):
+            with self.subTest(uri=uri), self.assertRaisesRegex(ValueError, "unexpected loader"):
+                loader_options(uri)
+
+
+class VerificationMismatchTests(unittest.TestCase):
+    def test_postcommit_missing_is_not_replayed(self):
+        apply = Mock(return_value={**RESULT, "created": True})
+        with self.assertRaisesRegex(ValueError, "post-commit verification mismatch"):
+            reconcile("materialize", Mock(return_value=None), apply, Mock())
+        apply.assert_called_once()
+
+
+class DiagnosticTests(unittest.TestCase):
+    def test_bad_loader_fields_are_distinguished_without_echoing_values(self):
+        from hosted_materialize import failure_receipt
+
+        cases = (
+            ("postgresql://repo_search_loader:fixture@ep-other.neon.tech/repo_search", "LOADER_HOST_MISMATCH"),
+            (f"postgresql://repo_search_owner:fixture@{HOST}/repo_search", "LOADER_ROLE_MISMATCH"),
+            (f"postgresql://repo_search_loader:fixture@{HOST}/other", "LOADER_DATABASE_MISMATCH"),
+            ("not-a-uri-fixture", "LOADER_DSN_INVALID"),
+        )
+        for uri, code in cases:
+            with self.subTest(code=code):
+                with self.assertRaises(ValueError) as caught:
+                    loader_options(uri)
+                report = failure_receipt(caught.exception, {"phase": "CONFIGURATION"})
+                self.assertEqual(report["error_code"], code)
+                self.assertNotIn("fixture", str(report))
+                self.assertNotIn(uri, str(report))
+
+    def test_missing_generation_is_explicit(self):
+        from hosted_materialize import failure_receipt
+
+        with self.assertRaises(ValueError) as caught:
+            reconcile("verify", Mock(return_value=None), Mock(), Mock())
+        report = failure_receipt(caught.exception, {"phase": "VERIFY_GENERATION"})
+        self.assertEqual(report["error_code"], "GENERATION_MISSING")
+
+    def test_unclassified_exception_does_not_publish_message(self):
+        from hosted_materialize import failure_receipt
+
+        report = failure_receipt(ValueError("secret-fixture"), {"phase": "CONNECT"})
+        self.assertEqual(report["error_code"], "UNCLASSIFIED")
+        self.assertEqual(report["phase"], "CONNECT")
+        self.assertNotIn("secret-fixture", str(report))
+
+
+class FailureLocationTests(unittest.TestCase):
+    def test_receipt_has_location_but_no_exception_text_or_locals(self):
+        from hosted_materialize import failure_receipt
+
+        def failing_operation():
+            private_fixture = "secret-canary"
+            raise ValueError(private_fixture)
+
+        try:
+            failing_operation()
+        except ValueError as exc:
+            receipt = failure_receipt(exc, {"phase": "VERIFY_GENERATION"})
+        else:
+            self.fail("fixture must fail")
+        self.assertEqual(receipt["frames"][-1]["function"], "failing_operation")
+        self.assertGreater(receipt["frames"][-1]["line"], 0)
+        self.assertNotIn("secret-canary", str(receipt))
+        self.assertNotIn("private_fixture", str(receipt))
+
+
+class SharedParityDiagnosticsTests(unittest.TestCase):
+    def test_shared_validation_distinguishes_rows_and_scorer(self):
+        from unittest.mock import patch
+
+        from hosted_materialize import failure_receipt
+        from materialize import verify_data
+
+        for target, code in (("_readback", "ROWS_MISMATCH"),
+                             ("_search_controls", "SCORER_MISMATCH")):
+            with self.subTest(target=target), \
+                    patch("materialize._readback", return_value={"sources": 1}) as rows, \
+                    patch("materialize._search_controls", return_value={"controls": 1}) as scorer:
+                (rows if target == "_readback" else scorer).side_effect = ValueError("fixture-private-value")
+                with self.assertRaises(ValueError) as caught:
+                    verify_data(Mock(), Mock(), "fixture", {})
+                receipt = failure_receipt(caught.exception, {"phase": "MATERIALIZE"})
+                self.assertEqual(receipt["error_code"], code)
+                self.assertNotIn("fixture-private-value", str(receipt))

@@ -20,8 +20,8 @@ private working directory: split/ contains the three files, source-id.txt
 contains the catalog source ID. There are no caller-controlled CLI paths.
 Set PYTHONPATH to the repository root and its src directory, then run
 the repository's research/postgres-postings/export.py from the private
-directory (no arguments). Copy schema.sql, load.sql, finish.sql and scorer.sql into
-that directory. Run verify.py prepare there (no path arguments).
+directory (no arguments). Copy schema.sql, load.sql and finish.sql into that directory, and the
+canonical scorer.sql from ../stateless-serving/pg_reader/. Run verify.py prepare there (no path arguments).
 
 Run load.sql from that private run directory against a **disposable**
 PostgreSQL 17 database with an existing authorized psql route. It creates
@@ -164,3 +164,63 @@ SQLite split (score tolerance only), in both modes and four result limits.
 It exercises exact, lexical, empty and wrong-pin results. This is a
 candidate lexical adapter; graph federation and independently qualified
 runtime access are not deployed or claimed by this experiment.
+
+## MCP federation bridge
+
+The existing Federation accepts a trusted catalog search implementation
+and a request-scoped search connection factory. Defaults remain the
+existing Turso reader. PostgreSQL routing maps exact accepted corpus
+entries to independently supplied generation IDs; missing bindings
+are explicit unavailable coverage, never a fallback to Turso. The
+request snapshot supplies logical metadata/column names to the existing
+graph/context helpers; only fixed lookup templates are translated.
+
+Hosted Actions exercises real MCP tools/call via the existing ASGI app,
+including exact, lexical, no-hit, grouped, coverage-ranked and partial
+catalog search, and graph-context parity with the recovered full SQLite
+projection. The compact graph fixture uses the same Layerbase intake
+and remote frontier adapter on the disposable PostgreSQL service.
+Kusto unavailability is also explicit and preserves lexical hits.
+This is not a live Layerbase/Kusto/Neon test or runtime deployment.
+
+## Protected Preview configuration (not enabled by default)
+
+The reader and canonical scorer are in the existing exact-code-verified
+serving inventory (`research/stateless-serving/pg_reader/`). The
+materializer is not packaged into the request runtime. The existing
+`stage_preview.py --journal` includes the locked PostgreSQL driver; for a
+reader-only build use `--postgres`.
+
+Operator configuration, scoped to a protected deployment:
+`REPO_SEARCH_LEXICAL_BACKEND=postgres`,
+`REPO_SEARCH_POSTGRES_READ_DSN` (independently authorized restricted
+Neon login), and `REPO_SEARCH_POSTGRES_GENERATIONS` (JSON object from
+accepted source ID to independently verified generation SHA-256).
+This first runtime profile is one physical shard; missing accepted
+generations report explicit partial coverage. TLS verify-full is
+mandatory, request parameters never choose the endpoint or credentials,
+and the existing Layerbase and Kusto graph routes are unchanged.
+Without explicit selection, Turso remains the default. Do not configure
+an owner credential or enable the route before live scoped reader and
+generation admission are independently qualified.
+
+## Direct hosted materialization (shard 01 pilot)
+
+`postgres-materialize.yml` is manual-dispatch, main-only and serialized.
+The first shard admits Bignum and Zeta23; accepted catalog and exact split
+pin remain the source of truth. No live credentials are passed to PR CI.
+The protected environment `neon-materialize-01` provides
+`REPO_SEARCH_POSTGRES_LOAD_DSN` only to the direct SQL step. The loader
+requires the fixed nonpooled endpoint, database, non-admin SQL login and
+verified TLS. No CLI, management API, guest file transfer or broker is
+needed in the data path. Existing generations are independently verified
+in a read-only transaction and never rewritten. New generations reuse
+the transactional materializer and are checked in a new connection.
+Retry is bounded to three attempts for the explicit transient SQLSTATE
+allowlist after successful absence reconciliation. A failed readback,
+permission error, unclassified transport error or integrity mismatch is
+terminal; do not infer absent state. Receipt includes Git revision and
+Actions run/attempt; no connection details. No activation or serving-role
+grant is performed. New schemas are owned by the loader, whose database
+CREATE privilege is not prefix-restricted. Pilot routing is not yet a
+capacity plan for all accepted corpora.
