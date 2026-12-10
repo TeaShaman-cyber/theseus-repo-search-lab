@@ -252,3 +252,19 @@ alone does not establish that prerequisite. New
 schemas are owned by the loader, whose database
 CREATE privilege is not prefix-restricted. Pilot routing is not yet a
 capacity plan for all accepted corpora.
+
+## Lossless term-block storage experiment (#401)
+
+The live 34-generation relation inventory showed postings dominate the
+physical footprint. The hosted disposable PostgreSQL canary compares
+the current per-(term,doc,field) row and B-tree representation against
+128-row term blocks with lossless JSONB or native PostgreSQL array payloads. Query-specific
+term expansion is materialized once before reusing the checked-in
+scorer; no change to tokenization, phrase semantics or BM25 arithmetic.
+Measure total relation size including TOAST and indexes, exact
+bidirectional tuple multiset equality, SQLite hit/order/score parity,
+and paired query latency (three rounds, rotating order) on Bignum and
+digamma. Nonempty multi-token phrase witnesses are required.
+The measurements are research evidence, not a production layout or a
+provider quota promise. No new layout is loaded into live Neon by this
+experiment, and the request runtime does not package or use this trial.
