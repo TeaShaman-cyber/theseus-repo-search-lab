@@ -147,8 +147,14 @@ and member digests, expected normalized identity, and plan in
 `producer/pilots/<source-id>-recovery.json`. The
 `lean-native-checkpoint-consumer.yml` workflow verifies these pins, normalizes
 the pinned source without rebuilding Lean, and transfers the artifact to a
-separate source-free consumer job. Both replay and coverage reports must match
-byte for byte. The independent job emits the existing consumer receipt.
+separate source-free consumer job. The source descriptor, runner and plan
+must match the successful producer revision byte for byte. Normalization uses a detached worktree at that exact
+producer revision; current verification and replay must match the pinned
+artifact identity, and a fresh current source-free consumer repeats both
+reports byte for byte. Unrelated serving-code drift is not a reason to
+recompile Lean. Historical producer code is used only in the read-only
+normalization job, never in the current independent consumer. The independent
+job emits the existing consumer receipt.
 
 The release packager also recognizes this exact project workflow on main,
 as approved in #320. It binds the consumer and workflow revision, recovery

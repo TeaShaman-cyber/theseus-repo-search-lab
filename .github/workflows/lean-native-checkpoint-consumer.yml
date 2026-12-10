@@ -53,7 +53,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" | jq -e --arg head "$head" '.head_sha==$head and .conclusion=="success"' >/dev/null
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id" | jq -e --arg head "$head" --arg digest "sha256:$digest" --argjson run "$run_id" '.name=="merged-native-graph" and .workflow_run.id==$run and .workflow_run.head_sha==$head and .digest==$digest and .expired==false' >/dev/null
-          git diff --exit-code "$head" HEAD -- "$(jq -r .source_descriptor "$pins")" "$(jq -r .runner_config "$pins")" "$(jq -r .plan "$pins")" scripts/producer_guard.py scripts/load_producer_env.py scripts/native_shard_plan.py scripts/adapt_leandepviz_exact_names.py src/theseus_repo_search .github/workflows/lean-native-shard-worker.yml
+          git diff --exit-code "$head" HEAD -- "$(jq -r .source_descriptor "$pins")" "$(jq -r .runner_config "$pins")" "$(jq -r .plan "$pins")"
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" > _recovery/checkpoint.zip
           [[ "$RECOVERY_PATH" =~ ^producer/pilots/[a-zA-Z0-9_-]+[.]json$ ]]
           args=()
@@ -69,10 +69,15 @@ jobs:
           revision=$(jq -r .source_commit "$pins")
           source_repo=$(jq -r .source_repo "$pins")
           source_root="_target/source/$(jq -r .source_subdir "$pins")"
+          # Reconstruct with the exact successful producer revision; the
+          # current checkout independently verifies the pinned result.
+          head=$(jq -r .producer_head "$pins")
+          git worktree add --detach _producer "$head"
+          test "$(git -C _producer rev-parse HEAD)" = "$head"
           python3 scripts/producer_guard.py checkout --repo-url "https://github.com/${source_repo}.git" --commit "$revision" --dest _target/source
           python3 scripts/producer_guard.py verify --repo-dir _target/source --expected "$revision"
           mkdir _out
-          ./tools/repo-search build-source-artifact --source "$descriptor" --source-root "$source_root" --source-container _target/source --raw-depgraph _recovery/raw/raw-depgraph.json --raw-depgraph-receipt _recovery/raw/raw-depgraph-receipt.json --producer-kind lean-dep-viz --producer-tool-repo "$(jq -r .extractor_repo "$runner")" --producer-tool-commit "$(jq -r .extractor_commit "$runner")" --producer-tool-hash "$(jq -r .extractor_main_sha256 "$runner")" --out _out/artifact
+          _producer/tools/repo-search build-source-artifact --source "$descriptor" --source-root "$source_root" --source-container _target/source --raw-depgraph _recovery/raw/raw-depgraph.json --raw-depgraph-receipt _recovery/raw/raw-depgraph-receipt.json --producer-kind lean-dep-viz --producer-tool-repo "$(jq -r .extractor_repo "$runner")" --producer-tool-commit "$(jq -r .extractor_commit "$runner")" --producer-tool-hash "$(jq -r .extractor_main_sha256 "$runner")" --out _out/artifact
           ./tools/repo-search verify-artifact --artifact _out/artifact > _out/verified.json
           if [[ "$CANDIDATE_ONLY" == true ]]; then
             jq -e '.status=="VERIFIED" and (.artifact_identity | test("^[0-9a-f]{64}$"))' _out/verified.json
