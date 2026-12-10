@@ -43,7 +43,7 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
     remote_password = "local-fixture-only"
     with connection() as conn:
         host, port = conn.execute(
-            "SELECT inet_server_addr()::text,inet_server_port()"
+            "SELECT host(inet_server_addr()),inet_server_port()"
         ).fetchone()
         if not host or not port:
             raise AssertionError("gateway PostgreSQL address unavailable")
