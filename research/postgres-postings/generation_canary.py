@@ -31,7 +31,7 @@ def connection(database="repo_search_ci"):
                            connect_timeout=5, autocommit=True)
 
 
-def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remote_generation, remote_connect):
+def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remote_generation, remote_connect, remote_split, remote_baseline):
     """Expose one remote generation through the current single-DSN discovery path."""
     from contextlib import closing, contextmanager
 
@@ -210,6 +210,11 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
                             raise AssertionError("narrow ranking matrix differs")
                         checked += 1
         traffic["narrow_hydration"] = {"measurements": narrow_samples, "parity_cases":checked}
+
+        with restricted(None) as gateway:
+            remote_reader = verify_reader(gateway, remote_item, remote_generation,
+                                          remote_split, remote_baseline)
+        traffic["full_remote_reader"] = remote_reader
 
         # Induce a genuine failure exclusively in the disposable local fixture.
         # The gateway receipt remains intact: only the remote destination is absent.
@@ -449,7 +454,7 @@ def verify_generation(work: Path) -> None:
     multi["published_route_healthy_hits_preserved"] = True
     fdw = verify_fdw_gateway(catalog, item, str(first["generation_id"]), selected,
                              generation_id(stage_manifest(second_work / "stage", selected)),
-                             second_connection)
+                             second_connection, second_work / "split/search.sqlite", second_baseline)
     multi["fdw_gateway"] = fdw
     transition = asyncio.run(verify_data_transition(
         root, item, connection, lambda expected: publish(expected, connection)))

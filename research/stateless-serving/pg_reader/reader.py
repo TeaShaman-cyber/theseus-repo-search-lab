@@ -191,7 +191,7 @@ def _ranked_statement(*, keys_only: bool = False):
 
 def ranked_hydrated(conn: Connection[Any], phrases: list[list[str]], operator: str,
                     count: int) -> list[tuple[Any, ...]]:
-    """Candidate: narrow ranking, then hydrate only selected rows in the same snapshot."""
+    """Rank narrow keys, then hydrate only selected rows in the same snapshot."""
     if operator not in ("AND", "OR") or not 1 <= count <= 50:
         raise ValueError("invalid ranked query bounds")
     keys = conn.execute(sql.SQL(_ranked_statement(keys_only=True)),
@@ -250,10 +250,7 @@ def search_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str
             with closing(sqlite3.connect(":memory:")) as tokenizer:
                 phrases = tokenize_phrases(tokenizer, terms)
             with observe("postgres.query"):
-                return conn.execute(
-                    sql.SQL(_ranked_statement()),
-                    (Jsonb(phrases), _runtime_terms(phrases), operator, count),
-                ).fetchall()
+                return ranked_hydrated(conn, phrases, operator, count)
 
         return search_connection(lookup, query, limit=limit, mode=mode,
                                  provenance=provenance, lexical_reader=lexical)

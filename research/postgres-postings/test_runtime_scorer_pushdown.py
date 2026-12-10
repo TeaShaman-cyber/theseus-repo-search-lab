@@ -45,6 +45,22 @@ class RuntimeScorerPushdownTests(unittest.TestCase):
         self.assertEqual(ranked_hydrated(conn, [["theorem"]], "OR", 1), [])
         self.assertEqual(conn.execute.call_count, 1)
 
+    def test_search_generation_uses_bounded_hydration_for_lexical_read(self):
+        from contextlib import nullcontext
+        from unittest.mock import Mock, patch
+
+        from pg_reader.reader import search_generation
+        conn, item, lookup, provenance = Mock(), Mock(), Mock(), Mock()
+        rows = [("id", "rev", "path", 1, 2, None, "text", -1.0)]
+        def lexical_control(_lookup, _query, **kwargs):
+            return kwargs["lexical_reader"](["theorem"], "OR", 1)
+        with (patch("pg_reader.reader.open_generation", return_value=nullcontext((lookup, provenance))),
+              patch("pg_reader.reader.search_connection", side_effect=lexical_control),
+              patch("pg_reader.reader.ranked_hydrated", return_value=rows) as hydrated):
+            self.assertEqual(search_generation(conn, item, "identity", "theorem", limit=1), rows)
+            hydrated.assert_called_once_with(conn, [["theorem"]], "OR", 1)
+            conn.execute.assert_not_called()
+
     def test_runtime_terms_are_deduplicated_in_first_seen_order(self):
         phrases = [["alpha"], ["beta", "alpha"], ["beta", "gamma"]]
         self.assertEqual(_runtime_terms(phrases), ["alpha", "beta", "gamma"])
