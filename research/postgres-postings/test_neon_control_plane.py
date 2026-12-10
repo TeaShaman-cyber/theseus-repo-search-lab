@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import Mock
 
 from hosted_materialize import LoaderFailure
-from neon_control_plane import resolve_loader_uri, write_loader_uri
+from neon_control_plane import resolve_loader_uri, resolve_role_uri, write_loader_uri
 from shard_plan import planned_selection, shard_config
 
 
@@ -56,6 +56,25 @@ class NeonControlPlaneTests(unittest.TestCase):
         self.assertIn("pooled=false", request.full_url)
         self.assertEqual(request.headers["Authorization"], "Bearer api-fixture")
         self.assertNotIn("api-fixture", request.full_url)
+
+    def test_resolver_can_request_fixed_remote_reader_role(self):
+        cfg = shard_config("02")
+        uri = (
+            f"postgresql://repo_search_reader:fixture@{cfg['host']}/repo_search"
+            "?sslmode=require&channel_binding=require"
+        )
+        opener = Mock(return_value=Response({"uri": uri}))
+        actual = resolve_role_uri(
+            "02", "api-fixture", "repo_search_reader", opener=opener, pause=Mock()
+        )
+        self.assertEqual(actual, uri)
+        request = opener.call_args.args[0]
+        self.assertIn("role_name=repo_search_reader", request.full_url)
+        with self.assertRaises(LoaderFailure):
+            resolve_role_uri(
+                "02", "api-fixture", "repo_search_owner",
+                opener=Mock(return_value=Response({"uri": uri})), pause=Mock()
+            )
 
     def test_resolver_rejects_wrong_role_host_and_malformed_response(self):
         cfg = shard_config("02")

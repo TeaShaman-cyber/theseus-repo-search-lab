@@ -9,7 +9,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from hosted_materialize import LoaderFailure, loader_options
+from hosted_materialize import LoaderFailure
+from runtime_postgres import connection_options
 from shard_plan import shard_config
 
 API_ROOT = "https://console.neon.tech/api/v2"
@@ -17,12 +18,17 @@ MAX_RESPONSE = 8192
 RETRYABLE_HTTP = frozenset((423, 429, 500, 502, 503, 504))
 
 
-def _request(shard_id: str, api_key: str):
+ALLOWED_ROLES = frozenset(("repo_search_loader", "repo_search_reader"))
+
+
+def _request(shard_id: str, api_key: str, role: str):
+    if role not in ALLOWED_ROLES:
+        raise LoaderFailure("CONTROL_PLANE_ROLE", "unsupported Neon role")
     config = shard_config(shard_id)
     query = urllib.parse.urlencode({
         "branch_id": config["branch_id"],
         "database_name": "repo_search",
-        "role_name": "repo_search_loader",
+        "role_name": role,
         "pooled": "false",
     })
     url = f"{API_ROOT}/projects/{config['project_id']}/connection_uri?{query}"
@@ -33,11 +39,11 @@ def _request(shard_id: str, api_key: str):
     )
 
 
-def resolve_loader_uri(shard_id: str, api_key: str, *, opener=urllib.request.urlopen,
-                       pause=time.sleep) -> str:
+def resolve_role_uri(shard_id: str, api_key: str, role: str, *, opener=urllib.request.urlopen,
+                     pause=time.sleep) -> str:
     if not api_key or len(api_key) > 512:
         raise LoaderFailure("CONTROL_PLANE_AUTH", "missing Neon control-plane credential")
-    request = _request(shard_id, api_key)
+    request = _request(shard_id, api_key, role)
     for attempt in range(1, 4):
         try:
             with opener(request, timeout=15) as response:
@@ -60,9 +66,19 @@ def resolve_loader_uri(shard_id: str, api_key: str, *, opener=urllib.request.url
             raise LoaderFailure("CONTROL_PLANE_RESPONSE", "invalid Neon response") from None
         if not isinstance(payload, dict) or set(payload) != {"uri"} or not isinstance(payload["uri"], str):
             raise LoaderFailure("CONTROL_PLANE_RESPONSE", "invalid Neon response")
-        loader_options(payload["uri"], shard_id)
+        options = connection_options(payload["uri"])
+        config = shard_config(shard_id)
+        if (options["host"] != config["host"] or options["dbname"] != "repo_search"
+                or options["user"] != role):
+            raise LoaderFailure("CONTROL_PLANE_RESPONSE", "unexpected Neon connection identity")
         return payload["uri"]
     raise AssertionError("unreachable control-plane retry state")
+
+
+
+def resolve_loader_uri(shard_id: str, api_key: str, *, opener=urllib.request.urlopen,
+                       pause=time.sleep) -> str:
+    return resolve_role_uri(shard_id, api_key, "repo_search_loader", opener=opener, pause=pause)
 
 
 def write_loader_uri(path: Path, uri: str) -> None:
@@ -80,7 +96,8 @@ def write_loader_uri(path: Path, uri: str) -> None:
 def main() -> None:
     shard_id = os.environ["RS_SHARD_ID"]
     path = Path(os.environ["REPO_SEARCH_POSTGRES_LOAD_DSN_FILE"])
-    uri = resolve_loader_uri(shard_id, os.environ.get("NEON_API_KEY", ""))
+    role = os.environ.get("NEON_ROLE", "repo_search_loader")
+    uri = resolve_role_uri(shard_id, os.environ.get("NEON_API_KEY", ""), role)
     write_loader_uri(path, uri)
     config = shard_config(shard_id)
     print(json.dumps({
@@ -88,7 +105,7 @@ def main() -> None:
         "shard_id": shard_id,
         "project_id": config["project_id"],
         "branch_id": config["branch_id"],
-        "role": "repo_search_loader",
+        "role": role,
         "database": "repo_search",
     }, sort_keys=True))
 

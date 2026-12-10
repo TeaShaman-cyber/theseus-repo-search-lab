@@ -27,81 +27,66 @@ def connection(database="repo_search_ci"):
 
 
 def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remote_generation, remote_connect):
-    """Serve a remote accepted generation through one gateway DB connection."""
+    """Expose one remote generation through the current single-DSN discovery path."""
     from contextlib import closing, contextmanager
 
+    from fdw_gateway import install_gateway
     from pg_reader.reader import _ranked_statement, open_generation
     from psycopg import sql
     from psycopg.types.json import Jsonb
-    from runtime_postgres import published_reader
+    from runtime_postgres import discovered_reader
 
     from theseus_repo_search.pg_postings import tokenize_phrases
 
     schema = generation_schema(remote_generation)
-    server = "repo_search_fdw_shard02"
-    remote_role = "repo_search_fdw_remote"
-    remote_password = os.environ["PGPASSWORD"]
+    password = os.environ["PGPASSWORD"]
     with connection() as conn:
         host, port = conn.execute(
             "SELECT host(inet_server_addr()),inet_server_port()"
         ).fetchone()
         if not host or not port:
             raise AssertionError("gateway PostgreSQL address unavailable")
-        if conn.execute("SELECT 1 FROM pg_roles WHERE rolname=%s", (remote_role,)).fetchone() is None:
-            conn.execute(sql.SQL(
-                "CREATE ROLE {} LOGIN PASSWORD {} NOSUPERUSER NOCREATEDB NOCREATEROLE"
-            ).format(sql.Identifier(remote_role), sql.Literal(remote_password)))
-        conn.execute("CREATE EXTENSION IF NOT EXISTS postgres_fdw")
-        conn.execute(sql.SQL(
-            "CREATE SERVER {} FOREIGN DATA WRAPPER postgres_fdw "
-            "OPTIONS (host {}, port {}, dbname {}, sslmode {})"
-        ).format(sql.Identifier(server), sql.Literal(host), sql.Literal(str(port)),
-                 sql.Literal("repo_search_ci_shard02"), sql.Literal("disable")))
-        for local_role in ("postgres", "repo_search_reader"):
-            conn.execute(sql.SQL(
-                "CREATE USER MAPPING FOR {} SERVER {} OPTIONS (user {}, password {})"
-            ).format(sql.Identifier(local_role), sql.Identifier(server),
-                     sql.Literal(remote_role), sql.Literal(remote_password)))
-        conn.execute(sql.SQL("GRANT USAGE ON FOREIGN SERVER {} TO repo_search_reader").format(
-            sql.Identifier(server)))
-        conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
-        conn.execute(sql.SQL("IMPORT FOREIGN SCHEMA {} FROM SERVER {} INTO {}").format(
-            sql.Identifier(schema), sql.Identifier(server), sql.Identifier(schema)))
-        conn.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO repo_search_reader").format(
-            sql.Identifier(schema)))
-        conn.execute(sql.SQL("GRANT SELECT ON ALL TABLES IN SCHEMA {} TO repo_search_reader").format(
-            sql.Identifier(schema)))
+        conn.execute(sql.SQL("ALTER ROLE repo_search_reader LOGIN PASSWORD {}").format(
+            sql.Literal(password)))
 
-    with remote_connect() as conn:
-        conn.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(
-            sql.Identifier(schema), sql.Identifier(remote_role)))
-        conn.execute(sql.SQL("GRANT SELECT ON ALL TABLES IN SCHEMA {} TO {}").format(
-            sql.Identifier(schema), sql.Identifier(remote_role)))
-        if conn.execute("SELECT has_database_privilege(%s,current_database(),'CREATE')",
-                        (remote_role,)).fetchone() != (False,):
-            raise AssertionError("FDW remote reader has database CREATE")
+    with remote_connect() as remote:
+        row = remote.execute(
+            sql.SQL("SELECT generation_id,manifest,status FROM {}").format(
+                sql.Identifier(schema, "generation_receipt")
+            )
+        ).fetchone()
+        if row is None or row[0] != remote_generation or row[2] != "VERIFIED":
+            raise AssertionError("remote generation receipt missing")
+        manifest = row[1]
 
-    routes = {"schema": "theseus.repo-search.published-routes.v1", "routes": [
-        {"source_id": corpus.source_id, "artifact_identity": corpus.artifact_identity,
-         "split_pin": corpus.split_projection_sha256, "generation_id": identity,
-         "shard_id": shard}
-        for corpus, identity, shard in (
-            (local_item, local_generation, "shard-01"),
-            (remote_item, remote_generation, "shard-02"),
+    remote_options = {
+        "host": host,
+        "port": int(port),
+        "dbname": "repo_search_ci_shard02",
+        "user": "repo_search_reader",
+        "password": password,
+        "sslmode": "disable",
+        "channel_binding": "disable",
+    }
+    with connection() as gateway:
+        gateway.execute("SET ROLE repo_search_loader")
+        published = install_gateway(
+            gateway, remote_options, "02", [(remote_item, remote_generation, manifest)]
         )
-    ]}
+        if published["created"] != 1 or published["sources"] != [remote_item.source_id]:
+            raise AssertionError("FDW gateway publication receipt differs")
 
     @contextmanager
-    def gateway_connect(_route):
+    def restricted(_):
         with connection() as conn:
             conn.execute("SET ROLE repo_search_reader")
             yield conn
 
     try:
-        reader = published_reader(catalog, routes, gateway_connect)
+        reader = discovered_reader(catalog, restricted)
         result = reader.search_catalog(catalog, query="readBytesLE", mode="evidence", limit=5)
         if result.searched_corpora != 2 or result.unavailable_corpora or not result.hits:
-            raise AssertionError("single-DSN FDW gateway search did not preserve corpus coverage")
+            raise AssertionError("current discovery did not preserve two-corpus coverage")
         remote_result = reader.search_catalog(
             catalog,
             query="lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
@@ -116,7 +101,17 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
                    != "lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero"):
             raise AssertionError("remote FDW generation did not return its positive witness")
 
-        with gateway_connect(None) as conn, open_generation(conn, remote_item, remote_generation):
+        with restricted(None) as conn, open_generation(conn, remote_item, remote_generation):
+            kinds = dict(conn.execute(
+                """SELECT c.relname,c.relkind FROM pg_class c
+                   JOIN pg_namespace n ON n.oid=c.relnamespace
+                   WHERE n.nspname=%s AND c.relname=ANY(%s)""",
+                (schema, ["generation_receipt", "meta", "nodes", "sources", "postings", "lengths"]),
+            ).fetchall())
+            if kinds.get("generation_receipt") != "r" or any(
+                kinds.get(name) != "f" for name in ("meta", "nodes", "sources", "postings", "lengths")
+            ):
+                raise AssertionError("gateway did not use local receipt plus foreign data tables")
             with closing(sqlite3.connect(":memory:")) as tokenizer:
                 phrases = tokenize_phrases(tokenizer, ["readBytesLE"])
             plan = conn.execute(
@@ -132,6 +127,7 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
         postings_sql = [statement for statement in remote_sql if ".postings" in statement]
         return {
             "single_gateway_dsn": True,
+            "current_discovery": True,
             "searched_corpora": result.searched_corpora,
             "hits": len(result.hits),
             "remote_hits": len(remote_result.hits),
@@ -144,12 +140,10 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
     finally:
         with connection() as conn:
             conn.execute(sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(sql.Identifier(schema)))
-            conn.execute(sql.SQL("DROP USER MAPPING IF EXISTS FOR repo_search_reader SERVER {}").format(
-                sql.Identifier(server)))
-            conn.execute(sql.SQL("DROP USER MAPPING IF EXISTS FOR postgres SERVER {}").format(
-                sql.Identifier(server)))
-            conn.execute(sql.SQL("DROP SERVER IF EXISTS {}").format(sql.Identifier(server)))
-
+            conn.execute(sql.SQL(
+                "DROP USER MAPPING IF EXISTS FOR repo_search_reader SERVER repo_search_shard_02"
+            ))
+            conn.execute("DROP SERVER IF EXISTS repo_search_shard_02")
 
 
 def verify_generation(work: Path) -> None:
@@ -162,6 +156,8 @@ def verify_generation(work: Path) -> None:
     bad["controls"][0]["count"] += 1
     with connection() as conn:
         conn.execute("CREATE ROLE repo_search_reader NOLOGIN")
+        conn.execute("CREATE ROLE repo_search_loader NOLOGIN")
+        conn.execute("GRANT CREATE ON DATABASE repo_search_ci TO repo_search_loader")
         try:
             materialize(conn, stage, item, bad, grant_reader=True)
         except GenerationValidationError as exc:
