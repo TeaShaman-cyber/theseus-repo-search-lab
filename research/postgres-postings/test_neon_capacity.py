@@ -6,6 +6,40 @@ from shard_plan import SHARDS
 
 
 class NeonCapacityTests(unittest.TestCase):
+    def test_network_period_identity_and_conservative_planning(self):
+        from datetime import UTC, datetime, timedelta
+
+        from neon_capacity import network_plan, network_row
+        now = datetime(2026,12,10,20,0,tzinfo=UTC)
+        project = {"id": SHARDS["10"]["project_id"], "data_transfer_bytes": 4468367409,
+                   "consumption_period_start":"2026-12-09T10:42:12Z", "consumption_period_end":"2027-01-01T00:00:00Z"}
+        row = network_row("10", project, now)
+        self.assertEqual(row["status"], "WARNING")
+        self.assertEqual(row["remaining_bytes"],531632591)
+        self.assertEqual(network_plan(row, 1, now)["status"],"BLOCKED")
+        healthy = network_row("10", {**project,"data_transfer_bytes":3_000_000_000}, now)
+        self.assertEqual(network_plan(healthy, 500_000_000, now)["status"],"PLANNING_OK")
+        self.assertEqual(network_plan(healthy, 1_000_000_001, now)["status"],"BLOCKED")
+        self.assertEqual(network_plan(healthy, 1, now+timedelta(minutes=11))["status"],"UNKNOWN")
+        self.assertEqual(network_plan(healthy, 1, now-timedelta(seconds=1))["status"],"UNKNOWN")
+        self.assertEqual(network_plan(healthy, -1, now)["status"],"UNKNOWN")
+        for bad in ({"id":"other"}, {"data_transfer_bytes":True}, {"data_transfer_bytes":-1},
+                    {"consumption_period_end":"2026-12-10T00:00:00Z"}, {"consumption_period_start":"bad"}):
+            self.assertEqual(network_row("10", {**project,**bad}, now)["status"],"UNKNOWN")
+
+    def test_branch_failure_does_not_discard_network_observation(self):
+        from datetime import UTC, datetime
+        now = datetime(2026,12,10,20,0,tzinfo=UTC)
+        def read(shard, resource):
+            if resource == "branch":
+                raise OSError("private")
+            return {"id":SHARDS[shard]["project_id"],"data_transfer_bytes":0,
+                    "consumption_period_start":"2026-12-09T00:00:00Z", "consumption_period_end":"2027-01-01T00:00:00Z"}
+        result = capacity_snapshot(read, shards=("10",), now=now)
+        self.assertEqual(result["status"],"DEGRADED")
+        self.assertEqual(result["network_status"],"OBSERVED")
+        self.assertEqual(result["shards"][0]["network"]["status"],"OK")
+
     def test_exact_provider_identity_and_bytes(self):
         shard = "10"
         cfg = SHARDS[shard]
