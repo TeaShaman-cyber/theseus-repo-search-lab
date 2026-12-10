@@ -140,6 +140,10 @@ def _identity(conn: Connection[Any], schema: str, item: AcceptedCorpus, identity
     return logical, meta, {"nodes": node_columns, "sources": source_columns}
 
 
+def _runtime_terms(phrases: list[list[str]]) -> list[str]:
+    return list(dict.fromkeys(term for phrase in phrases for term in phrase))
+
+
 def _ranked_statement():
     text = (HERE / "scorer.sql").read_text(encoding="utf-8")
     prefix, marker, _ = text.partition(",\ntop_hits AS (")
@@ -147,6 +151,14 @@ def _ranked_statement():
         raise ValueError("unexpected checked-in scorer template")
     prefix = prefix.replace("convert_from(decode(:'phrases_hex','hex'),'UTF8')::jsonb", "%s::jsonb")
     prefix = prefix.replace(":'mode'", "%s").replace("rs_postings_candidate.", "")
+    candidate = """candidate_postings AS MATERIALIZED (
+ SELECT term,doc,field,positions FROM postings WHERE term = ANY(%s::text[])
+),
+"""
+    prefix = prefix.replace("),\nstats AS MATERIALIZED (",
+                            "),\n" + candidate + "stats AS MATERIALIZED (")
+    prefix = prefix.replace("JOIN postings p", "JOIN candidate_postings p")
+    prefix = prefix.replace("FROM postings next", "FROM candidate_postings next")
     # Original SQLite tie order is rowid when path and line also tie.
     return prefix + """
       SELECT s.id,s.source_revision,s.source_path,s.source_start_line,
@@ -181,7 +193,10 @@ def search_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str
         def lexical(terms: list[str], operator: str, count: int):
             with closing(sqlite3.connect(":memory:")) as tokenizer:
                 phrases = tokenize_phrases(tokenizer, terms)
-            return conn.execute(sql.SQL(_ranked_statement()), (Jsonb(phrases), operator, count)).fetchall()
+            return conn.execute(
+                sql.SQL(_ranked_statement()),
+                (Jsonb(phrases), _runtime_terms(phrases), operator, count),
+            ).fetchall()
 
         return search_connection(lookup, query, limit=limit, mode=mode,
                                  provenance=provenance, lexical_reader=lexical)
