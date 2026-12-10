@@ -29,7 +29,7 @@ class HostedMaterializeWorkflowTests(unittest.TestCase):
         self.assertIn("publish_gateway:", text)
         self.assertIn("needs: [plan, materialize]", text)
         self.assertIn("needs.plan.outputs.shard != '01'", text)
-        self.assertIn("NEON_ROLE: repo_search_loader", text)
+        self.assertIn("NEON_ROLE: repo_search_owner", text)
         self.assertIn("NEON_ROLE: repo_search_reader", text)
         self.assertIn("REPO_SEARCH_GATEWAY_LOAD_DSN_FILE", text)
         self.assertIn("REPO_SEARCH_REMOTE_READ_DSN_FILE", text)

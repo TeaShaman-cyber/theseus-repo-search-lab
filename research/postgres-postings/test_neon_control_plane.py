@@ -70,9 +70,21 @@ class NeonControlPlaneTests(unittest.TestCase):
         self.assertEqual(actual, uri)
         request = opener.call_args.args[0]
         self.assertIn("role_name=repo_search_reader", request.full_url)
+        gateway = shard_config("01")
+        owner_uri = (
+            f"postgresql://repo_search_owner:fixture@{gateway['host']}/repo_search"
+            "?sslmode=require&channel_binding=require"
+        )
+        self.assertEqual(
+            resolve_role_uri(
+                "01", "api-fixture", "repo_search_owner",
+                opener=Mock(return_value=Response({"uri": owner_uri})), pause=Mock()
+            ),
+            owner_uri,
+        )
         with self.assertRaises(LoaderFailure):
             resolve_role_uri(
-                "02", "api-fixture", "repo_search_owner",
+                "02", "api-fixture", "repo_search_writer",
                 opener=Mock(return_value=Response({"uri": uri})), pause=Mock()
             )
 

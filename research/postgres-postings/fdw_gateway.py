@@ -150,7 +150,7 @@ def install_gateway(
             raise LoaderFailure("FDW_SERVER_MISMATCH", "existing foreign server differs")
 
         local_user = conn.execute("SELECT current_user").fetchone()[0]
-        if local_user != "repo_search_loader":
+        if local_user != "repo_search_owner":
             raise LoaderFailure("FDW_GATEWAY_IDENTITY", "unexpected FDW installer role")
         for mapped_role in (local_user, READER_ROLE):
             conn.execute(sql.SQL("DROP USER MAPPING IF EXISTS FOR {} SERVER {}").format(
@@ -255,7 +255,7 @@ def main() -> None:
     if (
         gateway_options["host"] != gateway_cfg["host"]
         or gateway_options["dbname"] != _DATABASE
-        or gateway_options["user"] != "repo_search_loader"
+        or gateway_options["user"] != "repo_search_owner"
     ):
         raise LoaderFailure("FDW_GATEWAY_IDENTITY", "unexpected gateway loader configuration")
     remote_options = validate_remote_options(shard_id, connection_options(remote_dsn))
@@ -274,8 +274,8 @@ def main() -> None:
                       has_database_privilege(current_user,current_database(),'CREATE'),
                       pg_has_role(current_user,'neon_superuser','MEMBER')"""
         ).fetchone()
-        if identity != ("repo_search_loader", _DATABASE, True, False):
-            raise LoaderFailure("FDW_GATEWAY_IDENTITY", "unexpected gateway loader privileges")
+        if identity != ("repo_search_owner", _DATABASE, True, True):
+            raise LoaderFailure("FDW_GATEWAY_IDENTITY", "unexpected gateway owner privileges")
         result = install_gateway(gateway, remote_options, shard_id, records)
     print(json.dumps(result, sort_keys=True))
 

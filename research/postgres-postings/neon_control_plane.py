@@ -18,7 +18,7 @@ MAX_RESPONSE = 8192
 RETRYABLE_HTTP = frozenset((423, 429, 500, 502, 503, 504))
 
 
-ALLOWED_ROLES = frozenset(("repo_search_loader", "repo_search_reader"))
+ALLOWED_ROLES = frozenset(("repo_search_loader", "repo_search_reader", "repo_search_owner"))
 
 
 def _request(shard_id: str, api_key: str, role: str):

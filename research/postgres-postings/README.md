@@ -347,7 +347,7 @@ organization key: shard 01 `repo_search_loader` and the selected shard
 `repo_search_reader`. The management key is not passed to the SQL publication
 step and neither URI is persisted as a GitHub/Vercel secret.
 
-The gateway database owner performs a one-time `postgres_fdw` extension bootstrap and grants only FDW USAGE to `repo_search_loader`. The loader then installs one foreign server per remote physical shard. For
+The gateway database owner performs a one-time `postgres_fdw` extension bootstrap. Gateway publication then uses an ephemeral fixed-role `repo_search_owner` URI resolved from the same organization key; ordinary corpus materialization remains on `repo_search_loader`. The owner installs one foreign server per remote physical shard. For
 each accepted verified generation, only the data tables (`meta`, `nodes`,
 `sources`, `postings`, `lengths`) are imported as foreign tables under the exact
 content-addressed generation schema. A small local `generation_receipt` table is
@@ -359,7 +359,7 @@ shards are not inventoried on every query.
 Publication is idempotent and fails closed on a pre-existing schema/server with
 a different shape or target. The gateway reader receives only USAGE/SELECT. The
 remote reader must have neither database CREATE nor `neon_superuser` membership.
-The hosted canary performs publication while `SET ROLE repo_search_loader` with
-only database CREATE, then verifies the current `discovered_reader`, a positive
+The hosted canary performs publication while `SET ROLE repo_search_owner` with
+database CREATE plus FDW USAGE, then verifies the current `discovered_reader`, a positive
 remote hit, and the local-receipt/foreign-data-table layout. Query-plan pushdown
 remains diagnostic evidence rather than a qualified performance invariant.

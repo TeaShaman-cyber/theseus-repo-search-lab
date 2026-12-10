@@ -107,7 +107,7 @@ jobs:
           set -euo pipefail
           umask 077
           "$RUNNER_TEMP/rs-pg-load-venv/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/neon_control_plane.py" > "$RUNNER_TEMP/pg-control-plane-receipt.json"
-          jq -e --arg shard "$RS_SHARD_ID" '.status=="RESOLVED" and .shard_id==$shard and .role=="repo_search_loader" and .database=="repo_search"' "$RUNNER_TEMP/pg-control-plane-receipt.json"
+          jq -e --arg shard "$RS_SHARD_ID" '.status=="RESOLVED" and .shard_id==$shard and .role=="repo_search_owner" and .database=="repo_search"' "$RUNNER_TEMP/pg-control-plane-receipt.json"
       - name: Direct Neon transaction and independent readback
         id: direct_sql
         timeout-minutes: 9
@@ -199,14 +199,14 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/rs-pg-gateway-venv" uv sync --project research/portable-journal --python 3.12 --locked --no-build
           mkdir "$RUNNER_TEMP/rs-pg-gateway"
-      - name: Resolve ephemeral gateway loader URI
+      - name: Resolve ephemeral gateway owner URI
         id: gateway_uri
         timeout-minutes: 2
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           RS_SHARD_ID: '01'
-          NEON_ROLE: repo_search_loader
-          REPO_SEARCH_POSTGRES_LOAD_DSN_FILE: ${{ runner.temp }}/rs-pg-gateway/gateway-loader-dsn
+          NEON_ROLE: repo_search_owner
+          REPO_SEARCH_POSTGRES_LOAD_DSN_FILE: ${{ runner.temp }}/rs-pg-gateway/gateway-owner-dsn
           PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/research/stateless-serving:${{ github.workspace }}/research/postgres-postings
         shell: bash
         run: |
@@ -234,7 +234,7 @@ jobs:
         timeout-minutes: 4
         env:
           RS_SHARD_ID: ${{ needs.plan.outputs.shard }}
-          REPO_SEARCH_GATEWAY_LOAD_DSN_FILE: ${{ runner.temp }}/rs-pg-gateway/gateway-loader-dsn
+          REPO_SEARCH_GATEWAY_LOAD_DSN_FILE: ${{ runner.temp }}/rs-pg-gateway/gateway-owner-dsn
           REPO_SEARCH_REMOTE_READ_DSN_FILE: ${{ runner.temp }}/rs-pg-gateway/remote-reader-dsn
           PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/research/stateless-serving:${{ github.workspace }}/research/postgres-postings
         shell: bash

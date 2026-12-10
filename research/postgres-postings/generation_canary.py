@@ -69,7 +69,7 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
         "channel_binding": "disable",
     }
     with connection() as gateway:
-        gateway.execute("SET ROLE repo_search_loader")
+        gateway.execute("SET ROLE repo_search_owner")
         published = install_gateway(
             gateway, remote_options, "02", [(remote_item, remote_generation, manifest)]
         )
@@ -156,10 +156,10 @@ def verify_generation(work: Path) -> None:
     bad["controls"][0]["count"] += 1
     with connection() as conn:
         conn.execute("CREATE ROLE repo_search_reader NOLOGIN")
-        conn.execute("CREATE ROLE repo_search_loader NOLOGIN")
-        conn.execute("GRANT CREATE ON DATABASE repo_search_ci TO repo_search_loader")
+        conn.execute("CREATE ROLE repo_search_owner NOLOGIN")
+        conn.execute("GRANT CREATE ON DATABASE repo_search_ci TO repo_search_owner")
         conn.execute("CREATE EXTENSION postgres_fdw")
-        conn.execute("GRANT USAGE ON FOREIGN DATA WRAPPER postgres_fdw TO repo_search_loader")
+        conn.execute("GRANT USAGE ON FOREIGN DATA WRAPPER postgres_fdw TO repo_search_owner")
         try:
             materialize(conn, stage, item, bad, grant_reader=True)
         except GenerationValidationError as exc:
