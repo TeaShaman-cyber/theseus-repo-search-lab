@@ -236,3 +236,105 @@ class MultiShardFailureTests(unittest.TestCase):
             for _ in range(2):
                 with self.assertRaisesRegex(RepoSearchError, "inventory"):
                     reader._pin(item)
+
+
+class PublishedRoutingReadTests(unittest.TestCase):
+    def test_selected_shard_failure_preserves_healthy_source(self):
+        from contextlib import contextmanager
+        from dataclasses import replace
+        from unittest.mock import patch
+
+        from runtime_postgres import published_reader
+
+        from theseus_repo_search.accepted_catalog import AcceptedCatalog, AcceptedCorpus
+        from theseus_repo_search.errors import RepoSearchError
+
+        item = AcceptedCorpus("sample", "tag", "asset", "receipt", "descriptor",
+                              "a"*64, "b"*64, split_projection_sha256="c"*64)
+        second = replace(item, source_id="second", artifact_identity="d"*64)
+        catalog = AcceptedCatalog("theseus.repo-search.accepted-catalog.v1",
+                                  "owner/repo", (item, second))
+        records = {"schema": "theseus.repo-search.published-routes.v1", "routes": [
+            {"source_id": i.source_id, "artifact_identity": i.artifact_identity,
+             "split_pin": i.split_projection_sha256, "generation_id": g*64,
+             "shard_id": s}
+            for i, g, s in ((item, "e", "shard-01"), (second, "f", "shard-02"))
+        ]}
+        selected = []
+
+        @contextmanager
+        def connect(route):
+            selected.append(route.shard_id)
+            if route.shard_id == "shard-02":
+                raise psycopg.errors.ConnectionFailure()
+            yield Mock()
+
+        reader = published_reader(catalog, records, connect)
+        from theseus_repo_search.model import EvidenceGrade
+        from theseus_repo_search.retrieval import SearchHit
+
+        witness = SearchHit(
+            None, None, "git", "a"*40, None, "fixture.py", 1, 2,
+            EvidenceGrade.LEXICAL_HIT, 0.1, "verified fixture hit", True,
+            match_mode="single_term", source_row_id="row-1",
+        )
+        with patch("pg_reader.federated_reader.search_generation", return_value=[witness]):
+            result = reader.search_catalog(catalog, query="fixture", mode="evidence", limit=2)
+            self.assertEqual(result.searched_corpora, 1)
+            self.assertEqual([x.source_id for x in result.unavailable_corpora], ["second"])
+            self.assertEqual(result.unavailable_corpora[0].code, "UNAVAILABLE_POSTGRES_CORPUS")
+            self.assertEqual([x.source_id for x in result.hits], ["sample"])
+            self.assertEqual(result.hits[0].hit.text, "verified fixture hit")
+            selected.clear()
+            result = reader.search_catalog(catalog, query="fixture", source_id="sample",
+                                           mode="evidence", limit=2)
+            self.assertEqual(result.searched_corpora, 1)
+            self.assertEqual(selected, ["shard-01"])
+            with self.assertRaises(RepoSearchError), reader.open(second):
+                self.fail("unavailable shard opened")
+
+    def test_invalid_publication_is_integrity_failure(self):
+        from runtime_postgres import published_reader
+
+        from theseus_repo_search.accepted_catalog import AcceptedCatalog, AcceptedCorpus
+        from theseus_repo_search.errors import RepoSearchError
+
+        item = AcceptedCorpus("sample", "tag", "asset", "receipt", "descriptor",
+                              "a"*64, "b"*64, split_projection_sha256="c"*64)
+        catalog = AcceptedCatalog("theseus.repo-search.accepted-catalog.v1",
+                                  "owner/repo", (item,))
+        for document in ({"schema": "wrong", "routes": []},
+                         {"schema": "theseus.repo-search.published-routes.v1", "routes": {}}):
+            with self.subTest(document=document), self.assertRaises(RepoSearchError) as caught:
+                published_reader(catalog, document, Mock())
+            self.assertEqual(caught.exception.code, "BLOCKED_PROJECTION_INTEGRITY")
+
+    def test_missing_publication_is_unavailable_not_a_key_error(self):
+        from contextlib import contextmanager
+        from dataclasses import replace
+        from unittest.mock import patch
+
+        from runtime_postgres import published_reader
+
+        from theseus_repo_search.accepted_catalog import AcceptedCatalog, AcceptedCorpus
+
+        item = AcceptedCorpus("sample", "tag", "asset", "receipt", "descriptor",
+                              "a"*64, "b"*64, split_projection_sha256="c"*64)
+        second = replace(item, source_id="second", artifact_identity="d"*64)
+        catalog = AcceptedCatalog("theseus.repo-search.accepted-catalog.v1",
+                                  "owner/repo", (item, second))
+        records = {"schema": "theseus.repo-search.published-routes.v1", "routes": [
+            {"source_id": item.source_id, "artifact_identity": item.artifact_identity,
+             "split_pin": item.split_projection_sha256, "generation_id": "e"*64,
+             "shard_id": "shard-01"},
+        ]}
+        @contextmanager
+        def connect(_route):
+            yield Mock()
+
+        reader = published_reader(catalog, records, connect)
+        with patch("pg_reader.federated_reader.search_generation", return_value=[]):
+            result = reader.search_catalog(catalog, query="fixture", mode="evidence", limit=2)
+        self.assertEqual(result.searched_corpora, 1)
+        self.assertEqual([x.source_id for x in result.unavailable_corpora], ["second"])
+        self.assertEqual(result.unavailable_corpora[0].code, "UNAVAILABLE_POSTGRES_CORPUS")

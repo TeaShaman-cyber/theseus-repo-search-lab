@@ -196,6 +196,28 @@ def build_shard_reader(catalog, options):
     return discovered_shard_reader(catalog, tuple(connection_factory(o) for o in options))
 
 
+def published_reader(catalog, document, connect):
+    """Use one accepted placement per source; do not inventory unrelated shards.
+
+    Transport is supplied by the hosting adapter. The published document never
+    contains connection credentials or a caller-selected endpoint.
+    """
+    from pg_reader.federated_reader import PostgresFederatedReader
+
+    from theseus_repo_search.shard_routes import parse_published_routes
+
+    try:
+        routes = parse_published_routes(catalog, document)
+    except (ValueError, TypeError):
+        raise RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "invalid published placement") from None
+    pins = {name: route.generation_id for name, route in routes.items()}
+
+    def open_selected(item):
+        return connect(routes[item.source_id])
+
+    return PostgresFederatedReader(catalog, pins, open_selected)
+
+
 def configured_postgres(catalog, env):
     options = connection_options(env.get("REPO_SEARCH_POSTGRES_READ_DSN"))
     if "REPO_SEARCH_POSTGRES_GENERATIONS" in env:

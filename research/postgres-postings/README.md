@@ -268,3 +268,53 @@ explicit availability tradeoff, not automatic failover. Single-shard
 configuration retains the existing path. New generations in any
 configured shard require no deployment or per-corpus credential.
 Adding a physical shard remains an operator configuration operation.
+
+## Published placement candidate (#401)
+
+The multi-DSN discovery pilot requires every configured shard to answer
+before global uniqueness can be established. The Session Search donor
+instead publishes one authoritative route per accepted generation.
+The transport-neutral published-route candidate binds source ID,
+artifact identity, split pin, generation hash and opaque shard ID in
+an immutable request snapshot. Duplicate source entries are invalid;
+stale or absent entries are unavailable. The selected storage adapter
+must still verify the generation receipt against the accepted corpus.
+A failed selected shard no longer makes an unrelated healthy source
+unavailable.
+
+This is a candidate seam, not a new live authority or deployment.
+The operator still needs a reviewed publication mechanism tied to
+independent materialization acceptance, and an automatically managed
+read transport that does not require user enrollment per physical
+shard. Do not put database URLs or management credentials in the
+public route document. Do not publish a route from a planning estimate.
+The existing hosted canary checks healthy and degraded coverage
+using two isolated PostgreSQL databases with injected connection failure.
+The current production single-shard path is unchanged.
+
+## Single-DSN FDW gateway qualification (#401)
+
+The hosted canary uses one PostgreSQL service with two fixture databases. The
+gateway database imports the second database through `postgres_fdw`; this
+qualifies a single configured gateway DSN and cross-database behavior, not a
+real cross-project network topology. The remote schema is imported as foreign
+tables, the gateway read role gets only SELECT/USAGE, and a distinct remote
+login is read-only.
+
+The canary requires a source-scoped positive **remote hit** from the Digamma
+database using its exact declaration ID. That exact-match witness does not
+exercise the ranked scorer. Separately, `ExPLAIN VERBOSE` records the ranked
+Query plan, whether remote SQL was observed, and whether every observed postings
+statement carried a remote `WHERE` predicate. Those plan observations are
+diagnostic evidence only: query-plan efficiency is not yet a qualified
+accoptance invariant, so this candidate must not be described as proving
+predicate pushdown.
+
+This is a research qualification, not a production migration. The existing
+Vercel DSN, current direct reader, and live MCP remain unchanged. Production
+adoption still requires a reviewed idempotent installer for the FDW server,
+fixed remote reader role, foreign generation schema and published-route
+catalog, plus independent Neon readback. The intended steady state is one
+gateway DSN in Vercel; a single organization-scoped Neon API key in GitHub
+Actions resolves fixed-role connection URIs on demand. No per-shard Vercel
+environment variable or manual MCP credential registration is intended.
