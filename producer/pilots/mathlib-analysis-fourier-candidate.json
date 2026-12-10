@@ -1,0 +1,22 @@
+{
+  "schema": "theseus.native-shard-plan.v1",
+  "source_descriptor": "producer/sources/mathlib-analysis-fourier-candidate.json",
+  "runner_config": "producer/runners/leandepviz-exact-names-streaming.json",
+  "groups": [
+    [
+      "Mathlib.Analysis.Fourier.AddCircle"
+    ],
+    [
+      "Mathlib.Analysis.Fourier.AddCircleMulti"
+    ],
+    [
+      "Mathlib.Analysis.Polynomial.Fourier"
+    ],
+    [
+      "Mathlib.Analysis.InnerProductSpace.Basic"
+    ],
+    [
+      "Mathlib.Analysis.InnerProductSpace.Defs"
+    ]
+  ]
+}
