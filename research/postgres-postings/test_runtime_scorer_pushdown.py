@@ -12,6 +12,39 @@ class RuntimeScorerPushdownTests(unittest.TestCase):
         self.assertIn("JOIN candidate_postings p", statement)
         self.assertIn("FROM candidate_postings next", statement)
 
+    def test_narrow_ranking_hydrates_only_selected_docs_in_rank_order(self):
+        from unittest.mock import Mock
+
+        from pg_reader.reader import ranked_hydrated
+        conn = Mock()
+        keys = [(7, -2.0, "B.lean", 2), (3, -1.0, "A.lean", 1)]
+        docs = [(3, "a", "rev", "A.lean", 1, 3, None, "A"),
+                (7, "b", "rev", "B.lean", 2, 4, "lemma", "B")]
+        conn.execute.side_effect = [Mock(fetchall=Mock(return_value=keys)), Mock(fetchall=Mock(return_value=docs))]
+        self.assertEqual(ranked_hydrated(conn, [["theorem"]], "OR", 2),
+                         [(*docs[1][1:], -2.0), (*docs[0][1:], -1.0)])
+        self.assertEqual(conn.execute.call_args.args[1], ([7, 3],))
+        self.assertNotIn("s.text", _ranked_statement(keys_only=True))
+
+    def test_hydration_fails_closed_on_missing_duplicate_extra_or_changed_keys(self):
+        from unittest.mock import Mock
+
+        from pg_reader.reader import ranked_hydrated
+
+        from theseus_repo_search.errors import RepoSearchError
+        keys = [(7, -2.0, "B.lean", 2)]
+        row = (7, "b", "rev", "B.lean", 2, 4, None, "B")
+        for docs in ([], [row,row], [row,(8,*row[1:])], [(7,"b","rev","C.lean",2,4,None,"B")]):
+            with self.subTest(docs=docs):
+                conn = Mock()
+                conn.execute.side_effect = [Mock(fetchall=Mock(return_value=keys)), Mock(fetchall=Mock(return_value=docs))]
+                with self.assertRaises(RepoSearchError):
+                    ranked_hydrated(conn, [["theorem"]], "OR", 1)
+        conn = Mock()
+        conn.execute.return_value.fetchall.return_value = []
+        self.assertEqual(ranked_hydrated(conn, [["theorem"]], "OR", 1), [])
+        self.assertEqual(conn.execute.call_count, 1)
+
     def test_runtime_terms_are_deduplicated_in_first_seen_order(self):
         phrases = [["alpha"], ["beta", "alpha"], ["beta", "gamma"]]
         self.assertEqual(_runtime_terms(phrases), ["alpha", "beta", "gamma"])
