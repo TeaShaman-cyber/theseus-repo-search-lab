@@ -1,10 +1,6 @@
 name: Poincare hosted egress qualification
 
 on:
-  pull_request:
-    paths:
-      - 'research/postgres-postings/egress_poincare_canary.py'
-      - '.github/workflows/poincare-egress-pilot.yml'
   workflow_dispatch:
 
 permissions:
@@ -15,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  postgres-postings:
+  poincare-egress:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     services:

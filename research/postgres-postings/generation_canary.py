@@ -9,7 +9,12 @@ from pathlib import Path
 
 import psycopg
 from hosted_materialize import reconcile, verify_existing
-from materialize import GenerationValidationError, materialize, stage_manifest
+from materialize import (
+    GenerationValidationError,
+    _readback,
+    materialize,
+    stage_manifest,
+)
 from mcp_canary import verify_data_transition, verify_mcp
 from prepare_accepted import prepare_accepted
 from reader_canary import verify_reader
@@ -293,7 +298,7 @@ def verify_generation(work: Path) -> None:
     with connection() as conn, conn.transaction():
         conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         compact = verify_blocks(conn, stage, schema)
-        if compact["rows"] != first["rows"]:
+        if compact["rows"] != first["rows"] or _readback(conn, stage, schema) != compact["rows"]:
             raise AssertionError("block versus CSV row counts differ")
     with connection() as conn, conn.transaction(force_rollback=True):
         conn.execute(sql.SQL("UPDATE {} SET value=value||'fixture' WHERE key='artifact_identity'").format(sql.Identifier(schema,"meta")))

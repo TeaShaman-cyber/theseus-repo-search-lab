@@ -24,7 +24,10 @@ def main():
         result = materialize(conn,stage,item,baseline)
     if not result['created']:
         raise AssertionError('expected fresh disposable generation')
-    schema = generation_schema(result['generation_id'])
+    identity = result['generation_id']
+    if not isinstance(identity, str):
+        raise TypeError('missing generation identity')
+    schema = generation_schema(identity)
     with connection() as conn, conn.transaction():
         conn.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
         conn.execute("SET LOCAL statement_timeout='300s'")

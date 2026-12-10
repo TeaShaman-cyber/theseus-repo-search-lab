@@ -1,4 +1,4 @@
-"""Experimental ordered SHA-256 block readback; not the production loader."""
+"""Ordered SHA-256 block readback for the verified generation loader."""
 from __future__ import annotations
 
 import csv

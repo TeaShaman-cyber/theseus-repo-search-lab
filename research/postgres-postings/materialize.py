@@ -13,6 +13,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from block_readback import verify_blocks
 from psycopg import Connection, sql
 from psycopg.types.json import Jsonb
 from shard_plan import POINCARE_CAPACITY_BYTES, compact_layout
@@ -146,9 +147,9 @@ class GenerationValidationError(ValueError):
 
 
 def verify_data(conn: Connection[Any], stage: Path, schema: str,
-                baseline: dict[str, Any]) -> tuple[dict[str, int], dict[str, object]]:
+                baseline: dict[str, Any], *, compact: bool = False) -> tuple[dict[str, int], dict[str, object]]:
     try:
-        counts = _readback(conn, stage, schema)
+        counts = verify_blocks(conn, stage, schema, compact=compact)["rows"]
     except ValueError:
         raise GenerationValidationError("ROWS_MISMATCH", "generation readback mismatch") from None
     try:
@@ -193,7 +194,7 @@ def materialize(conn: Connection[Any], stage: Path, item: AcceptedCorpus,
                 receipt_table)).fetchall()
             if rows != [(identity, manifest, "VERIFIED")]:
                 raise ValueError("existing generation receipt mismatch")
-        counts, parity = verify_data(conn, stage, schema, baseline)
+        counts, parity = verify_data(conn, stage, schema, baseline, compact=compact_layout(item))
         if stage_manifest(stage, item) != manifest:
             raise ValueError("stage changed during materialization")
         if exists is None:
@@ -207,4 +208,5 @@ def materialize(conn: Connection[Any], stage: Path, item: AcceptedCorpus,
                 grant_verified_reader(conn, schema)
         check_compact_size(conn, item)
     return {"generation_id": identity, "schema": schema, "status": "VERIFIED",
-            "created": exists is None, "rows": counts, "search": parity, "manifest": manifest}
+            "created": exists is None, "rows": counts, "search": parity, "manifest": manifest,
+            "readback_profile": "ordered-sha256-block-v1"}
