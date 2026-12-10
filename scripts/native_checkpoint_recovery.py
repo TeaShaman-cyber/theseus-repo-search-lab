@@ -24,7 +24,7 @@ else:
     from native_shard_plan import read_plan
 
 MAX_BYTES = 100_000_000
-MAX_RAW_BYTES = 256_000_000
+MAX_RAW_BYTES = 512_000_000
 COPY_CHUNK_BYTES = 1024 * 1024
 MEMBERS = {
     "raw-depgraph.json": "raw_sha256",

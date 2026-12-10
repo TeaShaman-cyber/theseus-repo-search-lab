@@ -78,6 +78,22 @@ class WorkflowStructureTests(unittest.TestCase):
         self.assertIn("cmp _consumer/download/coverage.json _consumer/coverage.json", consumer)
         self.assertIn("write_consumer_receipt.py", consumer)
 
+    def test_checkpoint_normalizes_with_exact_producer_and_current_consumer(self):
+        text = (ROOT / ".github/workflows/lean-native-checkpoint-consumer.yml").read_text()
+        normalize, consume = text.split("  consume:\n", 1)
+        verification = normalize.split("- name: Verify original producer and recover exact checkpoint", 1)[1]
+        recovery, build = verification.split("- name: Normalize pinned source and replay without Lean", 1)
+        self.assertIn('git diff --exit-code "$head" HEAD --', recovery)
+        self.assertIn('$(jq -r .source_descriptor "$pins")', recovery)
+        self.assertIn('$(jq -r .runner_config "$pins")', recovery)
+        self.assertIn('$(jq -r .plan "$pins")', recovery)
+        self.assertNotIn('src/theseus_repo_search', recovery)
+        self.assertIn('git worktree add --detach _producer "$head"', build)
+        self.assertIn('test "$(git -C _producer rev-parse HEAD)" = "$head"', build)
+        self.assertIn('_producer/tools/repo-search build-source-artifact', build)
+        self.assertIn('./tools/repo-search verify-artifact', build)
+        self.assertNotIn('_producer/', consume)
+
     def test_checkpoint_candidate_cannot_produce_acceptance_receipt(self):
         text = (ROOT / ".github/workflows/lean-native-checkpoint-consumer.yml").read_text()
         normalize, consume = text.split("  consume:\n", 1)
