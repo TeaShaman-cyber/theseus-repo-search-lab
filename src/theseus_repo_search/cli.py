@@ -109,7 +109,11 @@ def _error_payload(exc: RepoSearchError) -> dict[str, object]:
         status = "DEGRADED"
     else:
         status = "ERROR"
-    return {"status": status, "code": exc.code, "message": str(exc)}
+    payload: dict[str, object] = {"status": status, "code": exc.code, "message": str(exc)}
+    if exc.code == "UNAVAILABLE_POSTGRES_CORPUS" and exc.transport_class in (
+            "SHARD_PRESSURE_VETO", "SHARD_PRESSURE_SCOPED_ONLY", "SHARD_PRESSURE_UNKNOWN"):
+        payload["transport_class"] = exc.transport_class
+    return payload
 
 
 def _error(exc: RepoSearchError) -> int:
@@ -1245,7 +1249,7 @@ def _cmd_agent_query(args: argparse.Namespace) -> int:
     if args.operation == "overlap":
         options = {"limit": args.limit, "occurrence_limit": args.occurrences, "raw": args.raw}
         if postgres is not None:
-            _emit(scan_catalog_overlap(catalog, postgres.open, backend="postgres", **options))
+            _emit(scan_catalog_overlap(catalog, partial(postgres.open, scoped=False), backend="postgres", **options))
         else:
             _emit(catalog_overlap(catalog, _turso_client(args), **options))
         return 0

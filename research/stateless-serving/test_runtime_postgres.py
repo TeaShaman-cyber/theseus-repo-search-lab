@@ -39,6 +39,35 @@ class RuntimePostgresTests(unittest.TestCase):
             self.assertIs(configured_postgres(CATALOG, env), build.return_value)
             self.assertEqual(build.call_args.args, (CATALOG, connection_options(DSN)))
 
+    def test_pressure_policy_strict_explicit_period_and_no_implicit_fallback(self):
+        from datetime import UTC, datetime
+
+        from pg_reader.pressure import parse_pressure
+        now = datetime(2026,12,11,tzinfo=UTC)
+        good = '{"until":"2027-01-01T00:00:00Z","blocked":["05","10"],"scoped_only":["02"]}'
+        policy = parse_pressure(good, now=now)
+        self.assertEqual(policy.blocked, frozenset({"shard-05", "shard-10"}))
+        self.assertEqual(policy.scoped_only, frozenset({"shard-02"}))
+        self.assertIsNone(parse_pressure(good, now=datetime(2027,1,1,tzinfo=UTC)))
+        self.assertIsNone(parse_pressure(None, now=now))
+        for bad in ("", "{}", good + " "*1024, good.replace('"05"','"01"'), good.replace('"10"','"05"'),
+                    good.replace('"02"','"05"'), good.replace('"02"','2'),
+                    good.replace('Z',''), good.replace('2027-01-01','2028-01-01'),
+                    good.replace('"blocked":','"extra":'), good.replace('"02"','"99"'),
+                    good.replace('"until":','"until":"2027-01-01T00:00:00Z","until":')):
+            with self.subTest(bad=bad), self.assertRaises(RepoSearchError):
+                parse_pressure(bad, now=now)
+
+    def test_operator_policy_bound_to_gateway_only(self):
+        from pg_reader.pressure import ReadPressure
+        env = {"REPO_SEARCH_POSTGRES_READ_DSN": DSN, "REPO_SEARCH_POSTGRES_READ_PRESSURE": "fixture"}
+        policy = ReadPressure(frozenset({"shard-05"}),frozenset())
+        with patch("runtime_postgres.parse_pressure",return_value=policy), patch("runtime_postgres.build_reader") as build:
+            self.assertIs(configured_postgres(CATALOG,env),build.return_value)
+            self.assertEqual(build.call_args.kwargs, {"pressure":policy})
+            with self.assertRaises(RepoSearchError):
+                configured_postgres(CATALOG,{**env,"REPO_SEARCH_POSTGRES_READ_DSN_02":DSN.replace("ep-fixture-pooler","ep-second")})
+
     def test_additional_shard_is_configuration_not_corpus_map(self):
         second = DSN.replace("ep-fixture-pooler", "ep-second")
         with patch("runtime_postgres.build_shard_reader") as build:

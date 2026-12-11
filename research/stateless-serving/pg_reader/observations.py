@@ -50,6 +50,7 @@ def error_class(exc: RepoSearchError) -> str:
     return exc.transport_class if exc.transport_class in (
         "TIMEOUT", "CANCELED", "CONNECTION_LOST", "CONNECTION", "AUTH",
         "SQL_ERROR", "CONNECTION_UNKNOWN", "DEADLINE", "SHARD_CIRCUIT_OPEN", "GATEWAY_CIRCUIT_OPEN",
+        "SHARD_PRESSURE_VETO", "SHARD_PRESSURE_SCOPED_ONLY", "SHARD_PRESSURE_UNKNOWN",
     ) else "UNAVAILABLE"
 
 

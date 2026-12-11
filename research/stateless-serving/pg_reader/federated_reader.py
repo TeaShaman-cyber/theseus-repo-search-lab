@@ -16,12 +16,13 @@ from .reader import open_generation, search_generation
 
 
 class PostgresFederatedReader:
-    def __init__(self, catalog, pins, connect, *, discover=None, locations=None, gateway_connect=False):
+    def __init__(self, catalog, pins, connect, *, discover=None, locations=None, gateway_connect=False, pressure=None):
         self._catalog = catalog
         self._connect = connect
         self._discover = discover
         self._locations = locations if locations is not None else {}
         self._gateway_connect = gateway_connect
+        self._pressure = pressure
         self._lock = Lock()
         self._failure: tuple[str, str, str | None, str | None] | None = None
         self._ambiguous: frozenset[str] = frozenset()
@@ -67,7 +68,22 @@ class PostgresFederatedReader:
                 raise RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "accepted generation not configured")
             return self._pins[item]
 
-    def _search(self, item, *, query, limit, mode, budget, capture):
+    def _admit(self, item, identity, *, scoped, capture, budget=None):
+        shard = self._locations.get(item.source_id, "unknown")
+        skip = self._pressure.reason(shard, scoped=scoped) if self._pressure is not None else None
+        if skip is None and budget is not None:
+            skip = budget.skip_reason(shard)
+        if skip:
+            error = RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "PostgreSQL read not attempted",
+                                    transport_class=skip)
+            error.failure_stage = "ADMISSION"
+            error.stage_elapsed_ms = 0
+            if capture is not None:
+                capture.add(shard, item, identity, 0, "ADMISSION", time.monotonic_ns(), error, skipped=True)
+            raise error
+        return shard
+
+    def _search(self, item, *, query, limit, mode, budget, capture, scoped):
         try:
             with read_deadline(budget.deadline):
                 identity = self._pin(item, capture)
@@ -75,15 +91,7 @@ class PostgresFederatedReader:
             if capture is not None:
                 capture.add("unknown", item, None, 0, "PIN", time.monotonic_ns(), exc, skipped=True)
             raise
-        shard = self._locations.get(item.source_id, "unknown")
-        skip = budget.skip_reason(shard)
-        if skip:
-            skipped_error = RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "PostgreSQL read not attempted",
-                                      transport_class=skip)
-            if capture is not None:
-                capture.add(shard, item, identity, 0, "ADMISSION", time.monotonic_ns(),
-                            skipped_error, skipped=True)
-            raise skipped_error
+        shard = self._admit(item, identity, scoped=scoped, capture=capture, budget=budget)
         retry_key = shard
         scope = "gateway" if self._gateway_connect else "direct"
         for attempt in (1, 2):
@@ -122,8 +130,9 @@ class PostgresFederatedReader:
         raise AssertionError("bounded read attempts")
 
     @contextmanager
-    def open(self, item):
+    def open(self, item, *, scoped=True):
         identity = self._pin(item)
+        self._admit(item, identity, scoped=scoped, capture=active_postgres())
         try:
             with self._connect(item) as conn, open_generation(conn, item, identity) as (reader, _):
                 yield reader
@@ -135,5 +144,5 @@ class PostgresFederatedReader:
             raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG", "reader catalog snapshot differs")
         capture = active_postgres()
         budget = capture.budget if capture is not None else ReadBudget()
-        search = partial(self._search, budget=budget, capture=capture)
+        search = partial(self._search, budget=budget, capture=capture, scoped=kwargs.get("source_id") is not None)
         return search_bound_catalog(catalog, search, route="postgres", workers=8, **kwargs)

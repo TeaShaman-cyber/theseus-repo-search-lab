@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import subprocess
 
-from runtime_postgres import build_reader, connection_options
+from runtime_postgres import build_reader, connection_options, parse_pressure
 from shard_plan import shard_config
 
 from theseus_repo_search.errors import RepoSearchError
@@ -47,4 +47,5 @@ def reader_options(env, *, run=subprocess.run):
 
 
 def configured_workbench_postgres(catalog, env):
-    return build_reader(catalog, reader_options(env))
+    pressure = parse_pressure(env.get("REPO_SEARCH_POSTGRES_READ_PRESSURE"))
+    return build_reader(catalog, reader_options(env), **({"pressure": pressure} if pressure is not None else {}))

@@ -176,3 +176,40 @@ placement or retiring the old generation remains a separate reviewed step.
 Historical Turso receipts keep their route; the explicit PostgreSQL witness
 primitive requires lexical FOUND plus the existing graph and identity gates.
 Neither primitive changes current receipt capture/validation or cloud state.
+
+### Temporary serving pressure policy (#465)
+
+The request-local circuit breaker alone cannot remember exhausted quotas across
+independent invocations. The single-gateway reader optionally accepts an
+operator-owned `REPO_SEARCH_POSTGRES_READ_PRESSURE` JSON configuration, also
+supported by the installed workbench. For example, a December incident policy
+could be `{"until":"2027-01-01T00:00:00Z","blocked":["05","10"],"scoped_only":["02"]}`.
+This is an example of a negative admission policy, not a current provider
+observation, configuration activation, or assertion that reset will restore
+availability. No caller controls these fields; no management credentials are
+introduced to the serving environment. Configure only after independent current
+control-plane evidence, through existing operator deployment procedures.
+
+Use the actual pinned generation's discovered local/FDW relation placement,
+not a mutable source-to-shard list. Remote shards in blocked are unavailable
+for both scoped and broad lexical/source reads. Scoped-only remote shards
+are unavailable to broad search/discovery and full CLI overlap scans; an
+explicit source-scoped request or context can still read them. Unknown
+placement under an active nonempty restriction is denied. Vetoes occur before
+opening the generation query connection; gateway inventory still runs and
+consumes some traffic. The original requested roster and exact pins remain
+unchanged. Outcomes are SHARD_PRESSURE_VETO, SHARD_PRESSURE_SCOPED_ONLY,
+or SHARD_PRESSURE_UNKNOWN, with no retry and explicit skipped-at-admission
+evidence. Graph-only Kusto reach is unaffected.
+
+The policy is optional, strictly parsed, remote slots 02–10 only, disjoint
+sets, UTC monthly boundary within the next 31 days; the restriction expires
+at that boundary. The gateway itself (01) cannot be guarded by this mechanism,
+because it must serve generation inventory. No silent fallback or new
+multi-DSN route is enabled. Expiry ends the operator restriction, not a claim
+that Neon restored quota. A malformed policy rejects configuration. This
+is not an automatic per-query byte budget: repeated scoped queries can still
+consume the reserve, and provider meter lag remains unknown. No quota
+polling from the request path. The hosted fixture must prove real placement,
+negative admission, unchanged healthy results, and scoped recovery before
+any production rollout.

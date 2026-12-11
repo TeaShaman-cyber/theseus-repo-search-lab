@@ -70,3 +70,20 @@ class OverlapTests(unittest.TestCase):
         self.assertEqual({r["source_id"]:r["code"] for r in result["unavailable"]},
                          {"oversize":"BLOCKED_QUERY_BOUNDS", "short":"DEGRADED_OVERLAP_SCAN",
                           "duplicate":"DEGRADED_OVERLAP_SCAN"})
+
+    def test_scan_preserves_pressure_reason_only_when_present(self):
+        from theseus_repo_search.accepted_catalog import AcceptedCatalog, AcceptedCorpus
+        from theseus_repo_search.errors import RepoSearchError
+        from theseus_repo_search.overlap import scan_catalog_overlap
+
+        catalog = AcceptedCatalog("theseus.repo-search.accepted-catalog.v1", "owner/repo", tuple(
+            AcceptedCorpus(name, "tag", "asset", "receipt", "descriptor", "a"*64, "b"*64)
+            for name in ("restricted", "other")))
+        def open_reader(item):
+            kind = "SHARD_PRESSURE_SCOPED_ONLY" if item.source_id == "restricted" else None
+            raise RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "not read", transport_class=kind)
+        result = scan_catalog_overlap(catalog, open_reader, backend="postgres")
+        self.assertEqual(result["status"], "UNAVAILABLE")
+        self.assertEqual(result["searched_corpora"], 0)
+        self.assertEqual(result["unavailable"][0]["transport_class"], "SHARD_PRESSURE_SCOPED_ONLY")
+        self.assertNotIn("transport_class", result["unavailable"][1])
