@@ -7,6 +7,7 @@ name = "theseus-repo-search"
 version = "0.1.0"
 description = "Reproducible repository evidence, graph traversal, and bounded LLM retrieval."
 requires-python = ">=3.11"
+license = {file = "LICENSE"}
 dependencies = []
 
 [project.scripts]

@@ -1,5 +1,14 @@
 # theseus-repo-search-lab
 
+## License
+
+The original software and documentation of Theseus Repository Search are
+available under the [Apache License 2.0](LICENSE). Third-party source code,
+fixtures, formal mathematics corpora, source excerpts and corpus-derived
+artifacts retain their applicable upstream licenses and notices; they are not
+relicensed by this repository's license. See [Third-party material and corpus
+licensing](THIRD_PARTY.md) for scope, attribution and exact-source pointers.
+
 ## Purpose and scope (SEARCH-ONLY)
 
 Theseus Repository Search is a fast, dependable retrieval tool for formalized
