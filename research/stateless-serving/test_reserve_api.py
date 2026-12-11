@@ -1,11 +1,15 @@
 import asyncio
 import hashlib
 import json
+import os
+import sys
 import threading
 import unittest
-from unittest.mock import Mock
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
-from reserve_api import make_app
+from reserve_api import local_search, main, make_app
 from starlette.testclient import TestClient
 
 TOKEN = "fixture-token"
@@ -116,3 +120,49 @@ class ReserveConcurrencyTests(unittest.IsolatedAsyncioTestCase):
             first = await task
         self.assertEqual(first[0], 200)
         self.assertEqual((await post())[0], 200)
+
+class ReserveWiringTests(unittest.TestCase):
+    def test_server_is_loopback_single_worker_and_no_proxy_headers(self):
+        digest = hashlib.sha256(TOKEN.encode()).hexdigest()
+        search = Mock(return_value={"status":"FOUND"})
+        with patch.dict(os.environ, {"REPO_SEARCH_RESERVE_TOKEN_SHA256":digest}), \
+                patch("reserve_api.local_search", return_value=search), patch("uvicorn.run") as run:
+            main()
+        app = run.call_args.args[0]
+        self.assertEqual(run.call_args.kwargs["host"], "127.0.0.1")
+        self.assertEqual(run.call_args.kwargs["workers"], 1)
+        self.assertFalse(run.call_args.kwargs["proxy_headers"])
+        self.assertFalse(run.call_args.kwargs["access_log"])
+        self.assertEqual(TestClient(app).post("/v1/search",json=BODY).status_code,401)
+        self.assertEqual(TestClient(app).post("/v1/search",json=BODY,headers=AUTH).status_code,200)
+        search.assert_called_once_with("openai-euler","lean:Example.a",1)
+
+    def test_adapter_pins_local_socket_and_keeps_scope(self):
+        from theseus_repo_search.accepted_catalog import (
+            accepted_catalog_sha256,
+            load_accepted_catalog,
+        )
+        from theseus_repo_search.multicorpus import MultiCorpusResult
+
+        catalog=load_accepted_catalog(Path(__file__).resolve().parents[2]/"producer/accepted-corpora.json")
+        connection=Mock()
+        from contextlib import nullcontext
+        driver=Mock(return_value=nullcontext(connection))
+        def discover(observed_catalog, connect):
+            self.assertEqual(observed_catalog, catalog)
+            with connect(None) as conn:
+                self.assertIs(conn, connection)
+            return SimpleNamespace(search_catalog=reader)
+        reader=Mock(return_value=MultiCorpusResult(accepted_catalog_sha256(catalog),1,(),()))
+        with patch.dict(sys.modules, {"psycopg":SimpleNamespace(connect=driver),
+                                       "runtime_postgres":SimpleNamespace(discovered_reader=discover)}):
+            result=local_search(catalog)("openai-euler","lean:Example.a",1)
+        driver.assert_called_once_with(host="/var/run/postgresql",port=5432,dbname="repo_search",
+                                       user="repo_search_reader",autocommit=True,
+                                       prepare_threshold=None,connect_timeout=5)
+        self.assertEqual(reader.call_args.kwargs["source_id"],"openai-euler")
+        self.assertEqual(reader.call_args.kwargs["mode"],"evidence")
+        self.assertEqual(result["catalog_sha256"],accepted_catalog_sha256(catalog))
+        self.assertEqual(result["backend"],"postgres")
+        self.assertEqual(result["searched_corpora"],1)
+        self.assertEqual(result["hits"],[])
