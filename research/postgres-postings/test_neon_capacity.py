@@ -68,7 +68,7 @@ class NeonCapacityTests(unittest.TestCase):
         for used, expected in ((0,"NO_VETO"),(3999999999,"NO_VETO"),(4000000000,"BLOCKED"),
                                (4535086251,"BLOCKED"),(6144444453,"BLOCKED"),(None,"UNKNOWN")):
             with self.subTest(used=used):
-                result = transfer_veto(lambda *_: {**project,"data_transfer_bytes":used},("02",),now=now)
+                result = transfer_veto(lambda *_, used=used: {**project,"data_transfer_bytes":used},("02",),now=now)
                 self.assertEqual(result["status"],expected)
                 self.assertEqual(result["admission"],"NOT_AUTHORIZED")
         def unavailable(*_):
