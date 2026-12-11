@@ -55,6 +55,119 @@ class FederationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["graph_status"],"NOT_RUN")
         factory.assert_not_called()
 
+    async def test_graph_only_reach_uses_accepted_artifact_without_lexical_reader(self):
+        from theseus_repo_search.accepted_catalog import (
+            AcceptedCorpus,
+            accepted_catalog_sha256,
+        )
+        item = AcceptedCorpus("sample","tag","asset","receipt","descriptor","a"*64,"b"*64,
+                              split_projection_sha256="c"*64)
+        catalog = AcceptedCatalog(CATALOG.schema, "owner/repo", (item,))
+        client = Mock()
+        ready = [item.artifact_identity,"revision","internal_only",3,2,'["Sample"]',
+                 "git","null",True,"lean-dep-viz"]
+        client.query.side_effect = [[ready],[[3,2]],[[1]],[["lean:B",1],["lean:C",2]]]
+        lexical = Mock(side_effect=AssertionError("lexical reader must not run"))
+        service = Federation(catalog,lexical,Mock(return_value=client),catalog_search=lexical,
+                             search_connection_factory=lexical,lexical_backend="postgres")
+        result = await self.call(service,"repo_reach",{"source_id":"sample","declaration":"lean:A",
+                                                      "depth":2,"limit":1,"reverse":True})
+        self.assertEqual(result["status"],"DEGRADED")
+        self.assertEqual(result["graph_status"],"DEGRADED")
+        self.assertEqual(result["lexical_status"],"NOT_RUN")
+        self.assertEqual(result["catalog_sha256"],accepted_catalog_sha256(catalog))
+        self.assertEqual(result["artifact_identity"],item.artifact_identity)
+        self.assertEqual(result["nodes"],[{"id":"lean:B","depth":1}])
+        self.assertFalse(result["complete_within_scope"])
+        self.assertEqual(result["direction"],"reverse")
+        self.assertNotIn("chunks",result)
+        self.assertNotIn("hits",result)
+        lexical.assert_not_called()
+        self.assertEqual(client.query.call_count,4)
+
+    def test_graph_only_reach_rejects_bad_scope_and_bounds_before_auth(self):
+        from theseus_repo_search.accepted_catalog import AcceptedCorpus
+        item = AcceptedCorpus("sample","tag","asset","receipt","descriptor","a"*64,"b"*64)
+        catalog = AcceptedCatalog(CATALOG.schema,"owner/repo",(item,))
+        graph = Mock()
+        service = Federation(catalog,Mock(),graph)
+        for source, root, depth, limit, reverse, code in (
+                ("missing","lean:A",1,10,False,"BLOCKED_ACCEPTED_CATALOG"),
+                ("sample","A",1,10,False,"BLOCKED_QUERY_BOUNDS"),
+                ("sample","lean:",1,10,False,"BLOCKED_QUERY_BOUNDS"),
+                ("sample","lean:A",0,10,False,"BLOCKED_QUERY_BOUNDS"),
+                ("sample","lean:A",1,501,False,"BLOCKED_QUERY_BOUNDS"),
+                ("sample","lean:A",True,10,False,"BLOCKED_QUERY_BOUNDS"),
+                ("sample","lean:A",1,10,1,"BLOCKED_QUERY_BOUNDS")):
+            with self.subTest(root=root,depth=depth,limit=limit):
+                result=service.reach(source,root,depth,limit,reverse)
+                self.assertEqual(result["code"],code)
+        graph.assert_not_called()
+
+    def test_graph_only_auth_failure_has_graph_omission_not_lexical_failure(self):
+        from theseus_repo_search.accepted_catalog import AcceptedCorpus
+        item=AcceptedCorpus("sample","tag","asset","receipt","descriptor","a"*64,"b"*64)
+        catalog=AcceptedCatalog(CATALOG.schema,"owner/repo",(item,))
+        graph=Mock(side_effect=RepoSearchError("UNAVAILABLE_KUSTO_AUTH","not configured"))
+        lexical=Mock()
+        result=Federation(catalog,lexical,graph).reach("sample","lean:A",1,5,False)
+        self.assertEqual(result["status"],"UNAVAILABLE")
+        self.assertEqual(result["graph_status"],"UNAVAILABLE")
+        self.assertEqual(result["lexical_status"],"NOT_RUN")
+        self.assertEqual(result["graph_unavailable"],[{"source_id":"sample","code":"UNAVAILABLE_KUSTO_AUTH"}])
+        self.assertEqual(result["artifact_identity"],item.artifact_identity)
+        lexical.assert_not_called()
+
+    def test_reach_journal_distinguishes_graph_failure_and_no_lexical_read(self):
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        from theseus_repo_search.accepted_catalog import (
+            AcceptedCorpus,
+            accepted_catalog_sha256,
+        )
+        sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"gateway"))
+        from adapter import Journal
+        from journal_tools import record_query
+
+        item = AcceptedCorpus("sample","tag","asset","receipt","descriptor","a"*64,"b"*64)
+        catalog = AcceptedCatalog(CATALOG.schema,"owner/repo",(item,))
+        client = Mock()
+        ready = [item.artifact_identity,"revision","internal_only",3,2,'["Sample"]',
+                 "git","null",True,"lean-dep-viz"]
+        client.query.side_effect = [[ready],[[3,2]],[[0]]]
+        lexical = Mock(side_effect=AssertionError("lexical reader must not run"))
+        service = Federation(catalog,lexical,Mock(return_value=client),catalog_search=lexical)
+        sender = Mock(return_value={"delivery":"ACCEPTED_NOT_VERIFIED"})
+        with tempfile.TemporaryDirectory() as tmp:
+            journal=Journal(Path(tmp)/"events.sqlite")
+            missing=record_query(journal,"a"*40,"reach",service.reach,"sample","lean:A",1,5,False,
+                                 sender=sender,runtime="federated-preview")
+            self.assertEqual(missing["status"],"UNKNOWN")
+            self.assertFalse(missing["found"])
+            self.assertFalse(missing["complete_within_scope"])
+            self.assertEqual(missing["journal_status"],"RECORDED")
+            self.assertEqual(missing["telemetry_status"],"ACCEPTED_NOT_VERIFIED")
+            row=journal.get("requests",missing["request_ref"])
+            self.assertEqual(row["operation"],"reach")
+            self.assertEqual(row["catalog_sha256"],accepted_catalog_sha256(catalog))
+            self.assertEqual(row["artifact_identity"],item.artifact_identity)
+            self.assertEqual(row["lexical_status"],"NOT_RUN")
+            self.assertEqual(row["graph_status"],"UNKNOWN")
+            self.assertNotIn("postgres_observations",row)
+            client.query.side_effect = RepoSearchError("UNAVAILABLE_KUSTO_QUERY","graph unavailable")
+            failed=record_query(journal,"a"*40,"reach",service.reach,"sample","lean:A",1,5,False,
+                                sender=sender,runtime="federated-preview")
+            row=journal.get("requests",failed["request_ref"])
+            self.assertEqual(row["graph_failures"],[{"source_id":"sample","code":"UNAVAILABLE_KUSTO_QUERY"}])
+            self.assertEqual(row["lexical_failures"],[])
+            self.assertEqual(row["lexical_status"],"NOT_RUN")
+            self.assertEqual(row["graph_status"],"UNAVAILABLE")
+            self.assertNotIn("postgres_observations",row)
+        self.assertEqual(sender.call_count,2)
+        lexical.assert_not_called()
+
     def test_graph_bounds_before_network(self):
         with patch("federation_tools.search_reader_catalog") as search:
             with self.assertRaises(RepoSearchError):

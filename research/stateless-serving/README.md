@@ -644,3 +644,21 @@ unchanged. A broader retry policy requires separate latency/quota evidence.
 
 The prior optional heartbeat work remains inactive. No extra service,
 schedule, permanent credentials or production route change is needed.
+
+### Exact graph-only reachability (#465)
+
+The candidate `repo_reach(source_id, declaration, depth=2, limit=30, reverse=false)`
+is a separate, read-only MCP route for a previously observed exact `lean:`
+identifier in one accepted corpus. It uses the existing Kusto reach operation
+and request-scoped graph identity, checking accepted artifact identity,
+projection counts and root uniqueness. Bounds are depth 1–3 and limit 1–500;
+unknown source or invalid bounds are rejected before graph authentication.
+It opens no PostgreSQL lexical/source reader, no Layerbase context connection,
+and does not substitute a lexical hit. The response carries the catalog digest,
+artifact identity, Kusto graph evidence boundary, explicit graph status and
+`lexical_status=NOT_RUN`. A missing root is UNKNOWN (or DEGRADED for preview
+projections), not a globally absent theorem; truncation preserves partial
+status. No source text or proof claim is returned. Graph failures are recorded
+separately in the existing journal and trace. Existing `repo_graph_search`
+continues to expand lexical seeds and is unchanged. Deployment and installed
+App discovery are separate from source acceptance.
