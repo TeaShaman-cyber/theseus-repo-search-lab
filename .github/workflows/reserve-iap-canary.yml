@@ -1,4 +1,4 @@
-name: Reserve IAP transport canary
+name: Reserve IAP batch transfer
 on:
   push:
     branches: [ops/465-iap-canary]
@@ -7,21 +7,38 @@ permissions:
   actions: read
   id-token: write
 jobs:
-  transfer-canary:
+  transfer-batch:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Download and verify accepted stage batch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          batch="$RUNNER_TEMP/reserve-batch"
+          mkdir "$batch"
+          gh run download 48894551805 --repo "$GITHUB_REPOSITORY" --pattern 'reserve-stage-48894551805-1-*' --dir "$batch"
+          gh run download 48885749291 --repo "$GITHUB_REPOSITORY" --name reserve-stage-48885749291-1-poincare-proof-endpoints --dir "$batch/reserve-stage-48885749291-1-poincare-proof-endpoints"
+          test "$(find "$batch" -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 54
+          for stage in "$batch"/reserve-stage-*; do
+            (cd "$stage" && sha256sum -c reserve-stage.sha256)
+          done
+          tar -cf "$RUNNER_TEMP/reserve-batch-$GITHUB_RUN_ID.tar" -C "$batch" .
+          stat -c '%s bytes' "$RUNNER_TEMP/reserve-batch-$GITHUB_RUN_ID.tar"
+          sha256sum "$RUNNER_TEMP/reserve-batch-$GITHUB_RUN_ID.tar"
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093
         with:
           workload_identity_provider: projects/769460327263/locations/global/workloadIdentityPools/repo-search-ci/providers/github
           service_account: repo-search-ci@impactful-yeti-506918-s1.iam.gserviceaccount.com
       - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db
-      - name: Verify direct file transfer
+      - name: Transfer batch directly through IAP
         env:
-          GH_TOKEN: ${{ github.token }}
           TARGET: theseus-repo-reserve
           CLOUD_PROJECT: impactful-yeti-506918-s1
           CLOUD_ZONE: us-east1-b
@@ -29,15 +46,12 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          mkdir -p "$HOME/.ssh" "$RUNNER_TEMP/canary"
+          mkdir -p "$HOME/.ssh"
           printf '%s\n' 'compute.8992766076025699537 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBZyrly8M8rZzOr9DQPSTeBPOC1WkRYebNJ0PVur3e1k' > "$HOME/.ssh/google_compute_known_hosts"
-          cd "$RUNNER_TEMP/canary"
-          gh run download 48894551805 --repo "$GITHUB_REPOSITORY" --name reserve-stage-48894551805-1-openai-long-gaps
-          sha256sum -c reserve-stage.sha256
-          mv reserve-stage.tar.gz "reserve-canary-$GITHUB_RUN_ID.tar.gz"
-          sha256sum "reserve-canary-$GITHUB_RUN_ID.tar.gz" > canary.sha256
-          gcloud compute scp --quiet --tunnel-through-iap --strict-host-key-checking=yes --ssh-key-file="$RUNNER_TEMP/canary-ssh" --ssh-key-expire-after=10m --project="$CLOUD_PROJECT" --zone="$CLOUD_ZONE" "reserve-canary-$GITHUB_RUN_ID.tar.gz" "$TARGET:~/"
-          expected=$(cut -d' ' -f1 canary.sha256)
-          actual=$(gcloud compute ssh "$TARGET" --quiet --tunnel-through-iap --strict-host-key-checking=yes --ssh-key-file="$RUNNER_TEMP/canary-ssh" --ssh-key-expire-after=10m --project="$CLOUD_PROJECT" --zone="$CLOUD_ZONE" --command="sha256sum reserve-canary-$GITHUB_RUN_ID.tar.gz" | cut -d' ' -f1)
+          cd "$RUNNER_TEMP"
+          archive="reserve-batch-$GITHUB_RUN_ID.tar"
+          expected=$(sha256sum "$archive" | cut -d' ' -f1)
+          gcloud compute scp --quiet --tunnel-through-iap --strict-host-key-checking=yes --ssh-key-file="$RUNNER_TEMP/batch-ssh" --ssh-key-expire-after=30m --project="$CLOUD_PROJECT" --zone="$CLOUD_ZONE" "$archive" "$TARGET:~/"
+          actual=$(gcloud compute ssh "$TARGET" --quiet --tunnel-through-iap --strict-host-key-checking=yes --ssh-key-file="$RUNNER_TEMP/batch-ssh" --ssh-key-expire-after=30m --project="$CLOUD_PROJECT" --zone="$CLOUD_ZONE" --command="sha256sum $archive" | cut -d' ' -f1)
           test "$expected" = "$actual"
-          printf 'Direct transfer SHA256 verified: %s\n' "$actual"
+          printf 'Direct batch SHA256 verified: %s\n' "$actual"
