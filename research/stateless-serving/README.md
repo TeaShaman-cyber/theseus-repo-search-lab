@@ -652,9 +652,13 @@ selects the exact reserve Funnel host for source-scoped lexical evidence
 searches with 1..5 hits, no grouping and local-rank. A dedicated client
 token is supplied by the deployment secret store, never by a tool caller.
 The route is disabled without the explicit selector and outside Preview.
-The existing bounded JSON transport disables redirects and validates
-catalog, source, artifact, query echo, candidate IDs and complete scoped
-coverage before using evidence. Failure does not retry the primary source;
+The async HTTP exchange has a 20-second total deadline, disables redirects,
+and validates catalog, source, artifact, query echo, candidate IDs, evidence
+provenance and complete scoped coverage. The operator pins the independently
+accepted generation in REPO_SEARCH_RESERVE_GENERATION; the server reports the
+actual successful read generation from the existing PostgreSQL observations.
+This binds the response to the expected generation under the trusted server
+model; it is not cryptographic attestation against a compromised server. Failure does not retry the primary source;
 unrelated, broad and structural queries retain existing behavior.
 The journal and trace retain only the enumerated `gce-reserve` route.
 This is an opt-in candidate, not an automatic global failover or a change

@@ -217,7 +217,14 @@ class ReserveWiringTests(unittest.TestCase):
             with connect(None) as conn:
                 self.assertIs(conn, connection)
             return SimpleNamespace(search_catalog=reader)
-        reader=Mock(return_value=MultiCorpusResult(accepted_catalog_sha256(catalog),1,(),()))
+        from pg_reader.observations import active_postgres
+        item = next(x for x in catalog.corpora if x.source_id == "openai-euler")
+
+        def observed(*args, **kwargs):
+            active_postgres().add("shard-01", item, "d"*64, 1, "QUERY", time.monotonic_ns())
+            return MultiCorpusResult(accepted_catalog_sha256(catalog),1,(),())
+
+        reader=Mock(side_effect=observed)
         with patch.dict(sys.modules, {"psycopg":SimpleNamespace(connect=driver,Error=RuntimeError),
                                        "certifi":SimpleNamespace(where=lambda: "/fixture/ca.pem")}), \
                 patch("runtime_postgres.discovered_reader",side_effect=discover):
@@ -231,3 +238,4 @@ class ReserveWiringTests(unittest.TestCase):
         self.assertEqual(result["backend"],"postgres")
         self.assertEqual(result["searched_corpora"],1)
         self.assertEqual(result["hits"],[])
+        self.assertEqual(result["generation_id"],"d"*64)

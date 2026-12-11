@@ -16,13 +16,19 @@ ITEM = AcceptedCorpus("openai-euler","tag","asset","receipt","descriptor","a"*64
                       split_projection_sha256="c"*64)
 CATALOG = AcceptedCatalog("theseus.repo-search.accepted-catalog.v1","owner/repo",(ITEM,))
 ENV = {"VERCEL_ENV":"preview", "REPO_SEARCH_RESERVE_SOURCE":"openai-euler",
-       "REPO_SEARCH_RESERVE_TOKEN":secrets.token_urlsafe(32)}
+       "REPO_SEARCH_RESERVE_TOKEN":secrets.token_urlsafe(32),
+       "REPO_SEARCH_RESERVE_GENERATION":"d"*64}
 QUERY = "lean:Example.a"
 HIT = {"source_id":ITEM.source_id,"artifact_identity":ITEM.artifact_identity,
-       "candidate_id":ITEM.source_id+"::"+QUERY,"declaration_id":QUERY}
+       "candidate_id":ITEM.source_id+"::"+QUERY,"declaration_id":QUERY,
+       "local_rank":1,"evidence_grade":"LEXICAL_HIT","text":"theorem a : True := trivial",
+       "source_commit":"f9e8bc5b38b6e212696e8a30e3e91517af887bbd",
+       "source_path":"Euler/Example.lean","source_start_line":1,"source_end_line":1,
+       "created_from_authoritative_commit":True,"query_mode":"evidence","match_mode":"exact"}
 PAYLOAD = {"status":"FOUND","backend":"postgres","source_filter":ITEM.source_id,
            "query":QUERY,"query_mode":"evidence","catalog_sha256":accepted_catalog_sha256(CATALOG),
-           "searched_corpora":1,"unavailable_corpora":0,"unavailable":[],"hits":[HIT]}
+           "searched_corpora":1,"unavailable_corpora":0,"unavailable":[],"hits":[HIT],
+           "generation_id":"d"*64}
 
 
 class ReserveRouteTests(unittest.TestCase):
@@ -38,17 +44,33 @@ class ReserveRouteTests(unittest.TestCase):
         self.assertEqual(result["hits"],[HIT])
         req=request.call_args.args[0]
         self.assertEqual(req.full_url,"https://theseus-repo-reserve.taila635.ts.net/v1/search")
-        self.assertFalse(request.call_args.kwargs["follow_redirects"])
-        self.assertEqual(request.call_args.kwargs["max_bytes"],262144)
+        self.assertEqual(result["generation_id"],"d"*64)
 
     def test_reject_mismatch_and_incomplete_coverage(self):
-        for changed in ({"catalog_sha256":"0"*64},{"source_filter":"other"},
+        for changed in ({"generation_id":"0"*64},{"catalog_sha256":"0"*64},{"source_filter":"other"},
                         {"query":"other"},{"searched_corpora":0},{"unavailable_corpora":1},
                         {"hits":[{**HIT,"artifact_identity":"0"*64}]},
                         {"hits":[{**HIT,"source_id":"other"}]},{"hits":[]},
                         {"hits":[HIT,HIT]}):
             with self.subTest(changed=changed), patch("runtime_reserve.request_json",return_value={**PAYLOAD,**changed}), self.assertRaises(RepoSearchError):
                 configured_reserve(CATALOG,ENV)(QUERY,1)
+
+    def test_reject_incomplete_evidence(self):
+        for key in ("text","local_rank","evidence_grade","source_commit","source_path",
+                    "source_start_line","source_end_line","created_from_authoritative_commit"):
+            hit={k:v for k,v in HIT.items() if k != key}
+            with self.subTest(key=key), patch("runtime_reserve.request_json",return_value={**PAYLOAD,"hits":[hit]}), self.assertRaises(RepoSearchError):
+                configured_reserve(CATALOG,ENV)(QUERY,1)
+
+    def test_missing_generation_pin_fails_before_network(self):
+        with patch("runtime_reserve.request_json") as request, self.assertRaises(RepoSearchError):
+            configured_reserve(CATALOG,{**ENV,"REPO_SEARCH_RESERVE_GENERATION":""})(QUERY,1)
+        request.assert_not_called()
+
+    def test_unavailable_is_typed(self):
+        with patch("runtime_reserve.request_json",return_value={**PAYLOAD,"status":"UNAVAILABLE"}), self.assertRaises(RepoSearchError) as error:
+            configured_reserve(CATALOG,ENV)(QUERY,1)
+        self.assertEqual(error.exception.code,"UNAVAILABLE_RESERVE_CORPUS")
 
     def test_unknown_is_not_unavailable(self):
         with patch("runtime_reserve.request_json",return_value={**PAYLOAD,"status":"UNKNOWN","hits":[]}):
@@ -113,3 +135,88 @@ class ReserveRouteTests(unittest.TestCase):
         request=ExportTraceServiceRequest.FromString(trace.payload(record,now,now,now,"RECORDED"))
         root=request.resource_spans[0].scope_spans[0].spans[0]
         self.assertEqual({a.key:a.value.string_value for a in root.attributes}["repo_search.lexical_route"],"gce-reserve")
+
+
+class ReserveDeadlineTests(unittest.IsolatedAsyncioTestCase):
+    async def test_total_deadline_cancels_slow_response(self):
+        import asyncio
+        import urllib.request
+        from contextlib import asynccontextmanager
+
+        from runtime_reserve import read_response
+
+        class SlowResponse:
+            status_code = 200
+            def __init__(self):
+                self.headers = {}
+
+            async def aiter_bytes(self, chunk_size):
+                await asyncio.sleep(10)
+                yield b"{}"
+
+        @asynccontextmanager
+        async def stream(*args, **kwargs):
+            yield SlowResponse()
+
+        @asynccontextmanager
+        async def client(*args, **kwargs):
+            self.assertFalse(kwargs["follow_redirects"])
+            self.assertFalse(kwargs["trust_env"])
+            yield Mock(stream=stream)
+
+        with patch("runtime_reserve.HTTP_BUDGET",0.01), patch(
+                "runtime_reserve.httpx.AsyncClient",client), self.assertRaises(RepoSearchError) as error:
+            await read_response(urllib.request.Request("https://example.invalid",data=b"{}"))
+        self.assertEqual(error.exception.transport_class,"TIMEOUT")
+
+    async def test_real_mcp_handler_runs_async_transport_in_worker(self):
+        import httpx2 as httpx
+        from canary import create_app
+        from runtime_reserve import configured_reserve
+
+        service=Federation(CATALOG,Mock(),lexical_backend="postgres",
+                           reserve_search=configured_reserve(CATALOG,ENV))
+
+        async def handler(request):
+            return httpx.Response(200,json=PAYLOAD)
+
+        original=httpx.AsyncClient
+        app=create_app(None,federation=service)
+        with patch("runtime_reserve.httpx.AsyncClient",
+                   side_effect=lambda **kwargs:original(transport=httpx.MockTransport(handler),**kwargs)):
+            async with app.router.lifespan_context(app), original(
+                    transport=httpx.ASGITransport(app=app),base_url="http://127.0.0.1:8000",
+                    headers={"Accept":"application/json, text/event-stream"}) as client:
+                response=await client.post("/mcp",json={"jsonrpc":"2.0","id":1,"method":"tools/call",
+                    "params":{"name":"repo_search","arguments":{"query":QUERY,"source_id":ITEM.source_id,
+                              "limit":1,"mode":"evidence"}}})
+                response.raise_for_status()
+                rpc=response.json()["result"]
+        self.assertFalse(rpc.get("isError"),rpc)
+        import json
+        result=rpc.get("structuredContent") or json.loads(rpc["content"][0]["text"])
+        self.assertEqual(result["status"],"FOUND")
+        self.assertEqual(result["generation_id"],"d"*64)
+
+    async def test_transport_rejects_bad_response(self):
+        import urllib.request
+
+        import httpx2 as httpx
+        from runtime_reserve import read_response
+
+        original=httpx.AsyncClient
+        request=urllib.request.Request("https://example.invalid",data=b"{}")
+        for status, headers, body, code in (
+                (401,{},b"{}","UNAVAILABLE_RESERVE_AUTH"),
+                (302,{},b"{}","UNAVAILABLE_RESERVE_TRANSPORT"),
+                (200,{"content-encoding":"gzip"},b"x","UNAVAILABLE_RESERVE_RESPONSE"),
+                (200,{},b"x"*262145,"UNAVAILABLE_RESERVE_RESPONSE"),
+                (200,{},b"not-json","UNAVAILABLE_RESERVE_RESPONSE")):
+            async def handler(_, status=status, headers=headers, body=body):
+                return httpx.Response(status,headers=headers,content=body)
+            with self.subTest(status=status,code=code), patch(
+                    "runtime_reserve.httpx.AsyncClient",
+                    side_effect=lambda **kwargs:original(transport=httpx.MockTransport(handler),**kwargs)), self.assertRaises(
+                        RepoSearchError) as error:
+                await read_response(request)
+            self.assertEqual(error.exception.code,code)

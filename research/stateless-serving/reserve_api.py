@@ -95,6 +95,7 @@ def make_app(token_sha256: str, sources: frozenset[str], search) -> Starlette:
 
 
 def local_search(catalog):
+    from pg_reader.observations import capture_postgres
     from runtime_postgres import connection_factory, discovered_reader
 
     from theseus_repo_search.cli import agent_search_payload
@@ -113,8 +114,22 @@ def local_search(catalog):
     def search(source, query, limit):
         args = Namespace(operation="search", query=query, source_id=source, limit=limit,
                          mode="evidence", grouped=False)
-        return agent_search_payload(args, catalog, search_catalog=discovered_reader(catalog, connect).search_catalog,
-                                    graph_client=no_graph, lexical_backend="postgres")
+        with capture_postgres() as capture:
+            payload = agent_search_payload(args, catalog,
+                                           search_catalog=discovered_reader(catalog, connect).search_catalog,
+                                           graph_client=no_graph, lexical_backend="postgres")
+        if payload["status"] in ("FOUND", "UNKNOWN"):
+            rows = capture.receipt()
+            generations = {row["generation_id"] for row in rows["attempts"]
+                           if row["source_id"] == source and row["outcome"] == "OK"
+                           and row["stage"] == "QUERY"}
+            if rows["status"] != "COMPLETE" or len(generations) != 1:
+                raise RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "reserve read generation not observed")
+            identity = next(iter(generations))
+            if not isinstance(identity, str) or re.fullmatch(r"[a-f0-9]{64}", identity) is None:
+                raise RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "invalid reserve read generation")
+            payload["generation_id"] = identity
+        return payload
 
     return search
 
