@@ -85,3 +85,5 @@ class RepoSearchSkillOverlayTest(unittest.TestCase):
         self.assertIn("source_id-scoped evidence queries over repeated\nbroad fanout",skill)
         self.assertIn("CONNECTION, TIMEOUT,\nDEADLINE and SHARD_CIRCUIT_OPEN are transport/admission observations, not\nmathematical misses",skill)
         self.assertIn("Hosted graph-search still starts from lexical\nseeds",skill)
+        self.assertNotIn("graph-search` performs federated Turso retrieval",readme)
+        self.assertIn("PostgreSQL for the installed CLI and hosted MCP",readme)

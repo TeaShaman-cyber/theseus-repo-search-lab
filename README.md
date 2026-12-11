@@ -607,7 +607,9 @@ this is not a least-privilege external serving credential.
 
 `reach-all` checks the exact declaration across the entire accepted catalog and
 returns independent per-corpus results (limit is per corpus).
-`graph-search` performs federated Turso retrieval followed by native Kusto
+`graph-search` performs federated retrieval through the selected lexical profile
+(PostgreSQL for the installed CLI and hosted MCP, Turso only for the legacy
+profile), followed by native Kusto
 reachability for distinct declaration occurrences selected by lexical Top-K.
 Its separate lexical and graph coverage/status fields distinguish unavailable
 corpora, missing roots, lexical-only hits without a declaration ID, and
