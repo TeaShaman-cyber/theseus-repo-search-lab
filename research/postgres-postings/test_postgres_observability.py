@@ -1,6 +1,6 @@
 """Synthetic transient and permanent failures on the read-only request path."""
 import unittest
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from unittest.mock import patch
 
@@ -61,6 +61,17 @@ class PostgresObservabilityTests(unittest.TestCase):
         self.assertEqual(receipt["skipped"], 4)
         self.assertEqual({a["error_class"] for a in receipt["attempts"] if a["outcome"]=="SKIPPED"},
                          {"SHARD_PRESSURE_VETO", "SHARD_PRESSURE_SCOPED_ONLY"})
+
+    def test_explicit_context_remains_admitted_on_scoped_only_shard(self):
+        from pg_reader.pressure import ReadPressure
+
+        reader = PostgresFederatedReader(CAT, PINS, connection, locations=LOCATIONS,
+            pressure=ReadPressure(frozenset(), frozenset({"shard-02"})))
+        with patch("pg_reader.federated_reader.open_generation",
+                   return_value=nullcontext((object(), None))) as opened:
+            with reader.open(ITEM) as context_reader:
+                self.assertIsNotNone(context_reader)
+            opened.assert_called_once()
 
     def test_active_pressure_unknown_placement_fails_closed(self):
         from pg_reader.pressure import ReadPressure

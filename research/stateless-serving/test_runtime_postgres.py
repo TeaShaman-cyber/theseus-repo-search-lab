@@ -50,7 +50,7 @@ class RuntimePostgresTests(unittest.TestCase):
         self.assertEqual(policy.scoped_only, frozenset({"shard-02"}))
         self.assertIsNone(parse_pressure(good, now=datetime(2027,1,1,tzinfo=UTC)))
         self.assertIsNone(parse_pressure(None, now=now))
-        for bad in ("", "{}", good.replace('"05"','"01"'), good.replace('"10"','"05"'),
+        for bad in ("", "{}", good + " "*1024, good.replace('"05"','"01"'), good.replace('"10"','"05"'),
                     good.replace('"02"','"05"'), good.replace('"02"','2'),
                     good.replace('Z',''), good.replace('2027-01-01','2028-01-01'),
                     good.replace('"blocked":','"extra":'), good.replace('"02"','"99"'),
