@@ -644,3 +644,19 @@ unchanged. A broader retry policy requires separate latency/quota evidence.
 
 The prior optional heartbeat work remains inactive. No extra service,
 schedule, permanent credentials or production route change is needed.
+
+### Explicit reserve client candidate (#465)
+
+Preview-only configuration `REPO_SEARCH_RESERVE_SOURCE=openai-euler`
+selects the exact reserve Funnel host for source-scoped lexical evidence
+searches with 1..5 hits, no grouping and local-rank. A dedicated client
+token is supplied by the deployment secret store, never by a tool caller.
+The route is disabled without the explicit selector and outside Preview.
+The existing bounded JSON transport disables redirects and validates
+catalog, source, artifact, query echo, candidate IDs and complete scoped
+coverage before using evidence. Failure does not retry the primary source;
+unrelated, broad and structural queries retain existing behavior.
+The journal and trace retain only the enumerated `gce-reserve` route.
+This is an opt-in candidate, not an automatic global failover or a change
+to the accepted catalog. Live activation requires the separately qualified
+reserve API and exact deployment identity.

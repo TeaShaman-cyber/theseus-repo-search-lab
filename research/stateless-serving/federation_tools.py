@@ -6,7 +6,10 @@ from typing import Literal
 
 from mcp.types import ToolAnnotations
 from pydantic import StrictInt
+from runtime_reserve import ROUTE as RESERVE_ROUTE
+from runtime_reserve import SOURCE as RESERVE_SOURCE
 
+from theseus_repo_search.accepted_catalog import accepted_catalog_sha256
 from theseus_repo_search.cli import (
     _error_payload,
     _turso_graph_payload,
@@ -48,7 +51,7 @@ def graph_unconfigured():
 
 
 class Federation:
-    def __init__(self, catalog, reader, graph_client=graph_unconfigured, *, graphs=None, executable="duckdb", graph_connection=None, source_link_reader=None, catalog_search=None, search_connection_factory=None, lexical_backend="turso"):
+    def __init__(self, catalog, reader, graph_client=graph_unconfigured, *, graphs=None, executable="duckdb", graph_connection=None, source_link_reader=None, catalog_search=None, search_connection_factory=None, lexical_backend="turso", reserve_search=None):
         self.catalog = catalog
         self.reader = reader
         self.graph_client = graph_client
@@ -58,6 +61,7 @@ class Federation:
         self.catalog_search = catalog_search
         self.search_connection_factory = search_connection_factory
         self.lexical_backend = lexical_backend
+        self.reserve_search = reserve_search
 
     @contextmanager
     def _open_search(self, item):
@@ -81,6 +85,18 @@ class Federation:
             yield conn
 
     def query(self, operation, query, source_id, limit, mode, grouped, depth, graph_limit, reverse, ranking="local-rank"):
+        if (self.reserve_search is not None and self.lexical_backend == "postgres"
+                and operation == "search" and source_id == RESERVE_SOURCE
+                and mode == "evidence" and not grouped and ranking == "local-rank"
+                and type(limit) is int and 1 <= limit <= 5):
+            try:
+                return self.reserve_search(query, limit)
+            except RepoSearchError as exc:
+                return {**_error_payload(exc), "backend": "postgres-reserve",
+                        "lexical_route": RESERVE_ROUTE, "source_filter": source_id,
+                        "catalog_sha256": accepted_catalog_sha256(self.catalog),
+                        "searched_corpora": 0, "unavailable_corpora": 1, "hits": [],
+                        "unavailable": [{"source_id": source_id, "code": exc.code}]}
         args = Namespace(operation=operation, query=query, source_id=source_id,
                          limit=limit, mode=mode, grouped=grouped, depth=depth,
                          graph_limit=graph_limit, reverse=reverse, ranking=ranking)

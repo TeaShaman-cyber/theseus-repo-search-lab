@@ -65,7 +65,7 @@ def stage_attributes(value):
     return result
 
 
-ENUMS = {"operation": OPERATIONS, "status": STATUSES, "lexical_status": STATUSES,
+ENUMS = {"lexical_route": {"gce-reserve"}, "operation": OPERATIONS, "status": STATUSES, "lexical_status": STATUSES,
          "graph_status": STATUSES, "stage_status": {"OBSERVED", "PARTIAL", "NOT_REQUESTED", "NOT_OBSERVED"},
          "failure_layer": {"none", "TIMEOUT", "EXECUTION_ERROR", "CLI_ERROR", "CLI_RESULT"},
          "journal_status": {"RECORDED", "UNAVAILABLE"}, "outcome": {"OK", "ERROR"},
