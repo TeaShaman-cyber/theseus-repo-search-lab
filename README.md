@@ -64,14 +64,18 @@ defines the underlying retrieval architecture. The root [AGENTS.md](AGENTS.md)
 carries this permanent scope into agent work; Issues and PRs document delivery
 and historical decisions, not the enduring product definition.
 
-## Current project status (2026-12-05)
+## Current project status (2026-12-11)
 
-The canonical [accepted catalog](producer/accepted-corpora.json) selects 48
-corpora/slices at this checkpoint, including updated Lentil, Veil and CLRS.
-The protected private MCP is operational. Hosted graph context uses Layerbase;
-Turso supplies lexical evidence, Kusto analytical reachability, and MotherDuck
-retains verified graph copies. Local CLI split context uses standalone DuckDB.
-Immutable GitHub releases and the selected catalog remain recovery authority.
+The canonical [accepted catalog](producer/accepted-corpora.json) selects 56
+corpora/slices. The active private MCP uses PostgreSQL/Neon across ten
+physical shards for lexical/source retrieval, Layerbase for hosted typed
+graph context, Kusto for analytical reachability and local DuckDB for CLI
+split context. The same catalog binds all three live data projections.
+Immutable GitHub releases remain recovery authority. The Dec 11 operational
+snapshot (#465) is DEGRADED: network-quota exhaustion on shards 05/10
+leaves three lexical corpora unavailable, while all 56 graph metadata
+identities match the catalog. Treat that as a dated observation, not a
+permanent shard roster or an availability guarantee. Check current receipts.
 
 Data-only updates of the three corpora restored 1,156 source bindings while
 preserving 446,830 typed edges. Native MCP verified both catalog transitions
@@ -241,22 +245,23 @@ when no v2 entry exists. They are not implicitly migrated or deleted; a new
 generation may require lazy recovery of a previously v1-only corpus. The split
 DuckDB graph cache and hosted query plane are unchanged.
 
-### Current storage and retired PostgreSQL experiment
+### Current PostgreSQL and graph serving profiles
 
-The active query plane uses Turso/libSQL for lexical search, Layerbase for
-hosted MCP graph context, standalone DuckDB for local CLI split graph serving,
-MotherDuck for additional verified graph projections, and Kusto for bounded
-analytical reachability. Immutable accepted GitHub Releases remain recovery
-authority. See [split projection contract](docs/split-projection.md) and
-[data generations](research/stateless-serving/data-generations.md).
+The active query plane uses the generation-pinned PostgreSQL reader and
+single gateway/FDW profile described in [operational acceptance](docs/postgres-operational-acceptance.md).
+Layerbase serves hosted typed context; standalone DuckDB serves local CLI
+split context; Kusto serves bounded analytical reachability. MotherDuck
+and Turso are historical projection routes, not required query calls or
+silent fallbacks. See [split projection contract](docs/split-projection.md)
+and [data generations](research/stateless-serving/data-generations.md).
 
-The former Neon/PostgreSQL query plane and its SQL-specific QA are
-[historical research](archive/neon-postgres/README.md), not active
-runtime dependencies or PR gates. Private authenticated MCP round trips are
-verified (#123/#341); remaining credential isolation and rotation qualification
-is tracked in #354. The isolated Layerbase graph credential remains write-capable.
+The earlier [PostgreSQL experiment](archive/neon-postgres/README.md) is
+historical, distinct from the current `research/postgres-postings` reader,
+loader and CI gates. Private authenticated MCP round trips are verified
+(#123/#341); remaining credential isolation and rotation qualification is
+tracked in #354. The isolated Layerbase graph credential remains write-capable.
 
-### Durable Turso/libSQL projection
+### Historical Turso/libSQL projection (operator-only, not active serving)
 
 Accepted immutable releases remain corpus authority. A verified local SQLite/FTS5
 projection can additionally be copied to Turso/libSQL so searchable state survives

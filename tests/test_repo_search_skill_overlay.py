@@ -76,3 +76,6 @@ class RepoSearchSkillOverlayTest(unittest.TestCase):
                        "do not\nclaim recovered source text"):
             self.assertIn(marker,skill)
         self.assertNotIn("Turso handles lexical/source",skill)
+        readme = (ROOT.parents[1] / "README.md").read_text()
+        self.assertIn("Current PostgreSQL and graph serving profiles",readme)
+        self.assertNotIn("The active query plane uses Turso/libSQL",readme)
