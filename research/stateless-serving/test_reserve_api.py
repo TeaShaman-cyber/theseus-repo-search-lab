@@ -141,6 +141,11 @@ class ReserveConcurrencyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await post())[0], 200)
 
 class ReserveWiringTests(unittest.TestCase):
+    def setUp(self):
+        # The hosted QA runner has its own PostgreSQL fixture environment.
+        # These mocked wiring tests model the dedicated reserve process.
+        self.enterContext(patch.dict(os.environ, {}, clear=True))
+
     def test_server_is_loopback_single_worker_and_no_proxy_headers(self):
         digest = hashlib.sha256(TOKEN.encode()).hexdigest()
         search = Mock(return_value={"status":"FOUND"})
@@ -191,9 +196,9 @@ class ReserveWiringTests(unittest.TestCase):
     def test_ambient_connection_override_rejected_before_driver(self):
         for key in ("PGHOSTADDR", "PGSERVICE", "PGOPTIONS"):
             with self.subTest(key=key), patch.dict(os.environ, {key:"fixture"}), patch(
-                    "runtime_postgres.connection_factory") as factory, self.assertRaisesRegex(
-                        ValueError, "ambient PostgreSQL"):
-                local_search(None)
+                    "runtime_postgres.connection_factory") as factory:
+                with self.assertRaisesRegex(ValueError, "ambient PostgreSQL"):
+                    local_search(None)
                 factory.assert_not_called()
 
     def test_adapter_pins_local_socket_and_keeps_scope(self):
