@@ -1,0 +1,71 @@
+name: Prepare reserve corpus offline
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/postgres-reserve-prepare.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-reserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - name: Recover pinned Euler corpus and prepare SQL stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src:${{ github.workspace }}/research/postgres-postings:${{ github.workspace }}/research/stateless-serving
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/reserve-venv
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$EXPECTED_REVISION"
+          uv export --project research/portable-journal --python 3.12 --locked --format requirements-txt --no-dev --no-emit-project --no-header | cmp - research/portable-journal/requirements.lock
+          uv sync --project research/portable-journal --python 3.12 --locked --no-build
+          work="$RUNNER_TEMP/reserve-euler"
+          mkdir "$work"
+          cd "$work"
+          printf '%s\n' openai-euler > source-id.txt
+          "$UV_PROJECT_ENVIRONMENT/bin/python" -B "$GITHUB_WORKSPACE/research/postgres-postings/prepare_accepted.py"
+          "$UV_PROJECT_ENVIRONMENT/bin/python" -B - <<'PY'
+          import json, os
+          from pathlib import Path
+          from materialize import stage_manifest
+          from theseus_repo_search.accepted_catalog import load_accepted_catalog, accepted_catalog_sha256
+          from theseus_repo_search.pg_generation import generation_id
+          catalog = load_accepted_catalog(Path(os.environ["GITHUB_WORKSPACE"]) / "producer/accepted-corpora.json")
+          item = next(x for x in catalog.corpora if x.source_id == "openai-euler")
+          manifest = stage_manifest(Path("stage"), item)
+          baseline = json.loads(Path("baseline.json").read_text())
+          if not baseline["controls"]:
+              raise ValueError("missing scorer controls")
+          receipt = {"revision": os.environ["EXPECTED_REVISION"], "manifest": manifest,
+                     "catalog_sha256": accepted_catalog_sha256(catalog),
+                     "release_tag": item.release_tag,
+                     "generation_id": generation_id(manifest), "controls": len(baseline["controls"])}
+          Path("receipt.json").write_text(json.dumps(receipt, sort_keys=True) + "\n")
+          PY
+          tar -czf "$RUNNER_TEMP/reserve-euler.tar.gz" stage baseline.json receipt.json
+          cd "$RUNNER_TEMP"
+          sha256sum reserve-euler.tar.gz > reserve-euler.sha256
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: reserve-euler-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/reserve-euler.tar.gz
+            ${{ runner.temp }}/reserve-euler.sha256
+          if-no-files-found: error
+          retention-days: 3
