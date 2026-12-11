@@ -1,0 +1,42 @@
+name: Reserve IAP transport canary
+on:
+  push:
+    branches: [ops/465-iap-canary]
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+jobs:
+  transfer-canary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093
+        with:
+          workload_identity_provider: projects/769460327263/locations/global/workloadIdentityPools/repo-search-ci/providers/github
+          service_account: repo-search-ci@impactful-yeti-506918-s1.iam.gserviceaccount.com
+      - name: Verify direct file transfer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: theseus-repo-reserve
+          CLOUD_PROJECT: impactful-yeti-506918-s1
+          CLOUD_ZONE: us-east1-b
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$HOME/.ssh" "$RUNNER_TEMP/canary"
+          printf '%s\n' 'compute.8992766076025699537 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBZyrly8M8rZzOr9DQPSTeBPOC1WkRYebNJ0PVur3e1k' > "$HOME/.ssh/google_compute_known_hosts"
+          cd "$RUNNER_TEMP/canary"
+          gh run download 48894551805 --repo "$GITHUB_REPOSITORY" --name reserve-stage-48894551805-1-openai-long-gaps
+          sha256sum -c reserve-stage.sha256
+          mv reserve-stage.tar.gz "reserve-canary-$GITHUB_RUN_ID.tar.gz"
+          sha256sum "reserve-canary-$GITHUB_RUN_ID.tar.gz" > canary.sha256
+          gcloud compute scp --quiet --tunnel-through-iap --strict-host-key-checking=yes --ssh-key-file="$RUNNER_TEMP/canary-ssh" --ssh-key-expire-after=10m --project="$CLOUD_PROJECT" --zone="$CLOUD_ZONE" "reserve-canary-$GITHUB_RUN_ID.tar.gz" "$TARGET:~/"
+          expected=$(cut -d' ' -f1 canary.sha256)
+          actual=$(gcloud compute ssh "$TARGET" --quiet --tunnel-through-iap --strict-host-key-checking=yes --ssh-key-file="$RUNNER_TEMP/canary-ssh" --ssh-key-expire-after=10m --project="$CLOUD_PROJECT" --zone="$CLOUD_ZONE" --command="sha256sum reserve-canary-$GITHUB_RUN_ID.tar.gz" | cut -d' ' -f1)
+          test "$expected" = "$actual"
+          printf 'Direct transfer SHA256 verified: %s\n' "$actual"
