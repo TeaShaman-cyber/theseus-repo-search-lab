@@ -159,7 +159,7 @@ def _runtime_terms(phrases: list[list[str]]) -> list[str]:
     return list(dict.fromkeys(term for phrase in phrases for term in phrase))
 
 
-def _ranked_statement():
+def _ranked_statement(*, keys_only: bool = False):
     text = (HERE / "scorer.sql").read_text(encoding="utf-8")
     prefix, marker, _ = text.partition(",\ntop_hits AS (")
     if not marker:
@@ -175,12 +175,46 @@ def _ranked_statement():
     prefix = prefix.replace("JOIN postings p", "JOIN candidate_postings p")
     prefix = prefix.replace("FROM postings next", "FROM candidate_postings next")
     # Original SQLite tie order is rowid when path and line also tie.
+    if keys_only:
+        return prefix + """
+          SELECT s.doc,r.score,s.source_path,s.source_start_line
+          FROM ranked r JOIN sources s USING(doc)
+          ORDER BY r.score,s.source_path COLLATE "C",s.source_start_line,s.doc LIMIT %s
+        """
     return prefix + """
       SELECT s.id,s.source_revision,s.source_path,s.source_start_line,
              s.source_end_line,s.declaration_hint,s.text,r.score
       FROM ranked r JOIN sources s USING(doc)
       ORDER BY r.score,s.source_path COLLATE "C",s.source_start_line,s.doc LIMIT %s
     """
+
+
+def ranked_hydrated(conn: Connection[Any], phrases: list[list[str]], operator: str,
+                    count: int) -> list[tuple[Any, ...]]:
+    """Rank narrow keys, then hydrate only selected rows in the same snapshot."""
+    if operator not in ("AND", "OR") or not 1 <= count <= 50:
+        raise ValueError("invalid ranked query bounds")
+    keys = conn.execute(sql.SQL(_ranked_statement(keys_only=True)),
+                        (Jsonb(phrases), _runtime_terms(phrases), operator, count)).fetchall()
+    if not keys:
+        return []
+    ids = [row[0] for row in keys]
+    if len(ids) > count or len(set(ids)) != len(ids):
+        raise RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "invalid ranked document keys")
+    rows = conn.execute(sql.SQL("""
+        SELECT doc,id,source_revision,source_path,source_start_line,source_end_line,declaration_hint,text
+        FROM sources WHERE doc = ANY(%s::bigint[])
+    """), (ids,)).fetchall()
+    by_doc = {row[0]: row for row in rows}
+    if len(rows) != len(ids) or set(by_doc) != set(ids):
+        raise RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "ranked document hydration mismatch")
+    result = []
+    for doc, score, path, line in keys:
+        row = by_doc[doc]
+        if (row[3], row[4]) != (path, line):
+            raise RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "ranked document binding mismatch")
+        result.append((*row[1:], score))
+    return result
 
 
 @contextmanager
@@ -216,10 +250,7 @@ def search_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str
             with closing(sqlite3.connect(":memory:")) as tokenizer:
                 phrases = tokenize_phrases(tokenizer, terms)
             with observe("postgres.query"):
-                return conn.execute(
-                    sql.SQL(_ranked_statement()),
-                    (Jsonb(phrases), _runtime_terms(phrases), operator, count),
-                ).fetchall()
+                return ranked_hydrated(conn, phrases, operator, count)
 
         return search_connection(lookup, query, limit=limit, mode=mode,
                                  provenance=provenance, lexical_reader=lexical)

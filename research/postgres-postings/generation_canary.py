@@ -31,14 +31,19 @@ def connection(database="repo_search_ci"):
                            connect_timeout=5, autocommit=True)
 
 
-def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remote_generation, remote_connect):
+def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remote_generation, remote_connect, remote_split, remote_baseline):
     """Expose one remote generation through the current single-DSN discovery path."""
     from contextlib import closing, contextmanager
 
     from fdw_gateway import install_gateway
     from fixture_traffic import measure
     from pg_reader.observations import capture_postgres
-    from pg_reader.reader import _ranked_statement, _runtime_terms, open_generation
+    from pg_reader.reader import (
+        _ranked_statement,
+        _runtime_terms,
+        open_generation,
+        ranked_hydrated,
+    )
     from psycopg import sql
     from psycopg.types.json import Jsonb
     from runtime_postgres import discovered_reader
@@ -177,6 +182,39 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
             traffic["interface_measurements"].append({"fdw":g_bytes,"direct":d_bytes,"idle":idle})
         if not traffic["foreign_scans"]:
             raise AssertionError("foreign scans missing from actual plan")
+
+        narrow_samples = []
+        for _ in range(3):
+            with restricted(None) as gateway, open_generation(gateway, remote_item, remote_generation):
+                narrow_rows, narrow_net = measure(lambda: ranked_hydrated(gateway, phrases, "OR", 10))
+            if len(narrow_rows) != len(direct_rows) or any(
+                a[:-1] != b[:-1] or not math.isclose(a[-1], b[-1], abs_tol=1e-12, rel_tol=1e-12)
+                for a,b in zip(narrow_rows,direct_rows,strict=True)
+            ):
+                raise AssertionError("narrow hydration parity differs")
+            narrow_samples.append(narrow_net)
+        checked = 0
+        with (restricted(None) as gateway, open_generation(gateway, remote_item, remote_generation),
+              closing(sqlite3.connect(":memory:")) as tokenizer):
+            for terms in (["theorem"], ["theorem", "proof"], ["theorem", "theorem"],
+                          ["readBytesLE"], ["zzzz_no_hit_461"], ["symmetric digamma"]):
+                query_phrases = tokenize_phrases(tokenizer, terms)
+                for operator in ("AND", "OR"):
+                    for limit in (1, 10, 50):
+                        want = gateway.execute(statement, (Jsonb(query_phrases), _runtime_terms(query_phrases), operator, limit)).fetchall()
+                        got = ranked_hydrated(gateway, query_phrases, operator, limit)
+                        if len(got) != len(want) or any(
+                            a[:-1] != b[:-1] or not math.isclose(a[-1],b[-1],abs_tol=1e-12,rel_tol=1e-12)
+                            for a,b in zip(got,want,strict=True)
+                        ):
+                            raise AssertionError("narrow ranking matrix differs")
+                        checked += 1
+        traffic["narrow_hydration"] = {"measurements": narrow_samples, "parity_cases":checked}
+
+        with restricted(None) as gateway:
+            remote_reader = verify_reader(gateway, remote_item, remote_generation,
+                                          remote_split, remote_baseline)
+        traffic["full_remote_reader"] = remote_reader
 
         # Induce a genuine failure exclusively in the disposable local fixture.
         # The gateway receipt remains intact: only the remote destination is absent.
@@ -416,7 +454,7 @@ def verify_generation(work: Path) -> None:
     multi["published_route_healthy_hits_preserved"] = True
     fdw = verify_fdw_gateway(catalog, item, str(first["generation_id"]), selected,
                              generation_id(stage_manifest(second_work / "stage", selected)),
-                             second_connection)
+                             second_connection, second_work / "split/search.sqlite", second_baseline)
     multi["fdw_gateway"] = fdw
     transition = asyncio.run(verify_data_transition(
         root, item, connection, lambda expected: publish(expected, connection)))
