@@ -184,6 +184,15 @@ def postgres_retry_metadata(result):
     return {}
 
 
+def pressure_admission_reason(payload):
+    kind = payload.get("transport_class")
+    if (payload.get("status") == "UNAVAILABLE" and payload.get("code") == "UNAVAILABLE_POSTGRES_CORPUS"
+            and isinstance(kind, str) and kind in ("SHARD_PRESSURE_VETO", "SHARD_PRESSURE_SCOPED_ONLY",
+                                                   "SHARD_PRESSURE_UNKNOWN")):
+        return kind
+    return None
+
+
 def summarize(operation, result):
     nested = result.get("discovery")
     payload = nested if isinstance(nested, dict) else result
@@ -195,7 +204,9 @@ def summarize(operation, result):
     contexts = result.get("contexts")
     scope = payload.get("source_filter", payload.get("source_id"))
     identity = payload.get("artifact_identity")
+    admission = pressure_admission_reason(payload)
     return {"operation": operation,
+            **({"admission_reason": admission} if admission is not None else {}),
             "status": "NOT_CONFIGURED" if operation == "startup" and status == "NOT_CONFIGURED" else safe_status(status),
             "source_id": scope if isinstance(scope, str) and SOURCE.fullmatch(scope) else None,
             "artifact_identity": identity if isinstance(identity, str) and DIGEST.fullmatch(identity) else None,
@@ -320,7 +331,9 @@ def decode_cli(completed, operation, diagnostic):
                     and ERROR_CODE.fullmatch(code), "INVALID_ERROR")
         except (ValueError, KeyError, TypeError):
             return {"status": "ERROR", "code": "CLI_FAILED"}, "CLI_ERROR"
-        return {"status": status, "code": code}, "CLI_ERROR"
+        admission = pressure_admission_reason(error)
+        return {"status": status, "code": code,
+                **({"transport_class": admission} if admission is not None else {})}, "CLI_ERROR"
     try:
         if len(completed.stdout) > 2_000_000:
             raise ValueError("OUTPUT_LIMIT")

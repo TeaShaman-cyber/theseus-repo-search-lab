@@ -63,6 +63,18 @@ class WorkbenchPostgresTests(unittest.TestCase):
         reader.open.assert_called_once_with(ITEM)
         self.assertIs(payload.call_args.args[1].search, conn)
 
+    def test_context_pressure_failure_preserves_bounded_reason(self):
+        reader = Mock()
+        reader.open.side_effect = RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "not read",
+                                                   transport_class="SHARD_PRESSURE_VETO")
+        with patch.object(cli, "ensure_serving_graph", return_value="/fixture/graph.duckdb"):
+            rc, data = self.invoke("context", "sample", "theorem", reader=reader)
+        self.assertNotEqual(rc, 0)
+        self.assertEqual(data["transport_class"], "SHARD_PRESSURE_VETO")
+        unknown = cli._error_payload(RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "not read",
+                                                     transport_class="PRIVATE"))
+        self.assertNotIn("transport_class", unknown)
+
     def test_backend_and_reader_configuration(self):
         with patch.dict(os.environ, {"REPO_SEARCH_LEXICAL_BACKEND": "other"}, clear=True), self.assertRaises(RepoSearchError):
             cli._workbench_backend()

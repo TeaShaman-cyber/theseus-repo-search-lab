@@ -65,7 +65,8 @@ def stage_attributes(value):
     return result
 
 
-ENUMS = {"operation": OPERATIONS, "status": STATUSES, "lexical_status": STATUSES,
+ENUMS = {"admission_reason": {"SHARD_PRESSURE_VETO", "SHARD_PRESSURE_SCOPED_ONLY", "SHARD_PRESSURE_UNKNOWN"},
+         "operation": OPERATIONS, "status": STATUSES, "lexical_status": STATUSES,
          "graph_status": STATUSES, "stage_status": {"OBSERVED", "PARTIAL", "NOT_REQUESTED", "NOT_OBSERVED"},
          "failure_layer": {"none", "TIMEOUT", "EXECUTION_ERROR", "CLI_ERROR", "CLI_RESULT"},
          "journal_status": {"RECORDED", "UNAVAILABLE"}, "outcome": {"OK", "ERROR"},

@@ -250,6 +250,24 @@ class GatewayTests(unittest.TestCase):
         self.assertNotIn("PRIVATE", json.dumps(trace))
 
 
+    def test_standalone_context_pressure_error_preserved_by_cli_and_journal(self):
+        import subprocess
+        for reason in ("SHARD_PRESSURE_VETO","SHARD_PRESSURE_UNKNOWN",
+                       "SHARD_PRESSURE_SCOPED_ONLY","PRIVATE",["invalid"]):
+            error = {"status":"UNAVAILABLE","code":"UNAVAILABLE_POSTGRES_CORPUS",
+                     "transport_class":reason,"message":"PRIVATE"}
+            process = subprocess.CompletedProcess([],2,b"",json.dumps(error).encode())
+            with self.subTest(reason=reason), patch("adapter.subprocess.run",return_value=process):
+                reply = self.gateway.query("context","lean:A","sample")
+                row = self.journal.get("requests",reply["request_ref"])
+                if isinstance(reason,str) and reason.startswith("SHARD_PRESSURE_"):
+                    self.assertEqual(reply["result"]["transport_class"],reason)
+                    self.assertEqual(row["admission_reason"],reason)
+                else:
+                    self.assertNotIn("transport_class",reply["result"])
+                    self.assertNotIn("admission_reason",row)
+                self.assertNotIn("PRIVATE",json.dumps(row))
+
     def test_pressure_admission_reason_survives_journal_sanitization(self):
         from adapter import failure_rows
 

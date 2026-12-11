@@ -109,7 +109,11 @@ def _error_payload(exc: RepoSearchError) -> dict[str, object]:
         status = "DEGRADED"
     else:
         status = "ERROR"
-    return {"status": status, "code": exc.code, "message": str(exc)}
+    payload: dict[str, object] = {"status": status, "code": exc.code, "message": str(exc)}
+    if exc.code == "UNAVAILABLE_POSTGRES_CORPUS" and exc.transport_class in (
+            "SHARD_PRESSURE_VETO", "SHARD_PRESSURE_SCOPED_ONLY", "SHARD_PRESSURE_UNKNOWN"):
+        payload["transport_class"] = exc.transport_class
+    return payload
 
 
 def _error(exc: RepoSearchError) -> int:
