@@ -36,7 +36,7 @@ class PreviewTrace:
         scope.scope.name="theseus.repo-search.prepared.v1" if prepared else "theseus.repo-search.federated.v1"
         root_id=os.urandom(8)
         attributes={ATTR+key:record[key] for key in
-            ("operation","status","cli_revision","catalog_sha256","artifact_identity","elapsed_ms","hits",
+            ("operation","status","lexical_route","cli_revision","catalog_sha256","artifact_identity","elapsed_ms","hits",
              "searched_corpora","unavailable_corpora")
             if record.get(key) is not None}
         attributes[ATTR+"request_ref"]=ref
