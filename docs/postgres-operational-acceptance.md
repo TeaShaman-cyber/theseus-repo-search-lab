@@ -95,6 +95,21 @@ means NOT_AUTHORIZED for live intake. Neither this observer nor the planning
 helper changes provider quotas, protected loader authority, traffic routing,
 credentials or billing. No automatic new intake is authorized by this result.
 
+### Incident guard (#465)
+
+The existing main-only protected materialization workflow observes the selected
+project's transfer meter before resolving the loader URI. Gateway publication
+checks both the selected project and shard 01. At or above 80% of the 5 GB
+planning limit, or if the meter/period is unknown, the operation is vetoed;
+verify and materialize both obey this guard. `NO_VETO` is not admission or
+an estimate of total operation bytes: existing authority, immutable identity,
+storage checks and all other gates still apply. Provider meter lag is unknown;
+this is a conservative negative guard, not a strict quota guarantee.
+No management credential is added to serving. Existing capacity workflow runs
+at 17 minutes past every fourth UTC hour; it retains the independent observation
+receipt, emits warnings and separately fails the pressure step for >=90%.
+No data-plane query, wake-up or automatic quota reset/upgrade is performed.
+
 ## Qualification
 
 Deterministic tests cover exact pin, one retry per failure domain, no retry

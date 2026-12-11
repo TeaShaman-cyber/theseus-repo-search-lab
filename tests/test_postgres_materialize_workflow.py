@@ -37,6 +37,22 @@ class HostedMaterializeWorkflowTests(unittest.TestCase):
         self.assertIn('.role=="repo_search_loader" and .database=="repo_search"', text)
         self.assertIn('.shard_id=="01" and .role=="repo_search_owner"', text)
 
+    def test_quota_veto_precedes_loader_and_gateway_resolution(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        load, publish = text.split("\n  publish_gateway:\n", 1)
+        for job, target in ((load,"id: resolve"),(publish,"id: gateway_uri")):
+            self.assertIn("--transfer-veto",job)
+            self.assertLess(job.index("--transfer-veto"), job.index(target))
+            self.assertIn('.status=="NO_VETO"',job)
+            self.assertIn("pg-transfer-veto",job)
+        self.assertIn("RS_TRANSFER_INCLUDE_GATEWAY: '0'",load)
+        self.assertIn("RS_TRANSFER_INCLUDE_GATEWAY: '1'",publish)
+        self.assertIn("transfer_veto:$veto",load)
+        monitor = Path(".github/workflows/postgres-capacity.yml").read_text()
+        self.assertIn("schedule:",monitor)
+        self.assertIn(".network_status",monitor)
+        self.assertIn("FULL",monitor)
+
     def test_batch_is_serial_and_preserves_independent_outcomes(self):
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("max-parallel: 1", text)

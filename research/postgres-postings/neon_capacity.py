@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -73,6 +74,29 @@ def network_plan(row, reservation_bytes, now):
     return {"status": "PLANNING_OK" if used + reservation_bytes <= ceiling else "BLOCKED",
             "admission": "NOT_AUTHORIZED", "planned_bytes": used + reservation_bytes,
             "ceiling_bytes": ceiling, "provider_meter_age": "UNKNOWN"}
+
+
+def transfer_veto(read, shards, *, now=None):
+    """Negative-only guard: reserve search capacity, never grant admission."""
+    selected = tuple(shards)
+    if not selected or len(set(selected)) != len(selected) or set(selected) - set(SHARDS):
+        raise ValueError("invalid transfer roster")
+    now = datetime.now(UTC) if now is None else now
+    rows = []
+    for shard in selected:
+        try:
+            project = read(shard, "project")
+        except (OSError, ValueError, TypeError, KeyError):
+            project = None
+        network = network_row(shard, project, now)
+        status = network["status"]
+        veto = ("UNKNOWN" if status == "UNKNOWN" else
+                "NO_VETO" if status == "OK" else "BLOCKED")
+        rows.append({"shard_id": shard, "status": veto, "network": network})
+    statuses = {row["status"] for row in rows}
+    status = "BLOCKED" if "BLOCKED" in statuses else "UNKNOWN" if "UNKNOWN" in statuses else "NO_VETO"
+    return {"schema": "theseus.repo-search-transfer-veto.v1", "status": status,
+            "admission": "NOT_AUTHORIZED", "shards": rows}
 
 
 def capacity_row(shard, project, branch):
@@ -176,7 +200,17 @@ def main():
     except ValueError:
         def read(*_):
             raise OSError("capacity credential unavailable")
-    result = capacity_snapshot(read, shards=(selected,) if selected else None)
+    args = sys.argv[1:]
+    if args:
+        if args != ["--transfer-veto"] or selected not in SHARDS:
+            raise ValueError("invalid transfer veto invocation")
+        include_gateway = os.environ.get("RS_TRANSFER_INCLUDE_GATEWAY", "0")
+        if include_gateway not in ("0", "1"):
+            raise ValueError("invalid gateway scope")
+        roster = ("01", selected) if include_gateway == "1" and selected != "01" else (selected,)
+        result = transfer_veto(read, roster)
+    else:
+        result = capacity_snapshot(read, shards=(selected,) if selected else None)
     print(json.dumps({**result, "git_revision": os.environ["GITHUB_SHA"],
                       "run_id": os.environ["GITHUB_RUN_ID"]}, sort_keys=True))
 

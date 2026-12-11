@@ -2,6 +2,8 @@ name: Neon shard capacity observation
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "17 */4 * * *"
 
 permissions:
   contents: read
@@ -28,7 +30,14 @@ jobs:
           python3 -B research/postgres-postings/neon_capacity.py > "$RUNNER_TEMP/pg-capacity-receipt.json"
           jq -r '.shards[] | [.shard_id,.status,.logical_bytes,.limit_bytes,.used_basis_points] | @tsv' "$RUNNER_TEMP/pg-capacity-receipt.json"
           jq -r '.shards[] | [.shard_id,.network.status,.network.used_bytes,.network.remaining_bytes,.network.period_end] | @tsv' "$RUNNER_TEMP/pg-capacity-receipt.json"
-          jq -e '.status == "OBSERVED"' "$RUNNER_TEMP/pg-capacity-receipt.json"
+          jq -r '.shards[] | select(.network.status == "FULL" or .network.status == "CRITICAL" or .network.status == "WARNING") | "::warning::Transfer pressure on shard " + .shard_id + ": " + .network.status' "$RUNNER_TEMP/pg-capacity-receipt.json"
+          jq -e '.status == "OBSERVED" and .network_status == "OBSERVED"' "$RUNNER_TEMP/pg-capacity-receipt.json"
+      - name: Report critical transfer pressure separately from observation health
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq -e 'all(.shards[]; .network.status != "FULL" and .network.status != "CRITICAL")' "$RUNNER_TEMP/pg-capacity-receipt.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:

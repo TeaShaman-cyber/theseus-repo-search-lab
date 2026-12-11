@@ -57,6 +57,31 @@ class NeonCapacityTests(unittest.TestCase):
         row = network_row("10", {**project, "consumption_period_start": "2026-12-09T00:00:00Z"}, now)
         self.assertEqual(network_plan({**row, "period_start": project["consumption_period_start"]}, 1, now)["status"], "UNKNOWN")
 
+    def test_transfer_veto_reserves_search_capacity_and_unknown_blocks(self):
+        from datetime import UTC, datetime
+
+        from neon_capacity import transfer_veto
+        now = datetime(2026,12,11,10,tzinfo=UTC)
+        project = {"id":SHARDS["02"]["project_id"],"data_transfer_bytes":4535086251,
+                   "consumption_period_start":"2026-12-09T00:00:00Z",
+                   "consumption_period_end":"2027-01-01T00:00:00Z"}
+        for used, expected in ((0,"NO_VETO"),(3999999999,"NO_VETO"),(4000000000,"BLOCKED"),
+                               (4535086251,"BLOCKED"),(6144444453,"BLOCKED"),(None,"UNKNOWN")):
+            with self.subTest(used=used):
+                result = transfer_veto(lambda *_: {**project,"data_transfer_bytes":used},("02",),now=now)
+                self.assertEqual(result["status"],expected)
+                self.assertEqual(result["admission"],"NOT_AUTHORIZED")
+        def unavailable(*_):
+            raise OSError("private")
+        result = transfer_veto(unavailable,("02",),now=now)
+        self.assertEqual(result["status"],"UNKNOWN")
+        self.assertNotIn("private",str(result))
+        result = transfer_veto(lambda *_: project,("01","02"),now=now)
+        self.assertEqual(result["status"],"BLOCKED")
+        self.assertEqual(len(result["shards"]),2)
+        with self.assertRaises(ValueError):
+            transfer_veto(lambda *_: project,("02","02"),now=now)
+
     def test_exact_provider_identity_and_bytes(self):
         shard = "10"
         cfg = SHARDS[shard]
