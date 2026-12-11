@@ -65,3 +65,16 @@ class WorkbenchReaderProfileTests(unittest.TestCase):
                           build.return_value)
         self.assertEqual(build.call_args.args[0], "catalog")
         self.assertEqual(build.call_args.args[1]["user"], "repo_search_reader")
+
+
+    def test_operator_pressure_reaches_workbench_reader(self):
+        from unittest.mock import patch
+
+        from pg_reader.pressure import ReadPressure
+        from workbench_postgres import configured_workbench_postgres
+        pressure = ReadPressure(frozenset({"shard-05"}),frozenset({"shard-02"}))
+        with (patch("workbench_postgres.parse_pressure",return_value=pressure),
+              patch("workbench_postgres.build_reader") as build):
+            configured_workbench_postgres("catalog",{"REPO_SEARCH_POSTGRES_READ_DSN":URI,
+                                                   "REPO_SEARCH_POSTGRES_READ_PRESSURE":"fixture"})
+            self.assertEqual(build.call_args.kwargs, {"pressure":pressure})

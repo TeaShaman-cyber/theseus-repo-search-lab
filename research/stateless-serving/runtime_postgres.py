@@ -5,6 +5,8 @@ import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 
+from pg_reader.pressure import parse_pressure
+
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.pg_generation import TABLES, generation_id, generation_schema
 from theseus_repo_search.query_stage_events import measured, observe
@@ -182,11 +184,11 @@ def connection_factory(options):
     return connect
 
 
-def build_reader(catalog, options):
-    return discovered_reader(catalog, connection_factory(options))
+def build_reader(catalog, options, *, pressure=None):
+    return discovered_reader(catalog, connection_factory(options), pressure=pressure)
 
 
-def discovered_reader(catalog, connect):
+def discovered_reader(catalog, connect, *, pressure=None):
     from pg_reader.federated_reader import PostgresFederatedReader
 
     locations: dict[str, str] = {}
@@ -195,7 +197,7 @@ def discovered_reader(catalog, connect):
         with connect(None) as conn:
             return discover_generation_pins(catalog, conn, locations=locations)
 
-    return PostgresFederatedReader(catalog, None, connect, discover=discover, locations=locations, gateway_connect=True)
+    return PostgresFederatedReader(catalog, None, connect, discover=discover, locations=locations, gateway_connect=True, pressure=pressure)
 
 
 def merge_shard_pins(inventories):
@@ -287,6 +289,9 @@ def configured_postgres(catalog, env):
             raise RepoSearchError("BLOCKED_QUERY_PROFILE", "duplicate PostgreSQL shard target")
         targets.add(target)
         shards.append(additional)
+    pressure = parse_pressure(env.get("REPO_SEARCH_POSTGRES_READ_PRESSURE"))
     if len(shards) == 1:
-        return build_reader(catalog, options)
+        return build_reader(catalog, options, **({"pressure": pressure} if pressure is not None else {}))
+    if pressure is not None:
+        raise RepoSearchError("BLOCKED_QUERY_PROFILE", "read pressure policy requires gateway placement")
     return build_shard_reader(catalog, tuple(shards))

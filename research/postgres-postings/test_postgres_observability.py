@@ -30,6 +30,49 @@ class PostgresObservabilityTests(unittest.TestCase):
     def reader(self):
         return PostgresFederatedReader(CAT, PINS, connection, locations=LOCATIONS)
 
+    def test_operator_pressure_preserves_roster_and_never_opens_vetoed_corpora(self):
+        from pg_reader.pressure import ReadPressure
+
+        calls = []
+        @contextmanager
+        def connect(item):
+            calls.append(item.source_id)
+            yield object()
+        reader = PostgresFederatedReader(CAT, PINS, connect,
+            locations={**LOCATIONS, "second": "shard-05"},
+            pressure=ReadPressure(frozenset({"shard-05"}), frozenset({"shard-02"})))
+        with capture_postgres() as capture, patch("pg_reader.federated_reader.search_generation", return_value=[]):
+            broad = reader.search_catalog(CAT, query="x")
+            scoped = reader.search_catalog(CAT, query="x", source_id="sample")
+            denied = reader.search_catalog(CAT, query="x", source_id="second")
+            with self.assertRaises(RepoSearchError) as caught, reader.open(SECOND):
+                self.fail("vetoed context must not open")
+        self.assertEqual(caught.exception.transport_class, "SHARD_PRESSURE_VETO")
+        with self.assertRaises(RepoSearchError) as broad_error, reader.open(ITEM, scoped=False):
+            self.fail("broad overlap must not open a scoped-only shard")
+        self.assertEqual(broad_error.exception.transport_class, "SHARD_PRESSURE_SCOPED_ONLY")
+        self.assertEqual(broad.searched_corpora, 1)
+        self.assertEqual({r.source_id for r in broad.unavailable_corpora}, {"sample", "second"})
+        self.assertEqual(scoped.searched_corpora, 1)
+        self.assertEqual(denied.searched_corpora, 0)
+        self.assertEqual(calls, ["third", "sample"])
+        receipt = capture.receipt()
+        self.assertEqual(receipt["retry_count"], 0)
+        self.assertEqual(receipt["skipped"], 4)
+        self.assertEqual({a["error_class"] for a in receipt["attempts"] if a["outcome"]=="SKIPPED"},
+                         {"SHARD_PRESSURE_VETO", "SHARD_PRESSURE_SCOPED_ONLY"})
+
+    def test_active_pressure_unknown_placement_fails_closed(self):
+        from pg_reader.pressure import ReadPressure
+
+        reader = PostgresFederatedReader(CAT, PINS, connection,
+            pressure=ReadPressure(frozenset({"shard-05"}), frozenset()))
+        with capture_postgres() as capture, patch("pg_reader.federated_reader.search_generation") as search:
+            result = reader.search_catalog(CAT, query="x", source_id="sample")
+            search.assert_not_called()
+        self.assertEqual(result.searched_corpora, 0)
+        self.assertEqual(capture.receipt()["attempts"][0]["error_class"], "SHARD_PRESSURE_UNKNOWN")
+
     def test_timeout_retry_same_generation_and_visible_recovery(self):
         calls = []
         def search(conn, item, identity, *args, **kwargs):

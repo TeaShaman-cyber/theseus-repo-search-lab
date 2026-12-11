@@ -117,7 +117,10 @@ def scan_catalog_overlap(catalog: AcceptedCatalog, open_connection, *, backend: 
             rows.extend(corpus_rows)
             searched.append(item.source_id)
         except RepoSearchError as exc:
-            unavailable.append({"source_id": item.source_id, "code": exc.code, "message": str(exc)})
+            failure = {"source_id": item.source_id, "code": exc.code, "message": str(exc)}
+            if exc.transport_class is not None:
+                failure["transport_class"] = exc.transport_class
+            unavailable.append(failure)
     result = overlap_groups(rows, limit=limit, occurrence_limit=occurrence_limit, raw=raw)
     status = ("UNAVAILABLE" if not searched else "DEGRADED" if unavailable else
               "CANDIDATE" if result["shared_names"] else "UNKNOWN")

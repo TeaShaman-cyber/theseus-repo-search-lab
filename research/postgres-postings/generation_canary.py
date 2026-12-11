@@ -31,6 +31,52 @@ def connection(database="repo_search_ci"):
                            connect_timeout=5, autocommit=True)
 
 
+def verify_pressure_admission(catalog, restricted, local_item, remote_item):
+    """Exercise operator policy against real discovered FDW placements."""
+    from contextlib import contextmanager
+
+    from pg_reader.observations import capture_postgres
+    from pg_reader.pressure import ReadPressure
+    from runtime_postgres import discovered_reader
+
+    # The real gateway inventory remains complete, but only admitted
+    # generations open query connections. No provider outage is inferred.
+    pressure_receipts = {}
+    for label, policy in (
+            ("blocked", ReadPressure(frozenset({"shard-02"}), frozenset())),
+            ("scoped", ReadPressure(frozenset(), frozenset({"shard-02"})))):
+        opened: list[str | None] = []
+        @contextmanager
+        def tracked(target, opened=opened):
+            opened.append(target.source_id if target else None)
+            with restricted(target) as conn:
+                yield conn
+        with capture_postgres() as observed:
+            limited = discovered_reader(catalog, tracked, pressure=policy)
+            broad = limited.search_catalog(catalog, query="readBytesLE", mode="evidence", limit=5)
+            if (broad.searched_corpora != 1 or not broad.hits
+                    or [x.source_id for x in broad.unavailable_corpora] != [remote_item.source_id]
+                    or opened != [None, local_item.source_id]):
+                raise AssertionError("pressure did not preserve roster and avoid remote connection")
+            scoped = limited.search_catalog(catalog,
+                query="lean:H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+                source_id=remote_item.source_id, mode="evidence", limit=1)
+            if label == "scoped":
+                if scoped.searched_corpora != 1 or not scoped.hits or opened[-1] != remote_item.source_id:
+                    raise AssertionError("scoped pressure recovery failed")
+            elif scoped.searched_corpora != 0 or opened != [None, local_item.source_id]:
+                raise AssertionError("blocked shard attempted scoped query")
+            rows = observed.receipt()
+            if rows["retry_count"] != 0 or not any(a["error_class"] ==
+                    ("SHARD_PRESSURE_VETO" if label == "blocked" else "SHARD_PRESSURE_SCOPED_ONLY")
+                    and a["outcome"] == "SKIPPED" for a in rows["attempts"]):
+                raise AssertionError("pressure admission not visible")
+        pressure_receipts[label] = {"broad_searched": broad.searched_corpora,
+                                   "scoped_searched": scoped.searched_corpora, "observation":rows}
+    return pressure_receipts
+
+
+
 def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remote_generation, remote_connect, remote_split, remote_baseline):
     """Expose one remote generation through the current single-DSN discovery path."""
     from contextlib import closing, contextmanager
@@ -215,6 +261,8 @@ def verify_fdw_gateway(catalog, local_item, local_generation, remote_item, remot
             remote_reader = verify_reader(gateway, remote_item, remote_generation,
                                           remote_split, remote_baseline)
         traffic["full_remote_reader"] = remote_reader
+
+        traffic["pressure_admission"] = verify_pressure_admission(catalog, restricted, local_item, remote_item)
 
         # Induce a genuine failure exclusively in the disposable local fixture.
         # The gateway receipt remains intact: only the remote destination is absent.

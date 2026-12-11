@@ -73,6 +73,7 @@ jobs:
           test "$(cat _canary_upload/journal/revision.txt)" = "$EXPECTED_SHA"
           cmp research/stateless-serving/pg_reader/reader.py _canary_upload/canary/pg_reader/reader.py
           cmp research/stateless-serving/pg_reader/federated_reader.py _canary_upload/canary/pg_reader/federated_reader.py
+          cmp research/stateless-serving/pg_reader/pressure.py _canary_upload/canary/pg_reader/pressure.py
           cmp research/stateless-serving/pg_reader/scorer.sql _canary_upload/canary/pg_reader/scorer.sql
           cmp research/stateless-serving/runtime_postgres.py _canary_upload/canary/runtime_postgres.py
           test ! -e _canary_upload/canary/materialize.py

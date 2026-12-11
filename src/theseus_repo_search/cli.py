@@ -1245,7 +1245,7 @@ def _cmd_agent_query(args: argparse.Namespace) -> int:
     if args.operation == "overlap":
         options = {"limit": args.limit, "occurrence_limit": args.occurrences, "raw": args.raw}
         if postgres is not None:
-            _emit(scan_catalog_overlap(catalog, postgres.open, backend="postgres", **options))
+            _emit(scan_catalog_overlap(catalog, partial(postgres.open, scoped=False), backend="postgres", **options))
         else:
             _emit(catalog_overlap(catalog, _turso_client(args), **options))
         return 0

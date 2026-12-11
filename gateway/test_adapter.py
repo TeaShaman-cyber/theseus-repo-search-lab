@@ -250,6 +250,15 @@ class GatewayTests(unittest.TestCase):
         self.assertNotIn("PRIVATE", json.dumps(trace))
 
 
+    def test_pressure_admission_reason_survives_journal_sanitization(self):
+        from adapter import failure_rows
+
+        for kind in ("SHARD_PRESSURE_VETO","SHARD_PRESSURE_SCOPED_ONLY","SHARD_PRESSURE_UNKNOWN"):
+            row = {"source_id":"sample","code":"UNAVAILABLE_POSTGRES_CORPUS",
+                   "transport_class":kind,"elapsed_ms":1,"failure_stage":"ADMISSION","stage_elapsed_ms":0}
+            with self.subTest(kind=kind):
+                self.assertEqual(failure_rows([{**row,"provider_detail":"private"}]),[row])
+
     def test_stage_evidence_requires_valid_transport_and_duration(self):
         from adapter import failure_rows
 
