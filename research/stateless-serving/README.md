@@ -689,15 +689,19 @@ a global availability claim or a journal replacement.
 
 ### Shared reserve migration (#465)
 
-Prepare an exact accepted source offline using the reviewed reserve-prepare
-workflow. On the existing GCE host, the operator stages the verified archive
+Prepare an exact accepted source offline using the reserve-prepare
+workflow (.github/workflows/postgres-reserve-prepare.yml, companion #472;
+reviewed commit/run receipt required before staging). The Riemann and Poincare
+preparation witnesses are run 48885749291, exact revision 3f955a3. On the existing GCE host, the operator stages the verified archive
 outside the database directory and executes `research/postgres-postings/reserve_materialize.py`
 as the local PostgreSQL administrator with the work path, accepted source ID
 and exact preparation revision. The loader validates the receipt, catalog,
 split, layout, generation and scorer controls before import. It uses only
 the local Unix socket, a global nonblocking load lock, the existing owner
 role and transactional materializer. No Neon connection, new credential or
-public write API. The original dedicated-shard capacity policy remains
+public write API. Explicit local ordered COPY readback compares every logical
+field including SQL NULL and checks column identity/types and the same scorer
+controls. Remote ordered SHA-256 remains the default; no automatic fallback. The original dedicated-shard capacity policy remains
 unchanged; shared GCE applies a 16 GiB database ceiling and the existing
 900 MiB Poincare qualification to that exact generation's relation footprint.
 Preflight free disk must exceed 8 GiB plus four times verified CSV bytes;

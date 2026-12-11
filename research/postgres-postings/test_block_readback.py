@@ -3,8 +3,9 @@ import hashlib
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
-from block_readback import block_digests, encode_field, row_digest
+from block_readback import block_digests, encode_field, row_digest, verify_local_rows
 
 
 class BlockReadbackTests(unittest.TestCase):
@@ -34,3 +35,20 @@ class BlockReadbackTests(unittest.TestCase):
             old = list(block_digests(path, 2))
             path.write_text('x,z\n')
             self.assertNotEqual(list(block_digests(path, 2)), old)
+
+    def test_local_copy_exact_values_and_cardinality(self):
+        with tempfile.TemporaryDirectory() as d:
+            stage = Path(d)
+            (stage / "meta.csv").write_bytes(b'a,\\N\r\nb,""\r\n')
+            conn = MagicMock()
+            copy = conn.cursor.return_value.copy.return_value.__enter__.return_value
+            with patch("block_readback.COLUMNS", {"meta": ("key", "value")}), patch("block_readback.verify_columns") as columns:
+                copy.rows.return_value = iter([("a", None), ("b", "")])
+                self.assertEqual(verify_local_rows(conn, stage, "fixture"), {"meta": 2})
+                columns.assert_called_once_with(conn, "fixture", "meta", compact=False)
+                copy.set_types.assert_called_once_with(["text", "text"])
+                for rows in ([("a", ""), ("b", "")], [("a", r"\N"), ("b", "")],
+                             [("a", None)], [("a", None), ("b", ""), ("c", "")]):
+                    copy.rows.return_value = iter(rows)
+                    with self.subTest(rows=rows), self.assertRaises(ValueError):
+                        verify_local_rows(conn, stage, "fixture")

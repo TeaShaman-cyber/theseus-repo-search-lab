@@ -88,7 +88,7 @@ def main() -> None:
             raise ValueError("shared database exceeds budget")
         conn.execute("SET ROLE repo_search_owner")
         result = materialize(conn, stage, item, baseline, grant_reader=True,
-                             shared_database_limit=DATABASE_LIMIT)
+                             shared_database_limit=DATABASE_LIMIT, local_copy=True)
         if result["generation_id"] != identity:
             raise ValueError("unexpected generation returned")
         after = conn.execute("SELECT pg_database_size(current_database())").fetchone()

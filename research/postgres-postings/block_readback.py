@@ -81,16 +81,40 @@ def block_statement(schema: str, table: str) -> sql.Composed:
         table=sql.Identifier(schema, table), size=sql.Literal(BLOCK_ROWS))
 
 
+def verify_columns(conn: Connection[Any], schema: str, table: str, *, compact: bool) -> None:
+    with conn.cursor() as cur:
+        cur.execute(sql.SQL('SELECT * FROM {} LIMIT 0').format(sql.Identifier(schema, table)))
+        if tuple(col.name for col in cur.description or ()) != COLUMNS[table]:
+            raise ValueError('column identity mismatch')
+        if tuple(col.type_code for col in cur.description or ()) != expected_types(table, compact):
+            raise ValueError('column type mismatch')
+
+
+def verify_local_rows(conn: Connection[Any], stage: Path, schema: str, *, compact: bool = False) -> dict[str, int]:
+    """Exact typed, ordered COPY readback for the co-located loader only."""
+    counts: dict[str, int] = {}
+    csv.field_size_limit(2**31 - 1)
+    for table, fields in COLUMNS.items():
+        verify_columns(conn, schema, table, compact=compact)
+        columns = sql.SQL(',').join(sql.SQL('{}::text').format(sql.Identifier(field)) for field in fields)
+        statement = sql.SQL('COPY (SELECT {} FROM {} ORDER BY {}) TO STDOUT').format(
+            columns, sql.Identifier(schema, table), sql.SQL(ORDERS[table]))
+        count = 0
+        with (stage / (table + '.csv')).open(newline='', encoding='utf-8') as stream, conn.cursor().copy(statement) as copy:
+            copy.set_types(['text'] * len(fields))
+            for expected, observed in zip(csv.reader(stream), copy.rows(), strict=True):
+                if tuple(None if field == r'\N' else field for field in expected) != observed:
+                    raise ValueError(f'{table} row mismatch')
+                count += 1
+        counts[table] = count
+    return counts
+
+
 def verify_blocks(conn: Connection[Any], stage: Path, schema: str, *, compact: bool = False) -> dict[str, Any]:
     counts: dict[str, int] = {}
     response_blocks = 0
     for table, fields in COLUMNS.items():
-        with conn.cursor() as cur:
-            cur.execute(sql.SQL('SELECT * FROM {} LIMIT 0').format(sql.Identifier(schema, table)))
-            if tuple(col.name for col in cur.description or ()) != fields:
-                raise ValueError('column identity mismatch')
-            if tuple(col.type_code for col in cur.description or ()) != expected_types(table, compact):
-                raise ValueError('column type mismatch')
+        verify_columns(conn, schema, table, compact=compact)
         expected = list(block_digests(stage / (table + '.csv'), len(fields)))
         observed = conn.execute(block_statement(schema, table), (len(expected)+1,)).fetchall()
         if expected != observed:

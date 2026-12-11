@@ -47,3 +47,29 @@ class ReserveLoaderTests(unittest.TestCase):
         with patch("reserve_materialize.shutil.disk_usage", return_value=Mock(free=DISK_HEADROOM+4096)):
             check_disk(Path("."), MANIFEST)
         self.assertEqual(DATABASE_LIMIT, 16*1024**3)
+
+
+class LocalReadbackTests(unittest.TestCase):
+    def test_explicit_local_copy_keeps_scorer_and_never_uses_remote_digest(self):
+        from materialize import verify_data
+
+        conn, stage = Mock(), Mock()
+        with (patch("materialize.verify_local_rows", return_value={"postings": 2}) as local,
+              patch("materialize.verify_blocks") as remote,
+              patch("materialize._search_controls", return_value={"controls": 1}) as scorer):
+            self.assertEqual(verify_data(conn, stage, "fixture", {}, compact=True, local_copy=True),
+                             ({"postings": 2}, {"controls": 1}))
+        local.assert_called_once_with(conn, stage, "fixture", compact=True)
+        remote.assert_not_called()
+        scorer.assert_called_once()
+
+    def test_local_copy_mismatch_fails_before_scorer(self):
+        from materialize import GenerationValidationError, verify_data
+
+        with (patch("materialize.verify_local_rows", side_effect=ValueError("row mismatch")),
+              patch("materialize.verify_blocks") as remote,
+              patch("materialize._search_controls") as scorer,
+              self.assertRaises(GenerationValidationError)):
+            verify_data(Mock(), Mock(), "fixture", {}, local_copy=True)
+        remote.assert_not_called()
+        scorer.assert_not_called()
