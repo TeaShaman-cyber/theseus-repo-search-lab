@@ -4,6 +4,7 @@ from graph_bundle import GraphBundle, GraphProjectionSet
 from runtime_kusto import request_graph_client
 from runtime_layerbase import layerbase_connection, load_catalog
 from runtime_postgres import configured_postgres
+from runtime_reserve import configured_reserve
 
 from theseus_repo_search.accepted_catalog import load_accepted_catalog
 from theseus_repo_search.errors import RepoSearchError
@@ -46,7 +47,8 @@ def _configured_reader(catalog, graphs, env, executable, graph_connection=None):
         postgres = configured_postgres(catalog, env)
         return Federation(catalog, None, graphs=graphs, executable=executable,
                           graph_connection=graph_connection, catalog_search=postgres.search_catalog,
-                          search_connection_factory=postgres.open, lexical_backend="postgres")
+                          search_connection_factory=postgres.open, lexical_backend="postgres",
+                          reserve_search=configured_reserve(catalog, env))
     token = env.get("REPO_SEARCH_TURSO_READ_TOKEN")
     reader = TursoGroupReader(catalog,hostname_suffix="-saymondzen.aws-eu-central-1.turso.io",
                               token=token) if token else unavailable_reader
@@ -66,5 +68,5 @@ def request_federation(base, env, headers):
                       graph_client=request_graph_client(env, headers),
                       graphs=base.graphs, executable=base.executable, graph_connection=base.graph_connection,
                       catalog_search=base.catalog_search, search_connection_factory=base.search_connection_factory,
-                      lexical_backend=base.lexical_backend,
+                      lexical_backend=base.lexical_backend, reserve_search=base.reserve_search,
                       source_link_reader=(reviewed_source_links if env.get("REPO_SEARCH_GRAPH_BACKEND") == "layerbase" else base.source_link_reader))

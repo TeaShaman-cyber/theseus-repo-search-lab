@@ -195,7 +195,7 @@ def summarize(operation, result):
     scope = payload.get("source_filter", payload.get("source_id"))
     identity = payload.get("artifact_identity")
     return {"operation": operation,
-            "status": "NOT_CONFIGURED" if operation == "startup" and status == "NOT_CONFIGURED" else safe_status(status),
+            **({"lexical_route": "gce-reserve"} if payload.get("lexical_route") == "gce-reserve" else {}),            "status": "NOT_CONFIGURED" if operation == "startup" and status == "NOT_CONFIGURED" else safe_status(status),
             "source_id": scope if isinstance(scope, str) and SOURCE.fullmatch(scope) else None,
             "artifact_identity": identity if isinstance(identity, str) and DIGEST.fullmatch(identity) else None,
             **retry_metadata(payload.get("lexical_retry")),

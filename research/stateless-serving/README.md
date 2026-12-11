@@ -644,3 +644,45 @@ unchanged. A broader retry policy requires separate latency/quota evidence.
 
 The prior optional heartbeat work remains inactive. No extra service,
 schedule, permanent credentials or production route change is needed.
+
+### Explicit reserve client candidate (#465)
+
+Preview-only configuration `REPO_SEARCH_LEXICAL_BACKEND=postgres` and
+`REPO_SEARCH_RESERVE_SOURCE=openai-euler`
+selects the exact reserve Funnel host for source-scoped lexical evidence
+searches with 1..5 hits, no grouping and local-rank. A dedicated client
+token is supplied by the deployment secret store, never by a tool caller.
+The route is disabled without the explicit selector and outside Preview.
+The async HTTP exchange has a 20-second total deadline, disables redirects,
+and validates catalog, source, artifact, query echo, candidate IDs, evidence
+provenance and reported scoped search status (not extraction coverage). The operator pins the independently
+accepted generation in REPO_SEARCH_RESERVE_GENERATION; the server reports the
+actual successful read generation from the existing PostgreSQL observations.
+This binds the response to the expected generation under the trusted server
+model; it is not cryptographic attestation against a compromised server. Failure does not retry the primary source;
+Eligible reserve queries exceeding the shared server bounds return
+BLOCKED_QUERY_BOUNDS locally, without marking the corpus unavailable or
+reading primary. Unrelated, broad and structural queries retain existing behavior.
+The journal and trace retain only the enumerated `gce-reserve` route.
+This is an opt-in candidate, not an automatic global failover or a change
+to the accepted catalog. Live activation requires the separately qualified
+reserve API and exact deployment identity.
+### Reserve lexical HTTP candidate (#465)
+
+`reserve_api.py` is a loopback-only candidate for the GCE reserve. It
+reuses the existing PostgreSQL reader and agent search payload; one
+accepted source (`openai-euler`), evidence mode, 1..5 hits, no SQL input,
+graph, broad search, write, or administrative operation. The operator
+supplies only a SHA-256 digest of a high-entropy service token; the
+plaintext belongs to the authorized client, not source control. The
+database connection is a local Unix socket with the dedicated reader
+identity. The dedicated process refuses inherited PG-prefixed environment
+variables, rather than accepting ambient libpq transport or session defaults. Authorization precedes body parsing and database access.
+Requests have a closed JSON shape, 8 KiB body, 5-second body deadline,
+512-character/16-word query bound, single active search, 256 KiB response
+cap. Existing reader SQL budgets remain in force. No access logging or
+raw exception details. The existing gateway lock supplies Starlette and
+Uvicorn; the portable-journal lock supplies the PostgreSQL driver.
+Test locally first; Funnel publication and Vercel integration require
+separate exact review and runtime qualification. This interface is not
+a global availability claim or a journal replacement.

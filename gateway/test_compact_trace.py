@@ -79,3 +79,13 @@ class CompactTests(unittest.TestCase):
         xs[0]["status"]["status_code"] = "UNSET"
         with self.assertRaises(ValueError):
             build_request(xs, REF)
+
+
+    def test_reserve_route_enum(self):
+        xs = fixture()
+        xs[-1]["attributes"]["repo_search.lexical_route"] = "gce-reserve"
+        request, _ = build_request(xs, REF)
+        self.assertIn(b"gce-reserve", request.SerializeToString())
+        xs[-1]["attributes"]["repo_search.lexical_route"] = "untrusted"
+        with self.assertRaises(ValueError):
+            build_request(xs, REF)
