@@ -39,6 +39,6 @@ printf '%s\\n' "$stage" >> "$FIXTURE_DIR/calls"
                 result = subprocess.run(['sh', '-c', shell], env={**os.environ, 'FIXTURE_DIR': directory,
                                         'RS_POSTGRES_MEASURE': '1', 'FAIL_STAGE': failure},
                                         capture_output=True, text=True, timeout=5, check=False)
-                expected = stages + ['combined'] if failure == 'none' else stages[:stages.index(failure)+1]
+                expected = [*stages, 'combined'] if failure == 'none' else stages[:stages.index(failure)+1]
                 self.assertEqual((root / 'calls').read_text().splitlines(), expected)
                 self.assertEqual(result.returncode, 0 if failure == 'none' else 1)
