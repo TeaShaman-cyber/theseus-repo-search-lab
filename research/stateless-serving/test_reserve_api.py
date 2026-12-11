@@ -2,8 +2,10 @@ import asyncio
 import hashlib
 import json
 import os
+import secrets
 import sys
 import threading
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -12,7 +14,7 @@ from unittest.mock import Mock, patch
 from reserve_api import local_search, main, make_app
 from starlette.testclient import TestClient
 
-TOKEN = "fixture-token"
+TOKEN = secrets.token_urlsafe(32)
 AUTH = {"Authorization": "Bearer " + TOKEN}
 BODY = {"source_id": "openai-euler", "query": "lean:Example.a", "limit": 1}
 
@@ -48,6 +50,23 @@ class ReserveAPITests(unittest.TestCase):
         response = self.client.post("/v1/search", content='{"source_id":"openai-euler","query":"x","query":"y","limit":1}', headers=headers)
         self.assertEqual(response.status_code, 400)
         self.assertEqual(self.client.post("/v1/search", content=b"x"*8193, headers=headers).status_code, 413)
+        self.search.assert_not_called()
+
+    def test_body_deadline_and_query_bounds(self):
+        actual_timeout = asyncio.timeout
+
+        async def delayed(_):
+            await asyncio.sleep(1)
+            yield b"{}"
+
+        with patch("reserve_api.Request.stream", delayed), patch(
+                "reserve_api.asyncio.timeout", side_effect=lambda _: actual_timeout(0)) as deadline:
+            response = self.client.post("/v1/search", json=BODY, headers=AUTH)
+        deadline.assert_called_once_with(5)
+        self.assertEqual((response.status_code, response.json()["code"]), (408, "BODY_TIMEOUT"))
+        for query in ("😀"*513, "word "*17):
+            response = self.client.post("/v1/search", json={**BODY, "query":query}, headers=AUTH)
+            self.assertEqual((response.status_code, response.json()["code"]), (400, "REQUEST_BOUNDS"))
         self.search.assert_not_called()
 
     def test_internal_failure_is_not_exposed(self):
@@ -137,6 +156,38 @@ class ReserveWiringTests(unittest.TestCase):
         self.assertEqual(TestClient(app).post("/v1/search",json=BODY,headers=AUTH).status_code,200)
         search.assert_called_once_with("openai-euler","lean:Example.a",1)
 
+    def test_startup_rejects_missing_accepted_source(self):
+        from theseus_repo_search.accepted_catalog import AcceptedCatalog
+        with patch("theseus_repo_search.accepted_catalog.load_accepted_catalog",
+                   return_value=AcceptedCatalog("fixture","owner/repo",())), patch("uvicorn.run") as run, self.assertRaises(ValueError):
+            main()
+        run.assert_not_called()
+
+    def test_socket_connection_respects_remaining_read_budget(self):
+        from contextlib import nullcontext
+
+        from pg_reader.observations import read_deadline
+
+        from theseus_repo_search.accepted_catalog import load_accepted_catalog
+        from theseus_repo_search.errors import RepoSearchError
+
+        catalog=load_accepted_catalog(Path(__file__).resolve().parents[2]/"producer/accepted-corpora.json")
+        driver=Mock(return_value=nullcontext(Mock()))
+        def discover(_, connect):
+            with read_deadline(time.monotonic()+3.9), connect(None):
+                pass
+            self.assertEqual(driver.call_args.kwargs["connect_timeout"],3)
+            driver.reset_mock()
+            with read_deadline(time.monotonic()+1.5), self.assertRaises(RepoSearchError) as error, connect(None):
+                self.fail("connection should not open")
+            self.assertEqual(error.exception.transport_class,"DEADLINE")
+            driver.assert_not_called()
+            return SimpleNamespace(search_catalog=Mock(side_effect=RuntimeError("end fixture")))
+        with patch.dict(sys.modules, {"psycopg":SimpleNamespace(connect=driver,Error=RuntimeError),
+                                       "certifi":SimpleNamespace(where=lambda: "/fixture/ca.pem")}), \
+                patch("runtime_postgres.discovered_reader",side_effect=discover), self.assertRaisesRegex(RuntimeError,"end fixture"):
+            local_search(catalog)("openai-euler","lean:Example.a",1)
+
     def test_adapter_pins_local_socket_and_keeps_scope(self):
         from theseus_repo_search.accepted_catalog import (
             accepted_catalog_sha256,
@@ -145,21 +196,22 @@ class ReserveWiringTests(unittest.TestCase):
         from theseus_repo_search.multicorpus import MultiCorpusResult
 
         catalog=load_accepted_catalog(Path(__file__).resolve().parents[2]/"producer/accepted-corpora.json")
-        connection=Mock()
-        from contextlib import nullcontext
-        driver=Mock(return_value=nullcontext(connection))
+        from unittest.mock import MagicMock
+        connection=MagicMock()
+        driver=Mock(return_value=connection)
         def discover(observed_catalog, connect):
             self.assertEqual(observed_catalog, catalog)
             with connect(None) as conn:
                 self.assertIs(conn, connection)
             return SimpleNamespace(search_catalog=reader)
         reader=Mock(return_value=MultiCorpusResult(accepted_catalog_sha256(catalog),1,(),()))
-        with patch.dict(sys.modules, {"psycopg":SimpleNamespace(connect=driver),
-                                       "runtime_postgres":SimpleNamespace(discovered_reader=discover)}):
+        with patch.dict(sys.modules, {"psycopg":SimpleNamespace(connect=driver,Error=RuntimeError),
+                                       "certifi":SimpleNamespace(where=lambda: "/fixture/ca.pem")}), \
+                patch("runtime_postgres.discovered_reader",side_effect=discover):
             result=local_search(catalog)("openai-euler","lean:Example.a",1)
         driver.assert_called_once_with(host="/var/run/postgresql",port=5432,dbname="repo_search",
-                                       user="repo_search_reader",autocommit=True,
-                                       prepare_threshold=None,connect_timeout=5)
+                                       user="repo_search_reader",sslmode="disable",sslrootcert="/fixture/ca.pem",
+                                       autocommit=True,prepare_threshold=None,connect_timeout=8)
         self.assertEqual(reader.call_args.kwargs["source_id"],"openai-euler")
         self.assertEqual(reader.call_args.kwargs["mode"],"evidence")
         self.assertEqual(result["catalog_sha256"],accepted_catalog_sha256(catalog))
