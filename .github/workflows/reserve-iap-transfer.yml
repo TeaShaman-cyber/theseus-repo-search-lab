@@ -1,0 +1,106 @@
+name: Transfer prepared corpora to GCE
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Successful main preparation run ID, or smoke to test the connection
+        type: string
+        required: true
+        default: smoke
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reserve-iap-transfer
+  cancel-in-progress: false
+
+jobs:
+  transfer:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    env:
+      CLOUD_PROJECT: ${{ vars.RESERVE_GCP_PROJECT }}
+      CLOUD_ZONE: ${{ vars.RESERVE_GCP_ZONE }}
+      TARGET: ${{ vars.RESERVE_GCP_VM }}
+      HOST_KEY: ${{ vars.RESERVE_GCP_KNOWN_HOST }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare verified delivery
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          batch="$RUNNER_TEMP/reserve-batch"
+          archive="$RUNNER_TEMP/reserve-batch-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar"
+          mkdir "$batch"
+          if [[ "$SOURCE_RUN" == smoke ]]; then
+            printf 'GCE transport smoke %s/%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$batch/smoke.txt"
+          else
+            [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN")
+            jq -e --arg repo "$GITHUB_REPOSITORY" '
+              .path == ".github/workflows/postgres-reserve-prepare.yml" and
+              .head_branch == "main" and .head_repository.full_name == $repo and
+              .event == "workflow_dispatch" and .conclusion == "success"
+            ' <<< "$run" > /dev/null
+            attempt=$(jq -er '.run_attempt | numbers' <<< "$run")
+            prefix="reserve-stage-$SOURCE_RUN-$attempt-"
+            # Select only this attempt's stages; ignore unrelated artifacts.
+            artifacts=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts" --paginate --slurp)
+            stages=$(jq -ce --arg prefix "$prefix" '[.[].artifacts[] | select(.name | startswith($prefix))]' <<< "$artifacts")
+            jq -e 'length > 0 and all(.[]; .expired == false and (.name | test("^reserve-stage-[0-9]+-[0-9]+-[a-zA-Z0-9_-]+$")))' <<< "$stages" > /dev/null
+            names=$(jq -r '.[].name' <<< "$stages")
+            test -n "$names"
+            count=$(jq -r length <<< "$stages")
+            gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" --pattern "$prefix*" --dir "$batch"
+            if [[ -f "$batch/reserve-stage.tar.gz" ]]; then
+              test "$count" -eq 1
+              mkdir "$batch/$names"
+              mv "$batch/reserve-stage.tar.gz" "$batch/reserve-stage.sha256" "$batch/$names/"
+            fi
+            test "$(find "$batch" -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq "$count"
+            while IFS= read -r name; do
+              [[ "$name" =~ ^reserve-stage-[0-9]+-[0-9]+-[a-zA-Z0-9_-]+$ ]]
+              (
+                cd "$batch/$name"
+                test "$(wc -l < reserve-stage.sha256)" -eq 1
+                grep -Eq '^[0-9a-f]{64}  reserve-stage\.tar\.gz$' reserve-stage.sha256
+                sha256sum --strict -c reserve-stage.sha256
+              )
+            done <<< "$names"
+            printf 'Verified %s prepared stages from run %s attempt %s\n' "$count" "$SOURCE_RUN" "$attempt"
+          fi
+          tar -cf "$archive" -C "$batch" .
+          stat -c '%s bytes' "$archive"
+          sha256sum "$archive"
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093
+        with:
+          workload_identity_provider: ${{ vars.RESERVE_GCP_WIF }}
+          service_account: ${{ vars.RESERVE_GCP_SA }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db
+      - name: Deliver and verify on GCE
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${CLOUD_PROJECT:?}" "${CLOUD_ZONE:?}" "${TARGET:?}" "${HOST_KEY:?}"
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$HOST_KEY" > "$HOME/.ssh/google_compute_known_hosts"
+          cd "$RUNNER_TEMP"
+          archive="reserve-batch-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar"
+          expected=$(sha256sum "$archive" | cut -d' ' -f1)
+          gcloud compute scp --quiet --tunnel-through-iap --strict-host-key-checking=yes --ssh-key-file="$RUNNER_TEMP/reserve-ssh" --ssh-key-expire-after=30m --project="$CLOUD_PROJECT" --zone="$CLOUD_ZONE" "$archive" "$TARGET:~/"
+          actual=$(gcloud compute ssh "$TARGET" --quiet --tunnel-through-iap --strict-host-key-checking=yes --ssh-key-file="$RUNNER_TEMP/reserve-ssh" --ssh-key-expire-after=30m --project="$CLOUD_PROJECT" --zone="$CLOUD_ZONE" --command="sha256sum $archive" | cut -d' ' -f1)
+          test "$expected" = "$actual"
+          printf 'Direct delivery verified: %s %s\n' "$actual" "$archive"
