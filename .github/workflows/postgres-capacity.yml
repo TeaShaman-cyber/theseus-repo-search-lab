@@ -33,10 +33,14 @@ jobs:
           jq -r '.shards[] | select(.network.status == "FULL" or .network.status == "CRITICAL" or .network.status == "WARNING") | "::warning::Transfer pressure on shard " + .shard_id + ": " + .network.status' "$RUNNER_TEMP/pg-capacity-receipt.json"
           jq -e '.status == "OBSERVED" and .network_status == "OBSERVED"' "$RUNNER_TEMP/pg-capacity-receipt.json"
       - name: Report critical transfer pressure separately from observation health
-        if: success()
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
+          if ! test -s "$RUNNER_TEMP/pg-capacity-receipt.json"; then
+            echo '::error::Transfer pressure UNKNOWN: observation receipt missing'
+            exit 1
+          fi
           jq -e 'all(.shards[]; .network.status != "FULL" and .network.status != "CRITICAL")' "$RUNNER_TEMP/pg-capacity-receipt.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()

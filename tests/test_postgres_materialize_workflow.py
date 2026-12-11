@@ -53,6 +53,31 @@ class HostedMaterializeWorkflowTests(unittest.TestCase):
         self.assertIn(".network_status",monitor)
         self.assertIn("FULL",monitor)
 
+    def test_capacity_health_and_pressure_independent(self):
+        import json
+        import subprocess
+        monitor = Path(".github/workflows/postgres-capacity.yml").read_text()
+        self.assertIn('cron: "17 */4 * * *"',monitor)
+        health = '.status == "OBSERVED" and .network_status == "OBSERVED"'
+        pressure = 'all(.shards[]; .network.status != "FULL" and .network.status != "CRITICAL")'
+        self.assertIn("jq -e '"+health+"'",monitor)
+        self.assertIn("jq -e '"+pressure+"'",monitor)
+        pressure_step = monitor.split("- name: Report critical transfer pressure separately",1)[1].split("- uses:",1)[0]
+        self.assertIn("if: always()",pressure_step)
+        for status in ("WARNING","CRITICAL","FULL"):
+            self.assertIn(f'.network.status == "{status}"',monitor)
+        for state, network, severity, h_ok, p_ok in (
+                ("DEGRADED","OBSERVED","FULL",False,False),
+                ("OBSERVED","DEGRADED","CRITICAL",False,False),
+                ("OBSERVED","OBSERVED","WARNING",True,True),
+                ("OBSERVED","OBSERVED","OK",True,True)):
+            receipt = json.dumps({"status":state,"network_status":network,
+                                  "shards":[{"network":{"status":severity}}]})
+            with self.subTest(state=state,network=network,severity=severity):
+                for predicate, expected in ((health,h_ok),(pressure,p_ok)):
+                    run = subprocess.run(["jq","-e",predicate],input=receipt,text=True,capture_output=True,check=False)
+                    self.assertEqual(run.returncode,0 if expected else 1)
+
     def test_batch_is_serial_and_preserves_independent_outcomes(self):
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("max-parallel: 1", text)

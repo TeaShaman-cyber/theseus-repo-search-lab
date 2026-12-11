@@ -82,6 +82,28 @@ class NeonCapacityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             transfer_veto(lambda *_: project,("02","02"),now=now)
 
+    def test_transfer_veto_main_binds_fixed_roster_and_arguments(self):
+        import contextlib
+        import io
+        import json
+        from unittest.mock import patch
+
+        from neon_capacity import main
+        env = {"GITHUB_ACTIONS":"true","RUNNER_ENVIRONMENT":"github-hosted",
+               "GITHUB_REF":"refs/heads/main","GITHUB_SHA":"fixture","GITHUB_RUN_ID":"123",
+               "NEON_API_KEY":"fixture","RS_SHARD_ID":"02","RS_TRANSFER_INCLUDE_GATEWAY":"1"}
+        for shard, include, expected in (("02","1",["01","02"]),("02","0",["02"]),("01","1",["01"])):
+            with self.subTest(shard=shard,include=include), patch.dict("os.environ",{**env,"RS_SHARD_ID":shard,"RS_TRANSFER_INCLUDE_GATEWAY":include},clear=True), patch("sys.argv",["neon_capacity.py","--transfer-veto"]), patch("neon_capacity.metadata_reader",return_value=lambda *_: None), contextlib.redirect_stdout(io.StringIO()) as out:
+                main()
+                receipt = json.loads(out.getvalue())
+                self.assertEqual([r["shard_id"] for r in receipt["shards"]],expected)
+                self.assertEqual(receipt["status"],"UNKNOWN")
+        for overrides,args in (({"RS_SHARD_ID":"99"},["--transfer-veto"]),
+                               ({"RS_TRANSFER_INCLUDE_GATEWAY":"true"},["--transfer-veto"]),
+                               ({},["--unknown"]),({"GITHUB_REF":"refs/heads/test"},["--transfer-veto"])):
+            with self.subTest(overrides=overrides,args=args), patch.dict("os.environ",{**env,**overrides},clear=True), patch("sys.argv",["neon_capacity.py",*args]), patch("neon_capacity.metadata_reader",return_value=lambda *_: None), self.assertRaises(ValueError):
+                main()
+
     def test_exact_provider_identity_and_bytes(self):
         shard = "10"
         cfg = SHARDS[shard]
