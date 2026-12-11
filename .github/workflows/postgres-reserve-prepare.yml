@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       source_id:
-        description: One split-pinned accepted source
+        description: One split-pinned accepted source, or remaining migration wave
         type: string
         required: true
         default: openai-euler
@@ -16,14 +16,33 @@ permissions:
   contents: read
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sources: ${{ steps.matrix.outputs.sources }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - id: matrix
+        env:
+          PREPARE_REQUEST: ${{ github.event_name == 'workflow_dispatch' && inputs.source_id || 'remaining' }}
+          EXPECTED_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_REVISION"
+          python3 scripts/reserve_prepare_matrix.py >> "$GITHUB_OUTPUT"
   prepare-reserve:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
-      max-parallel: 1
+      max-parallel: 16
       fail-fast: false
       matrix:
-        source_id: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('[{0}]', toJSON(inputs.source_id)) || '["leanprover-community-riemann-readable","poincare-proof-endpoints"]') }}
+        source_id: ${{ fromJSON(needs.plan.outputs.sources) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
