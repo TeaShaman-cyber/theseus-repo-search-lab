@@ -654,7 +654,8 @@ graph, broad search, write, or administrative operation. The operator
 supplies only a SHA-256 digest of a high-entropy service token; the
 plaintext belongs to the authorized client, not source control. The
 database connection is a local Unix socket with the dedicated reader
-identity. Authorization precedes body parsing and database access.
+identity. The dedicated process refuses inherited PG-prefixed environment
+variables, rather than accepting ambient libpq transport or session defaults. Authorization precedes body parsing and database access.
 Requests have a closed JSON shape, 8 KiB body, 5-second body deadline,
 512-character/16-word query bound, single active search, 256 KiB response
 cap. Existing reader SQL budgets remain in force. No access logging or

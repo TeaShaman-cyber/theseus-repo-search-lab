@@ -188,6 +188,14 @@ class ReserveWiringTests(unittest.TestCase):
                 patch("runtime_postgres.discovered_reader",side_effect=discover), self.assertRaisesRegex(RuntimeError,"end fixture"):
             local_search(catalog)("openai-euler","lean:Example.a",1)
 
+    def test_ambient_connection_override_rejected_before_driver(self):
+        for key in ("PGHOSTADDR", "PGSERVICE", "PGOPTIONS"):
+            with self.subTest(key=key), patch.dict(os.environ, {key:"fixture"}), patch(
+                    "runtime_postgres.connection_factory") as factory, self.assertRaisesRegex(
+                        ValueError, "ambient PostgreSQL"):
+                local_search(None)
+                factory.assert_not_called()
+
     def test_adapter_pins_local_socket_and_keeps_scope(self):
         from theseus_repo_search.accepted_catalog import (
             accepted_catalog_sha256,

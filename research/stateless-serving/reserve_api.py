@@ -99,6 +99,10 @@ def local_search(catalog):
 
     from theseus_repo_search.cli import agent_search_payload
 
+    # This dedicated process must not inherit libpq defaults from another service.
+    if any(key.startswith("PG") for key in os.environ):
+        raise ValueError("ambient PostgreSQL configuration is not allowed")
+
     connect = connection_factory({"host": "/var/run/postgresql", "port": 5432,
                                   "dbname": "repo_search", "user": "repo_search_reader",
                                   "sslmode": "disable"})
