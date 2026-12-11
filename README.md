@@ -208,6 +208,9 @@ The heavy producer stores only `$HOME/.cache/mathlib` download archives in GitHu
 
 ### Efficient future corpus intake
 
+For loading an accepted corpus into the existing GCE PostgreSQL backend, use the
+[direct Actions delivery and import runbook](docs/postgres-operational-acceptance.md#operator-runbook-add-an-accepted-corpus-to-gce).
+
 For every new corpus or producer rebuild, follow the
 [producer efficiency runbook](docs/producer-efficiency.md) before selecting a
 heavy build route. Prefer existing accepted artifacts, measure the necessary

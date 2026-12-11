@@ -96,9 +96,12 @@ def verify_local_rows(conn: Connection[Any], stage: Path, schema: str, *, compac
     csv.field_size_limit(2**31 - 1)
     for table, fields in COLUMNS.items():
         verify_columns(conn, schema, table, compact=compact)
-        columns = sql.SQL(',').join(sql.SQL('{}::text').format(sql.Identifier(field)) for field in fields)
-        statement = sql.SQL('COPY (SELECT {} FROM {} ORDER BY {}) TO STDOUT').format(
-            columns, sql.Identifier(schema, table), sql.SQL(ORDERS[table]))
+        columns = sql.SQL(',').join(
+            sql.SQL('{}::text').format(sql.Identifier('src', field)) for field in fields)
+        # Qualify the underlying sort keys: ORDER BY doc would resolve to doc::text.
+        order = sql.SQL(',').join(sql.SQL('src.' + key) for key in ORDERS[table].split(','))
+        statement = sql.SQL('COPY (SELECT {} FROM {} AS src ORDER BY {}) TO STDOUT').format(
+            columns, sql.Identifier(schema, table), order)
         count = 0
         with (stage / (table + '.csv')).open(newline='', encoding='utf-8') as stream, conn.cursor().copy(statement) as copy:
             copy.set_types(['text'] * len(fields))

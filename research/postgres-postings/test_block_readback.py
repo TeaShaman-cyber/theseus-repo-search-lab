@@ -1,5 +1,6 @@
 """Deterministic canonical encoding and bounded block controls."""
 import hashlib
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -52,3 +53,20 @@ class BlockReadbackTests(unittest.TestCase):
                     copy.rows.return_value = iter(rows)
                     with self.subTest(rows=rows), self.assertRaises(ValueError):
                         verify_local_rows(conn, stage, "fixture")
+
+    @unittest.skipUnless(os.environ.get("RS_LOCAL_COPY_FIXTURE") == "1", "explicit disposable PostgreSQL fixture required")
+    def test_local_copy_numeric_order_on_postgres(self):
+        import psycopg
+
+        with tempfile.TemporaryDirectory() as d:
+            stage = Path(d)
+            (stage / "lengths.csv").write_text("1,11\n2,22\n10,100\n")
+            with psycopg.connect(
+                host="127.0.0.1", port=os.environ["PGPORT"],
+                dbname="repo_search_ci", user="postgres",
+                password=os.environ["PGPASSWORD"], connect_timeout=5,
+            ) as conn:
+                conn.execute("CREATE TEMP TABLE lengths(doc bigint, tokens integer)")
+                conn.execute("INSERT INTO lengths VALUES (10,100),(2,22),(1,11)")
+                with patch("block_readback.COLUMNS", {"lengths": ("doc", "tokens")}):
+                    self.assertEqual(verify_local_rows(conn, stage, "pg_temp"), {"lengths": 3})

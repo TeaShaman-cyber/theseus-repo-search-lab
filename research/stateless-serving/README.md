@@ -689,10 +689,10 @@ a global availability claim or a journal replacement.
 
 ### Shared reserve migration (#465)
 
-Prepare an exact accepted source offline using the reserve-prepare
-workflow (.github/workflows/postgres-reserve-prepare.yml, companion #472;
-reviewed commit/run receipt required before staging). The Riemann and Poincare
-preparation witnesses are run 48885749291, exact revision 3f955a3. On the existing GCE host, the operator stages the verified archive
+Follow the [direct GCE delivery and import runbook](../../docs/postgres-operational-acceptance.md#operator-runbook-add-an-accepted-corpus-to-gce).
+Prepare an exact accepted source offline using the main reserve-prepare
+workflow, then deliver through the main IAP transfer workflow. On the existing
+GCE host, the operator stages the verified archive
 outside the database directory and executes `research/postgres-postings/reserve_materialize.py`
 as the local PostgreSQL administrator with the work path, accepted source ID
 and exact preparation revision. The loader validates the receipt, catalog,
