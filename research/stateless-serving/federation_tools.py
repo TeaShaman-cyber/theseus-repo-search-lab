@@ -92,6 +92,11 @@ class Federation:
             try:
                 return self.reserve_search(query, limit)
             except RepoSearchError as exc:
+                if exc.code.startswith("BLOCKED_"):
+                    return {**_error_payload(exc), "backend": "postgres-reserve",
+                            "lexical_route": RESERVE_ROUTE, "source_filter": source_id,
+                            "catalog_sha256": accepted_catalog_sha256(self.catalog),
+                            "searched_corpora": 0, "unavailable_corpora": 0, "hits": [], "unavailable": []}
                 return {**_error_payload(exc), "backend": "postgres-reserve",
                         "lexical_route": RESERVE_ROUTE, "source_filter": source_id,
                         "catalog_sha256": accepted_catalog_sha256(self.catalog),

@@ -17,6 +17,7 @@ from starlette.routing import Route
 
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.json_contract import strict_json_loads
+from theseus_repo_search.reserve_contract import query_allowed
 
 MAX_BODY = 8192
 MAX_RESPONSE = 262144
@@ -36,12 +37,6 @@ def authorized(request: Request, token_sha256: str) -> bool:
     token = values[0][7:]
     return 1 <= len(token) <= 128 and hmac.compare_digest(
         hashlib.sha256(token.encode("latin-1")).hexdigest(), token_sha256)
-
-
-def query_allowed(query: object) -> bool:
-    return (isinstance(query, str) and bool(query.strip()) and len(query) <= 512
-            and len(query.encode("utf-8")) <= 2048 and "\x00" not in query
-            and len(query.split()) <= 16)
 
 
 async def read_request(request: Request, sources: frozenset[str]) -> tuple[str, str, int] | JSONResponse:

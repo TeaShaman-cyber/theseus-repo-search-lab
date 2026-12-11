@@ -81,6 +81,44 @@ class ReserveRouteTests(unittest.TestCase):
             configured_reserve(CATALOG,{**ENV,"REPO_SEARCH_RESERVE_TOKEN":""})(QUERY,1)
         request.assert_not_called()
 
+    def test_invalid_configuration_or_query_never_opens_transport(self):
+        for env, query, code in (
+                ({**ENV,"REPO_SEARCH_RESERVE_TOKEN":"bad"}, QUERY, "UNAVAILABLE_RESERVE_AUTH"),
+                ({**ENV,"REPO_SEARCH_RESERVE_GENERATION":"g"*64}, QUERY, "UNAVAILABLE_RESERVE_CORPUS"),
+                (ENV,"x"*513,"BLOCKED_QUERY_BOUNDS"),
+                (ENV,"word "*17,"BLOCKED_QUERY_BOUNDS"),
+                (ENV,"a\x00b","BLOCKED_QUERY_BOUNDS")):
+            with self.subTest(code=code,query=query), patch("runtime_reserve.request_json") as request:
+                with self.assertRaises(RepoSearchError) as error:
+                    configured_reserve(CATALOG,env)(query,1)
+                self.assertEqual(error.exception.code,code)
+                request.assert_not_called()
+
+    def test_valid_sixteen_word_query(self):
+        query=" ".join(["word"]*16)
+        with patch("runtime_reserve.request_json",return_value={**PAYLOAD,"query":query,"status":"UNKNOWN","hits":[]}) as request:
+            self.assertEqual(configured_reserve(CATALOG,ENV)(query,1)["status"],"UNKNOWN")
+        request.assert_called_once()
+
+    def test_invalid_provenance(self):
+        for changed in ({"source_commit":"0"*40},{"candidate_id":"wrong"},
+                        {"source_path":"/tmp/fixture"},{"source_path":"a/../b"}):
+            with self.subTest(changed=changed), patch("runtime_reserve.request_json",return_value={
+                    **PAYLOAD,"hits":[{**HIT,**changed}]}), self.assertRaises(RepoSearchError):
+                configured_reserve(CATALOG,ENV)(QUERY,1)
+
+    def test_blocked_bounds_are_not_corpus_outages(self):
+        service=Federation(CATALOG,Mock(),lexical_backend="postgres",
+                           reserve_search=configured_reserve(CATALOG,ENV))
+        with patch("runtime_reserve.request_json") as request, patch(
+                "federation_tools.agent_search_payload") as primary:
+            result=service.query("search","word "*17,ITEM.source_id,1,"evidence",False,2,30,False)
+        request.assert_not_called()
+        primary.assert_not_called()
+        self.assertEqual(result["status"],"BLOCKED")
+        self.assertEqual(result["code"],"BLOCKED_QUERY_BOUNDS")
+        self.assertEqual(result.get("unavailable_corpora",0),0)
+
     def test_only_eligible_source_uses_reserve(self):
         primary=Mock(return_value={"status":"PRIMARY"})
         reserve=Mock(return_value={"status":"FOUND","backend":"postgres-reserve"})

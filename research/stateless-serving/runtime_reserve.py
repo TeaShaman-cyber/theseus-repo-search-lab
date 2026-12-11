@@ -10,6 +10,7 @@ import httpx2 as httpx
 from theseus_repo_search.accepted_catalog import accepted_catalog_sha256
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.json_contract import strict_json_loads
+from theseus_repo_search.reserve_contract import query_allowed
 
 SOURCE = "openai-euler"
 ENDPOINT = "https://theseus-repo-reserve.taila635.ts.net/v1/search"
@@ -120,7 +121,7 @@ def configured_reserve(catalog, env):
             raise RepoSearchError("UNAVAILABLE_RESERVE_AUTH", "reserve client not configured")
         if not re.fullmatch(r"[a-f0-9]{64}", generation):
             raise RepoSearchError("UNAVAILABLE_RESERVE_CORPUS", "reserve generation not configured")
-        if not isinstance(query, str) or not query.strip() or len(query) > 512 or type(limit) is not int or not 1 <= limit <= 5:
+        if not query_allowed(query) or type(limit) is not int or not 1 <= limit <= 5:
             raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "reserve requires bounded evidence query")
         request = urllib.request.Request(
             ENDPOINT, data=json.dumps({"source_id": SOURCE, "query": query, "limit": limit}).encode(),

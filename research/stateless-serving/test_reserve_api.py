@@ -239,3 +239,30 @@ class ReserveWiringTests(unittest.TestCase):
         self.assertEqual(result["searched_corpora"],1)
         self.assertEqual(result["hits"],[])
         self.assertEqual(result["generation_id"],"d"*64)
+
+
+    def test_generation_observation_is_required_for_success(self):
+        from pg_reader.observations import PostgresCapture
+
+        from theseus_repo_search.errors import RepoSearchError
+
+        def row(generation):
+            return {"source_id":"openai-euler","outcome":"OK","stage":"QUERY","generation_id":generation}
+
+        with patch("runtime_postgres.connection_factory"), patch("runtime_postgres.discovered_reader"), patch(
+                "theseus_repo_search.cli.agent_search_payload",return_value={"status":"FOUND"}):
+            for receipt in (
+                    {"status":"TRUNCATED","attempts":[row("d"*64)]},
+                    {"status":"COMPLETE","attempts":[]},
+                    {"status":"COMPLETE","attempts":[row("d"*64),row("e"*64)]},
+                    {"status":"COMPLETE","attempts":[row("not-hex")]}):
+                with self.subTest(receipt=receipt), patch.object(PostgresCapture,"receipt",return_value=receipt), self.assertRaises(
+                        RepoSearchError) as error:
+                    local_search(None)("openai-euler","query",1)
+                self.assertEqual(error.exception.code,"BLOCKED_PROJECTION_INTEGRITY")
+
+    def test_unavailable_has_no_generation_claim(self):
+        with patch("runtime_postgres.connection_factory"), patch("runtime_postgres.discovered_reader"), patch(
+                "theseus_repo_search.cli.agent_search_payload",return_value={"status":"UNAVAILABLE"}):
+            result=local_search(None)("openai-euler","query",1)
+        self.assertNotIn("generation_id",result)
