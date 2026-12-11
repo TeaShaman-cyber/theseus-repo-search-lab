@@ -5,7 +5,7 @@ description: "Use for substantive mathematical research or engineering mathemati
 
 # Repo Search: research routing
 
-Revision: RS_USAGE_V2
+Revision: RS_USAGE_V3
 Scope: consumer of the existing private Theseus Repo Search App. Subordinate to
 the Theseus Project Contract; no new permissions. Read the actual current
 tool definitions before choosing arguments. This is a search-only evidence
@@ -139,11 +139,35 @@ its scope or request operator reconciliation if an extended operation is
 essential. Do not silently substitute another checkout, refresh code, reset
 a worktree, override the catalog or interpret route drift as a missing theorem.
 Use the canonical repository runbook `docs/workbench-freshness.md` for
-operator maintenance. Do not invent MCP versions of CLI-only operations. Turso handles lexical/source
-retrieval, Kusto bounded reachability, DuckDB exact typed graph context;
-MotherDuck is storage, not a required query call. No new infrastructure,
-Lean rebuild, ingestion or credentials for ordinary research. Research
+operator maintenance. Do not invent MCP versions of CLI-only operations.
+The current accepted serving profile uses PostgreSQL/Neon for lexical and
+source retrieval, Kusto for bounded reachability, hosted Layerbase DuckDB
+for MCP typed context, and local verified DuckDB for workbench typed context.
+Turso is a legacy profile, not a current silent fallback; MotherDuck is
+historical storage, not a required query call. Actual returned backend,
+runtime revision, catalog digest and availability take precedence over this
+architecture description. No new infrastructure, Lean rebuild, ingestion
+or credentials for ordinary research. Research
 embedding and symbolic-helper experiments are not additional live MCP tools.
+
+## Degraded retrieval and resource discipline (#465)
+
+When a request reports unavailable corpora, retain the successful evidence
+and omissions. Prefer known source_id-scoped evidence queries over repeated
+broad fanout during a quota/transport incident. CONNECTION, TIMEOUT,
+DEADLINE and SHARD_CIRCUIT_OPEN are transport/admission observations, not
+mathematical misses. Do not repeatedly probe a known exhausted quota or
+claim that fewer output hits bounds backend network bytes.
+
+NO_DECLARATION_ID means an unbound lexical hit; missing_source in context
+means graph nodes lack bound source text. Neither alone establishes a
+Kusto or Layerbase outage. A complete graph within its indexed scope is not
+complete lexical or mathematical coverage. For an observed exact root and
+source, the qualified workbench `query reach` (or reverse) can independently
+read Kusto without a PostgreSQL lexical query; report that route and do not
+claim recovered source text. Hosted graph-search still starts from lexical
+seeds; do not assume it exposes CLI-only reach. Check portable_scope before
+using portable tools; missing sources are not automatically recoverable.
 
 If unavailable, isolate host schema, transport, lexical and graph stages.
 Use authorized independent evidence or a governed fallback only after

@@ -55,7 +55,7 @@ class RepoSearchSkillOverlayTest(unittest.TestCase):
         launcher = '"$HOME/.local/bin/repo-search"'
         preflight = launcher + " query freshness"
         skill = (ROOT / "skills/repo-search-usage/SKILL.md").read_text()
-        self.assertIn("Revision: RS_USAGE_V2", skill)
+        self.assertIn("Revision: RS_USAGE_V3", skill)
         for path in ("README.md", "AGENTS.md", "docs/workbench-freshness.md"):
             with self.subTest(path=path):
                 document = (root / path).read_text()
@@ -67,3 +67,23 @@ class RepoSearchSkillOverlayTest(unittest.TestCase):
         self.assertIn("STALE", skill)
         self.assertIn("UNKNOWN", skill)
         self.assertIn("Do not silently substitute another checkout", skill)
+
+    def test_current_backends_and_degraded_route_contract(self):
+        skill = (ROOT / "skills/repo-search-usage/SKILL.md").read_text()
+        for marker in ("PostgreSQL/Neon", "hosted Layerbase DuckDB", "local verified DuckDB",
+                       "Turso is a legacy profile", "NO_DECLARATION_ID", "missing_source",
+                       "known exhausted quota", "query reach", "without a PostgreSQL lexical query",
+                       "do not\nclaim recovered source text"):
+            self.assertIn(marker,skill)
+        self.assertNotIn("Turso handles lexical/source",skill)
+        readme = (ROOT.parents[1] / "README.md").read_text()
+        self.assertIn("Current PostgreSQL and graph serving profiles",readme)
+        self.assertNotIn("The active query plane uses Turso/libSQL",readme)
+        self.assertIn("unconfigured development checkout defaults to",readme)
+        self.assertIn("legacy Turso profile",readme)
+        self.assertIn("retain the successful evidence\nand omissions",skill)
+        self.assertIn("source_id-scoped evidence queries over repeated\nbroad fanout",skill)
+        self.assertIn("CONNECTION, TIMEOUT,\nDEADLINE and SHARD_CIRCUIT_OPEN are transport/admission observations, not\nmathematical misses",skill)
+        self.assertIn("Hosted graph-search still starts from lexical\nseeds",skill)
+        self.assertNotIn("graph-search` performs federated Turso retrieval",readme)
+        self.assertIn("PostgreSQL for the installed CLI and hosted MCP",readme)
