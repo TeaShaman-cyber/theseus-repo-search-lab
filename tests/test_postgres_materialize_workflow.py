@@ -1,4 +1,5 @@
 """Offline guards for the hosted shard dispatch and evidence contract."""
+import shutil
 import unittest
 from pathlib import Path
 
@@ -48,14 +49,17 @@ class HostedMaterializeWorkflowTests(unittest.TestCase):
         self.assertIn("RS_TRANSFER_INCLUDE_GATEWAY: '0'",load)
         self.assertIn("RS_TRANSFER_INCLUDE_GATEWAY: '1'",publish)
         self.assertIn("transfer_veto:$veto",load)
+        self.assertIn("VETO_OUTCOME:",load)
+        self.assertIn('test "$VETO_OUTCOME" = failure && test "$SQL_OUTCOME" = skipped',load)
+        self.assertIn("SQL not invoked: transfer guard did not pass",load)
+        for job in (load,publish):
+            self.assertIn("id: transfer_veto\n        timeout-minutes: 2",job)
         monitor = Path(".github/workflows/postgres-capacity.yml").read_text()
         self.assertIn("schedule:",monitor)
         self.assertIn(".network_status",monitor)
         self.assertIn("FULL",monitor)
 
     def test_capacity_health_and_pressure_independent(self):
-        import json
-        import subprocess
         monitor = Path(".github/workflows/postgres-capacity.yml").read_text()
         self.assertIn('cron: "17 */4 * * *"',monitor)
         health = '.status == "OBSERVED" and .network_status == "OBSERVED"'
@@ -66,6 +70,16 @@ class HostedMaterializeWorkflowTests(unittest.TestCase):
         self.assertIn("if: always()",pressure_step)
         for status in ("WARNING","CRITICAL","FULL"):
             self.assertIn(f'.network.status == "{status}"',monitor)
+        self.assertIn('test -s "$RUNNER_TEMP/pg-capacity-receipt.json"',pressure_step)
+        self.assertIn("::error::Transfer pressure UNKNOWN: observation receipt missing",pressure_step)
+        self.assertIn("exit 1",pressure_step)
+
+    @unittest.skipUnless(shutil.which("jq"), "jq required for executable predicate controls")
+    def test_capacity_predicates_on_receipts(self):
+        import json
+        import subprocess
+        health = '.status == "OBSERVED" and .network_status == "OBSERVED"'
+        pressure = 'all(.shards[]; .network.status != "FULL" and .network.status != "CRITICAL")'
         for state, network, severity, h_ok, p_ok in (
                 ("DEGRADED","OBSERVED","FULL",False,False),
                 ("OBSERVED","DEGRADED","CRITICAL",False,False),
