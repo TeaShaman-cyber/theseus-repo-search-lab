@@ -250,9 +250,10 @@ DuckDB graph cache and hosted query plane are unchanged.
 The active query plane uses the generation-pinned PostgreSQL reader and
 single gateway/FDW profile described in [operational acceptance](docs/postgres-operational-acceptance.md).
 Layerbase serves hosted typed context; standalone DuckDB serves local CLI
-split context; Kusto serves bounded analytical reachability. MotherDuck
-and Turso are historical projection routes, not required query calls or
-silent fallbacks. See [split projection contract](docs/split-projection.md)
+split context; Kusto serves bounded analytical reachability. MotherDuck retains historical graph projections. Turso remains an explicit
+legacy lexical profile (the unconfigured development checkout defaults to it),
+not a required query call or silent fallback for the installed PostgreSQL CLI
+or hosted PostgreSQL MCP. See [split projection contract](docs/split-projection.md)
 and [data generations](research/stateless-serving/data-generations.md).
 
 The earlier [PostgreSQL experiment](archive/neon-postgres/README.md) is
@@ -538,13 +539,13 @@ A successful process exit does not imply a complete result: inspect `status`
 and coverage fields. Profile flags may precede the operation, for example
 `query --catalog /path/catalog.json corpora`.
 
-Lexical and evidence queries use existing Turso read-only data-plane queries.
-Local SQLite commands remain available. Kusto executes reachability and
-structural discovery. Typed graph operations route by the selected corpus
-profile: full entries use Turso; split entries use local DuckDB for edges and
-Turso for metadata/text. The hosted MCP uses Layerbase for those graph
-frontiers instead; MotherDuck retains verified split graphs, not warm query
-results. Private MCP and authenticated feedback journal are operational
+The installed PostgreSQL CLI and hosted MCP use PostgreSQL read-only
+lexical/source queries; an unconfigured development checkout defaults to
+the legacy Turso profile. Local SQLite commands remain available. Kusto
+executes reachability and structural discovery. Typed split graph operations
+use local DuckDB edges with the selected lexical profile for metadata/text;
+the hosted MCP uses Layerbase for those graph frontiers. MotherDuck retains
+verified historical split graphs, not warm query results. Private MCP and authenticated feedback journal are operational
 (#123, #162); remaining trace/credential qualification is separate. Optional
 lexical grouping (#159) is already available for search and graph-search.
 
