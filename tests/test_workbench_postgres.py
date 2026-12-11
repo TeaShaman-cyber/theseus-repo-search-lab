@@ -88,7 +88,10 @@ class WorkbenchPostgresTests(unittest.TestCase):
         with patch.object(cli, "scan_catalog_overlap", return_value={"status":"CANDIDATE"}) as scan:
             rc, result = self.invoke("overlap", reader=reader)
         self.assertEqual(rc, 0)
-        self.assertEqual(scan.call_args.args, (CATALOG, reader.open))
+        catalog, open_for_scan = scan.call_args.args
+        self.assertEqual(catalog, CATALOG)
+        open_for_scan(ITEM)
+        reader.open.assert_called_once_with(ITEM, scoped=False)
 
     def test_full_entry_is_not_silently_routed_to_turso(self):
         from dataclasses import replace
