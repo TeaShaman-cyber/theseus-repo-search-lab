@@ -16,7 +16,7 @@ from stage_bridge import MAX_EVENTS, STAGES
 MAX_ERRORS = 8
 MAX_BYTES = 32768
 SERVICE = "theseus-repo-search-mcp-local"
-OPERATIONS = {"startup", "corpora", "search", "graph-search", "discover", "context", "structural-evidence"}
+OPERATIONS = {"startup", "corpora", "search", "graph-search", "discover", "context", "structural-evidence", "reach"}
 STATUSES = {"FOUND", "CANDIDATE", "UNKNOWN", "DEGRADED", "BLOCKED", "UNAVAILABLE",
             "ERROR", "NOT_RUN", "VALIDATED", "BLOCKED_IDENTITY", "NOT_CONFIGURED"}
 ATTR = "repo_search."

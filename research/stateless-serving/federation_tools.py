@@ -7,6 +7,7 @@ from typing import Literal
 from mcp.types import ToolAnnotations
 from pydantic import StrictInt
 
+from theseus_repo_search.accepted_catalog import accepted_catalog_sha256
 from theseus_repo_search.cli import (
     _error_payload,
     _turso_graph_payload,
@@ -33,6 +34,7 @@ from theseus_repo_search.helper_graph_ranking import (
     rank_branches,
     validate_ranking_request,
 )
+from theseus_repo_search.kusto_query import reach
 from theseus_repo_search.split_graph_query import SplitGraphConnection
 from theseus_repo_search.turso_query import (
     query_graph,
@@ -89,6 +91,31 @@ class Federation:
         return agent_search_payload(args, self.catalog,
             search_catalog=self.catalog_search if self.catalog_search is not None else default_search,
             graph_client=self.graph_client, lexical_backend=self.lexical_backend)
+
+    def reach(self, source_id, declaration, depth, limit, reverse):
+        """Read a known declaration directly in the accepted Kusto graph."""
+        base = {"backend": "kusto", "lexical_status": "NOT_RUN",
+                "catalog_sha256": accepted_catalog_sha256(self.catalog)}
+        item = next((x for x in self.catalog.corpora if x.source_id == source_id), None)
+        try:
+            if item is None:
+                raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG", "source not in accepted catalog")
+            if (not isinstance(declaration, str) or not declaration.startswith("lean:")
+                    or not 5 < len(declaration) <= 512 or "\x00" in declaration
+                    or type(depth) is not int or not 1 <= depth <= 3
+                    or type(limit) is not int or not 1 <= limit <= 500
+                    or type(reverse) is not bool):
+                raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "reach requires an exact Lean ID, depth 1..3, limit 1..500")
+            result = reach(item, self.graph_client(), declaration, depth=depth, limit=limit, reverse=reverse)
+            return {**result, **base, "graph_status": result["status"],
+                    "searched_corpora": 1, "unavailable_corpora": 0}
+        except RepoSearchError as exc:
+            error = _error_payload(exc)
+            binding = {} if item is None else {"source_id": item.source_id, "artifact_identity": item.artifact_identity}
+            return {**error, **base, **binding, "graph_status": error["status"],
+                    "searched_corpora": 0, "unavailable_corpora": int(item is not None),
+                    "graph_unavailable": [{"source_id": item.source_id, "code": exc.code}] if item else [],
+                    "complete_within_scope": False}
 
     def context(self, source_id, declaration, *, source_links: SourceLinks | None = None):
         """Run context with an optional trusted, operator-injected sidecar.
@@ -167,6 +194,12 @@ def register_federation(mcp, federation, invoke):
                           depth: StrictInt=2, graph_limit: StrictInt=30, reverse: bool=False) -> dict:
         """Expand bounded lexical declaration seeds with existing Kusto reachability."""
         return invoke("graph-search",federation.query,"graph-search",query,source_id,limit,mode,grouped,depth,graph_limit,reverse)
+
+    @mcp.tool(annotations=READ)
+    def repo_reach(source_id: str, declaration: str, depth: StrictInt=2,
+                   limit: StrictInt=30, reverse: bool=False) -> dict:
+        """Direct bounded Kusto reachability for an observed exact lean: ID in one accepted corpus. No lexical lookup or source text; missing root is not global absence."""
+        return invoke("reach", federation.reach, source_id, declaration, depth, limit, reverse)
 
     @mcp.tool(annotations=READ)
     def repo_discover(query: str, source_id: str | None=None,
