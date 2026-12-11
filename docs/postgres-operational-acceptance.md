@@ -176,3 +176,27 @@ placement or retiring the old generation remains a separate reviewed step.
 Historical Turso receipts keep their route; the explicit PostgreSQL witness
 primitive requires lexical FOUND plus the existing graph and identity gates.
 Neither primitive changes current receipt capture/validation or cloud state.
+
+## Direct GitHub Actions delivery to the GCE reserve (#465)
+
+Run **Transfer prepared corpora to GCE** from main, with the successful main
+**Prepare reserve corpus offline** run ID. For an independent connection test
+use the input smoke. Example:
+
+    gh workflow run reserve-iap-transfer.yml --ref main -f source_run=smoke
+
+No exe.dev or intermediate storage participates in the data path. The delivery
+job verifies every stage checksum, bundles the stages, and compares SHA-256 on
+the actual destination. The file is in the dedicated CI user's home directory;
+delivery does not load PostgreSQL or activate any generation. The operator
+retires the bundle after verified import. The source run and artifacts must
+still be available on GitHub (currently three-day artifact retention).
+
+The repository variables RESERVE_GCP_PROJECT, RESERVE_GCP_ZONE, RESERVE_GCP_VM,
+RESERVE_GCP_KNOWN_HOST, RESERVE_GCP_WIF and RESERVE_GCP_SA hold nonsecret
+deployment coordinates and the pinned VM SSH host key. Google WIF trusts the
+repository/owner IDs, main ref, workflow_dispatch event and this workflow path,
+not a particular Git commit. CI uses the existing non-admin OS Login identity
+and instance-scoped IAP TCP22 authorization; it has no database or cloud
+administrator role. PRs and other workflow paths cannot obtain that identity.
+Changing ordinary workflow code in main does not require updating IAM.
