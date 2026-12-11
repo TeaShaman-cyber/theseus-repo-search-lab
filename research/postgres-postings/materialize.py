@@ -51,6 +51,24 @@ def check_compact_size(conn: Connection[Any], item: AcceptedCorpus) -> None:
             raise GenerationValidationError("CAPACITY_LIMIT", "compact database size exceeds qualification")
 
 
+def check_shared_size(conn: Connection[Any], item: AcceptedCorpus, schema: str,
+                      limit: int) -> None:
+    """Shared database ceiling plus the existing exact compact-generation ceiling."""
+    if type(limit) is not int or limit <= 0:
+        raise ValueError("invalid shared database limit")
+    row = conn.execute("SELECT pg_database_size(current_database())").fetchone()
+    if row is None or type(row[0]) is not int or not 0 <= row[0] <= limit:
+        raise GenerationValidationError("CAPACITY_LIMIT", "shared database size exceeds budget")
+    if compact_layout(item):
+        row = conn.execute(
+            "SELECT COALESCE(sum(pg_total_relation_size(c.oid)),0)::bigint "
+            "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
+            "WHERE n.nspname=%s AND c.relkind IN ('r','m')", (schema,)
+        ).fetchone()
+        if row is None or type(row[0]) is not int or not 0 < row[0] <= POINCARE_CAPACITY_BYTES:
+            raise GenerationValidationError("CAPACITY_LIMIT", "compact generation size exceeds qualification")
+
+
 def stage_manifest(stage: Path, item: AcceptedCorpus) -> dict[str, object]:
     if item.split_projection_sha256 is None:
         raise ValueError("unaccepted split")
@@ -171,9 +189,12 @@ def grant_verified_reader(conn: Connection[Any], schema: str) -> None:
 
 
 def materialize(conn: Connection[Any], stage: Path, item: AcceptedCorpus,
-                baseline: dict[str, Any], *, grant_reader: bool = False) -> dict[str, object]:
+                baseline: dict[str, Any], *, grant_reader: bool = False,
+                shared_database_limit: int | None = None) -> dict[str, object]:
     if not conn.autocommit:
         raise ValueError("an independent autocommit connection is required")
+    if shared_database_limit is not None and (type(shared_database_limit) is not int or shared_database_limit <= 0):
+        raise ValueError("invalid shared database limit")
     manifest = stage_manifest(stage, item)
     identity = generation_id(manifest)
     schema = generation_schema(identity)
@@ -206,7 +227,10 @@ def materialize(conn: Connection[Any], stage: Path, item: AcceptedCorpus,
                          (identity, Jsonb(manifest)))
             if grant_reader:
                 grant_verified_reader(conn, schema)
-        check_compact_size(conn, item)
+        if shared_database_limit is None:
+            check_compact_size(conn, item)
+        else:
+            check_shared_size(conn, item, schema, shared_database_limit)
     return {"generation_id": identity, "schema": schema, "status": "VERIFIED",
             "created": exists is None, "rows": counts, "search": parity, "manifest": manifest,
             "readback_profile": "ordered-sha256-block-v1"}
