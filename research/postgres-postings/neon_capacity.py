@@ -9,6 +9,7 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from pathlib import Path
 
 from shard_plan import SHARDS, shard_config
 
@@ -97,6 +98,43 @@ def transfer_veto(read, shards, *, now=None):
     status = "BLOCKED" if "BLOCKED" in statuses else "UNKNOWN" if "UNKNOWN" in statuses else "NO_VETO"
     return {"schema": "theseus.repo-search-transfer-veto.v1", "status": status,
             "admission": "NOT_AUTHORIZED", "shards": rows}
+
+
+def transfer_check_outcome(path, roster, outcome, revision, run_id):
+    """Runner-level outcome, never an admission or an invented provider verdict."""
+    result = {"schema": "theseus.repo-search-transfer-check-outcome.v1",
+              "status": "CHECK_INCOMPLETE", "provider_status": None,
+              "check_outcome": outcome, "admission": "NOT_AUTHORIZED",
+              "git_revision": revision, "run_id": run_id, "shards": list(roster)}
+    try:
+        with path.open("rb") as stream:
+            raw = stream.read(MAX_RESPONSE+1)
+        if len(raw) > MAX_RESPONSE:
+            return result
+        observed = json.loads(raw)
+        if (not isinstance(observed, dict)
+                or observed.get("schema") != "theseus.repo-search-transfer-veto.v1"
+                or observed.get("admission") != "NOT_AUTHORIZED"
+                or observed.get("git_revision") != revision or observed.get("run_id") != run_id):
+            return result
+        rows = observed["shards"]
+        if tuple(row["shard_id"] for row in rows) != tuple(roster):
+            return result
+        statuses = {row["status"] for row in rows}
+        if not statuses or not statuses <= {"NO_VETO", "UNKNOWN", "BLOCKED"}:
+            return result
+        status = "BLOCKED" if "BLOCKED" in statuses else "UNKNOWN" if "UNKNOWN" in statuses else "NO_VETO"
+        if observed.get("status") != status or outcome != ("success" if status == "NO_VETO" else "failure"):
+            return result
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return result
+    return {**result, "status": "OBSERVED", "provider_status": status}
+
+
+def _transfer_roster(selected, include_gateway):
+    if selected not in SHARDS or include_gateway not in ("0", "1"):
+        raise ValueError("invalid transfer roster")
+    return ("01", selected) if include_gateway == "1" and selected != "01" else (selected,)
 
 
 def capacity_row(shard, project, branch):
@@ -195,19 +233,23 @@ def main():
             "true", "github-hosted", "refs/heads/main"):
         raise ValueError("hosted main capacity observation required")
     selected = os.environ.get("RS_SHARD_ID")
+    args = sys.argv[1:]
+    if args == ["--finalize-transfer-veto"]:
+        roster = _transfer_roster(selected, os.environ.get("RS_TRANSFER_INCLUDE_GATEWAY", "0"))
+        result = transfer_check_outcome(Path(os.environ["RS_TRANSFER_RECEIPT"]), roster,
+                                        os.environ["VETO_OUTCOME"], os.environ["GITHUB_SHA"],
+                                        os.environ["GITHUB_RUN_ID"])
+        print(json.dumps(result, sort_keys=True))
+        return
     try:
         read = metadata_reader(os.environ.get("NEON_API_KEY", ""))
     except ValueError:
         def read(*_):
             raise OSError("capacity credential unavailable")
-    args = sys.argv[1:]
     if args:
         if args != ["--transfer-veto"] or selected not in SHARDS:
             raise ValueError("invalid transfer veto invocation")
-        include_gateway = os.environ.get("RS_TRANSFER_INCLUDE_GATEWAY", "0")
-        if include_gateway not in ("0", "1"):
-            raise ValueError("invalid gateway scope")
-        roster = ("01", selected) if include_gateway == "1" and selected != "01" else (selected,)
+        roster = _transfer_roster(selected, os.environ.get("RS_TRANSFER_INCLUDE_GATEWAY", "0"))
         result = transfer_veto(read, roster)
     else:
         result = capacity_snapshot(read, shards=(selected,) if selected else None)

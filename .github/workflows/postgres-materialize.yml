@@ -107,6 +107,21 @@ jobs:
           set -euo pipefail
           python3 -B research/postgres-postings/neon_capacity.py --transfer-veto > "$RUNNER_TEMP/pg-transfer-veto-loader.json"
           jq -e '.status=="NO_VETO"' "$RUNNER_TEMP/pg-transfer-veto-loader.json"
+      - name: Preserve transfer check terminal evidence
+        id: transfer_evidence
+        if: always()
+        timeout-minutes: 1
+        env:
+          RS_SHARD_ID: ${{ needs.plan.outputs.shard }}
+          RS_TRANSFER_INCLUDE_GATEWAY: '0'
+          RS_TRANSFER_RECEIPT: ${{ runner.temp }}/pg-transfer-veto-loader.json
+          VETO_OUTCOME: ${{ steps.transfer_veto.outcome }}
+          PYTHONPATH: ${{ github.workspace }}/src
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B research/postgres-postings/neon_capacity.py --finalize-transfer-veto > "$RUNNER_TEMP/pg-transfer-check-outcome-loader.json"
+          jq -e '.status=="OBSERVED" and .provider_status=="NO_VETO" and .check_outcome=="success"' "$RUNNER_TEMP/pg-transfer-check-outcome-loader.json"
       - name: Resolve ephemeral fixed-role Neon loader URI
         id: resolve
         timeout-minutes: 2
@@ -183,7 +198,7 @@ jobs:
                 echo 'Application receipt unreadable; consult runner logs and target readback. Execution state unknown.'
               fi
             elif test "$VETO_OUTCOME" = failure && test "$SQL_OUTCOME" = skipped; then
-              echo 'SQL not invoked: transfer guard did not pass. See transfer-veto receipt.'
+              echo 'SQL not invoked: transfer guard did not pass. See transfer-check-outcome and transfer-veto receipts.'
             else
               echo 'Application receipt missing; consult runner logs and target readback. Execution state unknown.'
             fi
@@ -196,6 +211,7 @@ jobs:
           path: |
             ${{ runner.temp }}/pg-live-receipt.json
             ${{ runner.temp }}/pg-transfer-veto-loader.json
+            ${{ runner.temp }}/pg-transfer-check-outcome-loader.json
             ${{ runner.temp }}/pg-live-step-outcomes.json
             ${{ runner.temp }}/pg-live-exit-code.txt
             ${{ runner.temp }}/pg-control-plane-receipt.json
@@ -242,6 +258,21 @@ jobs:
           set -euo pipefail
           python3 -B research/postgres-postings/neon_capacity.py --transfer-veto > "$RUNNER_TEMP/pg-transfer-veto-gateway.json"
           jq -e '.status=="NO_VETO"' "$RUNNER_TEMP/pg-transfer-veto-gateway.json"
+      - name: Preserve transfer check terminal evidence
+        id: transfer_evidence
+        if: always()
+        timeout-minutes: 1
+        env:
+          RS_SHARD_ID: ${{ needs.plan.outputs.shard }}
+          RS_TRANSFER_INCLUDE_GATEWAY: '1'
+          RS_TRANSFER_RECEIPT: ${{ runner.temp }}/pg-transfer-veto-gateway.json
+          VETO_OUTCOME: ${{ steps.transfer_veto.outcome }}
+          PYTHONPATH: ${{ github.workspace }}/src
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B research/postgres-postings/neon_capacity.py --finalize-transfer-veto > "$RUNNER_TEMP/pg-transfer-check-outcome-gateway.json"
+          jq -e '.status=="OBSERVED" and .provider_status=="NO_VETO" and .check_outcome=="success"' "$RUNNER_TEMP/pg-transfer-check-outcome-gateway.json"
       - name: Resolve ephemeral gateway owner URI
         id: gateway_uri
         timeout-minutes: 2
@@ -293,6 +324,7 @@ jobs:
           path: |
             ${{ runner.temp }}/pg-gateway-receipt.json
             ${{ runner.temp }}/pg-transfer-veto-gateway.json
+            ${{ runner.temp }}/pg-transfer-check-outcome-gateway.json
             ${{ runner.temp }}/pg-gateway-control-receipt.json
             ${{ runner.temp }}/pg-remote-control-receipt.json
           if-no-files-found: warn

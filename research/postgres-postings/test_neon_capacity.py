@@ -104,6 +104,40 @@ class NeonCapacityTests(unittest.TestCase):
             with self.subTest(overrides=overrides,args=args), patch.dict("os.environ",{**env,**overrides},clear=True), patch("sys.argv",["neon_capacity.py",*args]), patch("neon_capacity.metadata_reader",return_value=lambda *_: None), self.assertRaises(ValueError):
                 main()
 
+    def test_transfer_check_outcome_distinguishes_incomplete_from_provider_veto(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        from neon_capacity import transfer_check_outcome
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "receipt.json"
+            base = {"schema":"theseus.repo-search-transfer-veto.v1","admission":"NOT_AUTHORIZED",
+                    "git_revision":"rev","run_id":"123","shards":[{"shard_id":"02","status":"BLOCKED"}],
+                    "status":"BLOCKED"}
+            for payload, outcome, expected, provider in (
+                    (None,"failure","CHECK_INCOMPLETE",None),
+                    (b"","failure","CHECK_INCOMPLETE",None),
+                    (b"{","failure","CHECK_INCOMPLETE",None),
+                    (b"x"*65537,"failure","CHECK_INCOMPLETE",None),
+                    (json.dumps(base).encode(),"failure","OBSERVED","BLOCKED"),
+                    (json.dumps({**base,"git_revision":"old"}).encode(),"failure","CHECK_INCOMPLETE",None),
+                    (json.dumps({**base,"status":"NO_VETO"}).encode(),"success","CHECK_INCOMPLETE",None),
+                    (json.dumps({**base,"status":"NO_VETO","shards":[{"shard_id":"02","status":"NO_VETO"}]}).encode(),
+                     "success","OBSERVED","NO_VETO"),
+                    (json.dumps(base).encode(),"cancelled","CHECK_INCOMPLETE",None)):
+                with self.subTest(outcome=outcome,expected=expected,provider=provider):
+                    if payload is None:
+                        path.unlink(missing_ok=True)
+                    else:
+                        path.write_bytes(payload)
+                    result = transfer_check_outcome(path,("02",),outcome,"rev","123")
+                    self.assertEqual(result["status"],expected)
+                    self.assertEqual(result["provider_status"],provider)
+                    self.assertEqual(result["check_outcome"],outcome)
+                    self.assertEqual(result["admission"],"NOT_AUTHORIZED")
+            self.assertEqual(transfer_check_outcome(path,("01","02"),"failure","rev","123")["status"],"CHECK_INCOMPLETE")
+
     def test_exact_provider_identity_and_bytes(self):
         shard = "10"
         cfg = SHARDS[shard]

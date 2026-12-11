@@ -105,6 +105,13 @@ verify and materialize both obey this guard. `NO_VETO` is not admission or
 an estimate of total operation bytes: existing authority, immutable identity,
 storage checks and all other gates still apply. Provider meter lag is unknown;
 this is a conservative negative guard, not a strict quota guarantee.
+Each loader/gateway guard has an independent runner finalizer before URI
+resolution. Its separate transfer-check-outcome receipt binds run, revision,
+shard roster and step outcome; incomplete, missing, oversized, malformed or
+inconsistent raw evidence is CHECK_INCOMPLETE with no provider verdict.
+Only an observed NO_VETO plus successful check permits subsequent existing
+gates. The raw receipt is retained separately. A runner that cannot finalize
+(e.g. hard cancellation) cannot produce this evidence; do not infer a verdict.
 No management credential is added to serving. Existing capacity workflow runs
 at 17 minutes past every fourth UTC hour; it retains the independent observation
 receipt, emits warnings and separately fails the pressure step for >=90%.

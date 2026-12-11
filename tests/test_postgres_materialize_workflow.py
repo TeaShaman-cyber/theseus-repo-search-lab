@@ -59,6 +59,20 @@ class HostedMaterializeWorkflowTests(unittest.TestCase):
         self.assertIn(".network_status",monitor)
         self.assertIn("FULL",monitor)
 
+    def test_transfer_finalizer_preserves_incomplete_outcome_before_credentials(self):
+        load, publish = WORKFLOW.read_text().split("\n  publish_gateway:\n", 1)
+        for job, kind, resolve in ((load,"loader","id: resolve"),(publish,"gateway","id: gateway_uri")):
+            with self.subTest(kind=kind):
+                section = job.split("- name: Preserve transfer check terminal evidence",1)[1]
+                step = section.split("- name: Resolve ephemeral",1)[0]
+                self.assertIn("if: always()",step)
+                self.assertIn("--finalize-transfer-veto",step)
+                self.assertIn("VETO_OUTCOME: ",step)
+                self.assertNotIn("NEON_API_KEY",step)
+                self.assertIn('.provider_status=="NO_VETO" and .check_outcome=="success"',step)
+                self.assertLess(job.index("--finalize-transfer-veto"),job.index(resolve))
+                self.assertIn(f"pg-transfer-check-outcome-{kind}.json",job.split("path: |")[-1])
+
     def test_capacity_health_and_pressure_independent(self):
         monitor = Path(".github/workflows/postgres-capacity.yml").read_text()
         self.assertIn('cron: "17 */4 * * *"',monitor)
