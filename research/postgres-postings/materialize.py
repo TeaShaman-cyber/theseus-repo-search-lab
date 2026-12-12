@@ -40,8 +40,11 @@ def layout_files(item: AcceptedCorpus) -> tuple[Path, Path]:
     return HERE / "schema.sql", HERE / "finish.sql"
 
 
-def statement_timeout(item: AcceptedCorpus) -> str:
-    return "300s" if compact_layout(item) else "90s"
+def statement_timeout(item: AcceptedCorpus, *, local_copy: bool = False) -> str:
+    compact = compact_layout(item)
+    if local_copy:
+        return "900s"
+    return "300s" if compact else "90s"
 
 
 def check_compact_size(conn: Connection[Any], item: AcceptedCorpus) -> None:
@@ -205,7 +208,7 @@ def materialize(conn: Connection[Any], stage: Path, item: AcceptedCorpus,
     receipt_table = sql.Identifier(schema, "generation_receipt")
     lock = int.from_bytes(bytes.fromhex(identity)[:8], "big", signed=True)
     with conn.transaction():
-        conn.execute("SELECT set_config('statement_timeout', %s, true)", (statement_timeout(item),))
+        conn.execute("SELECT set_config('statement_timeout', %s, true)", (statement_timeout(item, local_copy=local_copy),))
         conn.execute("SET LOCAL search_path = pg_catalog, pg_temp")
         conn.execute("SELECT pg_advisory_xact_lock(%s)", (lock,))
         exists = conn.execute("SELECT oid FROM pg_namespace WHERE nspname=%s", (schema,)).fetchone()
