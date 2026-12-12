@@ -1,0 +1,129 @@
+name: Prepare inactive corpus candidate offline
+
+on:
+  pull_request:
+    paths:
+      - 'producer/intake-candidates/**'
+      - '.github/workflows/postgres-candidate-prepare.yml'
+  workflow_dispatch:
+    inputs:
+      source_id:
+        description: Registered inactive candidate source ID
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sources: ${{ steps.matrix.outputs.sources }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - id: matrix
+        env:
+          REQUESTED_SOURCE: ${{ inputs.source_id }}
+          PYTHONPATH: ${{ github.workspace }}/src
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          from pathlib import Path
+          from theseus_repo_search.intake_candidate import load_intake_candidate
+          root = Path.cwd()
+          requested = os.environ.get("REQUESTED_SOURCE")
+          sources = [requested] if requested else sorted(
+              p.stem for p in (root / "producer/intake-candidates").glob("*.json"))
+          for source in sources:
+              load_intake_candidate(root, source)
+          if not sources or len(sources) > 16:
+              raise ValueError("candidate batch must contain 1..16 entries")
+          print("sources=" + json.dumps(sources, separators=(",", ":")))
+          PY
+  prepare-candidate:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      max-parallel: 4
+      fail-fast: false
+      matrix:
+        source_id: ${{ fromJSON(needs.plan.outputs.sources) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - name: Recover immutable candidate and verify offline projections
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_ID: ${{ matrix.source_id }}
+          EXPECTED_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src:${{ github.workspace }}/research/postgres-postings:${{ github.workspace }}/research/stateless-serving
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/candidate-venv
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$EXPECTED_REVISION"
+          uv export --project research/portable-journal --python 3.12 --locked --format requirements-txt --no-dev --no-emit-project --no-header | cmp - research/portable-journal/requirements.lock
+          uv sync --project research/portable-journal --python 3.12 --locked --no-build
+          work="$RUNNER_TEMP/candidate-stage"
+          mkdir "$work"
+          cd "$work"
+          "$UV_PROJECT_ENVIRONMENT/bin/python" -B - <<'PY'
+          import json, os
+          from pathlib import Path
+          from prepare_accepted import prepare_candidate
+          from materialize import stage_manifest
+          from reserve_materialize import validate_stage
+          from theseus_repo_search.accepted_catalog import accepted_catalog_sha256, load_accepted_catalog
+          from theseus_repo_search.pg_generation import generation_id
+          root = Path(os.environ["GITHUB_WORKSPACE"])
+          revision = os.environ["EXPECTED_REVISION"]
+          active = root / "producer/accepted-corpora.json"
+          before = active.read_bytes()
+          candidate = prepare_candidate(root, Path.cwd(), os.environ["SOURCE_ID"])
+          manifest = stage_manifest(Path("stage"), candidate.item)
+          baseline = json.loads(Path("baseline.json").read_text())
+          receipt = {"revision": revision, "manifest": manifest,
+                     "catalog_sha256": accepted_catalog_sha256(candidate.catalog),
+                     "release_tag": candidate.item.release_tag,
+                     "generation_id": generation_id(manifest), "controls": len(baseline["controls"])}
+          validate_stage(candidate.catalog, candidate.item, Path("stage"), baseline, receipt, revision)
+          assert active.read_bytes() == before
+          assert accepted_catalog_sha256(load_accepted_catalog(active)) == candidate.base_catalog_sha256
+          Path("receipt.json").write_text(json.dumps(receipt, sort_keys=True) + "\n")
+          graph = json.loads(Path("split/receipt.json").read_text())
+          summary = {"status": "PREPARED_NOT_ACTIVE", "revision": revision,
+                     "base_catalog_sha256": candidate.base_catalog_sha256,
+                     "candidate_catalog_sha256": receipt["catalog_sha256"],
+                     "source_id": candidate.item.source_id,
+                     "artifact_identity": candidate.item.artifact_identity,
+                     "generation_id": receipt["generation_id"],
+                     "split_pin": candidate.item.split_projection_sha256,
+                     "nodes": graph["nodes"], "edges": graph["edges"],
+                     "sources": graph["sources"], "controls": receipt["controls"]}
+          Path("candidate-summary.json").write_text(json.dumps(summary, sort_keys=True) + "\n")
+          print(json.dumps(summary, sort_keys=True))
+          PY
+          tar -czf "$RUNNER_TEMP/candidate-stage.tar.gz" stage baseline.json receipt.json candidate-summary.json split/nodes.csv split/edges.csv split/receipt.json
+          cd "$RUNNER_TEMP"
+          sha256sum candidate-stage.tar.gz > candidate-stage.sha256
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: inactive-candidate-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.source_id }}
+          path: |
+            ${{ runner.temp }}/candidate-stage.tar.gz
+            ${{ runner.temp }}/candidate-stage.sha256
+            ${{ runner.temp }}/candidate-stage/candidate-summary.json
+          if-no-files-found: error
+          retention-days: 3
