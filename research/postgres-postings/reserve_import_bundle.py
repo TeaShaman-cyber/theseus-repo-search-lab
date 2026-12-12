@@ -61,13 +61,19 @@ def extract_stage(tar: tarfile.TarFile, entries: dict[str, tarfile.TarInfo], wor
     checksum = entries["reserve-stage.sha256"]
     if checksum.size > 128:
         raise ValueError("invalid stage checksum size")
-    with tar.extractfile(checksum) as stream:
+    checksum_stream = tar.extractfile(checksum)
+    if checksum_stream is None:
+        raise ValueError("missing checksum stream")
+    with checksum_stream as stream:
         content = stream.read().decode("ascii")
     match = re.fullmatch(r"([a-f0-9]{64})  reserve-stage\.tar\.gz\n", content)
     if match is None:
         raise ValueError("invalid stage checksum")
     archive = work / "reserve-stage.tar.gz"
-    with tar.extractfile(entries[archive.name]) as stream, archive.open("xb") as out:
+    archive_stream = tar.extractfile(entries[archive.name])
+    if archive_stream is None:
+        raise ValueError("missing archive stream")
+    with archive_stream as stream, archive.open("xb") as out:
         shutil.copyfileobj(stream, out)
     if digest(archive) != match[1]:
         raise ValueError("stage checksum mismatch")
@@ -123,8 +129,10 @@ def main() -> None:
                 archive = extract_stage(tar, stages[source], work)
                 unpack_stage(archive, work)
                 receipt = strict_json_loads((work / "receipt.json").read_text())
-                revision = receipt["revision"]
-                if revision not in args.prepare_revision:
+                if not isinstance(receipt, dict):
+                    raise TypeError("invalid preparation receipt")
+                revision = receipt.get("revision")
+                if not isinstance(revision, str) or revision not in args.prepare_revision:
                     raise ValueError("unapproved preparation revision")
                 subprocess.run([sys.executable, "-B", str(HERE / "reserve_materialize.py"),
                                 str(work), source, revision], check=True)
