@@ -1278,6 +1278,8 @@ def _cmd_agent_query(args: argparse.Namespace) -> int:
         if pg_summary is not None:
             payload.update(postgres_retry_count=pg_summary["retry_count"],
                            postgres_observations_status=pg_summary["status"])
+        if os.environ.get("REPO_SEARCH_POSTGRES_PROFILE") == "gce-https" and postgres is not None:
+            payload["lexical_route"] = "gce-reserve"
         if args.operation == "search" and args.snapshot is not None:
             payload = create_snapshot(args.snapshot, payload, args.limit)
         _emit(payload)

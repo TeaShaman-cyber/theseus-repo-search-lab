@@ -51,7 +51,7 @@ def graph_unconfigured():
 
 
 class Federation:
-    def __init__(self, catalog, reader, graph_client=graph_unconfigured, *, graphs=None, executable="duckdb", graph_connection=None, source_link_reader=None, catalog_search=None, search_connection_factory=None, lexical_backend="turso", reserve_search=None):
+    def __init__(self, catalog, reader, graph_client=graph_unconfigured, *, graphs=None, executable="duckdb", graph_connection=None, source_link_reader=None, catalog_search=None, search_connection_factory=None, lexical_backend="turso", reserve_search=None, lexical_route=None):
         self.catalog = catalog
         self.reader = reader
         self.graph_client = graph_client
@@ -62,6 +62,7 @@ class Federation:
         self.search_connection_factory = search_connection_factory
         self.lexical_backend = lexical_backend
         self.reserve_search = reserve_search
+        self.lexical_route = lexical_route
 
     @contextmanager
     def _open_search(self, item):
@@ -107,9 +108,12 @@ class Federation:
                          graph_limit=graph_limit, reverse=reverse, ranking=ranking)
         def default_search(c, **kwargs):
             return search_reader_catalog(c,self.reader,workers=8,retry_timeout=True,**kwargs)
-        return agent_search_payload(args, self.catalog,
+        result = agent_search_payload(args, self.catalog,
             search_catalog=self.catalog_search if self.catalog_search is not None else default_search,
             graph_client=self.graph_client, lexical_backend=self.lexical_backend)
+        if self.lexical_route is not None:
+            result["lexical_route"] = self.lexical_route
+        return result
 
     def context(self, source_id, declaration, *, source_links: SourceLinks | None = None):
         """Run context with an optional trusted, operator-injected sidecar.

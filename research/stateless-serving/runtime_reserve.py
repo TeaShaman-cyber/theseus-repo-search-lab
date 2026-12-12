@@ -20,11 +20,12 @@ HTTP_BUDGET = 20
 MAX_RESPONSE = 262144
 
 
-async def read_response(request):
+async def read_response(request, *, budget=None):
     """Bound the entire async HTTP exchange, not just individual socket reads."""
+    budget = HTTP_BUDGET if budget is None else budget
     try:
-        async with asyncio.timeout(HTTP_BUDGET), httpx.AsyncClient(
-                timeout=HTTP_BUDGET, follow_redirects=False, trust_env=False) as client, client.stream(
+        async with asyncio.timeout(budget), httpx.AsyncClient(
+                timeout=budget, follow_redirects=False, trust_env=False) as client, client.stream(
                     "POST", request.full_url, content=request.data,
                     headers={**dict(request.header_items()), "Accept-Encoding": "identity"}) as response:
             if response.status_code != 200:
@@ -47,9 +48,9 @@ async def read_response(request):
         raise RepoSearchError("UNAVAILABLE_RESERVE_RESPONSE", "reserve response invalid") from None
 
 
-def request_json(request):
+def request_json(request, *, budget=None):
     # Federation tool handlers are synchronous worker-thread calls.
-    return asyncio.run(read_response(request))
+    return asyncio.run(read_response(request, budget=budget))
 
 
 def valid_evidence(hit, item, rank):

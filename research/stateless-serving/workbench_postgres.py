@@ -56,4 +56,8 @@ def reader_options(env, *, run=subprocess.run):
 
 
 def configured_workbench_postgres(catalog, env):
+    if env.get("REPO_SEARCH_POSTGRES_PROFILE") == "gce-https":
+        from gce_catalog import configured_catalog_reader
+
+        return configured_catalog_reader(catalog, env)
     return build_reader(catalog, reader_options(env))

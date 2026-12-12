@@ -126,3 +126,7 @@ journal/Tempo receipt. Context omissions from the accepted graph boundary
 remain visible and must not be relabeled as transport failures. New
 workbench backend enrollment requires deliberate operator promotion; normal
 revision updates do not alter the profile.
+
+The catalog-wide remote GCE lexical candidate is documented in
+[stateless serving](../research/stateless-serving/README.md#catalog-wide-gce-https-candidate-465).
+It is not the installed default and is not yet a full context replacement.
