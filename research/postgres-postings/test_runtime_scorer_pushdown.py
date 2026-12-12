@@ -190,9 +190,6 @@ class RuntimeScorerPushdownTests(unittest.TestCase):
         self.assertEqual(_runtime_terms(phrases), ["alpha", "beta", "gamma"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
     @unittest.skipUnless(os.environ.get("RS_LOCAL_COPY_FIXTURE") == "1", "disposable PostgreSQL required")
     def test_context_batch_matches_exact_reads_and_defers_large_rows(self):
         import psycopg
@@ -239,3 +236,7 @@ if __name__ == "__main__":
                             bound = _source_row_for_node(lookup,original,revision_column="source_revision",
                                                          require_bound_location=True,allow_qualified_hint=qualified)
                             self.assertEqual(row[7:], bound if bound is not None else (None,)*7)
+
+
+if __name__ == "__main__":
+    unittest.main()

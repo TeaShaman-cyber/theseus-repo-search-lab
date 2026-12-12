@@ -346,9 +346,9 @@ Then qualify a protected Preview and the installed CLI against the same
 Fourier context, comparing complete evidence and observed lookup counts
 before activating the MCP. Keep the prior reader and deployment for rollback.
 
-References: PostgreSQL 18 documentation, Using EXPLAIN
-(https://www.postgresql.org/docs/18/using-explain.html) and array comparisons
-(https://www.postgresql.org/docs/18/functions-comparisons.html);
+References: PostgreSQL 17 documentation (GCE runs 17.12), Using EXPLAIN
+(https://www.postgresql.org/docs/17/using-explain.html) and array comparisons
+(https://www.postgresql.org/docs/17/functions-comparisons.html);
 Psycopg pipeline rationale
 (https://www.psycopg.org/psycopg3/docs/advanced/pipeline.html).
 The relevant cost is the HTTP round trip as well as local SQL execution;
