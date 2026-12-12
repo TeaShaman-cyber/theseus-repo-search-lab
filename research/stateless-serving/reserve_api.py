@@ -68,7 +68,7 @@ async def read_request(request: Request, sources: frozenset[str]) -> tuple[str, 
     return source, query, limit
 
 
-def make_app(token_sha256: str, sources: frozenset[str], search, *, catalog=None, catalog_search=None) -> Starlette:
+def make_app(token_sha256: str, sources: frozenset[str], search, *, catalog=None, catalog_search=None, catalog_lookup=None, catalog_routes=None) -> Starlette:
     if re.fullmatch(r"[a-f0-9]{64}", token_sha256) is None or not sources:
         raise ValueError("invalid reserve configuration")
     gate = asyncio.Lock()
@@ -81,24 +81,32 @@ def make_app(token_sha256: str, sources: frozenset[str], search, *, catalog=None
         if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/json":
             return failure(415, "CONTENT_TYPE")
         async with gate:
-            is_catalog = request.url.path == "/v2/search"
-            if is_catalog:
-                from gce_catalog import request_options
-
+            path = request.url.path
+            if path in ("/v2/search", "/v2/lookup"):
                 parsed = await read_json(request)
                 if isinstance(parsed, JSONResponse):
                     return parsed
                 try:
-                    options = request_options(catalog, parsed)
+                    if path == "/v2/search":
+                        from gce_catalog import request_options
+
+                        args = (request_options(catalog, parsed),)
+                        handler = catalog_search
+                    else:
+                        from gce_lookup import lookup_options
+
+                        args = (lookup_options(catalog, catalog_routes, parsed),)
+                        handler = catalog_lookup
                 except RepoSearchError:
                     return failure(400, "REQUEST_BOUNDS")
             else:
                 parsed = await read_request(request, sources)
                 if isinstance(parsed, JSONResponse):
                     return parsed
+                args = parsed
+                handler = search
             try:
-                result = (await run_in_threadpool(catalog_search, options) if is_catalog
-                          else await run_in_threadpool(search, *parsed))
+                result = await run_in_threadpool(handler, *args)
                 response = JSONResponse(result, headers=NO_STORE)
                 if len(response.body) > MAX_RESPONSE:
                     return failure(503, "RESPONSE_LIMIT")
@@ -111,6 +119,10 @@ def make_app(token_sha256: str, sources: frozenset[str], search, *, catalog=None
         if catalog is None:
             raise ValueError("GCE catalog required")
         routes.append(Route("/v2/search", lookup, methods=["POST"]))
+    if catalog_lookup is not None:
+        if catalog is None or catalog_routes is None:
+            raise ValueError("GCE lookup catalog required")
+        routes.append(Route("/v2/lookup", lookup, methods=["POST"]))
     return Starlette(routes=routes)
 
 
@@ -192,10 +204,16 @@ def main():
     catalog = load_accepted_catalog(root / "producer/accepted-corpora.json")
     if not RESERVE_SOURCES.issubset({item.source_id for item in catalog.corpora}):
         raise ValueError("reserve source not in accepted catalog")
-    catalog_search = (local_catalog_search(catalog)
-                      if os.environ.get("REPO_SEARCH_GCE_CATALOG") == "1" else None)
+    options = {}
+    if os.environ.get("REPO_SEARCH_GCE_CATALOG") == "1":
+        from gce_catalog import routes_for
+        from gce_lookup import local_lookup
+
+        routes = routes_for(catalog)
+        options = {"catalog_search": local_catalog_search(catalog), "catalog_routes": routes,
+                   "catalog_lookup": local_lookup(catalog, routes, local_connection())}
     app = make_app(os.environ["REPO_SEARCH_RESERVE_TOKEN_SHA256"], RESERVE_SOURCES,
-                   local_search(catalog), catalog=catalog, catalog_search=catalog_search)
+                   local_search(catalog), catalog=catalog, **options)
     uvicorn.run(app, host="127.0.0.1", port=8081, workers=1, limit_concurrency=4,
                 timeout_keep_alive=2, timeout_graceful_shutdown=30, proxy_headers=False, access_log=False)
 

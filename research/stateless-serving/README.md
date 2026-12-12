@@ -737,15 +737,32 @@ corpus generations require an updated route document and synchronized
 client/server catalog revision; changing IAM or importing old data is
 not required.
 
+Regenerate the document when the accepted catalog changes. On GCE, under the
+existing read-only OS identity and versioned runtime, obtain the generation
+map with `discover_generation_pins(catalog, conn)` from `runtime_postgres`;
+require no ambiguous entries and exact roster equality. Pass the JSON map
+(no credentials) to the reviewed checkout:
+
+    PYTHONPATH=src python3 scripts/build_gce_catalog_routes.py < verified-pins.json > /tmp/gce_catalog_routes.json
+
+Compare the generated document against the existing one, commit the reviewed
+replacement under `research/stateless-serving/gce_catalog_routes.json`, and
+qualify the synchronized server and client revisions. No manual per-source
+IAM rule is required.
+
 The shared candidate client is selected by
 `REPO_SEARCH_LEXICAL_BACKEND=postgres`,
 `REPO_SEARCH_POSTGRES_PROFILE=gce-https` and the existing
 `REPO_SEARCH_RESERVE_TOKEN` from the authorized client secret store.
 Hosted activation remains Preview-only. Both the CLI and hosted MCP use
 the same CatalogReader and the existing locked HTTPS transport
-(`httpx2` from the gateway lock). This is a lexical search candidate:
-Kusto expansion can consume the returned lexical hits, but remote
-exact source/context lookup is not yet implemented. The candidate must
-not replace the live full workbench/MCP profile until context, broad
-coverage, installed client runtime and actual protected transport are
-qualified. There is no silent fallback to Neon.
+(`httpx2` from the gateway lock). The accompanying
+`POST /v2/lookup` adapter uses only the existing fixed PostgreSQL read
+templates, selected by operation identity rather than supplied SQL.
+Each lookup checks the catalog and exact immutable generation and binds
+the parameters. Context and overlap continue to use the same local
+DuckDB or hosted Layerbase graph algorithms, with a 22-second budget per
+remote context view. No new graph credential is needed.
+The candidate must not replace the live full workbench/MCP profile until
+context, broad coverage, installed client runtime and actual protected
+transport are qualified. There is no silent fallback to Neon.

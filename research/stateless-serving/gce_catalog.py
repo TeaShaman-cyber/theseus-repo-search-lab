@@ -5,6 +5,7 @@ import json
 import math
 import re
 import urllib.request
+from contextlib import contextmanager
 from dataclasses import asdict, fields
 from pathlib import Path, PurePosixPath
 
@@ -215,10 +216,10 @@ def encode_result(result, options, receipt):
     return {"options": options, "generations": generations, "result": asdict(result)}
 
 
-def _read(request):
+def _read(request, *, budget=26):
     from runtime_reserve import request_json
 
-    return request_json(request, budget=26)
+    return request_json(request, budget=budget)
 
 
 class CatalogReader:
@@ -245,8 +246,13 @@ class CatalogReader:
         )
         return decode_result(catalog, self.routes, options, self.read(request))
 
+    @contextmanager
     def open(self, item):
-        raise RepoSearchError("UNAVAILABLE_RESERVE_CONTEXT", "GCE remote context not qualified")
+        from gce_lookup import LookupReader
+
+        if item not in self.catalog.corpora:
+            raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG", "GCE context source differs")
+        yield LookupReader(self.catalog, self.routes, item.source_id, self.token, self.read)
 
 
 def configured_catalog_reader(catalog, env):

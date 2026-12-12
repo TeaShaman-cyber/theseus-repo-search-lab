@@ -5,7 +5,6 @@ import json
 import subprocess
 
 from runtime_postgres import build_reader, connection_options
-from shard_plan import shard_config
 
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.query_stage_events import measured
@@ -22,6 +21,8 @@ def reader_options(env, *, run=subprocess.run):
                 "user": "repo_search_reader", "sslmode": "disable"}
     if selected != "neon":
         raise RepoSearchError("BLOCKED_QUERY_PROFILE", "unknown PostgreSQL reader profile")
+    from shard_plan import shard_config
+
     config = shard_config("01")
     uri = env.get("REPO_SEARCH_POSTGRES_READ_DSN")
     profile = env.get("REPO_SEARCH_NEON_CLI_PROFILE")
