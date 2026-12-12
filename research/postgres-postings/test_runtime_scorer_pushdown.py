@@ -238,5 +238,46 @@ class RuntimeScorerPushdownTests(unittest.TestCase):
                             self.assertEqual(row[7:], bound if bound is not None else (None,)*7)
 
 
+    @unittest.skipUnless(os.environ.get("RS_LOCAL_COPY_FIXTURE") == "1", "disposable PostgreSQL required")
+    def test_request_session_preserves_read_transactions_and_discards_failed_connection(self):
+        from contextlib import contextmanager
+
+        import psycopg
+        from pg_reader.local_session import local_read_session
+        from psycopg.pq import TransactionStatus
+
+        opened = []
+
+        @contextmanager
+        def connect(_):
+            with psycopg.connect(host="127.0.0.1", port=os.environ["PGPORT"],
+                                 dbname="repo_search_ci", user="postgres",
+                                 password=os.environ["PGPASSWORD"], connect_timeout=5,
+                                 autocommit=True) as conn:
+                opened.append(conn)
+                yield conn
+
+        with local_read_session(connect, workers=2) as borrow:
+            with borrow(None) as first:
+                before = first.execute("SHOW search_path").fetchone()
+                with first.transaction():
+                    first.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+                    first.execute("SET LOCAL search_path = pg_catalog, pg_temp")
+                    self.assertEqual(first.execute("SHOW transaction_read_only").fetchone(), ("on",))
+                    self.assertEqual(first.execute("SHOW transaction_isolation").fetchone(), ("repeatable read",))
+            with borrow(None) as second:
+                self.assertIs(first, second)
+                self.assertEqual(second.info.transaction_status, TransactionStatus.IDLE)
+                self.assertEqual(second.execute("SHOW search_path").fetchone(), before)
+            with self.assertRaises(psycopg.errors.DivisionByZero), borrow(None) as failed, failed.transaction():
+                failed.execute("SELECT 1/0")
+            self.assertTrue(first.closed)
+            with borrow(None) as replacement:
+                self.assertIsNot(replacement, first)
+                self.assertEqual(replacement.execute("SELECT 1").fetchone(), (1,))
+        self.assertEqual(len(opened), 2)
+        self.assertTrue(all(conn.closed for conn in opened))
+
+
 if __name__ == "__main__":
     unittest.main()
