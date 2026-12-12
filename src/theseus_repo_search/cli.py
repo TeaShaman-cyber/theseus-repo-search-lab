@@ -981,20 +981,25 @@ def _turso_graph_query_payload(args: argparse.Namespace, *, catalog: AcceptedCat
         validate_packet_bounds(args.token_budget, args.max_bytes)
     if args.operation == "select-evidence":
         validate_selection(args.objective, args.algorithm, len(args.candidate), args.token_budget, args.max_bytes)
+    graph_backend = _workbench_graph_backend()
+    if graph_backend == "layerbase" and postgres is None:
+        raise RepoSearchError("BLOCKED_QUERY_PROFILE", "Layerbase context requires PostgreSQL reader")
     db: Path | None = None
     executable = getattr(args, "duckdb", None) or os.environ.get("REPO_SEARCH_DUCKDB", "duckdb")
-    if item.split_projection_sha256 is not None:
+    if item.split_projection_sha256 is not None and graph_backend == "local-duckdb":
         cache = Path(os.environ.get("REPO_SEARCH_GRAPH_CACHE", str(Path.home() / ".cache/theseus-repo-search")))
         db = ensure_serving_graph(catalog, item, repository_root=args.catalog.resolve().parent.parent,
                                   cache_root=cache, executable=executable)
     with ExitStack() as stack:
         if postgres is not None:
-            if db is None:
+            if item.split_projection_sha256 is None:
                 raise RepoSearchError("UNAVAILABLE_POSTGRES_CORPUS", "PostgreSQL graph requires a split corpus")
             conn: QueryConnection = stack.enter_context(postgres.open(item))
         else:
             conn = connect_corpus(item, _turso_client(args))
-        if db is not None:
+        if graph_backend == "layerbase":
+            conn = stack.enter_context(_workbench_graph_connection(item, conn))
+        elif db is not None:
             conn = stack.enter_context(SplitGraphConnection(conn, db, executable=executable))
         if args.operation == "path-context":
             source = args.name if args.name.startswith("lean:") else "lean:" + args.name
@@ -1162,6 +1167,22 @@ def _workbench_backend() -> str:
     return backend
 
 
+def _workbench_graph_backend() -> str:
+    backend = os.environ.get("REPO_SEARCH_GRAPH_BACKEND", "local-duckdb")
+    if backend not in ("local-duckdb", "layerbase") or (
+            backend == "layerbase" and _workbench_backend() != "postgres"):
+        raise RepoSearchError("BLOCKED_QUERY_PROFILE", "invalid workbench graph profile")
+    return backend
+
+
+def _workbench_graph_connection(item: AcceptedCorpus, search: QueryConnection):
+    try:
+        runtime = import_module("workbench_postgres")
+    except ImportError:
+        raise RepoSearchError("UNAVAILABLE_REMOTE_GRAPH", "use the governed workbench launcher") from None
+    return runtime.workbench_graph_connection(item, search)
+
+
 def _workbench_postgres_reader(catalog: AcceptedCatalog):
     try:
         runtime = import_module("workbench_postgres")
@@ -1184,17 +1205,17 @@ def _workbench_inventory(operation: str, catalog: AcceptedCatalog | None) -> int
         result = freshness_report(root, catalog)
         result["lexical_backend"] = _workbench_backend()
         if result["lexical_backend"] == "postgres":
-            result["graph_backend"] = "local-duckdb for split entries; kusto for reachability"
+            result["graph_backend"] = _workbench_graph_backend() + " for split entries; kusto for reachability"
         _emit(result)
         return 0 if result["status"] == "CURRENT" else 2
-    _emit({**query_startup(catalog, lexical_backend=_workbench_backend()), "checkout": checkout_identity(root),
+    _emit({**query_startup(catalog, lexical_backend=_workbench_backend(), graph_backend=_workbench_graph_backend()), "checkout": checkout_identity(root),
            "freshness": "NOT_CHECKED; run repo-search query freshness"})
     return 0
 
 
 def _cmd_agent_query(args: argparse.Namespace) -> int:
     if args.operation == "capabilities":
-        _emit(query_capabilities(lexical_backend=_workbench_backend()))
+        _emit(query_capabilities(lexical_backend=_workbench_backend(), graph_backend=_workbench_graph_backend()))
         return 0
     if args.operation == "search-page":
         _emit(read_page(args.snapshot, args.cursor))

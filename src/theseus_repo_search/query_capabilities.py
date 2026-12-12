@@ -37,14 +37,15 @@ def operation_help(name: str) -> str:
     return next(description for op, description, _, _ in _OPERATIONS if op == name)
 
 
-def query_capabilities(*, lexical_backend: str = "turso") -> dict[str, object]:
+def query_capabilities(*, lexical_backend: str = "turso", graph_backend: str = "local-duckdb") -> dict[str, object]:
+    selected = {"turso": lexical_backend, "local-duckdb": graph_backend}
     return {
         "schema": "theseus.repo-search.query-capabilities.v1",
         "read_only": True,
         "availability": "NOT_CHECKED",
         "description": QUERY_DESCRIPTION,
         "operations": [
-            {"name": name, "description": description, "backends": [lexical_backend if b == "turso" else b for b in backends],
+            {"name": name, "description": description, "backends": [selected.get(b, b) for b in backends],
              "example": "repo-search " + example}
             for name, description, backends, example in _OPERATIONS
         ],
@@ -65,7 +66,7 @@ def query_capabilities(*, lexical_backend: str = "turso") -> dict[str, object]:
             "discover": "Fixed graph-search limit 5, depth 2, graph-limit 30; up to 2 distinct exact contexts in hit order, each depth 1, max-edges 30, 1000 estimated source tokens. Preserves omitted roots, unbound hits and independent statuses.",
             "reach": "Native Kusto reachability, depth 1..3, limit 1..500.",
             "reach-all": "Independent native Kusto reachability per corpus, depth 1..3, limit 1..500 per corpus.",
-            "typed_graph": lexical_backend + " source metadata/text plus local DuckDB graph for split entries; full entries require legacy Turso.",
+            "typed_graph": lexical_backend + " source metadata/text plus " + graph_backend + " graph for split entries; full entries require legacy Turso.",
         },
         "motherduck_role": "Verified graph storage for split intake, not a warm query backend.",
         "boundaries": [
@@ -78,8 +79,9 @@ def query_capabilities(*, lexical_backend: str = "turso") -> dict[str, object]:
     }
 
 
-def query_startup(catalog: AcceptedCatalog | None, *, lexical_backend: str = "turso") -> dict[str, object]:
+def query_startup(catalog: AcceptedCatalog | None, *, lexical_backend: str = "turso", graph_backend: str = "local-duckdb") -> dict[str, object]:
     """Small local orientation receipt; never imply a live provider check."""
+    selected = {"turso": lexical_backend, "local-duckdb": graph_backend}
     components = {
         lexical_backend: {
             "role": "Lexical search and source evidence" + ("; full-entry graph compatibility" if lexical_backend == "turso" else ""),
@@ -89,9 +91,9 @@ def query_startup(catalog: AcceptedCatalog | None, *, lexical_backend: str = "tu
             "role": "Analytical graph reachability",
             "check": "query reach-all ConjectureOfMarton.theorem_1_2 --depth 2 --limit 20; inspect per-corpus status",
         },
-        "local-duckdb": {
-            "role": "Disposable split graph serving",
-            "check": "query deps and context on a selected split corpus; verify graph receipt",
+        graph_backend: {
+            "role": "Disposable split graph serving" if graph_backend == "local-duckdb" else "Verified remote compact graph serving",
+            "check": "query deps and context on a selected split corpus; verify graph identity",
         },
         "motherduck": {
             "role": "Verified split graph storage, not warm query serving",
@@ -119,7 +121,7 @@ def query_startup(catalog: AcceptedCatalog | None, *, lexical_backend: str = "tu
         "components": {
             name: {
                 **info,
-                "operations": [op for op, _, backends, _ in _OPERATIONS if name in [lexical_backend if b == "turso" else b for b in backends]],
+                "operations": [op for op, _, backends, _ in _OPERATIONS if name in [selected.get(b, b) for b in backends]],
             }
             for name, info in components.items()
         },

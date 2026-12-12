@@ -153,9 +153,25 @@ for rollback. In the installed launcher select:
     export REPO_SEARCH_RESERVE_TOKEN
 
 Set `REPO_SEARCH_PYTHON` to the prepared environment, retain the canonical
-checkout and existing local graph/Kusto settings. Verify the actual
-launcher freshness, scoped and broad lexical coverage, local graph/context
-and Kusto. Do not equate an enrolled key with successful client acceptance.
+checkout and Kusto settings. On the governed exe.dev workbench select
+`REPO_SEARCH_GRAPH_BACKEND=layerbase` to reuse the existing fixed,
+identity-checked compact graph projection instead of cold local reconstruction.
+The CLI uses the same bounded `RemoteGraphConnection` as hosted MCP and
+the existing Layerbase database resolver; no new credential or table is
+needed. The provider credential is scoped to the rebuildable graph database
+but is not provider-enforced read-only; the query adapter executes only its
+predeclared metadata and bounded frontier reads. Invalid profile, unavailable
+graph or wrong artifact/split identity fails explicitly, without fallback.
+The explicit `local-duckdb` profile (the code default) remains available for
+local recovery and testing, but may be too costly on a cold large artifact.
+
+Verify the actual launcher freshness, scoped and broad lexical coverage,
+graph/context and Kusto. For Fourier, the prior cold local context was killed
+at 2.4–2.6 GiB Python RSS. The same CLI context on the remote profile with an
+empty graph cache completed in 11.18s, peak RSS 53528 KiB, seven chunks,
+one root binding and three missing neighbor sources at depth 1 / max-edges
+12 / token-budget 1000. The cache stayed empty. This is a bounded measured
+witness, not a universal latency or memory guarantee. Do not equate an enrolled key with successful client acceptance.
 No Neon fallback, new database listener or new service is needed.
 
 See the [shared GCE transport](../research/stateless-serving/README.md#catalog-wide-gce-https-candidate-465).

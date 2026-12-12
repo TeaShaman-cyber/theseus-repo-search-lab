@@ -97,3 +97,21 @@ class LayerbaseRuntimeTests(unittest.TestCase):
             self.assertRaises(RepoSearchError),
         ):
             request_federation(Mock(), ENV, ())
+
+    def test_workbench_shared_adapter_closes_session_and_verifies_identity(self):
+        from workbench_postgres import workbench_graph_connection
+
+        context = MagicMock()
+        conn = context.__enter__.return_value
+        conn.execute.return_value.fetchall.return_value = [(ITEM.artifact_identity, ITEM.split_projection_sha256)]
+        lexical = Mock()
+        with patch("layerbase_intake.connect", return_value=context) as connect:
+            with workbench_graph_connection(ITEM, lexical) as view:
+                self.assertEqual(view.graph_backend, "layerbase")
+                self.assertIs(view.search, lexical)
+            connect.assert_called_once_with()
+            context.__exit__.assert_called_once()
+            conn.execute.return_value.fetchall.return_value = [("wrong", "wrong")]
+            with self.assertRaises(RepoSearchError), workbench_graph_connection(ITEM, lexical):
+                self.fail("mismatched graph admitted")
+        self.assertEqual(conn.execute.call_count, 2)

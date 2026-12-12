@@ -1,6 +1,7 @@
 import os
 import unittest
 from contextlib import nullcontext
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 from theseus_repo_search import cli
@@ -62,6 +63,61 @@ class WorkbenchPostgresTests(unittest.TestCase):
         self.assertEqual(data["status"], "FOUND")
         reader.open.assert_called_once_with(ITEM)
         self.assertIs(payload.call_args.args[1].search, conn)
+
+    def test_layerbase_context_does_not_rebuild_local_index(self):
+        reader, lexical, graph = Mock(), Mock(), Mock()
+        reader.open.return_value = nullcontext(lexical)
+        args = cli.build_parser().parse_args(["query", "context", "sample", "theorem"])
+        args.catalog = Path("/fixture/catalog.json")
+        with (patch.dict(os.environ, {"REPO_SEARCH_GRAPH_BACKEND": "layerbase",
+                                     "REPO_SEARCH_LEXICAL_BACKEND": "postgres"}, clear=True),
+              patch.object(cli, "ensure_serving_graph") as rebuild,
+              patch.object(cli, "_workbench_graph_connection", create=True,
+                           return_value=nullcontext(graph)) as remote,
+              patch.object(cli, "query_graph", return_value={"complete_within_scope": True}) as query,
+              patch.object(cli, "_turso_graph_payload", return_value={"status": "FOUND"})):
+            result = cli._turso_graph_query_payload(args, catalog=CATALOG, postgres=reader)
+        self.assertEqual(result["status"], "FOUND")
+        rebuild.assert_not_called()
+        remote.assert_called_once_with(ITEM, lexical)
+        self.assertIs(query.call_args.args[0], graph)
+
+    def test_layerbase_failure_does_not_rebuild_or_fall_back(self):
+        reader = Mock()
+        reader.open.return_value = nullcontext(Mock())
+        args = cli.build_parser().parse_args(["query", "context", "sample", "theorem"])
+        args.catalog = Path("/fixture/catalog.json")
+        with (patch.dict(os.environ, {"REPO_SEARCH_GRAPH_BACKEND": "layerbase",
+                                     "REPO_SEARCH_LEXICAL_BACKEND": "postgres"}, clear=True),
+              patch.object(cli, "ensure_serving_graph") as rebuild,
+              patch.object(cli, "_workbench_graph_connection", create=True,
+                           side_effect=RepoSearchError("BLOCKED_GRAPH_INTEGRITY", "wrong pin")),
+              self.assertRaisesRegex(RepoSearchError, "wrong pin")):
+            cli._turso_graph_query_payload(args, catalog=CATALOG, postgres=reader)
+        rebuild.assert_not_called()
+
+    def test_layerbase_advertises_actual_route(self):
+        with patch.dict(os.environ, {"REPO_SEARCH_GRAPH_BACKEND": "layerbase",
+                                     "REPO_SEARCH_LEXICAL_BACKEND": "postgres"}, clear=True):
+            with patch.object(cli, "_emit") as emit:
+                self.assertEqual(cli.main(["query", "capabilities"]), 0)
+            context = next(x for x in emit.call_args.args[0]["operations"] if x["name"] == "context")
+            self.assertEqual(context["backends"], ["postgres", "layerbase"])
+
+    def test_layerbase_inventory_and_invalid_profiles(self):
+        env = {"REPO_SEARCH_GRAPH_BACKEND": "layerbase", "REPO_SEARCH_LEXICAL_BACKEND": "postgres"}
+        with patch.dict(os.environ, env, clear=True):
+            with patch.object(cli, "_emit") as emit:
+                self.assertEqual(cli.main(["query", "startup"]), 0)
+                self.assertIn("layerbase", emit.call_args.args[0]["components"])
+                self.assertNotIn("local-duckdb", emit.call_args.args[0]["components"])
+            args = cli.build_parser().parse_args(["query", "context", "sample", "theorem"])
+            with self.assertRaises(RepoSearchError):
+                cli._turso_graph_query_payload(args, catalog=CATALOG)
+            with patch.dict(os.environ, {"REPO_SEARCH_LEXICAL_BACKEND": "turso"}), self.assertRaises(RepoSearchError):
+                cli._workbench_graph_backend()
+            with patch.dict(os.environ, {"REPO_SEARCH_GRAPH_BACKEND": "other"}), self.assertRaises(RepoSearchError):
+                cli._workbench_graph_backend()
 
     def test_backend_and_reader_configuration(self):
         with patch.dict(os.environ, {"REPO_SEARCH_LEXICAL_BACKEND": "other"}, clear=True), self.assertRaises(RepoSearchError):
