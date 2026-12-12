@@ -3,7 +3,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock
 
-from materialize import GenerationValidationError, check_compact_size, check_shared_size
+from materialize import (
+    GenerationValidationError,
+    check_compact_size,
+    check_shared_size,
+    statement_timeout,
+)
 from shard_plan import POINCARE_CAPACITY_BYTES
 
 from theseus_repo_search.accepted_catalog import load_accepted_catalog
@@ -17,6 +22,12 @@ LIMIT = 16*1024**3
 
 
 class SharedCapacityTests(unittest.TestCase):
+    def test_local_import_timeout_preserves_remote_limits(self):
+        for item, remote in ((EULER, "90s"), (POINCARE, "300s")):
+            with self.subTest(source=item.source_id):
+                self.assertEqual(statement_timeout(item), remote)
+                self.assertEqual(statement_timeout(item, local_copy=True), "900s")
+
     def test_existing_dedicated_capacity_unchanged(self):
         conn = Mock()
         conn.execute.return_value.fetchone.return_value = (POINCARE_CAPACITY_BYTES+1,)

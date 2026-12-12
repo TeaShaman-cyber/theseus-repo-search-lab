@@ -255,6 +255,10 @@ skip candidate qualification by labeling an unaccepted source accepted.
    intended generations are verified; use a supervised unit and durable logs
    for long batch imports. The 16 GiB database ceiling and 8 GiB free disk
    headroom are enforced; stop rather than buy resources automatically.
+   The local loader has a 15-minute per-statement limit for the small GCE
+   VM; remote import limits and ordinary search deadlines are unchanged.
+   A statement timeout rolls back the current generation, not previously
+   verified generations. Resume from the committed receipt inventory.
 5. Check the actual committed generation receipt and a positive/negative
    witness with the restricted reader; then qualify the intended MCP and CLI
    route and graph/context coverage. A successful import alone does not switch
