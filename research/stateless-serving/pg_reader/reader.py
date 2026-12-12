@@ -114,7 +114,25 @@ def _ranked_statement(*, keys_only: bool = False, indexed_phrase: bool = False):
     # physical postings table can use its (term, doc, field) primary index.
     if not indexed_phrase:
         prefix = prefix.replace("FROM postings next", "FROM candidate_postings next")
+    if indexed_phrase:
+        # Physical local tables can use the term/doc/field index directly.
+        prefix = prefix.replace("candidate_postings AS MATERIALIZED",
+                                "candidate_postings AS NOT MATERIALIZED")
     # Original SQLite tie order is rowid when path and line also tie.
+    if keys_only and indexed_phrase:
+        # Keep every score tie at the K boundary before reading source sort
+        # keys. Limiting to K documents here would change tie membership.
+        return prefix + """
+          , bound AS MATERIALIZED (SELECT %s::integer AS k),
+          top_scores AS MATERIALIZED (
+            SELECT doc,score FROM ranked ORDER BY score
+            FETCH FIRST (SELECT k FROM bound) ROWS WITH TIES
+          )
+          SELECT s.doc,r.score,s.source_path,s.source_start_line
+          FROM top_scores r JOIN sources s USING(doc)
+          ORDER BY r.score,s.source_path COLLATE "C",s.source_start_line,s.doc
+          LIMIT (SELECT k FROM bound)
+        """
     if keys_only:
         return prefix + """
           SELECT s.doc,r.score,s.source_path,s.source_start_line
@@ -186,6 +204,11 @@ def search_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str
     if not 1 <= limit <= 50 or not 1 <= len(query) <= 512 or mode not in ("discovery", "evidence"):
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "invalid search bounds")
     with open_generation(conn, item, identity, deadline=deadline) as (lookup, provenance):
+        if indexed_phrase:
+            # Avoid per-corpus compilation overhead on the small local VM.
+            # Transaction-local: no change to remote FDW or server defaults.
+            conn.execute("SET LOCAL jit=off")
+
         def lexical(terms: list[str], operator: str, count: int):
             with closing(sqlite3.connect(":memory:")) as tokenizer:
                 phrases = tokenize_phrases(tokenizer, terms)

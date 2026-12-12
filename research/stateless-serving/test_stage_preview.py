@@ -1,10 +1,13 @@
 """Preserve the locked journal dependency selection without a real build."""
+import json
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from stage_preview import journal_driver_requirements, stage_journal
+from stage_preview import journal_driver_requirements, stage_catalog, stage_journal
 
 
 class JournalDriverRequirementsTests(unittest.TestCase):
@@ -37,3 +40,33 @@ class JournalDriverRequirementsTests(unittest.TestCase):
                                  (root / "research/portable-journal" / name).read_bytes())
             for name in ("adapter.py", "server.py", "stage_bridge.py", "compact_trace.py", "otlp_export.py"):
                 self.assertEqual((out / "journal" / name).read_bytes(), (root / "gateway" / name).read_bytes())
+
+    def test_bundled_catalog_is_exact_revision_and_matches_staged_routes(self):
+        from runtime_layerbase import load_bundled_catalog
+
+        from theseus_repo_search.accepted_catalog import load_accepted_catalog
+        from theseus_repo_search.errors import RepoSearchError
+
+        root = Path(__file__).resolve().parents[2]
+        revision = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "canary").mkdir()
+            routes = out / "canary/gce_catalog_routes.json"
+            shutil.copyfile(root / "research/stateless-serving/gce_catalog_routes.json", routes)
+            stage_catalog(root, out, revision)
+            path = out / "canary/accepted-corpora.json"
+            self.assertEqual(path.read_bytes(), subprocess.check_output(
+                ["git", "-C", str(root), "show", f"{revision}:producer/accepted-corpora.json"]))
+            self.assertEqual(load_bundled_catalog(path), load_accepted_catalog(root / "producer/accepted-corpora.json"))
+            document = json.loads(routes.read_text())
+            document["routes"].pop()
+            routes.write_text(json.dumps(document))
+            with self.assertRaises(RepoSearchError):
+                stage_catalog(root, out, revision)
+            path.unlink()
+            with self.assertRaises(RepoSearchError):
+                load_bundled_catalog(path)
+            path.write_text("{bad")
+            with self.assertRaises(RepoSearchError):
+                load_bundled_catalog(path)

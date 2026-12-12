@@ -23,6 +23,7 @@ from theseus_repo_search.retrieval import SearchHit
 from theseus_repo_search.shard_routes import parse_published_routes
 
 SCHEMA = "theseus.repo-search.gce-catalog-routes.v1"
+CATALOG_HEADER = "X-Repo-Search-Catalog"
 OPTIONS = {"source_id", "query", "limit", "mode", "grouped", "prefer_graph", "ranking", "snapshot_budget"}
 ENDPOINT = "https://theseus-repo-reserve.taila635.ts.net/v2/search"
 
@@ -242,7 +243,7 @@ class CatalogReader:
         request = urllib.request.Request(
             ENDPOINT, data=json.dumps(options).encode(), method="POST",
             headers={"Authorization": "Bearer " + self.token, "Content-Type": "application/json",
-                     "Accept": "application/json"},
+                     "Accept": "application/json", CATALOG_HEADER: accepted_catalog_sha256(catalog)},
         )
         return decode_result(catalog, self.routes, options, self.read(request))
 
