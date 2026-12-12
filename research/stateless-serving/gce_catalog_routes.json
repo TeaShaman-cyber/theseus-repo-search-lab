@@ -329,9 +329,9 @@
     },
     {
       "source_id": "mathlib-analysis",
-      "artifact_identity": "6a579a79640fd9b42d1d5e1e7f1ac89cdc35acd34f0b0e13d4ec20aae80a0667",
-      "split_pin": "cc9ebb8c05654336f4e2ffe6e169c191811150024761f95ed3be67c9d40dfbbf",
-      "generation_id": "38f2b57267621422f58fdd831e975d1c8b0def831989bf825fb0853b63ce47de",
+      "artifact_identity": "0ce5e23e7dbbb4c45a6a2b9c720b33c6ad50d3edfacc946e83db68cdbc2dbfb1",
+      "split_pin": "02afcc2717bd368637040e7c268def2993715f4db9528216bd957ec50bc4e8a3",
+      "generation_id": "4823b0bf37fd73872a927da81f2625f4ea0b979158541877c7d6d63b361e6050",
       "shard_id": "shard-01",
       "authority": {
         "kind": "git",

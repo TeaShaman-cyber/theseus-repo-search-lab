@@ -37,16 +37,19 @@ jobs:
           from theseus_repo_search.intake_candidate import load_intake_candidate
           root = Path.cwd()
           requested = os.environ.get("REQUESTED_SOURCE")
+          if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and not requested:
+              raise ValueError("manual preparation requires an explicit candidate")
           sources = [requested] if requested else sorted(
               p.stem for p in (root / "producer/intake-candidates").glob("*.json"))
           for source in sources:
               load_intake_candidate(root, source)
-          if not sources or len(sources) > 16:
-              raise ValueError("candidate batch must contain 1..16 entries")
+          if len(sources) > 16:
+              raise ValueError("candidate batch exceeds 16 entries")
           print("sources=" + json.dumps(sources, separators=(",", ":")))
           PY
   prepare-candidate:
     needs: plan
+    if: needs.plan.outputs.sources != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
