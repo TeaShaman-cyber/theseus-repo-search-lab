@@ -82,6 +82,7 @@ def make_app(token_sha256: str, sources: frozenset[str], search, *, catalog=None
             return failure(415, "CONTENT_TYPE")
         async with gate:
             path = request.url.path
+            args: tuple[object, ...]
             if path in ("/v2/search", "/v2/lookup"):
                 parsed = await read_json(request)
                 if isinstance(parsed, JSONResponse):
