@@ -49,6 +49,54 @@ class RuntimeScorerPushdownTests(unittest.TestCase):
                         if phrases == [["t","real","cos"]]:
                             self.assertEqual({row[0] for row in new}, {"id1","id4"})
 
+    def test_local_topk_retains_score_ties_before_source_join(self):
+        statement = _ranked_statement(keys_only=True, indexed_phrase=True)
+        self.assertIn("candidate_postings AS NOT MATERIALIZED", statement)
+        self.assertIn("ROWS WITH TIES", statement)
+        self.assertIn("FROM top_scores r JOIN sources s", statement)
+        self.assertEqual(statement.count("%s"), 4)
+        self.assertNotIn("WITH TIES", _ranked_statement(keys_only=True))
+
+    def test_local_search_disables_jit_only_in_read_transaction(self):
+        from contextlib import nullcontext
+        from unittest.mock import Mock, patch
+
+        from pg_reader.reader import search_generation
+
+        conn = Mock()
+        with (patch("pg_reader.reader.open_generation", return_value=nullcontext((Mock(), Mock()))),
+              patch("pg_reader.reader.search_connection", return_value=[])):
+            self.assertEqual(search_generation(conn, Mock(), "identity", "test", indexed_phrase=True), [])
+            conn.execute.assert_called_once_with("SET LOCAL jit=off")
+            conn.reset_mock()
+            self.assertEqual(search_generation(conn, Mock(), "identity", "test"), [])
+            conn.execute.assert_not_called()
+
+    @unittest.skipUnless(os.environ.get("RS_LOCAL_COPY_FIXTURE") == "1", "disposable PostgreSQL required")
+    def test_topk_ties_across_boundary_match_remote_ranker(self):
+        import psycopg
+        from pg_reader.reader import ranked_hydrated
+
+        with psycopg.connect(host="127.0.0.1", port=os.environ["PGPORT"],
+                             dbname="repo_search_ci", user="postgres",
+                             password=os.environ["PGPASSWORD"], connect_timeout=5) as conn:
+            conn.execute("CREATE TEMP TABLE postings(term text,doc bigint,field smallint,positions integer[],PRIMARY KEY(term,doc,field))")
+            conn.execute("CREATE TEMP TABLE lengths(doc bigint PRIMARY KEY,tokens integer)")
+            conn.execute("CREATE TEMP TABLE sources(doc bigint PRIMARY KEY,id text,source_revision text,source_path text,source_start_line integer,source_end_line integer,declaration_hint text,text text)")
+            conn.execute("INSERT INTO lengths SELECT d,8 FROM generate_series(1,8) d")
+            conn.execute("""INSERT INTO sources SELECT d,'id'||d,'rev',
+                CASE WHEN d IN (3,4,5) THEN 'A.lean' ELSE 'Z.lean' END,
+                CASE WHEN d=3 THEN 2 ELSE 1 END,3,NULL,'text'
+                FROM generate_series(1,8) d""")
+            conn.execute("INSERT INTO postings SELECT 'word',d,0,ARRAY[0] FROM generate_series(1,8) d")
+            for limit in (1,2,3,5,8,10):
+                with self.subTest(limit=limit):
+                    old = ranked_hydrated(conn,[["word"]],"OR",limit)
+                    new = ranked_hydrated(conn,[["word"]],"OR",limit,indexed_phrase=True)
+                    self.assertEqual(new,old)
+                    self.assertEqual([r[0] for r in new],["id4","id5","id3","id1","id2","id6","id7","id8"][:limit])
+            self.assertEqual(ranked_hydrated(conn,[["absent"]],"OR",1,indexed_phrase=True),[])
+
     def test_runtime_sql_filters_postings_by_bound_query_terms(self):
         statement = _ranked_statement()
         self.assertIn("candidate_postings AS MATERIALIZED", statement)
