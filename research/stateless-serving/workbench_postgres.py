@@ -13,6 +13,15 @@ from theseus_repo_search.query_stage_events import measured
 
 @measured("postgres.resolve")
 def reader_options(env, *, run=subprocess.run):
+    selected = env.get("REPO_SEARCH_POSTGRES_PROFILE", "neon")
+    if selected == "gce-local":
+        if (any(key.startswith(("PG", "REPO_SEARCH_POSTGRES_READ_DSN")) for key in env)
+                or "REPO_SEARCH_NEON_CLI_PROFILE" in env):
+            raise RepoSearchError("BLOCKED_QUERY_PROFILE", "mixed local PostgreSQL configuration")
+        return {"host": "/var/run/postgresql", "port": 5432, "dbname": "repo_search",
+                "user": "repo_search_reader", "sslmode": "disable"}
+    if selected != "neon":
+        raise RepoSearchError("BLOCKED_QUERY_PROFILE", "unknown PostgreSQL reader profile")
     config = shard_config("01")
     uri = env.get("REPO_SEARCH_POSTGRES_READ_DSN")
     profile = env.get("REPO_SEARCH_NEON_CLI_PROFILE")
