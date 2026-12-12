@@ -48,3 +48,28 @@ class ReservePrepareWorkflowTests(unittest.TestCase):
             plan([*rows, rows[0]], "remaining")
         with self.assertRaises(ValueError):
             plan([{"source_id":"bad","split_projection_sha256":None}], "remaining")
+
+
+class CandidatePrepareWorkflowTests(unittest.TestCase):
+    def test_consumed_registry_is_no_work_not_failed_manual_preparation(self):
+        import os
+        import subprocess
+        import sys
+        import tempfile
+        import textwrap
+
+        workflow = Path(".github/workflows/postgres-candidate-prepare.yml").read_text()
+        block = workflow.split("python3 - <<'PY' >> ", 1)[1].split("\n", 1)[1].split("          PY\n", 1)[0]
+        code = textwrap.dedent(block)
+        with tempfile.TemporaryDirectory() as d:
+            env = {**os.environ, "PYTHONPATH": str(Path("src").resolve()), "REQUESTED_SOURCE": ""}
+            pr = subprocess.run([sys.executable, "-c", code], cwd=d,
+                                env={**env, "GITHUB_EVENT_NAME": "pull_request"},
+                                capture_output=True, text=True, check=True)
+            self.assertEqual(pr.stdout.strip(), "sources=[]")
+            manual = subprocess.run([sys.executable, "-c", code], cwd=d,
+                                    env={**env, "GITHUB_EVENT_NAME": "workflow_dispatch"},
+                                    capture_output=True, text=True, check=False)
+            self.assertNotEqual(manual.returncode, 0)
+            self.assertIn("explicit candidate", manual.stderr)
+        self.assertIn("if: needs.plan.outputs.sources != '[]'", workflow)
