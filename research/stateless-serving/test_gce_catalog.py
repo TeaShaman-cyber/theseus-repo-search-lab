@@ -145,3 +145,79 @@ class CatalogTests(unittest.TestCase):
                 "workbench_postgres.reader_options") as neon:
             self.assertIs(configured_workbench_postgres(CATALOG, env), reader)
             neon.assert_not_called()
+
+    def test_grouped_and_coverage_results(self):
+        opts = {**OPTS, "grouped": True, "ranking": "coverage", "snapshot_budget": 3}
+        result = replace(RESULT, groups=(RESULT.hits,), ranking="coverage",
+                         candidate_limit_per_corpus=3, candidate_count=1, group_count=1)
+        payload = {**PAYLOAD, "options": opts, "result": asdict(result)}
+        self.assertEqual(decode_result(CATALOG, self.routes, opts, payload), result)
+        for changes in ({"groups": ()}, {"groups": ((),)}, {"ranking": "local-rank"},
+                        {"candidate_count": -1}, {"candidate_limit_per_corpus": 51}):
+            with self.subTest(changes=changes), self.assertRaises(RepoSearchError):
+                decode_result(CATALOG, self.routes, opts,
+                              {**payload, "result": {**payload["result"], **changes}})
+
+    def test_invalid_result_fields(self):
+        for changes in ({"source_path": "../outside"}, {"source_start_line": 0},
+                        {"declaration_id": 7}, {"source_path": "/absolute"}):
+            result = replace(RESULT, hits=(replace(RESULT.hits[0], hit=replace(HIT, **changes)),))
+            with self.subTest(changes=changes), self.assertRaises(RepoSearchError):
+                decode_result(CATALOG, self.routes, OPTS, {**PAYLOAD, "result": asdict(result)})
+        for changes in ({"local_rank": 0}, {"candidate_id": "wrong"}):
+            result = replace(RESULT, hits=(replace(RESULT.hits[0], **changes),))
+            with self.assertRaises(RepoSearchError):
+                decode_result(CATALOG, self.routes, OPTS, {**PAYLOAD, "result": asdict(result)})
+
+    def test_invalid_route_authority_and_placement(self):
+        for changes in ({"shard_id": "shard-02"}, {"authority": None},
+                        {"authority": {**GIT_AUTH, "unknown": 1}},
+                        {"authority": {**GIT_AUTH, "commit": "invalid"}}):
+            with self.subTest(changes=changes), self.assertRaises(RepoSearchError):
+                routes_for(CATALOG, {**ROUTES, "routes": [
+                    {**ROUTES["routes"][0], **changes}, ROUTES["routes"][1]]})
+
+    def test_client_identity_and_context(self):
+        from gce_catalog import configured_catalog_reader
+        from gce_lookup import LookupReader
+
+        with patch("gce_catalog.routes_for", return_value=self.routes):
+            reader = configured_catalog_reader(CATALOG, {})
+        with self.assertRaises(RepoSearchError):
+            reader.search_catalog(CATALOG, **OPTS)
+        with self.assertRaises(RepoSearchError):
+            reader.search_catalog(replace(CATALOG, corpora=(GIT,)), **OPTS)
+        with self.assertRaises(RepoSearchError), reader.open(replace(GIT, source_id="other")):
+            self.fail("unexpected context")
+        with reader.open(GIT) as context:
+            self.assertIsInstance(context, LookupReader)
+            self.assertEqual(context.source, GIT.source_id)
+
+    def test_server_uses_published_reader_and_actual_receipts(self):
+        import time
+
+        from pg_reader.observations import active_postgres
+        from reserve_api import local_catalog_search
+
+        def search(catalog, **options):
+            self.assertEqual(catalog, CATALOG)
+            self.assertEqual(options, OPTS)
+            capture = active_postgres()
+            for item in catalog.corpora:
+                capture.add("shard-01", item, self.routes[item.source_id][0].generation_id,
+                            1, "QUERY", time.monotonic_ns())
+            return RESULT
+
+        with patch("gce_catalog.routes_for", return_value=self.routes), patch(
+                "reserve_api.local_connection"), patch("runtime_postgres.published_reader") as factory:
+            factory.return_value.search_catalog.side_effect = search
+            self.assertEqual(local_catalog_search(CATALOG)(OPTS), PAYLOAD)
+            self.assertEqual(factory.call_args.kwargs["workers"], 2)
+
+    def test_real_route_file_matches_accepted_catalog(self):
+        from pathlib import Path
+
+        from theseus_repo_search.accepted_catalog import load_accepted_catalog
+
+        catalog = load_accepted_catalog(Path(__file__).resolve().parents[2] / "producer/accepted-corpora.json")
+        self.assertEqual(set(routes_for(catalog)), {item.source_id for item in catalog.corpora})

@@ -66,3 +66,38 @@ class LookupTests(unittest.TestCase):
         response = client.post("/v2/lookup", json=self.options, headers=auth)
         self.assertEqual(response.status_code, 200)
         lookup.assert_called_once_with(self.options)
+
+    def test_identity_read_cache_and_deadline(self):
+        statement = "SELECT key, value FROM meta"
+        options = {**self.options, "operation": operation_for(statement), "parameters": []}
+        read = Mock(return_value={"request": options, "rows": [["key", "value"]]})
+        reader = LookupReader(CATALOG, self.routes, SOURCE, TOKEN, read)
+        self.assertEqual(reader.execute(statement).fetchall(), [("key", "value")])
+        self.assertEqual(reader.execute(statement).fetchall(), [("key", "value")])
+        read.assert_called_once()
+        reader.deadline = 0
+        with self.assertRaises(RepoSearchError):
+            reader.execute(STATEMENT, ("lean:A",))
+        with self.assertRaises(RepoSearchError):
+            LookupReader(CATALOG, self.routes, SOURCE, "", read).execute(STATEMENT, ("lean:A",))
+
+    def test_local_lookup_reads_bound_generation(self):
+        import sys
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from gce_lookup import MAX_ROWS, local_lookup
+
+        cursor = Mock()
+        cursor.execute.return_value = iter([("lean:A",)])
+        connect = Mock(return_value=nullcontext("conn"))
+        generation = Mock(return_value=nullcontext((cursor, None)))
+        with patch.dict(sys.modules, {"pg_reader.reader": SimpleNamespace(open_generation=generation)}):
+            read = local_lookup(CATALOG, self.routes, connect)
+        self.assertEqual(read(self.options), {"request": self.options, "rows": [["lean:A"]]})
+        cursor.execute.assert_called_once_with(STATEMENT, ("lean:A",))
+        self.assertEqual(generation.call_args.args[2], "1"*64)
+        cursor.execute.return_value = iter([("lean:A",)] * (MAX_ROWS + 1))
+        with self.assertRaises(RepoSearchError):
+            read(self.options)
