@@ -24,12 +24,13 @@ WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent
 def record_query(journal, revision, operation, call, *args, sender=None, runtime="prepared-split-preview"):
     from pg_reader.observations import capture_postgres
     from preview_trace import PreviewTrace
+    from runtime_reserve import capture_reserve
     trace = PreviewTrace()
     started = time.monotonic()
     enabled = runtime == "federated-preview" and capture_window_open(
         os.environ.get("REPO_SEARCH_LEXICAL_OBSERVATIONS_WINDOW"), time.time())
     with (capture_lexical_attempts() if enabled else nullcontext(None)) as observations, \
-            capture_postgres(trace.start_monotonic) as postgres:
+            capture_postgres(trace.start_monotonic) as postgres, capture_reserve() as reserve:
         result = call(*args)
     query_end = trace.stamp()
     payload = result if operation != "context" or runtime != "prepared-split-preview" else {
@@ -46,6 +47,7 @@ def record_query(journal, revision, operation, call, *args, sender=None, runtime
               "elapsed_ms":round((time.monotonic()-started)*1000),
               "failure_layer":"none", "stage_status":"NOT_REQUESTED",
               "stage_summary":{}, **summarize(operation,payload)}
+    record.update(reserve)
     if observations is not None:
         record["lexical_observations"] = observations.receipt()
     pg = postgres.receipt()

@@ -44,6 +44,44 @@ class PreviewTraceTests(unittest.TestCase):
                 self.assertLessEqual(child.end_time_unix_nano,spans[0].end_time_unix_nano)
             self.assertLessEqual(spans[1].end_time_unix_nano,spans[2].start_time_unix_nano)
 
+    def test_gce_roundtrip_receipt_persisted_without_body(self):
+        import urllib.request
+
+        import httpx2 as httpx
+        from runtime_reserve import request_session
+
+        original = httpx.AsyncClient
+
+        async def handler(request):
+            return httpx.Response(200, json={"private": "PRIVATE_SOURCE"})
+
+        def query():
+            with request_session() as read:
+                for _ in range(2):
+                    read(urllib.request.Request("https://example.invalid/v2/lookup", data=b"PRIVATE_QUERY"))
+            return {"status": "DEGRADED", "discovery": {
+                "graph_enrichment": "bound_exact_or_full_literal_coverage",
+                "graph_skipped": [{"root": "PRIVATE_ROOT"}]},
+                "context_skipped": [{"root": "PRIVATE_ROOT"}]}
+
+        with tempfile.TemporaryDirectory() as tmp, patch(
+                "runtime_reserve.httpx.AsyncClient",
+                side_effect=lambda **kw: original(transport=httpx.MockTransport(handler), **kw)):
+            journal = Journal(Path(tmp)/"events.sqlite")
+            sender = Mock(return_value={"delivery": "ACCEPTED_NOT_VERIFIED"})
+            result = record_query(journal, "c"*40, "discover", query, sender=sender, runtime="federated-preview")
+            row = journal.get("requests", result["request_ref"])
+            self.assertEqual(row["gce_lookup_calls"], 2)
+            self.assertEqual(row["gce_lookup_errors"], 0)
+            self.assertEqual(row["graph_skipped"], 1)
+            self.assertNotIn("gce_search_calls", row)
+            wire = sender.call_args.args[0]
+            self.assertNotIn(b"PRIVATE_", wire)
+            span = ExportTraceServiceRequest.FromString(wire).resource_spans[0].scope_spans[0].spans[0]
+            attrs = {a.key: a.value.int_value for a in span.attributes}
+            self.assertEqual(attrs["repo_search.gce_lookup_calls"], 2)
+            self.assertEqual(attrs["repo_search.context_skipped"], 1)
+
     def test_disabled_and_failed_transport_preserve_search(self):
         with tempfile.TemporaryDirectory() as tmp:
             journal=Journal(Path(tmp)/"events.sqlite")

@@ -37,7 +37,9 @@ class PreviewTrace:
         root_id=os.urandom(8)
         attributes={ATTR+key:record[key] for key in
             ("operation","status","lexical_route","cli_revision","catalog_sha256","artifact_identity","elapsed_ms","hits",
-             "searched_corpora","unavailable_corpora")
+             "searched_corpora","unavailable_corpora","graph_skipped","context_skipped",
+             "gce_search_calls","gce_search_elapsed_ms","gce_search_errors",
+             "gce_lookup_calls","gce_lookup_elapsed_ms","gce_lookup_errors")
             if record.get(key) is not None}
         attributes[ATTR+"request_ref"]=ref
         attributes[ATTR+"journal_status"]=journal_status

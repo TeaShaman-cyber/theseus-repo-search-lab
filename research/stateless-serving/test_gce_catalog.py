@@ -305,3 +305,62 @@ class CatalogTests(unittest.TestCase):
         for bad in ("invalid", digest, ""):
             with self.assertRaises(ValueError):
                 make_app(digest, frozenset({"git-a"}), legacy, cli_token_sha256=bad)
+
+
+class ContextSessionTests(unittest.TestCase):
+    def test_one_transport_client_for_distinct_lookups_and_close(self):
+        import httpx2 as httpx
+
+        original = httpx.AsyncClient
+        calls = []
+        clients = []
+
+        async def handler(request):
+            options = json.loads(request.content)
+            calls.append(options)
+            return httpx.Response(200, json={"request": options, "rows": [options["parameters"]]})
+
+        def factory(**kwargs):
+            client = original(transport=httpx.MockTransport(handler), **kwargs)
+            clients.append(client)
+            return client
+
+        reader = CatalogReader(CATALOG, routes_for(CATALOG, ROUTES), "x"*43)
+        from runtime_reserve import capture_reserve
+
+        with capture_reserve() as counts, patch("runtime_reserve.httpx.AsyncClient", side_effect=factory):
+            with reader.open(GIT) as conn:
+                for name in ("lean:A", "lean:B"):
+                    self.assertEqual(conn.execute("SELECT id FROM nodes WHERE id = ?", (name,)).fetchone(), (name,))
+            self.assertEqual(len(clients), 1)
+            self.assertTrue(clients[0].is_closed)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(counts["gce_lookup_calls"], 2)
+        self.assertEqual(counts["gce_lookup_errors"], 0)
+        self.assertGreaterEqual(counts["gce_lookup_elapsed_ms"], 0)
+
+
+    def test_session_closes_on_transport_error(self):
+        import httpx2 as httpx
+
+        original = httpx.AsyncClient
+        clients = []
+
+        async def handler(request):
+            return httpx.Response(503, json={"error": "fixture"})
+
+        def factory(**kwargs):
+            client = original(transport=httpx.MockTransport(handler), **kwargs)
+            clients.append(client)
+            return client
+
+        from runtime_reserve import capture_reserve
+
+        reader = CatalogReader(CATALOG, routes_for(CATALOG, ROUTES), "x"*43)
+        with (capture_reserve() as counts, patch("runtime_reserve.httpx.AsyncClient", side_effect=factory),
+              self.assertRaises(RepoSearchError) as error, reader.open(GIT) as conn):
+            conn.execute("SELECT id FROM nodes WHERE id = ?", ("lean:A",))
+        self.assertEqual(error.exception.code, "UNAVAILABLE_RESERVE_TRANSPORT")
+        self.assertEqual(len(clients), 1)
+        self.assertTrue(clients[0].is_closed)
+        self.assertEqual(counts["gce_lookup_errors"], 1)

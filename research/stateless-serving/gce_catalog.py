@@ -5,7 +5,7 @@ import json
 import math
 import re
 import urllib.request
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import asdict, fields
 from pathlib import Path, PurePosixPath
 
@@ -253,7 +253,11 @@ class CatalogReader:
 
         if item not in self.catalog.corpora:
             raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG", "GCE context source differs")
-        yield LookupReader(self.catalog, self.routes, item.source_id, self.token, self.read)
+        from runtime_reserve import request_session
+
+        # A supplied reader is an explicit test/operator transport.
+        with (request_session() if self.read is _read else nullcontext(self.read)) as read:
+            yield LookupReader(self.catalog, self.routes, item.source_id, self.token, read)
 
 
 def configured_catalog_reader(catalog, env):
