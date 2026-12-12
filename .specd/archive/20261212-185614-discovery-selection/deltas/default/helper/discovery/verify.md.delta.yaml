@@ -1,0 +1,33 @@
+- op: added
+  position:
+    parent:
+      type: section
+      matches: '^Requirement: ND-01 Explicit bounded execution$'
+    after:
+      type: section
+      matches: '^Scenario: Finite budget and order$'
+  content: |
+    #### Scenario: Partial matches and eligible enrichment
+    - **GIVEN** weak bound hits, unbound hits, exact hits and full literal matches
+    - **WHEN** executing automatic discovery
+    - **THEN** use grouped coverage, preserve lexical evidence and skip only partial-match enrichment with explicit reasons
+    - **AND** do not acquire a graph client when no eligible bound seeds remain
+    - **AND** a strong occurrence of a root is not suppressed by a weaker occurrence
+- op: added
+  position:
+    parent:
+      type: section
+      matches: '^Requirement: ND-03 Native route parity$'
+    after:
+      type: section
+      matches: '^Scenario: Existing CLI fixture$'
+  content: |
+    #### Scenario: Evidence mode and explicit route parity
+    - **GIVEN** the same catalog and provider fixture
+    - **WHEN** running evidence-mode discover and corresponding direct graph-search and context
+    - **THEN** constituent payloads are equal and capabilities advertise the operation
+    - **AND** explicit graph-search is not restricted by the automatic discovery policy
+- op: removed
+  selector:
+    type: section
+    matches: '^Scenario: Existing CLI fixture$'

@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 import test_agent_cli
+import test_discovery_selection
 import test_helper_corpus
 import test_helper_discovery
 import test_helper_evidence_packet
@@ -56,10 +57,12 @@ SELECTION_WITNESSES = {
 
 
 DISCOVERY_WITNESSES = {
-    "ND-01": ("test_nd01_finite_order_and_budget", "test_nd01_invalid_limit"),
+    "ND-01": ("test_nd01_finite_order_and_budget", "test_nd01_invalid_limit",
+              "test_partial_only_keeps_lexical_candidates_without_remote_graph", "test_full_and_exact_hits_still_enriched"),
     "ND-02": ("test_nd02_wrong_identity_refused", "test_nd02_individual_failures_preserved",
-              "test_nd02_unavailable_is_not_no_signal", "test_nd02_archive_revision_binding"),
-    "ND-03": ("test_nd03_discover_matches_direct_graph_and_context",),
+              "test_nd02_unavailable_is_not_no_signal", "test_nd02_archive_revision_binding",
+              "test_strong_occurrence_of_same_root_is_not_suppressed_by_weak_one"),
+    "ND-03": ("test_nd03_discover_matches_direct_graph_and_context", "test_explicit_graph_search_and_evidence_unchanged"),
 }
 
 
@@ -81,6 +84,7 @@ class HelperSpecDContractTests(unittest.TestCase):
             discovered = set(unittest.defaultTestLoader.getTestCaseNames(test_class))
             if spec.name == "discovery":
                 discovered.update(unittest.defaultTestLoader.getTestCaseNames(test_agent_cli.AgentCliTests))
+                discovered.update(unittest.defaultTestLoader.getTestCaseNames(test_discovery_selection.DiscoverySelectionTests))
             for requirement, tests in witnesses.items():
                 with self.subTest(requirement=requirement):
                     self.assertTrue(tests)
