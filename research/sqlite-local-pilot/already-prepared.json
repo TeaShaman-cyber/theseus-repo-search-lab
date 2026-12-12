@@ -1,0 +1,54 @@
+{
+  "bignum-memory": {
+    "artifact": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+    "split_pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb"
+  },
+  "decreasing-diagrams-complete": {
+    "artifact": "abd7c1b4e2586c8c7641a459f07a6c0026682796a6e4222fe7bc0a0307d5a0bb",
+    "split_pin": "e5db6b6803834a3025a9a62d6f7245f79e97db7ccc2e2752226560ed2a8b22e4"
+  },
+  "exchangeability-martingale": {
+    "artifact": "46fdd31bbb44042ac29b62a45ca40817e514aab0a750f3692d935b7cdf62914a",
+    "split_pin": "e08abf1688c6c77bdc308fc20854efbd4ba6b08fb37610045f22f4d1324258da"
+  },
+  "fixing-the-fixpoint": {
+    "artifact": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+    "split_pin": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20"
+  },
+  "lnsym-memory": {
+    "artifact": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+    "split_pin": "7cf748795a57a1eb50348404a25d484b7935ab3545d47d6c9eae1785d78b5c8d"
+  },
+  "mathlib-foundations": {
+    "artifact": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+    "split_pin": "370a292dc16fce7c0ee1d3718274fabba0571163548660e4bf3dcbec8a69cc9b"
+  },
+  "mathlib-order": {
+    "artifact": "53a4fd233b552f7c3236efb4e7e597ba59d0fd9ab95762f057b6444ce89b4042",
+    "split_pin": "60dd568bc052ed201bdeb3a208844160e9ced5e6567ed1d4504111638689d7d7"
+  },
+  "nikolaou-proof-space": {
+    "artifact": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+    "split_pin": "44a2b7869fe9c6f6c0ad77bb811e85053a71385fda67950779425d1903cad8fb"
+  },
+  "openai-edit-distance": {
+    "artifact": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+    "split_pin": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61"
+  },
+  "openai-long-gaps": {
+    "artifact": "9c062327474441f85bbb3cbbf6a7b9cc5ec4d79af45af9ac524ce27c93272b5d",
+    "split_pin": "f1b460b5088a12c4e51774016e8a5e03e41d8093e700ed2393c5037d3b0a8736"
+  },
+  "provenance-lean": {
+    "artifact": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+    "split_pin": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827"
+  },
+  "radix-memory": {
+    "artifact": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1",
+    "split_pin": "da46f5824a514fa2bd5790f5088aa1e1e676562f6813b4f145f129e88119fc07"
+  },
+  "theseus-digamma": {
+    "artifact": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+    "split_pin": "9b838d6b66ba8e5a47ae07ef9b70a214caf94dad6c3798a0171f1f3803368595"
+  }
+}

@@ -1,0 +1,74 @@
+name: Prepare inactive SQLite benchmark corpora
+
+on:
+  pull_request:
+    paths:
+      - 'research/sqlite-local-pilot/**'
+      - '.github/workflows/sqlite-local-pilot.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sqlite-local-pilot-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'research/465-sqlite-fleet'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sources: ${{ steps.matrix.outputs.sources }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - id: matrix
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          c = json.loads(Path("producer/accepted-corpora.json").read_text())
+          previous = json.loads(Path("research/sqlite-local-pilot/already-prepared.json").read_text())
+          entries = {i["source_id"]:i for i in c["corpora"]}
+          for name, item in previous.items():
+              assert entries[name]["artifact_identity"] == item["artifact"]
+              assert entries[name]["split_projection_sha256"] == item["split_pin"]
+          remaining = sorted(set(entries) - set(previous))
+          assert len(entries) == 56 and len(remaining) == 43
+          print("sources=" + json.dumps(remaining, separators=(",",":")))
+          PY
+  prepare:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      max-parallel: 16
+      fail-fast: false
+      matrix:
+        source_id: ${{ fromJSON(needs.plan.outputs.sources) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Recover, index, verify accepted immutable corpus
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_ID: ${{ matrix.source_id }}
+          EXPECTED_REVISION: ${{ github.event.pull_request.head.sha }}
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_REVISION"
+          umask 077
+          python3 -B research/sqlite-local-pilot/prepare.py "$SOURCE_ID" "$RUNNER_TEMP/sqlite-pilot"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: sqlite-pilot-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.source_id }}
+          path: ${{ runner.temp }}/sqlite-pilot/output/
+          if-no-files-found: error
+          retention-days: 1
