@@ -46,6 +46,11 @@ class SplitSelectionTests(unittest.TestCase):
                  "split_pin": item.split_projection_sha256, "generation_id": identity, "shard_id": "shard-01"}
         self.assertEqual(validate_postgres_split_evidence(evidence, item, self.report, route), identity)
         for bad in (
+            None, {},
+            {**evidence, "split": {**self.split, "edges": 9}},
+            {**evidence, "search": {**search, "manifest": {**manifest, "artifact_identity": "0"*64}}},
+            {**evidence, "search": {**search, "manifest": {**manifest, "files": {}}}},
+            {**evidence, "search": {**search, "manifest": {**manifest, "files": {**manifest["files"], "nodes.csv": {"sha256": "bad", "bytes": -1}}}}},
             {**evidence, "search": {**search, "generation_id": "0"*64}},
             {**evidence, "search": {**search, "rows": {**search["rows"], "sources": 9}}},
             {**evidence, "search": {**search, "search": {"controls": 0, "max_abs_error": 0}}},
@@ -143,6 +148,31 @@ class SplitSelectionTests(unittest.TestCase):
             self.assertEqual(verify_selection(item, catalog, receipt, artifact, route=route)["graph_edges"], 1)
             captured = receipt["witnesses"][0]["context"]
             self.assertNotIn("text", captured["chunks"][0])
+            with self.assertRaisesRegex(ValueError, "unsupported coverage receipt schema"):
+                capture_live(path, item, plan, split_evidence=evidence, schema="unknown", runner=run)
+            with self.assertRaisesRegex(ValueError, "unsupported coverage receipt schema"):
+                verify_selection(item, catalog, {**receipt, "schema": "unknown"}, artifact, route=route)
+            captured["lexical_backend"] = "turso"
+            with self.assertRaisesRegex(ValueError, "did not use PostgreSQL"):
+                verify_selection(item, catalog, receipt, artifact, route=route)
+            captured["lexical_backend"] = "postgres"
+            # Exercise the actual record-live CLI and ensure invalid evidence is
+            # never written. The query fixture provides only observed fields.
+            from unittest.mock import patch
+
+            from scripts import check_corpus_selection as selection
+            plan_path, evidence_path, routes_path = (root / n for n in ("plan.json", "evidence.json", "routes.json"))
+            for file, value in ((plan_path, plan), (evidence_path, evidence), (routes_path, doc)):
+                file.write_text(json.dumps(value))
+            output = root / "coverage.json"
+            args = ["check_corpus_selection.py", "record-live", "--catalog", str(path),
+                    "--source-id", item.source_id, "--plan", str(plan_path), "--out", str(output),
+                    "--split-evidence", str(evidence_path), "--postgres"]
+            with (patch("sys.argv", args), patch.object(selection, "GCE_ROUTES", routes_path),
+                  patch.object(selection, "run_json", side_effect=run)):
+                selection.main()
+            self.assertEqual(json.loads(output.read_text())["schema"], POSTGRES_SCHEMA)
+
             captured["generation_id"] = "0"*64
             with self.assertRaisesRegex(ValueError, "generation mismatch"):
                 verify_selection(item, catalog, receipt, artifact, route=route)
