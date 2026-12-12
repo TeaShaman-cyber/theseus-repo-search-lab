@@ -44,6 +44,19 @@ def stage_database_driver(root: Path, out: Path) -> None:
         stream.write(journal_driver_requirements(requirements))
 
 
+
+def stage_catalog(root, out, revision):
+    from gce_catalog import routes_for
+    from runtime_layerbase import load_bundled_catalog
+
+    # Read the catalog from the same immutable Git revision as runtime code.
+    path = out / "canary/accepted-corpora.json"
+    path.write_bytes(subprocess.check_output(
+        ["git", "-C", str(root), "show", f"{revision}:producer/accepted-corpora.json"]))
+    routes_for(load_bundled_catalog(path),
+               json.loads((out / "canary/gce_catalog_routes.json").read_text()))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prepared", required=True, type=Path)
@@ -64,6 +77,7 @@ def main():
         shutil.copytree(prepared / "runtime" / name, out / name,
                         ignore=shutil.ignore_patterns("__pycache__", ".env*", ".vercel", ".git"))
     verify_prepared_code(root, out, receipt.get("code_identity"))
+    stage_catalog(root, out, revision)
     shutil.copyfile(Path(__file__).with_name("preview_app.py"), out / "app.py")
     shutil.copyfile(root / "gateway/requirements.lock", out / "requirements.txt")
     if args.journal:

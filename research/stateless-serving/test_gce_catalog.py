@@ -92,6 +92,67 @@ class CatalogTests(unittest.TestCase):
         request.assert_called_once()
         self.assertTrue(request.call_args.args[0].full_url.endswith("/v2/search"))
 
+    def test_client_selects_exact_catalog_digest(self):
+        reader = CatalogReader(CATALOG, self.routes, "a"*43, read=Mock(return_value=PAYLOAD))
+        reader.search_catalog(CATALOG, **OPTS)
+        self.assertEqual(reader.read.call_args.args[0].get_header("X-repo-search-catalog"),
+                         accepted_catalog_sha256(CATALOG))
+
+    def test_transition_selects_both_snapshots_and_rejects_unknown(self):
+        from gce_lookup import operation_for
+        from reserve_api import CatalogView, make_app
+        from starlette.testclient import TestClient
+
+        newer = replace(CATALOG, corpora=(replace(GIT, artifact_identity="3"*64), ARCHIVE))
+        current_routes = {**ROUTES, "routes": [
+            {**ROUTES["routes"][0], "artifact_identity": "3"*64, "generation_id": "4"*64}, ROUTES["routes"][1]]}
+        routes = routes_for(newer, current_routes)
+        old_search, new_search = Mock(return_value={"snapshot": "old"}), Mock(return_value={"snapshot": "new"})
+        old_lookup, new_lookup = Mock(return_value={"snapshot": "old"}), Mock(return_value={"snapshot": "new"})
+        token = "x"*43
+        app = make_app(hashlib.sha256(token.encode()).hexdigest(), frozenset({"git-a"}), Mock(),
+                       catalog=newer, catalog_search=new_search, catalog_routes=routes, catalog_lookup=new_lookup,
+                       previous=CatalogView(CATALOG, old_search, self.routes, old_lookup))
+        client = TestClient(app)
+        auth = {"Authorization": "Bearer " + token}
+        old, new = accepted_catalog_sha256(CATALOG), accepted_catalog_sha256(newer)
+        self.assertEqual(client.post("/v2/search", json=OPTS).status_code, 401)
+        self.assertEqual(client.post("/v2/search", json=OPTS, headers=auth).json(), {"snapshot": "old"})
+        for digest, expected, generation in ((old, "old", "1"*64), (new, "new", "4"*64)):
+            self.assertEqual(client.post("/v2/search", json=OPTS,
+                headers={**auth, "X-Repo-Search-Catalog": digest}).json(), {"snapshot": expected})
+            lookup = {"source_id": "git-a", "catalog_sha256": digest, "generation_id": generation,
+                      "operation": operation_for("SELECT id FROM nodes WHERE id = ?"), "parameters": ["lean:A"]}
+            self.assertEqual(client.post("/v2/lookup", json=lookup, headers=auth).json(), {"snapshot": expected})
+            self.assertEqual(client.post("/v2/lookup", json={**lookup, "generation_id": "0"*64}, headers=auth).status_code, 400)
+        for digest in ("0"*64, "", "invalid"):
+            self.assertEqual(client.post("/v2/search", json=OPTS,
+                headers={**auth, "X-Repo-Search-Catalog": digest}).status_code, 400)
+        self.assertEqual(client.post("/v2/search", json=OPTS,
+            headers=[*auth.items(), ("X-Repo-Search-Catalog", old), ("X-Repo-Search-Catalog", new)]).status_code, 400)
+        self.assertEqual((old_search.call_count, new_search.call_count, old_lookup.call_count, new_lookup.call_count),
+                         (2,1,1,1))
+
+    def test_previous_view_is_bound_to_its_own_route_file(self):
+        from pathlib import Path
+
+        from reserve_api import local_previous_view
+
+        from theseus_repo_search.accepted_catalog import load_accepted_catalog
+
+        root = Path(__file__).resolve().parents[2]
+        catalog = load_accepted_catalog(root / "producer/accepted-corpora.json")
+        with patch("reserve_api.local_connection") as connect, patch(
+                "reserve_api.local_catalog_search") as search, patch("gce_lookup.local_lookup") as lookup:
+            view = local_previous_view(root)
+        self.assertEqual(view.catalog, catalog)
+        self.assertEqual(view.routes, routes_for(catalog))
+        self.assertEqual(search.call_args.args[0], catalog)
+        self.assertEqual(routes_for(catalog, search.call_args.args[1]), view.routes)
+        lookup.assert_called_once_with(catalog, view.routes, connect.return_value)
+        self.assertIs(view.lookup, lookup.return_value)
+        self.assertIs(view.search, search.return_value)
+
     def test_reject_bad_routes(self):
         with self.assertRaises(RepoSearchError):
             routes_for(CATALOG, {**ROUTES, "routes": ROUTES["routes"][:1]})

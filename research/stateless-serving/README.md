@@ -733,9 +733,33 @@ accepted artifact, split, committed generation and Git or archive
 authority. Its current 56 pins were read independently from the verified
 GCE receipt inventory. The client checks the request echo, exact catalog
 and generation coverage, hit provenance and result shape. New accepted
-corpus generations require an updated route document and synchronized
+corpus generations require an updated route document and coordinated
 client/server catalog revision; changing IAM or importing old data is
 not required.
+
+### Rollout without mixed catalog snapshots
+
+The hosted GCE profile bundles the catalog from the exact source revision
+used for the route document, rather than fetching mutable main on requests.
+Search sends `X-Repo-Search-Catalog` with that catalog's SHA-256; lookup
+already carries the digest and generation in its body. The server selects
+only a known, operator-installed snapshot. Unknown or ambiguous digests
+fail closed. The existing authorization, single shared request gate,
+worker budget and read templates apply to both snapshots.
+
+For a reviewed catalog selection, first deploy the pinned old client (before
+changing main). Install the new versioned server release with the new
+catalog/routes and set `REPO_SEARCH_GCE_PREVIOUS_SNAPSHOT` to the root-owned
+previous release's code directory. This admits exactly current and previous
+catalogs; headerless older search clients use the previous snapshot during
+the transition. Qualify both digests, including old and new exact lookups,
+then deploy the pinned new hosted client and update the CLI. Keep the
+previous immutable generation and previous deployment until verification.
+Remove the optional previous snapshot setting only after old clients have
+retired; missing headers then select current. This is a bounded compatibility
+window, not an arbitrary historical catalog API. Roll back client aliases
+to the pinned old deployment while the previous snapshot is retained.
+
 
 Regenerate the document when the accepted catalog changes. On GCE, under the
 existing read-only OS identity and versioned runtime, obtain the generation

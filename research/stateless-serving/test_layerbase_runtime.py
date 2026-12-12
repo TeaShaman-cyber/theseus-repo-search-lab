@@ -54,6 +54,19 @@ class LayerbaseRuntimeTests(unittest.TestCase):
         self.assertIsNotNone(b.graph_connection)
         self.assertEqual(read.call_count, 2)
 
+    def test_gce_uses_deployment_catalog_not_mutable_main(self):
+        env = {**ENV, "REPO_SEARCH_LEXICAL_BACKEND": "postgres",
+               "REPO_SEARCH_POSTGRES_PROFILE": "gce-https", "VERCEL_ENV": "preview"}
+        with (patch("runtime_federation.load_catalog", return_value=SECOND) as live,
+              patch("runtime_federation.load_bundled_catalog", return_value=FIRST) as pinned,
+              patch("runtime_federation.configured_catalog_reader") as reader,
+              patch("runtime_federation.request_graph_client")):
+            result = request_federation(None, env, ())
+        self.assertEqual(result.catalog, FIRST)
+        reader.assert_called_once_with(FIRST, env)
+        pinned.assert_called_once_with()
+        live.assert_not_called()
+
     def test_missing_secret_and_invalid_host_fail_closed(self):
         for dsn in ("", "postgresql://u:p@other.invalid/db", "postgresql://u:p@fixture.cloud.layerbase.dev:5433/db", "postgresql://u:p@fixture.cloud.layerbase.dev/db?host=other.invalid"):
             with self.subTest(dsn=dsn), self.assertRaises(RepoSearchError):

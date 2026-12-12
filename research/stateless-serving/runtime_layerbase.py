@@ -7,12 +7,14 @@ import re
 import urllib.parse
 import urllib.request
 from contextlib import contextmanager
+from pathlib import Path
 
 from remote_frontier import RemoteGraphConnection
 
 from theseus_repo_search.accepted_catalog import parse_accepted_catalog
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.http_json import request_json
+from theseus_repo_search.json_contract import strict_json_loads
 
 REPOSITORY = "TeaShaman-cyber/theseus-repo-search-lab"
 CATALOG_URL = f"https://raw.githubusercontent.com/{REPOSITORY}/main/producer/accepted-corpora.json"
@@ -24,6 +26,10 @@ def load_catalog(read=request_json):
                timeout=5, transport_code="UNAVAILABLE_CATALOG",
                invalid_code="BLOCKED_ACCEPTED_CATALOG", service="accepted catalog",
                follow_redirects=False, max_bytes=1024*1024)
+    return validate_catalog(raw)
+
+
+def validate_catalog(raw):
     try:
         catalog = parse_accepted_catalog(raw)
         if catalog.release_repository != REPOSITORY or any(
@@ -32,6 +38,16 @@ def load_catalog(read=request_json):
     except (ValueError, TypeError, RecursionError):
         raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG", "invalid hosted catalog") from None
     return catalog
+
+
+
+def load_bundled_catalog(path=None):
+    """GCE routes and their catalog must belong to the same deployment."""
+    try:
+        raw = strict_json_loads((path or Path(__file__).with_name("accepted-corpora.json")).read_text())
+    except (OSError, ValueError, UnicodeError, RecursionError):
+        raise RepoSearchError("BLOCKED_ACCEPTED_CATALOG", "bundled GCE catalog invalid or missing") from None
+    return validate_catalog(raw)
 
 
 def connection_options(dsn):

@@ -3,7 +3,7 @@ from federation_tools import Federation
 from gce_catalog import configured_catalog_reader
 from graph_bundle import GraphBundle, GraphProjectionSet
 from runtime_kusto import request_graph_client
-from runtime_layerbase import layerbase_connection, load_catalog
+from runtime_layerbase import layerbase_connection, load_bundled_catalog, load_catalog
 from runtime_postgres import configured_postgres
 from runtime_reserve import configured_reserve
 
@@ -63,7 +63,9 @@ def request_federation(base, env, headers):
     """Reuse static readers; keep workload identity scoped to this request."""
     if env.get("REPO_SEARCH_GRAPH_BACKEND") == "layerbase":
         graph_connection = layerbase_connection(env.get("REPO_SEARCH_LAYERBASE_DSN"))
-        base = _configured_reader(load_catalog(), None, env, "duckdb", graph_connection)
+        catalog = (load_bundled_catalog() if env.get("REPO_SEARCH_POSTGRES_PROFILE") == "gce-https"
+                   else load_catalog())
+        base = _configured_reader(catalog, None, env, "duckdb", graph_connection)
     elif base is not None and base.lexical_backend == "postgres" and env.get("REPO_SEARCH_LEXICAL_BACKEND") == "postgres":
         base = _configured_reader(base.catalog, base.graphs, env, base.executable,
                                   base.graph_connection)
