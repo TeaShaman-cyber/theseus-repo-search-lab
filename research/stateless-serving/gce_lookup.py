@@ -8,10 +8,19 @@ import time
 import urllib.request
 from itertools import islice
 
-from pg_reader.lookup_contract import LOOKUPS
+from pg_reader.lookup_contract import (
+    CONTEXT_BATCH_SIZE,
+    LOOKUPS,
+    context_batch_statement,
+)
 
 from theseus_repo_search.accepted_catalog import accepted_catalog_sha256
 from theseus_repo_search.errors import RepoSearchError
+from theseus_repo_search.retrieval import (
+    _EXACT_SOURCE_PREDICATE,
+    _node_lookup_statement,
+    _unique_source_statement,
+)
 from theseus_repo_search.turso_query import ReadCursor
 
 ENDPOINT = "https://theseus-repo-reserve.taila635.ts.net/v2/lookup"
@@ -90,6 +99,51 @@ class LookupReader:
         self.token, self.read = token, read
         self.deadline = time.monotonic() + 22
         self.cache = {}
+
+    def _remember(self, statement, parameters, rows):
+        key = (statement, parameters)
+        if key in self.cache and self.cache[key] != rows:
+            raise RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "inconsistent context prefetch")
+        self.cache[key] = rows
+
+    def _remember_context_row(self, row, provenance, exact, qualified):
+        node = row[:7]
+        node_id = node[0]
+        self._remember(_node_lookup_statement(provenance.revision_column), (node_id,), [node])
+        if not exact or any(value is None for value in node[2:5]):
+            return
+        hint = node_id.removeprefix("lean:") if qualified else node[1]
+        params = (*node[2:5], node[1], hint)
+        source = row[7:]
+        if source[0] is None:
+            if any(value is not None for value in source):
+                raise RepoSearchError("UNAVAILABLE_RESERVE_RESPONSE", "invalid empty context source")
+            rows = []
+        else:
+            if source[2:5] != node[2:5] or source[5] not in (node[1], hint):
+                raise RepoSearchError("BLOCKED_PROJECTION_INTEGRITY", "context source binding differs")
+            rows = [source]
+        self._remember(_unique_source_statement(provenance.revision_column, _EXACT_SOURCE_PREDICATE),
+                       params, rows)
+
+    def prefetch_context_nodes(self, node_ids, provenance):
+        # Four short IDs fit the existing 8 KiB request envelope. A row omitted
+        # by the SQL byte guard is NOT a missing node; normal lookup still runs.
+        ids = tuple(dict.fromkeys(node_ids))
+        if len(ids) > 51:
+            return
+        ids = tuple(node_id for node_id in ids if valid_parameter(node_id)
+                    and isinstance(node_id, str) and len(json.dumps(node_id)) <= 1500)
+        exact = provenance.requires_exact_source_binding
+        qualified = exact and provenance.source_binding_policy is not None
+        for start in range(0, len(ids), CONTEXT_BATCH_SIZE):
+            batch = ids[start:start + CONTEXT_BATCH_SIZE]
+            rows = self.execute(context_batch_statement(len(batch), exact, qualified), batch).fetchall()
+            keys = [row[0] for row in rows]
+            if len(keys) != len(set(keys)) or not set(keys).issubset(batch):
+                raise RepoSearchError("UNAVAILABLE_RESERVE_RESPONSE", "invalid context prefetch keys")
+            for row in rows:
+                self._remember_context_row(row, provenance, exact, qualified)
 
     def execute(self, statement, parameters=(), /):
         options = lookup_options(self.catalog, self.routes, {

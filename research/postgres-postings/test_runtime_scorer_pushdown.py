@@ -192,3 +192,50 @@ class RuntimeScorerPushdownTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    @unittest.skipUnless(os.environ.get("RS_LOCAL_COPY_FIXTURE") == "1", "disposable PostgreSQL required")
+    def test_context_batch_matches_exact_reads_and_defers_large_rows(self):
+        import psycopg
+        from pg_reader.lookup_contract import context_batch_statement
+        from pg_reader.reader import LookupConnection
+
+        from theseus_repo_search.retrieval import _node_row_by_id, _source_row_for_node
+
+        with psycopg.connect(host="127.0.0.1", port=os.environ["PGPORT"],
+                             dbname="repo_search_ci", user="postgres",
+                             password=os.environ["PGPASSWORD"], connect_timeout=5) as conn:
+            conn.execute("CREATE TEMP TABLE nodes(id text PRIMARY KEY,name text,module text,source_path text,source_start_line int,source_end_line int,source_revision text)")
+            conn.execute("CREATE TEMP TABLE sources(id text PRIMARY KEY,source_revision text,source_path text,source_start_line int,source_end_line int,declaration_hint text,text text)")
+            nodes = [
+                ("lean:A.x", "x", "A", "A.lean", 1, 2, "rev"),
+                ("lean:B.x", "x", "B", "B.lean", 1, 2, "rev"),
+                ("lean:C.x", "x", "C", "C.lean", 1, 2, "rev"),
+                ("lean:D.x", "x", "D", None, None, None, "rev"),
+                ("lean:E.x", "x", "E", "E.lean", 1, 2, "rev"),
+                ("lean:F.x", "x", "F", "F.lean", 1, 2, "rev"),
+            ]
+            with conn.cursor() as cursor:
+                cursor.executemany("INSERT INTO nodes VALUES (%s,%s,%s,%s,%s,%s,%s)", nodes)
+            with conn.cursor() as cursor:
+                cursor.executemany("INSERT INTO sources VALUES (%s,%s,%s,%s,%s,%s,%s)", [
+                    ("a","rev","A.lean",1,2,"A.x","qualified"),
+                    ("b","rev","B.lean",1,2,"x","unqualified"),
+                    ("c1","rev","C.lean",1,2,"x","ambiguous 1"),
+                    ("c2","rev","C.lean",1,2,"x","ambiguous 2"),
+                    ("e","rev","E.lean",1,2,"x","large"*5000),
+                    ("f","rev","F.lean",1,3,"x","wrong extent"),
+                ])
+            lookup = LookupConnection(conn, {}, {})
+            ids = [node[0] for node in nodes] + ["lean:Missing"]
+            for exact, qualified in ((False,False),(True,False),(True,True)):
+                for batch in (ids[:4],ids[4:]):
+                    rows = lookup.execute(context_batch_statement(len(batch), exact, qualified), tuple(batch)).fetchall()
+                    by_node = {r[0]: r for r in rows}
+                    self.assertEqual(set(by_node), set(batch) - {"lean:Missing"} - ({"lean:E.x"} if exact and "lean:E.x" in batch else set()))
+                    for node_id, row in by_node.items():
+                        original = _node_row_by_id(lookup,node_id,revision_column="source_revision")
+                        self.assertEqual(row[:7], original)
+                        if exact:
+                            bound = _source_row_for_node(lookup,original,revision_column="source_revision",
+                                                         require_bound_location=True,allow_qualified_hint=qualified)
+                            self.assertEqual(row[7:], bound if bound is not None else (None,)*7)
