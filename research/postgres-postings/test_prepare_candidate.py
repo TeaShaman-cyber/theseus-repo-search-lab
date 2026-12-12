@@ -54,6 +54,39 @@ class PrepareCandidateTests(unittest.TestCase):
             self.assertGreater(report['documents'], 0)
             self.assertTrue((work / 'baseline.json').is_file())
             self.assertEqual(path.read_bytes(), before)
+            from materialize import stage_manifest
+
+            from scripts.materialize_kusto_graph import load_prepared_candidate_graph
+            from theseus_repo_search.pg_generation import generation_id
+            revision = "f"*40
+            manifest = stage_manifest(work / "stage", item)
+            controls = len(json.loads((work / "baseline.json").read_text())["controls"])
+            receipt = {"revision": revision, "manifest": manifest,
+                       "catalog_sha256": accepted_catalog_sha256(candidate.catalog),
+                       "release_tag": item.release_tag, "generation_id": generation_id(manifest),
+                       "controls": controls}
+            (work / "receipt.json").write_text(json.dumps(receipt))
+            summary = {"status": "PREPARED_NOT_ACTIVE", "revision": revision,
+                       "base_catalog_sha256": candidate.base_catalog_sha256,
+                       "candidate_catalog_sha256": receipt["catalog_sha256"],
+                       "source_id": item.source_id, "artifact_identity": item.artifact_identity,
+                       "generation_id": receipt["generation_id"], "split_pin": item.split_projection_sha256,
+                       "nodes": split["nodes"], "edges": split["edges"],
+                       "sources": split["sources"], "controls": controls}
+            (work / "candidate-summary.json").write_text(json.dumps(summary))
+            observed, nodes, edges, meta, provenance = load_prepared_candidate_graph(repo, work, item.source_id, revision)
+            self.assertEqual(observed, item)
+            self.assertEqual(len(nodes), split["nodes"])
+            self.assertEqual(len(edges), split["edges"])
+            self.assertEqual(meta["artifact_identity"], item.artifact_identity)
+            self.assertTrue(provenance.created_from_authoritative_source)
+            with self.assertRaises(ValueError):
+                load_prepared_candidate_graph(repo, work, item.source_id, "0"*40)
+            edge_path = work / "split/edges.csv"
+            edge_path.write_bytes(edge_path.read_bytes() + b"bad")
+            with self.assertRaises(ValueError):
+                load_prepared_candidate_graph(repo, work, item.source_id, revision)
+            self.assertEqual(path.read_bytes(), before)
             bad = root / 'bad'
             bad.mkdir()
             payload['corpus']['split_projection_sha256'] = '0'*64

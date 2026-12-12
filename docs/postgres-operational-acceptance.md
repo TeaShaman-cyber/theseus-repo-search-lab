@@ -160,10 +160,9 @@ Poincare shard. The current catalog is never rewritten. `prepare_candidate`
 uses the same immutable-package verification, split reconstruction, exact
 split-pin check, CSV export and FTS controls as the accepted preparation path.
 It writes only into its caller-owned fresh scratch directory, has no SQL
-loader or provider credential, and is not wired into the protected workflow.
-The tests exercise the actual package and projection code with a fake release
-transport, not live provider state. No candidate registry entry is admitted
-merely because this parser exists.
+loader or provider credential. The reviewed main candidate preparation workflow
+produces a separate, explicitly inactive stage. Registry admission alone does
+not establish live provider state or permit catalog activation.
 
 Remaining lifecycle gates: verify actual immutable release and exact split
 receipt; review candidate placement/capacity against existing shards; qualify
@@ -175,7 +174,40 @@ need a different existing shard from its predecessor, but changing active
 placement or retiring the old generation remains a separate reviewed step.
 Historical Turso receipts keep their route; the explicit PostgreSQL witness
 primitive requires lexical FOUND plus the existing graph and identity gates.
-Neither primitive changes current receipt capture/validation or cloud state.
+These primitives do not change current selection receipt capture/validation.
+An inactive import does not change the active catalog, routes or old generation.
+
+### Operator runbook: stage an inactive candidate
+
+1. Merge the reviewed registry row and dispatch
+   `gh workflow run postgres-candidate-prepare.yml --ref main -f source_id=SOURCE_ID`.
+   Confirm successful main workflow_dispatch, exact head revision and artifact
+   digest; verify the archive checksum and PREPARED_NOT_ACTIVE receipt.
+2. Use the same direct transport workflow as for accepted corpora:
+   `gh workflow run reserve-iap-transfer.yml --ref main -f source_run=RUN_ID`.
+   It accepts the explicit candidate preparation workflow path, selects the
+   current successful attempt, checks one candidate archive and summary,
+   and retains the distinct inactive-candidate envelope. No IAM change.
+3. On GCE use the existing private postgres-owned staging directory, exact
+   verified delivery bundle and operator loader described below, but add
+   `--candidate --expect-count 1` (instead of the ordinary count option).
+   The reviewed registry must designate local shard 01. The loader binds the
+   prospective catalog, checks the exact generation and existing capacity
+   limits, and imports into a separate generation schema. A normal accepted
+   import rejects this envelope. Verify the committed receipt and positive
+   and negative restricted-reader controls; do not switch serving routes.
+4. For Kusto use the same independently verified **main** preparation archive
+   in private scratch, safely unpack with `unpack_stage(..., candidate=True)`,
+   then run the existing governed operator with
+   `python scripts/materialize_kusto_graph.py --source SOURCE_ID --candidate-stage WORK --prepare-revision PREPARE_SHA`.
+   Use the existing configured Kusto cluster/database and owner wrapper.
+   The graph loader checks the current registry, stage and graph receipt,
+   node dictionary, typed edges and exact readback. The existing Layerbase
+   graph loader/verify functions consume those same verified CSVs; retain
+   all previously selected graphs. No Lean rebuild is required.
+5. The candidate still needs scoped positive/negative graph and source
+   witnesses and a reviewed versioned selection receipt before activation.
+   Do not substitute catalog selection for pre-selection testing.
 
 ## Direct GitHub Actions delivery to the GCE reserve (#465)
 
@@ -207,7 +239,7 @@ Changing ordinary workflow code in main does not require updating IAM.
 This is the ordinary path for an already accepted source with an immutable
 release and a split pin in `producer/accepted-corpora.json`. A completely new,
 not-yet-accepted source first follows the producer and candidate lifecycle
-above (#457); the pre-selection PostgreSQL intake remains unfinished. Do not
+above (#457); pre-selection staging and catalog selection are separate. Do not
 skip candidate qualification by labeling an unaccepted source accepted.
 
 1. Prepare the source on GitHub Actions (for each source ID, from main):

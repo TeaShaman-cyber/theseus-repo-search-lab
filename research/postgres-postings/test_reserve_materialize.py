@@ -29,6 +29,46 @@ RECEIPT = {"revision": REVISION, "catalog_sha256": accepted_catalog_sha256(CATAL
 
 
 class ReserveLoaderTests(unittest.TestCase):
+    def test_candidate_selection_is_explicit_and_never_rewrites_active(self):
+        import json
+        import tempfile
+        from dataclasses import replace
+
+        from reserve_materialize import select_load_catalog
+
+        from theseus_repo_search.accepted_catalog import corpus_payload
+        from theseus_repo_search.intake_candidate import load_intake_candidate
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            registry = root / "producer/intake-candidates"
+            registry.mkdir(parents=True)
+            path = root / "producer/accepted-corpora.json"
+            before = (ROOT / "producer/accepted-corpora.json").read_bytes()
+            path.write_bytes(before)
+            source = ITEM.source_id
+            replacement = replace(ITEM, artifact_identity="d"*64, split_projection_sha256="e"*64,
+                                  release_tag=f"accepted-artifact/{source}/" + "d"*16)
+            payload = {"schema": "theseus.repo-search.intake-candidate.v1",
+                       "base_catalog_sha256": accepted_catalog_sha256(CATALOG),
+                       "replaces_artifact_identity": ITEM.artifact_identity, "shard_id": "01",
+                       "corpus": corpus_payload(replacement)}
+            entry = registry / (source + ".json")
+            entry.write_text(json.dumps(payload))
+            candidate = load_intake_candidate(root, source)
+            active, old = select_load_catalog(root, source)
+            prospective, new = select_load_catalog(root, source, candidate=True)
+            self.assertEqual(active, CATALOG)
+            self.assertNotEqual(old.artifact_identity, new.artifact_identity)
+            self.assertEqual(prospective, candidate.catalog)
+            self.assertEqual(new, candidate.item)
+            self.assertEqual(path.read_bytes(), before)
+            with self.assertRaises(ValueError):
+                select_load_catalog(root, "unregistered", candidate=True)
+            entry.write_text(json.dumps({**payload, "shard_id": "02"}))
+            with self.assertRaises(ValueError):
+                select_load_catalog(root, source, candidate=True)
+
     def test_exact_stage_receipt(self):
         with patch("reserve_materialize.stage_manifest", return_value=MANIFEST):
             self.assertEqual(validate_stage(CATALOG, ITEM, Path("stage"), BASELINE, RECEIPT, REVISION),
