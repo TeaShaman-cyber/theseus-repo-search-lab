@@ -95,7 +95,7 @@ def main():
     (out / ".python-version").write_text("3.12\n")
     (out / "vercel.json").write_text(json.dumps({
         "framework": "python",
-        "functions": {"app.py": {"maxDuration": 30, "includeFiles": "{bundle,bin,src,scripts,canary,journal,graphs}/**"}},
+        "functions": {"app.py": {"maxDuration": 60, "includeFiles": "{bundle,bin,src,scripts,canary,journal,graphs}/**"}},
         "regions": ["fra1"],
     }, separators=(",", ":")) + "\n")
     print(json.dumps({"status": "STAGED_NOT_DEPLOYED", "files": sum(f.is_file() for f in out.rglob("*")),

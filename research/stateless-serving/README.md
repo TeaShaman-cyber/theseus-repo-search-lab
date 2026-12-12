@@ -790,3 +790,16 @@ remote context view. No new graph credential is needed.
 The candidate must not replace the live full workbench/MCP profile until
 context, broad coverage, installed client runtime and actual protected
 transport are qualified. There is no silent fallback to Neon.
+
+### Hosted invocation deadline (#465)
+
+The staged Vercel function has a 60-second outer execution limit. This
+does not extend the GCE lexical read budget (22 seconds). The previous
+30-second limit killed composed discovery calls with HTTP 504 even when
+all 56 lexical corpora responded. Native invocation records on
+2026-12-12 confirmed three timeouts at approximately 30 seconds; exact
+discovery replay returned a degraded result in 28.283 seconds.
+This is outer-envelope mitigation, not a universal discovery latency
+bound or a relevance repair. Provider timeouts and explicit incomplete
+context/graph results remain meaningful; the composed operation still
+needs an end-to-end budget if measured calls exceed the envelope.
