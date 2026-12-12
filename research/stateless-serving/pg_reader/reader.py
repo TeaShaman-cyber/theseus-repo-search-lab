@@ -24,6 +24,7 @@ from theseus_repo_search.query_stage_events import measured, observe
 from theseus_repo_search.retrieval import SearchHit, SearchMode, search_connection
 from theseus_repo_search.turso_query import ReadCursor
 
+from .lookup_contract import LOCAL_SUFFIX, SUFFIX_STATEMENT
 from .lookup_contract import LOOKUPS as _LOOKUPS
 from .observations import pg_failure
 
@@ -32,10 +33,12 @@ HERE = Path(__file__).resolve().parent
 
 class LookupConnection:
     """Private adapter for the existing exact lookup and binding helpers."""
-    def __init__(self, conn: Connection[Any], meta: dict[str, str], columns: dict[str, set[str]]):
+    def __init__(self, conn: Connection[Any], meta: dict[str, str], columns: dict[str, set[str]],
+                 *, indexed_suffix: bool = False):
         self._conn = conn
         self._meta = meta
         self._columns = columns
+        self._indexed_suffix = indexed_suffix
 
     def execute(self, statement: str, parameters: tuple[object, ...] = (), /):
         if not parameters:
@@ -47,7 +50,8 @@ class LookupConnection:
                 if statement == f"PRAGMA table_info({table})":
                     # Existing provenance validator consumes only column name.
                     return ReadCursor([(index, name) for index, name in enumerate(sorted(columns))])
-        translated = _LOOKUPS.get(statement)
+        translated = (LOCAL_SUFFIX if self._indexed_suffix and statement == SUFFIX_STATEMENT
+                      else _LOOKUPS.get(statement))
         if translated is None:
             raise RepoSearchError("BLOCKED_QUERY_PROFILE", "unsupported PostgreSQL lookup")
         with observe("postgres.query"):
@@ -176,7 +180,8 @@ def ranked_hydrated(conn: Connection[Any], phrases: list[list[str]], operator: s
 
 
 @contextmanager
-def open_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str, *, deadline=None):
+def open_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str, *, deadline=None,
+                    indexed_suffix: bool = False):
     """One verified read-only snapshot for lexical or graph-context retrieval."""
     if not conn.autocommit:
         raise ValueError("independent autocommit connection required")
@@ -194,7 +199,7 @@ def open_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str, 
                              (f"{remaining}ms",))
             provenance, meta, columns = _identity(conn, schema, item, identity)
             conn.execute(sql.SQL("SET LOCAL search_path = pg_catalog, {}, pg_temp").format(sql.Identifier(schema)))
-            yield LookupConnection(conn, meta, columns), provenance
+            yield LookupConnection(conn, meta, columns, indexed_suffix=indexed_suffix), provenance
     except Error as exc:
         raise pg_failure(exc, "QUERY") from None
 
@@ -203,7 +208,7 @@ def search_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str
                       *, limit: int = 10, mode: SearchMode = "discovery", deadline=None, indexed_phrase: bool = False) -> list[SearchHit]:
     if not 1 <= limit <= 50 or not 1 <= len(query) <= 512 or mode not in ("discovery", "evidence"):
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "invalid search bounds")
-    with open_generation(conn, item, identity, deadline=deadline) as (lookup, provenance):
+    with open_generation(conn, item, identity, deadline=deadline, indexed_suffix=indexed_phrase) as (lookup, provenance):
         if indexed_phrase:
             # Avoid per-corpus compilation overhead on the small local VM.
             # Transaction-local: no change to remote FDW or server defaults.

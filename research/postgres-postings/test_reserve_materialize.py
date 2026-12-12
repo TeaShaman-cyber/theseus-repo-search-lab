@@ -171,3 +171,70 @@ class PhysicalIndexTests(unittest.TestCase):
                 conn.execute(sql.SQL("CREATE INDEX {} ON {}(id)").format(sql.Identifier(INDEX), table))
                 with self.assertRaises(ValueError):
                     ensure_source_index(conn, schema)
+
+
+class SuffixIndexTests(unittest.TestCase):
+    def test_local_lookup_selects_reversed_expression_only_for_unescaped_suffix(self):
+        from pg_reader.reader import LookupConnection
+
+        conn = Mock()
+        statement = "SELECT id FROM nodes WHERE id LIKE ? ORDER BY id"
+        local = LookupConnection(conn, {}, {}, indexed_suffix=True)
+        local.execute(statement, ("%.Foo",))
+        self.assertIn("reverse(translate(id,", conn.execute.call_args.args[0].as_string())
+        self.assertEqual(conn.execute.call_args.args[1], ("%.Foo",))
+        remote = LookupConnection(conn, {}, {})
+        remote.execute(statement, ("%.Foo",))
+        self.assertNotIn("reverse(", conn.execute.call_args.args[0].as_string())
+        local.execute("SELECT id FROM nodes WHERE name = ? OR id LIKE ? ESCAPE '^' ORDER BY id", ("Foo", "%.Foo"))
+        self.assertNotIn("reverse(", conn.execute.call_args.args[0].as_string())
+
+    @unittest.skipUnless(os.environ.get("RS_LOCAL_COPY_FIXTURE") == "1", "disposable PostgreSQL required")
+    def test_real_postgres_reverse_suffix_parity_and_index_usage(self):
+        import sqlite3
+
+        import psycopg
+        from pg_reader.lookup_contract import LOCAL_SUFFIX, SUFFIX_STATEMENT
+        from pg_reader.reader import LookupConnection
+        from physical_indexes import SUFFIX_INDEX, ensure_suffix_index
+        from psycopg import sql
+
+        from theseus_repo_search.pg_generation import generation_schema
+
+        schema = generation_schema("e"*64)
+        ids = ["lean:A.Foo", "lean:B.foo", "lean:A.F_o", "lean:A.F%o",
+               "lean:A.«has space»", "lean:A.Σ", "lean:A.σ", "lean:A.Ё", "lean:A.ё",
+               r"lean:A.a\b", "lean:A.x_y", "lean:A.é", "lean:A.e\u0301"]
+        patterns = ["%.Foo", "%.F_o", "%.F%o", "%._", "%.«has space»", "%.Σ", "%.σ",
+                    "%.Ё", "%.ё", r"%.a\b", "%.x_y", "%.é", "%.e\u0301", "%", "%absent", ""]
+        with psycopg.connect(host="127.0.0.1", port=os.environ["PGPORT"],
+                             dbname="repo_search_ci", user="postgres",
+                             password=os.environ["PGPASSWORD"], connect_timeout=5,
+                             autocommit=True) as conn, conn.transaction(force_rollback=True):
+            table = sql.Identifier(schema, "nodes")
+            conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+            conn.execute(sql.SQL("CREATE TABLE {}(id text PRIMARY KEY)").format(table))
+            conn.execute(sql.SQL("INSERT INTO {} SELECT 'lean:S.n'||i FROM generate_series(1,10000) i").format(table))
+            conn.execute(sql.SQL("INSERT INTO {} SELECT unnest(%s::text[])").format(table), (ids,))
+            conn.execute(sql.SQL("SET LOCAL search_path=pg_catalog,{},pg_temp").format(sql.Identifier(schema)))
+            conn.execute(sql.SQL("ANALYZE {}").format(table))
+            ensure_suffix_index(conn, schema)
+            ensure_suffix_index(conn, schema)
+            normal, reversed_lookup = LookupConnection(conn, {}, {}), LookupConnection(conn, {}, {}, indexed_suffix=True)
+            with sqlite3.connect(":memory:") as fixture:
+                fixture.execute("CREATE TABLE nodes(id text PRIMARY KEY)")
+                fixture.executemany("INSERT INTO nodes VALUES (?)", [(i,) for i in ids])
+                for i in range(1,10001):
+                    fixture.execute("INSERT INTO nodes VALUES (?)", ("lean:S.n"+str(i),))
+                for pattern in patterns:
+                    with self.subTest(pattern=pattern):
+                        expected = fixture.execute(SUFFIX_STATEMENT, (pattern,)).fetchall()
+                        self.assertEqual(normal.execute(SUFFIX_STATEMENT,(pattern,)).fetchall(), expected)
+                        self.assertEqual(reversed_lookup.execute(SUFFIX_STATEMENT,(pattern,)).fetchall(), expected)
+            plan = conn.execute(sql.SQL("EXPLAIN (ANALYZE, BUFFERS, TIMING OFF, FORMAT JSON) "+LOCAL_SUFFIX), ("%.Foo",)).fetchone()[0]
+            self.assertIn(SUFFIX_INDEX, str(plan))
+            with conn.transaction(force_rollback=True):
+                conn.execute(sql.SQL("DROP INDEX {}").format(sql.Identifier(schema, SUFFIX_INDEX)))
+                conn.execute(sql.SQL("CREATE INDEX {} ON {}(id)").format(sql.Identifier(SUFFIX_INDEX), table))
+                with self.assertRaises(ValueError):
+                    ensure_suffix_index(conn, schema)

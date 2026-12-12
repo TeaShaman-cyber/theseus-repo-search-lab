@@ -9,6 +9,16 @@ _SUFFIX = ("translate(id, '" + _ASCII_UPPER + "', '" + _ASCII_LOWER +
            _ASCII_LOWER + "') ESCAPE ''")
 
 
+SUFFIX_STATEMENT = "SELECT id FROM nodes WHERE id LIKE ? ORDER BY id"
+# With ESCAPE '', reversing both operands preserves wildcard and ASCII-folding
+# semantics. The resulting literal prefix can use a C-collation B-tree.
+REVERSE_ID = "reverse(translate(id, '" + _ASCII_UPPER + "'::text, '" + _ASCII_LOWER + "'::text))"
+REVERSE_PATTERN = "reverse(translate(%s, '" + _ASCII_UPPER + "', '" + _ASCII_LOWER + "'))"
+LOCAL_SUFFIX = (
+    f"""SELECT id FROM nodes WHERE {REVERSE_ID} COLLATE "C" LIKE {REVERSE_PATTERN} ESCAPE '' ORDER BY id COLLATE "C" """
+).strip()
+
+
 CONTEXT_BATCH_SIZE = 4
 
 

@@ -1,9 +1,11 @@
 """Local physical optimization, deliberately outside the hashed generation layout."""
 import re
 
+from pg_reader.lookup_contract import REVERSE_ID
 from psycopg import sql
 
 INDEX = "rs_sources_path_extent_idx"
+SUFFIX_INDEX = "rs_nodes_reverse_suffix_idx"
 
 
 def ensure_source_index(conn, schema: str) -> None:
@@ -25,6 +27,35 @@ def ensure_source_index(conn, schema: str) -> None:
         """, (schema + ".sources", schema + "." + INDEX)).fetchone()
     if row != (True,):
         raise ValueError("unexpected source index structure")
+
+
+def ensure_suffix_index(conn, schema: str) -> None:
+    if re.fullmatch(r"rs_pg_[a-z2-7]{52}", schema) is None:
+        raise ValueError("invalid generation schema")
+    conn.execute(sql.SQL("CREATE INDEX IF NOT EXISTS {} ON {} USING btree ("
+                         + REVERSE_ID + ' COLLATE "C")').format(
+        sql.Identifier(SUFFIX_INDEX), sql.Identifier(schema, "nodes")))
+    row = conn.execute("""
+        SELECT i.indisvalid AND i.indisready AND i.indislive
+            AND NOT i.indisunique AND i.indpred IS NULL
+            AND i.indnkeyatts=1 AND i.indnatts=1 AND am.amname='btree'
+            AND i.indkey[0]=0 AND i.indoption[0]=0
+            AND i.indcollation[0]=to_regcollation('pg_catalog."C"')
+            AND opc.opcname='text_ops' AND opc.opcnamespace='pg_catalog'::regnamespace
+            AND pg_get_expr(i.indexprs,i.indrelid)=%s
+        FROM pg_index i JOIN pg_class idx ON idx.oid=i.indexrelid
+        JOIN pg_am am ON am.oid=idx.relam
+        JOIN pg_opclass opc ON opc.oid=i.indclass[0]
+        WHERE i.indrelid=to_regclass(%s) AND i.indexrelid=to_regclass(%s)
+        """, (REVERSE_ID, schema + ".nodes", schema + "." + SUFFIX_INDEX)).fetchone()
+    if row != (True,):
+        raise ValueError("unexpected suffix index structure")
+    conn.execute(sql.SQL("ANALYZE {}").format(sql.Identifier(schema, "nodes")))
+
+
+def ensure_local_indexes(conn, schema: str) -> None:
+    ensure_source_index(conn, schema)
+    ensure_suffix_index(conn, schema)
 
 
 def main() -> None:
@@ -78,18 +109,18 @@ def main() -> None:
                 conn.execute("SET LOCAL max_parallel_maintenance_workers = 0")
                 _identity(conn, schema, item, identity)
                 before, heap = conn.execute(
-                    "SELECT pg_database_size(current_database()),pg_relation_size(to_regclass(%s))",
-                    (schema + ".sources",)).fetchone()
+                    "SELECT pg_database_size(current_database()),pg_relation_size(to_regclass(%s)) + pg_relation_size(to_regclass(%s))",
+                    (schema + ".sources", schema + ".nodes")).fetchone()
                 if before + heap > DATABASE_LIMIT or shutil.disk_usage(data).free < DISK_HEADROOM + 2 * heap:
                     raise ValueError("insufficient index headroom")
-                ensure_source_index(conn, schema)
-                after, index_size = conn.execute(
-                    "SELECT pg_database_size(current_database()),pg_relation_size(to_regclass(%s))",
-                    (schema + "." + INDEX,)).fetchone()
+                ensure_local_indexes(conn, schema)
+                after, index_size, suffix_size = conn.execute(
+                    "SELECT pg_database_size(current_database()),pg_relation_size(to_regclass(%s)),pg_relation_size(to_regclass(%s))",
+                    (schema + "." + INDEX, schema + "." + SUFFIX_INDEX)).fetchone()
                 if after > DATABASE_LIMIT or shutil.disk_usage(data).free < DISK_HEADROOM:
                     raise ValueError("index exceeds capacity")
             print(json.dumps({"status": "VERIFIED", "source_id": item.source_id,
-                              "generation_id": identity, "index_bytes": index_size,
+                              "generation_id": identity, "index_bytes": index_size, "suffix_index_bytes": suffix_size,
                               "elapsed_ms": round((time.monotonic()-started)*1000)}, sort_keys=True), flush=True)
 
 
