@@ -1,0 +1,17 @@
+{
+  "schema": "theseus.repo-search.intake-candidate.v1",
+  "base_catalog_sha256": "3dd1bb074a0124d1c92347c4cd6f5e4a5cbe1dd128febd814e15fc6df2fcffb5",
+  "replaces_artifact_identity": null,
+  "shard_id": "01",
+  "corpus": {
+    "source_id": "floatlib-roundoff",
+    "release_tag": "accepted-artifact/floatlib-roundoff/f5cd7d49419c114c",
+    "package_asset": "floatlib-roundoff-accepted.tar.gz",
+    "receipt_asset": "floatlib-roundoff-release-receipt.json",
+    "source_descriptor": "producer/sources/floatlib-roundoff.json",
+    "runner_config": "producer/runners/leandepviz-exact-names-streaming.json",
+    "artifact_identity": "f5cd7d49419c114cdbab47c2c442bbf949714aa3d5b735dec130c8575f478b0c",
+    "fingerprint_sha256": "6eca5180fd68ff8956a7f2ea3960e4e429efa80baa561cc1148ba5901d06b574",
+    "split_projection_sha256": "a7defbd7514c8b209aaff333dcfe7b12683700cf36fabcacfb2752eb30bb6fa1"
+  }
+}
