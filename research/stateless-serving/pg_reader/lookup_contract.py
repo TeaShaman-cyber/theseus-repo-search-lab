@@ -9,6 +9,33 @@ _SUFFIX = ("translate(id, '" + _ASCII_UPPER + "', '" + _ASCII_LOWER +
            _ASCII_LOWER + "') ESCAPE ''")
 
 
+CONTEXT_BATCH_SIZE = 4
+
+
+def context_batch_statement(size: int, exact: bool, qualified: bool) -> str:
+    """Fixed bounded read-ahead; omitted oversized rows use ordinary exact reads."""
+    if not 1 <= size <= CONTEXT_BATCH_SIZE:
+        raise ValueError("invalid context batch size")
+    marks = ",".join("?" for _ in range(size))
+    fields = ("n.id, n.name, n.source_path, n.source_start_line, n.source_end_line, "
+              "n.source_revision, n.module")
+    join = ""
+    size_guard = "octet_length(row_to_json(n)::text) <= 8192"
+    if exact:
+        fields += ", " + ", ".join("s." + field for field in _FIELDS.split(", "))
+        hint = ("CASE WHEN left(n.id,5) = 'lean:' THEN substr(n.id,6) ELSE n.id END"
+                if qualified else "n.name")
+        join = (
+            " LEFT JOIN sources s ON s.id = "
+            "(SELECT CASE WHEN count(*) = 1 THEN min(id) END FROM "
+            "(SELECT s0.id FROM sources s0 WHERE s0.source_path = n.source_path "
+            "AND s0.source_start_line = n.source_start_line AND s0.source_end_line = n.source_end_line "
+            f"AND s0.declaration_hint IN (n.name, {hint}) LIMIT 2) m)"
+        )
+        size_guard += " AND (s.id IS NULL OR octet_length(row_to_json(s)::text) <= 16384)"
+    return f"SELECT {fields} FROM nodes n{join} WHERE n.id IN ({marks}) AND {size_guard}"
+
+
 def _lookup_statements() -> dict[str, str]:
     result = {
         "SELECT count(*) FROM nodes": "SELECT count(*) FROM nodes",
@@ -57,6 +84,10 @@ def _lookup_statements() -> dict[str, str]:
              f"FROM nodes WHERE id IN ({marks}) ORDER BY id"),
         ):
             result[query] = query.replace("?", "%s").replace("ORDER BY id", 'ORDER BY id COLLATE "C"')
+    for size in range(1, CONTEXT_BATCH_SIZE + 1):
+        for exact, qualified in ((False, False), (True, False), (True, True)):
+            statement = context_batch_statement(size, exact, qualified)
+            result[statement] = statement.replace("?", "%s")
     # Exact legacy templates only; no caller-provided SQL substitution.
     result.update({k.replace("source_revision", "source_commit"): v
                    for k, v in tuple(result.items()) if "source_revision" in k})

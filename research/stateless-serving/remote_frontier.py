@@ -32,6 +32,11 @@ class RemoteGraphConnection:
         if rows != [(item.artifact_identity, item.split_projection_sha256)]:
             raise RepoSearchError("BLOCKED_GRAPH_INTEGRITY", "remote graph identity mismatch")
 
+    def prefetch_context_nodes(self, node_ids, provenance):
+        prefetch = getattr(type(self.search), "prefetch_context_nodes", None)
+        if callable(prefetch):
+            prefetch(self.search, node_ids, provenance)
+
     def execute(self, sql, parameters=(), /):
         if not re.search(r"\bedges\b", sql, flags=re.IGNORECASE):
             return self.search.execute(sql, parameters)

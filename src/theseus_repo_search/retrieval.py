@@ -59,14 +59,15 @@ class SearchHit:
         return self.created_from_authoritative_source
 
 
+def _node_lookup_statement(revision_column: str) -> str:
+    return ("SELECT id, name, source_path, source_start_line, source_end_line, "
+            f"{revision_column}, module FROM nodes WHERE id = ?")
+
+
 def _node_row_by_id(
     conn: QueryConnection, node_id: str, *, revision_column: str
 ):
-    return conn.execute(
-        "SELECT id, name, source_path, source_start_line, source_end_line, "
-        f"{revision_column}, module FROM nodes WHERE id = ?",
-        (node_id,),
-    ).fetchone()
+    return conn.execute(_node_lookup_statement(revision_column), (node_id,)).fetchone()
 
 
 def _unique_node_id(conn: QueryConnection, query: str) -> str | None:
@@ -117,17 +118,24 @@ def _required_node_id(conn: QueryConnection, query: str) -> str:
     raise RepoSearchError("UNKNOWN", f"declaration not found: {query}")
 
 
-def _unique_source_row(conn: QueryConnection, revision_column: str, predicate: str,
-                       parameters: tuple[object, ...]):
-    # Resolve uniqueness using only IDs; transfer text only for the selected row.
-    # Predicates and revision column come from trusted projection/query code.
-    return conn.execute(
+_EXACT_SOURCE_PREDICATE = (
+    "source_path = ? AND source_start_line = ? AND source_end_line = ? AND declaration_hint IN (?, ?)"
+)
+
+
+def _unique_source_statement(revision_column: str, predicate: str) -> str:
+    return (
         f"SELECT id, {revision_column}, source_path, source_start_line, source_end_line, "
         "declaration_hint, text FROM sources WHERE id = "
         "(SELECT CASE WHEN count(*) = 1 THEN min(id) END FROM "
-        f"(SELECT id FROM sources WHERE {predicate} LIMIT 2))",
-        parameters,
-    ).fetchone()
+        f"(SELECT id FROM sources WHERE {predicate} LIMIT 2))"
+    )
+
+
+def _unique_source_row(conn: QueryConnection, revision_column: str, predicate: str,
+                       parameters: tuple[object, ...]):
+    # Resolve uniqueness using only IDs; transfer text only for the selected row.
+    return conn.execute(_unique_source_statement(revision_column, predicate), parameters).fetchone()
 
 
 def _source_row_for_node(
@@ -140,7 +148,7 @@ def _source_row_for_node(
             return None
         return _unique_source_row(
             conn, revision_column,
-            "source_path = ? AND source_start_line = ? AND source_end_line = ? AND declaration_hint IN (?, ?)",
+            _EXACT_SOURCE_PREDICATE,
             (source_path, source_start_line, source_end_line, name,
              str(node_row[0]).removeprefix("lean:") if allow_qualified_hint else name),
         )
@@ -507,6 +515,11 @@ def context_connection(
             )
         edge_depth = edge_depth_raw
         distances[target] = min(distances.get(target, edge_depth), edge_depth)
+
+    # Only adapters explicitly implementing this bounded optimization participate.
+    prefetch = getattr(type(conn), "prefetch_context_nodes", None)
+    if callable(prefetch):
+        prefetch(conn, tuple(distances), provenance)
 
     candidates = []
     missing_source = []

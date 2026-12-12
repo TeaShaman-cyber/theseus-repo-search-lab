@@ -112,3 +112,77 @@ class LookupTests(unittest.TestCase):
                                         headers={"Authorization": "Bearer " + cli})
         self.assertEqual(response.status_code, 200)
         lookup.assert_called_once_with(self.options)
+
+
+class ContextBatchTests(unittest.TestCase):
+    def test_batch_prefetch_populates_exact_reads_and_preserves_absence(self):
+        from pg_reader.lookup_contract import context_batch_statement
+
+        from theseus_repo_search.projection import ProjectionProvenance
+        from theseus_repo_search.retrieval import _node_row_by_id, _source_row_for_node
+
+        routes = routes_for(CATALOG, ROUTES)
+        provenance = ProjectionProvenance("theseus.repo-index.v2", "git", "rev", None,
+                                          True, "source_revision", "olean-export-deps-preview")
+        a = ("lean:A", "A", "A.lean", 1, 2, "rev", "A")
+        b = ("lean:B", "B", "B.lean", 3, 4, "rev", "B")
+        source = ("source-a", "rev", "A.lean", 1, 2, "A", "theorem A : True := trivial")
+
+        def read(request, **kwargs):
+            options = json.loads(request.data)
+            self.assertEqual(options["operation"], operation_for(context_batch_statement(3, True, False)))
+            self.assertEqual(options["parameters"], ["lean:A", "lean:B", "lean:Omitted"])
+            return {"request": options, "rows": [list(a + source), list(b + (None,) * 7)]}
+
+        transport = Mock(side_effect=read)
+        reader = LookupReader(CATALOG, routes, SOURCE, TOKEN, transport)
+        reader.prefetch_context_nodes(("lean:A", "lean:B", "lean:Omitted"), provenance)
+        for node, expected in ((a, source), (b, None)):
+            got = _node_row_by_id(reader, node[0], revision_column="source_revision")
+            self.assertEqual(got, node)
+            self.assertEqual(_source_row_for_node(reader, got, revision_column="source_revision",
+                                                  require_bound_location=True), expected)
+        transport.assert_called_once()
+        transport.side_effect = lambda req, **_: {"request": json.loads(req.data), "rows": []}
+        self.assertIsNone(_node_row_by_id(reader, "lean:Omitted", revision_column="source_revision"))
+        self.assertEqual(transport.call_count, 2)
+
+    def test_batch_wrong_or_duplicate_node_rejected(self):
+        from pg_reader.lookup_contract import context_batch_statement
+
+        from theseus_repo_search.projection import ProjectionProvenance
+
+        provenance = ProjectionProvenance("theseus.repo-index.v1", "git", "rev", None,
+                                          True, "source_commit")
+        row = ["lean:A", "A", "A.lean", 1, 2, "rev", "A"]
+        for rows in ([row, row], [["lean:Wrong", *row[1:]]]):
+            with self.subTest(rows=rows):
+                def read(req, rows=rows, **_):
+                    options = json.loads(req.data)
+                    self.assertEqual(options["operation"], operation_for(context_batch_statement(1, False, False)))
+                    return {"request": options, "rows": rows}
+                reader = LookupReader(CATALOG, routes_for(CATALOG, ROUTES), SOURCE, TOKEN, read)
+                with self.assertRaises(RepoSearchError):
+                    reader.prefetch_context_nodes(("lean:A",), provenance)
+
+    def test_legacy_only_prefetches_node_and_large_ids_stay_on_original_route(self):
+        from pg_reader.lookup_contract import context_batch_statement
+
+        from theseus_repo_search.projection import ProjectionProvenance
+        from theseus_repo_search.retrieval import _node_row_by_id
+
+        provenance = ProjectionProvenance("theseus.repo-index.v1", "git", "rev", None,
+                                          True, "source_commit")
+        row = ("lean:A", "A", "A.lean", 1, 2, "rev", "A")
+
+        def read(req, **_):
+            options = json.loads(req.data)
+            self.assertEqual(options["operation"], operation_for(context_batch_statement(1, False, False)))
+            self.assertEqual(options["parameters"], ["lean:A"])
+            return {"request": options, "rows": [list(row)]}
+
+        transport = Mock(side_effect=read)
+        reader = LookupReader(CATALOG, routes_for(CATALOG, ROUTES), SOURCE, TOKEN, transport)
+        reader.prefetch_context_nodes(("lean:A", "lean:A", "x"*1600), provenance)
+        self.assertEqual(_node_row_by_id(reader, "lean:A", revision_column="source_commit"), row)
+        transport.assert_called_once()

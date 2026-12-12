@@ -323,3 +323,33 @@ On FLT the warm plan reduced source index probes from 4462 to 20 with
 identical ranked rows. Read-only candidate checks for T_real_cos and
 CovByVAdd also covered 56/56 (13.929s and 5.289s). These are measured
 witnesses, not a universal latency or availability bound.
+
+### Bounded context read-ahead (#465)
+
+The remote context reader previously made 25 sequential lookup HTTP calls
+for the Fourier control. Reusing the connection reduced elapsed time but
+not the number of transactions. The batch adapter now reads at most four
+node identities at a time using a fixed parameterized lookup template.
+For exact-location projections it selects a source row only when the
+existing path/extent/hint predicate identifies exactly one row. Other
+projections prefetch node metadata only. Large rows and long IDs are
+not marked missing: they use the original exact lookup. Read-ahead is
+request-local, preserves generation validation, and does not change graph
+or token-budget semantics. SQL size guards keep the batch well inside the
+existing transport response limit; no arbitrary SQL or extra permissions.
+
+Qualification: PostgreSQL fixture compares exact source/node results for
+qualified, unqualified, ambiguous, missing, oversized and incorrect extent
+cases. Upgrade the GCE reader first, retaining the existing catalog digest
+and previous snapshot; older MCP/CLI clients still use the old templates.
+Then qualify a protected Preview and the installed CLI against the same
+Fourier context, comparing complete evidence and observed lookup counts
+before activating the MCP. Keep the prior reader and deployment for rollback.
+
+References: PostgreSQL 17 documentation (GCE runs 17.12), Using EXPLAIN
+(https://www.postgresql.org/docs/17/using-explain.html) and array comparisons
+(https://www.postgresql.org/docs/17/functions-comparisons.html);
+Psycopg pipeline rationale
+(https://www.psycopg.org/psycopg3/docs/advanced/pipeline.html).
+The relevant cost is the HTTP round trip as well as local SQL execution;
+database pipeline mode alone would not eliminate the inter-service calls.
