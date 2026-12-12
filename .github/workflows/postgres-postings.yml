@@ -54,10 +54,16 @@ jobs:
           uv pip install --python "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" --require-hashes -r gateway/requirements.lock
       - name: Check hosted load recovery contract
         env:
+          RS_LOCAL_COPY_FIXTURE: "1"
+          PGPORT: ${{ job.services.postgres.ports['5432'] }}
+          PGPASSWORD: local-fixture-only
           PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/research/stateless-serving
         run: |
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_hosted_materialize.py
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_block_readback.py
+          "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_reserve_import_bundle.py
+          "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_reserve_materialize.py
+          "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_shared_capacity.py
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_fixture_traffic.py
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_runtime_scorer_pushdown.py
           "$RUNNER_TEMP/rs-pg-generation-venv/bin/python" -B -m unittest discover -s research/postgres-postings -p test_prepare_candidate.py

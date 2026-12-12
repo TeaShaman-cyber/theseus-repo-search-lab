@@ -200,3 +200,69 @@ not a particular Git commit. CI uses the existing non-admin OS Login identity
 and instance-scoped IAP TCP22 authorization; it has no database or cloud
 administrator role. PRs and other workflow paths cannot obtain that identity.
 Changing ordinary workflow code in main does not require updating IAM.
+
+
+### Operator runbook: add an accepted corpus to GCE
+
+This is the ordinary path for an already accepted source with an immutable
+release and a split pin in `producer/accepted-corpora.json`. A completely new,
+not-yet-accepted source first follows the producer and candidate lifecycle
+above (#457); the pre-selection PostgreSQL intake remains unfinished. Do not
+skip candidate qualification by labeling an unaccepted source accepted.
+
+1. Prepare the source on GitHub Actions (for each source ID, from main):
+
+       gh workflow run postgres-reserve-prepare.yml --ref main -f source_id=SOURCE_ID
+
+   Keep the returned run ID; `gh run watch RUN_ID --exit-status` must succeed.
+   The run records the exact preparation revision, stage checksums, catalog
+   digest, release identity and scorer controls. For a repeat transfer, use the
+   existing successful run if the artifacts are still retained (three days).
+2. Deliver that run directly to the existing GCE VM:
+
+       gh workflow run reserve-iap-transfer.yml --ref main -f source_run=RUN_ID
+
+   Wait for success and keep the delivery run ID, attempt, archive byte count
+   and SHA-256 from the job log (`gh run view DELIVERY_RUN_ID --log`). Obtain
+   the trusted preparation revision from
+   `gh run view RUN_ID --json headSha --jq .headSha`. No Drive, Cloud Storage,
+   external IPv4, relay host, or changes to IAM are required.
+3. On the existing GCE VM, install the reviewed loader source from the current
+   main revision in a root-owned versioned directory
+   `/opt/theseus-repo-reserve/releases/REVISION/code`. Use the existing
+   portable Python 3.12 and locked driver in
+   `/opt/theseus-repo-reserve/runtime`; never replace the running reader's
+   versioned directory. The authorized operator (not the CI user) copies the
+   exact delivered bundle from the CI user's home to a private, postgres-owned
+   working directory outside the database data directory. Derive the CI home
+   with the existing OS Login service account identity. Record and independently
+   compare the full bundle SHA-256 before importing.
+4. Run the sequential loader as the local PostgreSQL administrator, not from
+   GitHub Actions. In the following command, CODE is the root-owned reviewed
+   loader tree, BUNDLE is the postgres-readable private bundle path, HASH is
+   its verified delivery SHA-256, PREPARE_SHA is the reviewed preparation run's
+   head SHA, and COUNT is its expected stage count (one for a single source).
+
+       sudo -u postgres env PYTHONPATH="$CODE:$CODE/src:$CODE/research/stateless-serving:/opt/theseus-repo-reserve/runtime/site" /opt/theseus-repo-reserve/runtime/python/bin/python3.12 -B "$CODE/research/postgres-postings/reserve_import_bundle.py" "$BUNDLE" "$HASH" --prepare-revision "$PREPARE_SHA" --expect-count "$COUNT"
+
+   The importer checks the exact bundle and each stage, unpacks only one source
+   at a time, verifies catalog/release/split/generation provenance, and invokes
+   the transactional local loader. It stops on the first failure without
+   undoing earlier verified generations. For a mixed, explicitly authorized
+   historical delivery, repeat `--prepare-revision` for each exact trusted
+   revision. On resume, repeat `--only SOURCE_ID` for the still-missing sources
+   after checking committed receipts. Retain the original bundle until all
+   intended generations are verified; use a supervised unit and durable logs
+   for long batch imports. The 16 GiB database ceiling and 8 GiB free disk
+   headroom are enforced; stop rather than buy resources automatically.
+5. Check the actual committed generation receipt and a positive/negative
+   witness with the restricted reader; then qualify the intended MCP and CLI
+   route and graph/context coverage. A successful import alone does not switch
+   the serving route. Retain Neon until the replacement is qualified. After
+   all intended sources are accepted, remove only that delivery's temporary
+   files and record the import/serving receipts in the covering Issue.
+
+The migration path uses existing accepted artifacts. New source generation,
+candidate selection and production activation remain governed by their own
+acceptance steps. The permanent Actions connection is independent of those
+steps and is reusable without reconfiguring Google IAM.

@@ -13,7 +13,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from block_readback import verify_blocks
+from block_readback import verify_blocks, verify_local_rows
 from psycopg import Connection, sql
 from psycopg.types.json import Jsonb
 from shard_plan import POINCARE_CAPACITY_BYTES, compact_layout
@@ -49,6 +49,24 @@ def check_compact_size(conn: Connection[Any], item: AcceptedCorpus) -> None:
         row = conn.execute("SELECT pg_database_size(current_database())").fetchone()
         if row is None or type(row[0]) is not int or not 0 <= row[0] <= POINCARE_CAPACITY_BYTES:
             raise GenerationValidationError("CAPACITY_LIMIT", "compact database size exceeds qualification")
+
+
+def check_shared_size(conn: Connection[Any], item: AcceptedCorpus, schema: str,
+                      limit: int) -> None:
+    """Shared database ceiling plus the existing exact compact-generation ceiling."""
+    if type(limit) is not int or limit <= 0:
+        raise ValueError("invalid shared database limit")
+    row = conn.execute("SELECT pg_database_size(current_database())").fetchone()
+    if row is None or type(row[0]) is not int or not 0 <= row[0] <= limit:
+        raise GenerationValidationError("CAPACITY_LIMIT", "shared database size exceeds budget")
+    if compact_layout(item):
+        row = conn.execute(
+            "SELECT COALESCE(sum(pg_total_relation_size(c.oid)),0)::bigint "
+            "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
+            "WHERE n.nspname=%s AND c.relkind IN ('r','m')", (schema,)
+        ).fetchone()
+        if row is None or type(row[0]) is not int or not 0 < row[0] <= POINCARE_CAPACITY_BYTES:
+            raise GenerationValidationError("CAPACITY_LIMIT", "compact generation size exceeds qualification")
 
 
 def stage_manifest(stage: Path, item: AcceptedCorpus) -> dict[str, object]:
@@ -147,9 +165,11 @@ class GenerationValidationError(ValueError):
 
 
 def verify_data(conn: Connection[Any], stage: Path, schema: str,
-                baseline: dict[str, Any], *, compact: bool = False) -> tuple[dict[str, int], dict[str, object]]:
+                baseline: dict[str, Any], *, compact: bool = False,
+                local_copy: bool = False) -> tuple[dict[str, int], dict[str, object]]:
     try:
-        counts = verify_blocks(conn, stage, schema, compact=compact)["rows"]
+        counts = (verify_local_rows(conn, stage, schema, compact=compact) if local_copy
+                  else verify_blocks(conn, stage, schema, compact=compact)["rows"])
     except ValueError:
         raise GenerationValidationError("ROWS_MISMATCH", "generation readback mismatch") from None
     try:
@@ -171,9 +191,14 @@ def grant_verified_reader(conn: Connection[Any], schema: str) -> None:
 
 
 def materialize(conn: Connection[Any], stage: Path, item: AcceptedCorpus,
-                baseline: dict[str, Any], *, grant_reader: bool = False) -> dict[str, object]:
+                baseline: dict[str, Any], *, grant_reader: bool = False,
+                shared_database_limit: int | None = None, local_copy: bool = False) -> dict[str, object]:
     if not conn.autocommit:
         raise ValueError("an independent autocommit connection is required")
+    if shared_database_limit is not None and (type(shared_database_limit) is not int or shared_database_limit <= 0):
+        raise ValueError("invalid shared database limit")
+    if local_copy and (shared_database_limit is None or conn.info.host != "/var/run/postgresql"):
+        raise ValueError("local COPY requires the shared local database socket")
     manifest = stage_manifest(stage, item)
     identity = generation_id(manifest)
     schema = generation_schema(identity)
@@ -194,7 +219,7 @@ def materialize(conn: Connection[Any], stage: Path, item: AcceptedCorpus,
                 receipt_table)).fetchall()
             if rows != [(identity, manifest, "VERIFIED")]:
                 raise ValueError("existing generation receipt mismatch")
-        counts, parity = verify_data(conn, stage, schema, baseline, compact=compact_layout(item))
+        counts, parity = verify_data(conn, stage, schema, baseline, compact=compact_layout(item), local_copy=local_copy)
         if stage_manifest(stage, item) != manifest:
             raise ValueError("stage changed during materialization")
         if exists is None:
@@ -206,7 +231,10 @@ def materialize(conn: Connection[Any], stage: Path, item: AcceptedCorpus,
                          (identity, Jsonb(manifest)))
             if grant_reader:
                 grant_verified_reader(conn, schema)
-        check_compact_size(conn, item)
+        if shared_database_limit is None:
+            check_compact_size(conn, item)
+        else:
+            check_shared_size(conn, item, schema, shared_database_limit)
     return {"generation_id": identity, "schema": schema, "status": "VERIFIED",
             "created": exists is None, "rows": counts, "search": parity, "manifest": manifest,
-            "readback_profile": "ordered-sha256-block-v1"}
+            "readback_profile": "ordered-local-copy-v1" if local_copy else "ordered-sha256-block-v1"}

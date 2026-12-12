@@ -686,3 +686,28 @@ Uvicorn; the portable-journal lock supplies the PostgreSQL driver.
 Test locally first; Funnel publication and Vercel integration require
 separate exact review and runtime qualification. This interface is not
 a global availability claim or a journal replacement.
+
+### Shared reserve migration (#465)
+
+Follow the [direct GCE delivery and import runbook](../../docs/postgres-operational-acceptance.md#operator-runbook-add-an-accepted-corpus-to-gce).
+Prepare an exact accepted source offline using the main reserve-prepare
+workflow, then deliver through the main IAP transfer workflow. On the existing
+GCE host, the operator stages the verified archive
+outside the database directory and executes `research/postgres-postings/reserve_materialize.py`
+as the local PostgreSQL administrator with the work path, accepted source ID
+and exact preparation revision. The loader validates the receipt, catalog,
+split, layout, generation and scorer controls before import. It uses only
+the local Unix socket, a global nonblocking load lock, the existing owner
+role and transactional materializer. No Neon connection, new credential or
+public write API. Explicit local ordered COPY readback compares every logical
+field including SQL NULL and checks column identity/types and the same scorer
+controls. Remote ordered SHA-256 remains the default; no automatic fallback. The original dedicated-shard capacity policy remains
+unchanged; shared GCE applies a 16 GiB database ceiling and the existing
+900 MiB Poincare qualification to that exact generation's relation footprint.
+Preflight free disk must exceed 8 GiB plus four times verified CSV bytes;
+this is a conservative estimate, not a guarantee of peak temporary/WAL usage.
+Each success reports before/after bytes and remaining disk; independently
+check the restricted reader and generation before removing the staging
+archive. Stop on unknown postconditions or insufficient capacity. Retain
+Neon generations during migration. Do not equate imported data with live
+MCP/CLI coverage: each serving route must be separately qualified.
