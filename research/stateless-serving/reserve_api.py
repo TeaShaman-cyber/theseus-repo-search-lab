@@ -7,7 +7,7 @@ import hmac
 import os
 import re
 from argparse import Namespace
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from starlette.applications import Starlette
@@ -16,6 +16,10 @@ from starlette.requests import ClientDisconnect, Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
+from theseus_repo_search.accepted_catalog import (
+    AcceptedCatalog,
+    accepted_catalog_sha256,
+)
 from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.json_contract import strict_json_loads
 from theseus_repo_search.reserve_contract import query_allowed
@@ -68,13 +72,49 @@ async def read_request(request: Request, sources: frozenset[str]) -> tuple[str, 
     return source, query, limit
 
 
-def make_app(token_sha256: str, sources: frozenset[str], search, *, catalog=None, catalog_search=None, catalog_lookup=None, catalog_routes=None, cli_token_sha256=None) -> Starlette:
+@dataclass(frozen=True)
+class CatalogView:
+    catalog: AcceptedCatalog
+    search: object
+    routes: object
+    lookup: object
+
+
+def select_catalog(views, default, request, parsed):
+    from gce_catalog import CATALOG_HEADER
+
+    if request.url.path == "/v2/search":
+        values = request.headers.getlist(CATALOG_HEADER)
+        if len(values) > 1:
+            raise ValueError("ambiguous catalog")
+        digest = values[0] if values else default
+    else:
+        digest = parsed.get("catalog_sha256") if isinstance(parsed, dict) else None
+    if not isinstance(digest, str) or digest not in views:
+        raise ValueError("unknown catalog")
+    return views[digest]
+
+
+def make_app(token_sha256: str, sources: frozenset[str], search, *, catalog=None, catalog_search=None, catalog_lookup=None, catalog_routes=None, cli_token_sha256=None, previous: CatalogView | None = None) -> Starlette:
     if re.fullmatch(r"[a-f0-9]{64}", token_sha256) is None or not sources:
         raise ValueError("invalid reserve configuration")
     if cli_token_sha256 is not None and (
             re.fullmatch(r"[a-f0-9]{64}", cli_token_sha256) is None
             or hmac.compare_digest(token_sha256, cli_token_sha256)):
         raise ValueError("invalid separate CLI reader credential")
+    views = {}
+    default = None
+    if catalog is not None:
+        default = accepted_catalog_sha256(catalog)
+        views[default] = CatalogView(catalog, catalog_search, catalog_routes, catalog_lookup)
+    if previous is not None:
+        old = accepted_catalog_sha256(previous.catalog)
+        if (old in views or catalog_search is None or catalog_lookup is None
+                or catalog_routes is None or previous.search is None or previous.lookup is None
+                or previous.routes is None):
+            raise ValueError("invalid previous catalog")
+        views[old] = previous
+        default = old  # Headerless legacy clients retain the pre-cutover generation.
     gate = asyncio.Lock()
 
     async def lookup(request: Request) -> JSONResponse:
@@ -94,17 +134,18 @@ def make_app(token_sha256: str, sources: frozenset[str], search, *, catalog=None
                 if isinstance(parsed, JSONResponse):
                     return parsed
                 try:
+                    view = select_catalog(views, default, request, parsed)
                     if path == "/v2/search":
                         from gce_catalog import request_options
 
-                        args = (request_options(catalog, parsed),)
-                        handler = catalog_search
+                        args = (request_options(view.catalog, parsed),)
+                        handler = view.search
                     else:
                         from gce_lookup import lookup_options
 
-                        args = (lookup_options(catalog, catalog_routes, parsed),)
-                        handler = catalog_lookup
-                except RepoSearchError:
+                        args = (lookup_options(view.catalog, view.routes, parsed),)
+                        handler = view.lookup
+                except (RepoSearchError, ValueError):
                     return failure(400, "REQUEST_BOUNDS")
             else:
                 parsed = await read_request(request, sources)
@@ -179,12 +220,12 @@ def local_search(catalog):
     return search
 
 
-def local_catalog_search(catalog):
+def local_catalog_search(catalog, document=None):
     from gce_catalog import decode_result, encode_result, routes_for
     from pg_reader.observations import capture_postgres
     from runtime_postgres import published_reader
 
-    routes = routes_for(catalog)
+    routes = routes_for(catalog) if document is None else routes_for(catalog, document)
     document = {"schema": "theseus.repo-search.published-routes.v1",
                 "routes": [asdict(route) for route, _ in routes.values()]}
     connect = local_connection()
@@ -200,6 +241,20 @@ def local_catalog_search(catalog):
         return payload
 
     return search
+
+
+
+def local_previous_view(root):
+    from gce_catalog import routes_for
+    from gce_lookup import local_lookup
+
+    from theseus_repo_search.accepted_catalog import load_accepted_catalog
+
+    catalog = load_accepted_catalog(root / "producer/accepted-corpora.json")
+    document = strict_json_loads((root / "research/stateless-serving/gce_catalog_routes.json").read_text())
+    routes = routes_for(catalog, document)
+    return CatalogView(catalog, local_catalog_search(catalog, document), routes,
+                       local_lookup(catalog, routes, local_connection()))
 
 
 def main():
@@ -219,6 +274,9 @@ def main():
         routes = routes_for(catalog)
         options = {"catalog_search": local_catalog_search(catalog), "catalog_routes": routes,
                    "catalog_lookup": local_lookup(catalog, routes, local_connection())}
+        previous = os.environ.get("REPO_SEARCH_GCE_PREVIOUS_SNAPSHOT")
+        if previous:
+            options["previous"] = local_previous_view(Path(previous))
     app = make_app(os.environ["REPO_SEARCH_RESERVE_TOKEN_SHA256"], RESERVE_SOURCES,
                    local_search(catalog), catalog=catalog,
                    cli_token_sha256=os.environ.get("REPO_SEARCH_RESERVE_CLI_TOKEN_SHA256"), **options)
