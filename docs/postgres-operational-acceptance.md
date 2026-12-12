@@ -302,3 +302,24 @@ The migration path uses existing accepted artifacts. New source generation,
 candidate selection and production activation remain governed by their own
 acceptance steps. The permanent Actions connection is independent of those
 steps and is reusable without reconfiguring Google IAM.
+
+### Local GCE lexical Top-K cost (#465)
+
+The local physical reader uses an inlineable term-filtered postings CTE,
+indexed positional phrase checks, and transaction-local JIT disablement.
+Before joining the sources table, it selects the best K BM25 scores **with
+all ties at the score boundary**. It then applies the unchanged deterministic
+score/path/line/doc ordering and hydrates only the selected documents.
+Remote FDW retains its previous materialized candidate plan. The generation
+manifest, scorer, read-only snapshot, worker count and 22-second budget do
+not change. A large equal-score boundary can still require many source
+reads; this is not a guarantee of complete coverage for arbitrary queries.
+
+Observed on the existing GCE e2-micro, 2026-12-12: the discovery/coverage
+query "monotone Boolean function" reproduced 37/56 in 21.036s. JIT off alone
+gave 43/56 in 22.829s. Candidate inline/score-boundary/JIT-off plan gave
+56/56 in 16.064s, with the same five returned candidates on this witness.
+On FLT the warm plan reduced source index probes from 4462 to 20 with
+identical ranked rows. Read-only candidate checks for T_real_cos and
+CovByVAdd also covered 56/56 (13.929s and 5.289s). These are measured
+witnesses, not a universal latency or availability bound.
