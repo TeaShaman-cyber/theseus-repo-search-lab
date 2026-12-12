@@ -14,6 +14,22 @@ ENV = {"REPO_SEARCH_NEON_CLI_PROFILE": "theseus-monitoring-admin"}
 
 
 class WorkbenchReaderProfileTests(unittest.TestCase):
+    def test_local_socket_profile_never_resolves_neon(self):
+        run = Mock()
+        options = reader_options({"REPO_SEARCH_POSTGRES_PROFILE": "gce-local"}, run=run)
+        self.assertEqual(options, {"host": "/var/run/postgresql", "port": 5432,
+                                   "dbname": "repo_search", "user": "repo_search_reader",
+                                   "sslmode": "disable"})
+        run.assert_not_called()
+
+    def test_local_profile_rejects_mixed_or_ambient_config(self):
+        for extra in ({"PGHOST": "other"}, {"PGOPTIONS": "fixture"},
+                      {"REPO_SEARCH_POSTGRES_READ_DSN": URI}, ENV):
+            with self.subTest(extra=extra), self.assertRaises(RepoSearchError):
+                reader_options({"REPO_SEARCH_POSTGRES_PROFILE": "gce-local", **extra})
+        with self.assertRaises(RepoSearchError):
+            reader_options({"REPO_SEARCH_POSTGRES_PROFILE": "unknown"})
+
     def test_existing_profile_resolves_only_the_pinned_read_role(self):
         run = Mock(return_value=Mock(stdout=json.dumps({"uri": URI}).encode()))
         options = reader_options(ENV, run=run)

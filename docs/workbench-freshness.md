@@ -106,6 +106,17 @@ transfer from Vercel. This is a local operator profile, not a production
 management credential. An explicit existing reader DSN may instead be
 supplied by the operator. Incorrect profile/role/host fails closed.
 
+On the existing GCE host, select `REPO_SEARCH_POSTGRES_PROFILE=gce-local`
+along with `REPO_SEARCH_LEXICAL_BACKEND=postgres`. Run the same CLI under
+the existing `repo_search_reader` OS identity with the locked runtime.
+This selects the fixed local Unix socket and read role, without Neon OAuth,
+network database credentials or a new listener. Do not mix this profile with
+PG environment overrides or Neon DSN/profile settings. This profile is for
+execution on GCE itself; it does not remotely redirect an installed CLI
+on another machine. External transport, broad-query capacity and graph
+configuration require independent qualification before cutover.
+
+
 Require actual installed broad search coverage, scoped discover with Kusto,
 local DuckDB deps/context and Poincare, plus cloud control at identical
 catalog digest. Startup/capabilities show selected lexical backend; freshness
