@@ -68,13 +68,19 @@ async def read_request(request: Request, sources: frozenset[str]) -> tuple[str, 
     return source, query, limit
 
 
-def make_app(token_sha256: str, sources: frozenset[str], search, *, catalog=None, catalog_search=None, catalog_lookup=None, catalog_routes=None) -> Starlette:
+def make_app(token_sha256: str, sources: frozenset[str], search, *, catalog=None, catalog_search=None, catalog_lookup=None, catalog_routes=None, cli_token_sha256=None) -> Starlette:
     if re.fullmatch(r"[a-f0-9]{64}", token_sha256) is None or not sources:
         raise ValueError("invalid reserve configuration")
+    if cli_token_sha256 is not None and (
+            re.fullmatch(r"[a-f0-9]{64}", cli_token_sha256) is None
+            or hmac.compare_digest(token_sha256, cli_token_sha256)):
+        raise ValueError("invalid separate CLI reader credential")
     gate = asyncio.Lock()
 
     async def lookup(request: Request) -> JSONResponse:
-        if not authorized(request, token_sha256):
+        cli_allowed = (cli_token_sha256 is not None and request.url.path in ("/v2/search", "/v2/lookup")
+                       and authorized(request, cli_token_sha256))
+        if not authorized(request, token_sha256) and not cli_allowed:
             return failure(401, "AUTH_REQUIRED")
         if gate.locked():
             return failure(503, "BUSY")
@@ -214,7 +220,8 @@ def main():
         options = {"catalog_search": local_catalog_search(catalog), "catalog_routes": routes,
                    "catalog_lookup": local_lookup(catalog, routes, local_connection())}
     app = make_app(os.environ["REPO_SEARCH_RESERVE_TOKEN_SHA256"], RESERVE_SOURCES,
-                   local_search(catalog), catalog=catalog, **options)
+                   local_search(catalog), catalog=catalog,
+                   cli_token_sha256=os.environ.get("REPO_SEARCH_RESERVE_CLI_TOKEN_SHA256"), **options)
     uvicorn.run(app, host="127.0.0.1", port=8081, workers=1, limit_concurrency=4,
                 timeout_keep_alive=2, timeout_graceful_shutdown=30, proxy_headers=False, access_log=False)
 

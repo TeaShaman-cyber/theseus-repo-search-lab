@@ -101,3 +101,14 @@ class LookupTests(unittest.TestCase):
         cursor.execute.return_value = iter([("lean:A",)] * (MAX_ROWS + 1))
         with self.assertRaises(RepoSearchError):
             read(self.options)
+
+    def test_cli_credential_applies_to_exact_lookup(self):
+        cli = "y"*43
+        lookup = Mock(return_value={"request": self.options, "rows": [["lean:A"]]})
+        app = make_app(hashlib.sha256(TOKEN.encode()).hexdigest(), frozenset({SOURCE}), Mock(),
+                       catalog=CATALOG, catalog_lookup=lookup, catalog_routes=self.routes,
+                       cli_token_sha256=hashlib.sha256(cli.encode()).hexdigest())
+        response = TestClient(app).post("/v2/lookup", json=self.options,
+                                        headers={"Authorization": "Bearer " + cli})
+        self.assertEqual(response.status_code, 200)
+        lookup.assert_called_once_with(self.options)
