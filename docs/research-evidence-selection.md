@@ -59,3 +59,38 @@ Next slice: qualify source-bound observation resolution from existing accepted
 artifact and external execution evidence, then expose a bounded research
 selection consumer. Normal lexical/context/graph discovery and corpus admission
 remain unchanged. Do not require exhaustive axiom audits for ingestion.
+
+## Historical source-bound evidence (v2)
+
+A missing full environment digest is represented by None, never a made-up
+digest. Such a declaration cannot be positively selected, even if a caller
+supplies a checked observation. The existing sidecar parser now exposes the
+validated report as data; the old eligibility API delegates to it and keeps
+its previous verdicts. The optional historical report channel is negative-only:
+a bound report containing sorryAx excludes the declaration; a clean historical
+report is not a fresh observation. Mismatched artifact/revision/declaration or
+proof-system pins remain unknown. A contradictory clean observation and an
+admitted historical report require explicit resolution, not silent promotion.
+The report and observation remain separate in the resulting decision.
+
+Actual accepted Marton replay (2026-12-10): the source-free consumer restored
+annals-challenge-marton at artifact identity
+1d0d8ce2fbeb279fc9024856a94f788a2ed015dca5aeaee94786040b89d8f17c
+and source e32eb1411db0d700ca874dd695aea92f78699db8 in a temporary directory.
+The checked-in historical sidecar digest
+2c4c3acb01249b3fee52510122dd9c9a85ae3919b8cdaa43d0960861fe0f463a
+was independently pinned from the existing accepted Git record. Exact
+declaration ConjectureOfMarton.theorem_1_2 and reported axioms propext, sorryAx,
+Classical.choice, Quot.sound matched the archived transcript. Both profiles
+returned HISTORICAL_ADMITTED_REPORT, EXCLUDE=1, INCLUDE=0, UNKNOWN=0, with
+observation absent and environment digest unknown. Without the report the
+same selection returned UNKNOWN=1. The temporary cache was removed.
+
+GitHub run 37784601371 metadata still matched the historical receipt; artifact
+11554180914 now returns 404 and the run's artifact list is empty. Do not claim
+fresh provider archive verification. The archived bytes retain their historical
+provenance and cannot promote positive proof eligibility. No new Lean audit.
+Live native MCP still returned FOUND for the exact Marton declaration
+(request_ref a487b1af45494268ace4cee3b3209054). Search and evidence selection are
+independent. No general positive-attestation resolver or native Metamath
+verifier is implemented by this slice.
