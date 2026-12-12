@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from block_readback import verify_blocks, verify_local_rows
+from physical_indexes import ensure_source_index
 from psycopg import Connection, sql
 from psycopg.types.json import Jsonb
 from shard_plan import POINCARE_CAPACITY_BYTES, compact_layout
@@ -222,6 +223,8 @@ def materialize(conn: Connection[Any], stage: Path, item: AcceptedCorpus,
                 receipt_table)).fetchall()
             if rows != [(identity, manifest, "VERIFIED")]:
                 raise ValueError("existing generation receipt mismatch")
+        if local_copy:
+            ensure_source_index(conn, schema)
         counts, parity = verify_data(conn, stage, schema, baseline, compact=compact_layout(item), local_copy=local_copy)
         if stage_manifest(stage, item) != manifest:
             raise ValueError("stage changed during materialization")
