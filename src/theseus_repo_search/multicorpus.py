@@ -151,24 +151,32 @@ def ordered_fanout(items: tuple[_T, ...], work: Callable[[_T], _R], workers: int
         return tuple(pool.map(work, items))
 
 
-def _coverage_order(hits: list[MultiCorpusHit], query: str) -> list[MultiCorpusHit]:
-    """Rank the bounded candidates using common literal FTS match counts."""
+def literal_coverage_counts(hits: list[MultiCorpusHit], query: str) -> tuple[int, list[int]]:
+    """Count distinct literal query terms with the existing FTS tokenizer."""
     terms = tuple(dict.fromkeys(t.casefold() for t in re.findall(r"\w+", query)))
-    lexical = [h for h in hits if h.hit.match_mode != "exact"]
-    exact = [h for h in hits if h.hit.match_mode == "exact"]
-    if not terms or not lexical:
-        return hits
-    counts = [0] * len(lexical)
+    counts = [0] * len(hits)
+    if not terms or not hits:
+        return len(terms), counts
     with closing(sqlite3.connect(":memory:")) as conn:
         conn.execute("CREATE VIRTUAL TABLE candidates USING fts5(hint,text,tokenize='unicode61')")
         conn.executemany("INSERT INTO candidates VALUES (?,?)",
                          [((h.hit.declaration_hint or "").casefold(), (h.hit.text or "").casefold())
-                          for h in lexical])
+                          for h in hits])
         for term in terms:
             for (rowid,) in conn.execute(
                 "SELECT rowid FROM candidates WHERE candidates MATCH ?", (f'"{term}"',)
             ):
                 counts[rowid - 1] += 1
+    return len(terms), counts
+
+
+def _coverage_order(hits: list[MultiCorpusHit], query: str) -> list[MultiCorpusHit]:
+    """Rank the bounded candidates using common literal FTS match counts."""
+    lexical = [h for h in hits if h.hit.match_mode != "exact"]
+    exact = [h for h in hits if h.hit.match_mode == "exact"]
+    total, counts = literal_coverage_counts(lexical, query)
+    if not total or not lexical:
+        return hits
     return exact + [lexical[i] for i in sorted(range(len(lexical)), key=lambda i: -counts[i])]
 
 

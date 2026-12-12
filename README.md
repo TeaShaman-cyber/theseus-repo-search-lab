@@ -554,13 +554,19 @@ lexical grouping (#159) is already available for search and graph-search.
 
 ### Bounded discovery: one call, inspect every stage
 
-`discover QUERY` uses the existing ungrouped forward graph-search at limit 5,
-depth 2, graph-limit 30; `--source ID` and `--mode discovery|evidence` are
-optional. It selects distinct exact source/declaration pairs in existing hit
-order, not by mathematical relevance. `--context-limit 1|2` defaults to 2;
+`discover QUERY` uses forward graph-search at limit 5, depth 2, graph-limit
+30. In discovery mode it ranks bounded candidates by existing literal
+coverage, groups equal text while retaining occurrence provenance, and
+automatically expands only graph-bound exact or full literal matches.
+Partial matches remain visible as lexical candidates; `graph_skipped`
+and `context_skipped` report omitted partial-match enrichment explicitly.
+This is not semantic relevance or proof certification. Evidence mode retains
+the existing ungrouped all-term/exact route. `--source ID` and
+`--mode discovery|evidence` are optional. `--context-limit 1|2` defaults to 2;
 each context has depth 1, max-edges 30 and 1000 estimated source tokens.
-For different bounds or reverse/grouped graph discovery, call `graph-search`
-and `context` explicitly. There is no automatic mode switch or retry.
+For exploratory expansion of partial hits, different bounds or reverse graph
+discovery, call `graph-search` and `context` explicitly. There is no
+automatic retry.
 
 ```sh
 "$HOME/.local/bin/repo-search" query discover 'integral_cell' --source zeta23 --mode evidence --context-limit 1
@@ -568,7 +574,7 @@ and `context` explicitly. There is no automatic mode switch or retry.
 
 Read the JSON in this order:
 
-- `discovery`: the unchanged graph-search payload, including
+- `discovery`: the bounded graph-search payload, including
   `lexical_status`, `graph_status`, `searched_corpora`, `unavailable_corpora`,
   hits and exact provenance. `NOT_RUN` means graph expansion did not run.
 - `contexts`: each selected pair has its own status and `evidence` or failure

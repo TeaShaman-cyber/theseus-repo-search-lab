@@ -35,6 +35,7 @@ from .helper_discovery import (
     CONTEXT_MAX_EDGES,
     CONTEXT_TOKEN_BUDGET,
     compose_discovery,
+    discovery_graph_seeds,
     validate_discovery_limit,
 )
 from .helper_evidence_packet import assemble_packet, validate_packet_bounds
@@ -1126,9 +1127,35 @@ def _agent_kusto_client() -> KustoClient:
     return KustoClient(cluster, database)
 
 
+def _expand_agent_graph(catalog, graph_client, hits, args):
+    if not hits:
+        return {"graph_status": "NOT_RUN", "graph_seeds": 0, "graphs": [], "graph_unavailable": []}
+    try:
+        return expand_search_hits(catalog, graph_client(), hits,
+                                  depth=args.depth, limit=args.graph_limit, reverse=args.reverse)
+    except RepoSearchError as exc:
+        return {"graph_status": "UNAVAILABLE", "graphs": [],
+                "graph_unavailable": [{"code": exc.code, "message": str(exc)}]}
+
+
+def _discover_graph(catalog, graph_client, hits, args):
+    selected, skipped, unbound = discovery_graph_seeds(
+        hits, args.query, {item.source_id: item.artifact_identity for item in catalog.corpora})
+    graph = _expand_agent_graph(catalog, graph_client, selected, args)
+    graph["graph_unavailable"] = [*graph["graph_unavailable"], *unbound]
+    graph["graph_skipped"] = skipped
+    graph["graph_enrichment"] = "bound_exact_or_full_literal_coverage"
+    if (skipped or unbound) and graph["graph_status"] == "FOUND":
+        graph["graph_status"] = "DEGRADED"
+    return graph
+
+
 def agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog, *, search_catalog, graph_client, lexical_backend: str = "turso") -> dict[str, object]:
     """Shared bounded lexical/structural retrieval and result contract."""
     structural = args.operation in ("graph-search", "discover")
+    automatic = args.operation == "discover" and args.mode == "discovery"
+    if automatic:
+        args = argparse.Namespace(**{**vars(args), "grouped": True, "ranking": "coverage"})
     if structural and (not 1 <= args.limit <= 10 or not 1 <= args.depth <= 3 or not 1 <= args.graph_limit <= 50):
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "graph-search: limit 1..10, depth 1..3, graph-limit 1..50")
     result = search_catalog(catalog, query=args.query,
@@ -1138,17 +1165,9 @@ def agent_search_payload(args: argparse.Namespace, catalog: AcceptedCatalog, *, 
                                   **({"snapshot_budget": args.candidate_budget} if getattr(args, "candidate_budget", None) is not None else {}))
     if structural:
         payload = _multicorpus_payload(args, result, catalog=catalog)
-        # Preserve lexical evidence even when the graph route is unavailable.
-        if not result.hits:
-            graph = {"graph_status": "NOT_RUN", "graph_seeds": 0, "graphs": [],
-                     "graph_unavailable": []}
-        else:
-            try:
-                graph = expand_search_hits(catalog, graph_client(), result.hits,
-                                           depth=args.depth, limit=args.graph_limit, reverse=args.reverse)
-            except RepoSearchError as exc:
-                graph = {"graph_status": "UNAVAILABLE", "graphs": [],
-                         "graph_unavailable": [{"code": exc.code, "message": str(exc)}]}
+        # Preserve lexical evidence even when graph enrichment is omitted or unavailable.
+        graph = (_discover_graph(catalog, graph_client, result.hits, args) if automatic
+                 else _expand_agent_graph(catalog, graph_client, result.hits, args))
         if args.grouped:
             graph["graph_coverage"] = "selected_group_representatives_only"
         lexical_status = payload["status"]

@@ -196,7 +196,7 @@ def register_federation(mcp, federation, invoke):
     @mcp.tool(annotations=READ)
     def repo_discover(query: str, source_id: str | None=None,
                       mode: Literal["evidence","discovery"]="discovery", context_limit: StrictInt=2) -> dict:
-        """Bounded structural discovery and exact source context; explicit omissions."""
+        """Grouped literal discovery with exact/full-match enrichment; partial hits stay lexical. Evidence mode unchanged; explicit omissions."""
         return invoke("discover",federation.discover,query,source_id,mode,context_limit)
 
     @mcp.tool(annotations=READ)

@@ -1,11 +1,12 @@
 """Compose bounded native discovery without inventing evidence or retrying."""
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import cast
 
 from .accepted_catalog import AcceptedCatalog, accepted_catalog_sha256
 from .errors import RepoSearchError
+from .multicorpus import MultiCorpusHit, literal_coverage_counts
 
 CONTEXT_DEPTH = 1
 CONTEXT_MAX_EDGES = 30
@@ -15,6 +16,30 @@ CONTEXT_TOKEN_BUDGET = 1000
 def validate_discovery_limit(limit: int) -> None:
     if type(limit) is not int or not 1 <= limit <= 2:
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "discover context-limit must be 1..2")
+
+
+def discovery_graph_seeds(hits: Sequence[MultiCorpusHit], query: str, identities: dict[str, str]):
+    """Only automate enrichment of bound, exact or fully matching candidates.
+
+    Partial lexical results are kept in the discovery payload, not treated
+    as proof seeds. Explicit graph-search remains available for exploration.
+    """
+    total, counts = literal_coverage_counts(list(hits), query)
+    selected, skipped, unbound = [], [], []
+    for hit, count in zip(hits, counts, strict=True):
+        row = {"source_id": hit.source_id, "artifact_identity": identities[hit.source_id],
+               "root": hit.hit.declaration_id,
+               "candidate_id": hit.candidate_id}
+        if hit.hit.declaration_id is None:
+            unbound.append({**row, "code": "NO_DECLARATION_ID",
+                            "message": "lexical source hit has no graph node"})
+        elif hit.hit.match_mode == "exact" or (total and count == total):
+            selected.append(hit)
+        else:
+            skipped.append({**row, "reason": "PARTIAL_LITERAL_COVERAGE",
+                            "matched_terms": count, "query_terms": total})
+    selected_ids = {hit.candidate_id for hit in selected}
+    return tuple(selected), [row for row in skipped if row["candidate_id"] not in selected_ids], unbound
 
 
 def _exact_pair(hit: dict[str, object], identities: dict[str, str]) -> tuple[str, str] | None:
@@ -78,10 +103,16 @@ def compose_discovery(catalog: AcceptedCatalog, discovery: dict[str, object],
             unbound += 1
         else:
             exact.setdefault(pair, hit)
-    selected = list(exact)[:context_limit]
-    omitted = [{"source_id": source, "root": root} for source, root in list(exact)[context_limit:]]
+    skipped_ids = {row["candidate_id"] for row in cast(list[dict[str, object]], discovery.get("graph_skipped", []))}
+    eligible = [pair for pair, hit in exact.items() if hit["candidate_id"] not in skipped_ids]
+    skipped = [{"source_id": source, "root": root, "reason": "PARTIAL_LITERAL_COVERAGE"}
+               for (source, root), hit in exact.items() if hit["candidate_id"] in skipped_ids]
+    if skipped:
+        result["context_skipped"] = skipped
+    selected = eligible[:context_limit]
+    omitted = [{"source_id": source, "root": root} for source, root in eligible[context_limit:]]
     result["unbound_hits"], result["omitted_exact"] = unbound, omitted
-    if unbound or omitted or not selected or discovery.get("graph_status") != "FOUND":
+    if unbound or omitted or skipped or not selected or discovery.get("graph_status") != "FOUND":
         result["status"] = "DEGRADED"
     for pair in selected:
         row = _context_row(exact[pair], pair, digest, read_context)
