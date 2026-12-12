@@ -711,3 +711,58 @@ check the restricted reader and generation before removing the staging
 archive. Stop on unknown postconditions or insufficient capacity. Retain
 Neon generations during migration. Do not equate imported data with live
 MCP/CLI coverage: each serving route must be separately qualified.
+
+### Catalog-wide GCE HTTPS candidate (#465)
+
+The existing authenticated reserve process can additionally serve
+`POST /v2/search` when `REPO_SEARCH_GCE_CATALOG=1`. The v1 Euler pilot
+is unchanged. V2 executes the existing generation-pinned lexical reader
+and common federation/ranking on GCE; one request can cover the entire
+accepted catalog, or one explicitly selected source. No SQL or caller
+endpoint enters the request. Both routes share the same authentication,
+request/response size limits and single in-flight HTTP gate.
+V2 supports evidence/discovery, grouping and coverage ranking using the
+existing engine. The small VM uses two concurrent database reads and
+the existing 22-second request read budget; a deadline may produce
+explicit partial coverage, never a false empty search. The HTTP client
+has a 26-second total deadline. Limits remain 1..50 hits, 512 characters,
+16 query words, 8 KiB request and 256 KiB response.
+
+The operator-reviewed `gce_catalog_routes.json` binds each source to its
+accepted artifact, split, committed generation and Git or archive
+authority. Its current 56 pins were read independently from the verified
+GCE receipt inventory. The client checks the request echo, exact catalog
+and generation coverage, hit provenance and result shape. New accepted
+corpus generations require an updated route document and synchronized
+client/server catalog revision; changing IAM or importing old data is
+not required.
+
+Regenerate the document when the accepted catalog changes. On GCE, under the
+existing read-only OS identity and versioned runtime, obtain the generation
+map with `discover_generation_pins(catalog, conn)` from `runtime_postgres`;
+require no ambiguous entries and exact roster equality. Pass the JSON map
+(no credentials) to the reviewed checkout:
+
+    PYTHONPATH=src python3 scripts/build_gce_catalog_routes.py < verified-pins.json > /tmp/gce_catalog_routes.json
+
+Compare the generated document against the existing one, commit the reviewed
+replacement under `research/stateless-serving/gce_catalog_routes.json`, and
+qualify the synchronized server and client revisions. No manual per-source
+IAM rule is required.
+
+The shared candidate client is selected by
+`REPO_SEARCH_LEXICAL_BACKEND=postgres`,
+`REPO_SEARCH_POSTGRES_PROFILE=gce-https` and the existing
+`REPO_SEARCH_RESERVE_TOKEN` from the authorized client secret store.
+Hosted activation remains Preview-only. Both the CLI and hosted MCP use
+the same CatalogReader and the existing locked HTTPS transport
+(`httpx2` from the gateway lock). The accompanying
+`POST /v2/lookup` adapter uses only the existing fixed PostgreSQL read
+templates, selected by operation identity rather than supplied SQL.
+Each lookup checks the catalog and exact immutable generation and binds
+the parameters. Context and overlap continue to use the same local
+DuckDB or hosted Layerbase graph algorithms, with a 22-second budget per
+remote context view. No new graph credential is needed.
+The candidate must not replace the live full workbench/MCP profile until
+context, broad coverage, installed client runtime and actual protected
+transport are qualified. There is no silent fallback to Neon.

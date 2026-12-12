@@ -1,0 +1,734 @@
+{
+  "schema": "theseus.repo-search.gce-catalog-routes.v1",
+  "routes": [
+    {
+      "source_id": "annals-challenge-full",
+      "artifact_identity": "8caba38c6657f6834a0a67741cc6c16194611e65be0e6222846c003408cac0f9",
+      "split_pin": "31decfea0aad0cb1f8953e8f30919303a5a85ea80e05b50bb67a955703e3ce2f",
+      "generation_id": "b3bf76e2a1ea4338a016ec5f7d9989b84c7cfeee857a9d7e48366995da2d00bd",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "ImperialCollegeLondon/AnnalsChallenge",
+        "commit": "e32eb1411db0d700ca874dd695aea92f78699db8",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "annals-challenge-marton",
+      "artifact_identity": "1d0d8ce2fbeb279fc9024856a94f788a2ed015dca5aeaee94786040b89d8f17c",
+      "split_pin": "dca229528c96c1650d13e439b0e5fd62972bfd6e09d6d4dee971dd8bb2aefa92",
+      "generation_id": "733f39534c6ab94c867264b2da9dbe9707f0d9dd6166246053f2f3eb05d37049",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "ImperialCollegeLondon/AnnalsChallenge",
+        "commit": "e32eb1411db0d700ca874dd695aea92f78699db8",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "anthropic-3sum-apsp",
+      "artifact_identity": "f87d2fa4dc2e05f6b8b4d84df86022b3ccff6757942954823423120a63df0555",
+      "split_pin": "6047de5bf85445d8ae72b83d0c65d7876d9d6b35b83f76d7bee505ffdd0805a5",
+      "generation_id": "d45fef5367cebabadcb584c022de186d2ce80ffd7b51b6c3d7bff80b5d63761b",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "anthropics/formal-math",
+        "commit": "e1a4e6508154ea59f030480661590a9fe3018011",
+        "subdir": "3sum-apsp"
+      }
+    },
+    {
+      "source_id": "anthropic-eth",
+      "artifact_identity": "fe01f1123d2bb48909bf0169c5e99369d57c6356d6bad75f3e6df92caf407f64",
+      "split_pin": "2b07430d3d1cce0c5a175fd35d52687663e0fdf80bb2f6a5b636c16acab915e4",
+      "generation_id": "63399d0835d63a861b5ae1f04f237c6fde17a3f70803173be4d6de37824b6698",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "anthropics/formal-math",
+        "commit": "16a5ce41304fcdaea4e0be7c132e1c361dc26da5",
+        "subdir": "eth"
+      }
+    },
+    {
+      "source_id": "anthropic-fermats-last-theorem",
+      "artifact_identity": "21b6b292cb3160fa33a962ad72e1890691250279e016c251150cdb2f84ce62c3",
+      "split_pin": "8eeaa30050643ef2f7acd1f97e65262798b9f984b1b6e2dec30246581ccc81ea",
+      "generation_id": "2b4a4a830c344db997db832f57d7f22cc96a48cb41b13dddf3239b2588ae4ab2",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "anthropics/fermats-last-theorem",
+        "commit": "6e837e75355538c7f80bab5b956861e86c4eacc2",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "anthropic-vp-vnp",
+      "artifact_identity": "1d275f2832b27bd04d7651a70b599769a1ae73dc133d1ca19e21746505b492bd",
+      "split_pin": "951d7d24d20db5ff9be38553cc1ce52daf7d3b9523c42afcad31912f416176b8",
+      "generation_id": "114597867c57897e314b5ffc11e891a87908a4ebf4e9337e41c10f70abe67f9f",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "anthropics/formal-math",
+        "commit": "918c8e2778aee18b0283dc5a33ed39ab3cd63a96",
+        "subdir": "vp-vnp"
+      }
+    },
+    {
+      "source_id": "bignum-memory",
+      "artifact_identity": "10f94f6f5564a5292249598cacb79e87372c223b5f35b0c736b36f9f8061fe18",
+      "split_pin": "5c4bc5466ae11b28ef1e224419b970dc8436a87f61f237933319e46d35a64beb",
+      "generation_id": "e77307508965b9c56335dd7839656e4c48ec25037f9d13b16c9605c9f8d35b84",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "cslib-community/bignum",
+        "commit": "1b3952cba6438a6a03da02ff207deb6c93e7d4eb",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "clrs-lean",
+      "artifact_identity": "330a626b36463b97354271588e49dbbae28659b8e48e410f74a8a621e1f44034",
+      "split_pin": "7f3b99a1843a3dea7104df5e47724458d5259ddf4ed609718d3b165071ac6933",
+      "generation_id": "4c21c87bb4907bfcd21628b4c8aa42b020606a8d99adb86745c824d787428a2f",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "TankTechnology/CLRS-Lean",
+        "commit": "9352a92ba9b1d44ad1349f9e57ac31c858ec81b8",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "decreasing-diagrams-complete",
+      "artifact_identity": "abd7c1b4e2586c8c7641a459f07a6c0026682796a6e4222fe7bc0a0307d5a0bb",
+      "split_pin": "e5db6b6803834a3025a9a62d6f7245f79e97db7ccc2e2752226560ed2a8b22e4",
+      "generation_id": "75ea99279ea9347c91f1baa7b4ca6d43271e5b7e26813297680260a8ccc580e5",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "archive",
+        "url": "https://zenodo.org/records/23160921/files/decreasing-diagrams-lean.zip?download=1",
+        "sha256": "4601cfef943144d27e4cd0daef5a2b8308f23dddec8cc6f997274585211e7c0f",
+        "format": "zip",
+        "subdir": "decreasing-diagrams-lean"
+      }
+    },
+    {
+      "source_id": "exchangeability-martingale",
+      "artifact_identity": "46fdd31bbb44042ac29b62a45ca40817e514aab0a750f3692d935b7cdf62914a",
+      "split_pin": "e08abf1688c6c77bdc308fc20854efbd4ba6b08fb37610045f22f4d1324258da",
+      "generation_id": "7ac5a96f6adee0ebe8d313eb4949adfdc69912b8fe5d50eb0c179a963f68c745",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "cameronfreer/exchangeability",
+        "commit": "e0532e59ceff23edab44dda9ab0655debbc9cc22",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "fixing-the-fixpoint",
+      "artifact_identity": "075adaa1144ddedfe09cb6bd56c8d260b8c157003d88d855f2fae3c4c1d2b04f",
+      "split_pin": "22207e78c2471caca24801dba73a20f2fb9f3a09c87b43509a60c946c03b5d20",
+      "generation_id": "b76dcdc30a11a1422750f344e293a509939db8ba91f7e0084b967390e3b3b652",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "Arcadia-Y/fixing-the-fixpoint",
+        "commit": "1375dbbb16607aaa3b4ae6fdf831b423d3e62902",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "formal-conjectures-bsd",
+      "artifact_identity": "e6f46dcbbaeca2c6431fb78b373cea380b26a7327109a377cc8bd1c885d5a5b1",
+      "split_pin": "259ac87e88b612c67b6cf4af5eb8f12da81f52ae58444b9da8969d571e82c250",
+      "generation_id": "2086e06eb6f95fb662053c2b402e6e052baddaba81a8c689840a4cdf873216ef",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "google-deepmind/formal-conjectures",
+        "commit": "ea8e3e198ded6fc73efb7f5653b74b28ac4ae1a8",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "formal-conjectures-navier-stokes",
+      "artifact_identity": "362cfdbf1a35ae4288d58c7569b359687dac4e9b754637320ce748d15be0e273",
+      "split_pin": "a95bf6f95911f996fdd1ea856ac74108564e111ef71a40db4ecdc7b9671cfa2a",
+      "generation_id": "fbb417bce024b2dadf530d685870f098de1b13a0f221f49af0180a94df066e47",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "google-deepmind/formal-conjectures",
+        "commit": "ea8e3e198ded6fc73efb7f5653b74b28ac4ae1a8",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "formal-conjectures-p-vs-np",
+      "artifact_identity": "23733a97119fe99ac175f8bf781141c74036ce5016420fa8185ae4ce6cda4d99",
+      "split_pin": "ae4177da9cffcd4849fa2cfe80f7b865a1ba204b4eac4fa201df086b5681ed73",
+      "generation_id": "a189771c00d20048bc0e1bf98d79148035503158b73bde30f62799de33bd867b",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "google-deepmind/formal-conjectures",
+        "commit": "ea8e3e198ded6fc73efb7f5653b74b28ac4ae1a8",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "formal-conjectures-poincare-statement",
+      "artifact_identity": "5da3aacc4fdbf4eaa85b7ad5fd0d12b8373e3ab4e7de7e5c60b53f9dcb85b582",
+      "split_pin": "93112b0a5590aa08c856ad813b596436fcd932c40ecdf5d231c7dec63f40cd72",
+      "generation_id": "265bfd0a7eab2252b20d3c211bb8aa63406397b7af89ae963462fdb498138bd7",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "google-deepmind/formal-conjectures",
+        "commit": "ea8e3e198ded6fc73efb7f5653b74b28ac4ae1a8",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "formal-conjectures-rh-equivalents",
+      "artifact_identity": "8707f81430307cffcbe2d73c48f0dfd073234649d511f0a32cf2b4ffd607514e",
+      "split_pin": "7e570bca255709b196d8017148513ce731d1aeb3d76507dc661a652cc2b604d3",
+      "generation_id": "5e2299e87329fa4aa65f09c1ad5565a4afc60a7d1c3bb917ffedfd1ec1e99540",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "google-deepmind/formal-conjectures",
+        "commit": "ea8e3e198ded6fc73efb7f5653b74b28ac4ae1a8",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "formal-conjectures-riemann",
+      "artifact_identity": "d56ca7204a9a991c1e046b2760c1a84a99eb8e38597cd33cc6cab5bb26930eec",
+      "split_pin": "a728285c6fd66995cbf2df398a6e51bb166d0cb8848cdc5acc1c1f1b42ec3f02",
+      "generation_id": "3e3f643ba664c820736e765f699995a9a9e978fcaa98f6044f989d07caa9c85b",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "google-deepmind/formal-conjectures",
+        "commit": "ea8e3e198ded6fc73efb7f5653b74b28ac4ae1a8",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "formal-conjectures-zeta-moments",
+      "artifact_identity": "8614fceceabc4d599200e1eb1f9ff13ad5f20dd5753a6ffbdba39ecc9e965ada",
+      "split_pin": "0a224cc5feb6d325da72019bf9964b58c5b6c965e7fbb6173b8f6080a9831841",
+      "generation_id": "f7a270a0cea1dd0363e019f65bc176ebbde03fb4c68592c803b4f3aaa8f084ab",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "google-deepmind/formal-conjectures",
+        "commit": "ea8e3e198ded6fc73efb7f5653b74b28ac4ae1a8",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "formal-conjectures-zeta-zeros",
+      "artifact_identity": "bce024f4450c928b2537c9264f9a75b379d00b8a228b196e94475d9dc97a3fa2",
+      "split_pin": "47966df38fa7a0b675dc91b08f1e9a0b073ae11d7cda22c8b321f3cb164438c0",
+      "generation_id": "e57217be1f88ca85f38b602728af4385b8e6cff8194e6ffd9bf0a49c671cb452",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "google-deepmind/formal-conjectures",
+        "commit": "ea8e3e198ded6fc73efb7f5653b74b28ac4ae1a8",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "imperial-flt-partial",
+      "artifact_identity": "d218f9a11ea084b44ade06dd3fcb22ee006fd0db196f6c51497706f718c5657a",
+      "split_pin": "00210d30903d90f2018405c508d769e3fb83bac5d8e771d1bd151969808a8c5b",
+      "generation_id": "065c28586051d200b0a4008971f5c36b1818267a28b869c6cb77713fea2eb07a",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "ImperialCollegeLondon/FLT",
+        "commit": "019805815d7da565ed1e9f427b6fbd0cbc9d00d3",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "leanprover-community-con-nf",
+      "artifact_identity": "e6bf117b57945fd451c432e0ddb6d569356e6c9c8e7b8dcb598607a9c3e639a6",
+      "split_pin": "e770e63d38360b0ca2b4eb4024924c3295ab2459f9b783c09e0a07de3da8ff5a",
+      "generation_id": "348372f5a82f04f9586e625cf95eac087151bda28d9733ee88794f2209a309ed",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "leanprover-community/con-nf",
+        "commit": "55b939a3acf947793e252ff330800bfe968cc172",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "leanprover-community-flt-regular",
+      "artifact_identity": "41bfa1d236ee59a856a93288d997b6cf19b7f42f2c7dd630fb2ce2482f9b3844",
+      "split_pin": "0857a1c7071eea1927c8d80ba56f2a7268e897d23cee02b35ca0062a3283c14c",
+      "generation_id": "cf99603fbda69471d13f41b08d40a9579ddc762213c59867d309a2fedbdfdeba",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "leanprover-community/flt-regular",
+        "commit": "faae830a27a7b39748b61487a9f2aa81a6d14450",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "leanprover-community-riemann-readable",
+      "artifact_identity": "6ee2f773cf70114e9ae09b67b56bca07143f2d36b7a137705eb60d96e1e9b5c2",
+      "split_pin": "24d07cd55bd158d0d2c12bc41988b0a04e0da460a4dcbff607d1f3a76fede4d8",
+      "generation_id": "d96e33aa9674abd2fe087cab1f7e111566f69323e9fd1a41b4f03574f9155f4f",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "leanprover-community/riemann-hypothesis",
+        "commit": "3b68810902c2ca244fe047c43032cd110e64d41f",
+        "subdir": "src"
+      }
+    },
+    {
+      "source_id": "lentil",
+      "artifact_identity": "547fcfcff3a8808ea6ec93a5383e74abc8a27dcf3fc6ca9d51bd6f375bcbdefa",
+      "split_pin": "11e04e990ed6ce2fdbcb99337eead4cd3c242a248f7a8e2582fd4f9ebf756b18",
+      "generation_id": "981f97d2471c34305d7c630893550b9c89096614288d50d87dcefaa6ea9fd415",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "verse-lab/Lentil",
+        "commit": "8626b0e698f278710d6fdccb42282284381a78d9",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "lnsym-memory",
+      "artifact_identity": "c61922339c1353257c56223f74ebc83eb59c91e86afe6cbba00ae95b54cc961a",
+      "split_pin": "7cf748795a57a1eb50348404a25d484b7935ab3545d47d6c9eae1785d78b5c8d",
+      "generation_id": "5c9e47f70bedf7bfef72e2b9c672e0dc04e7a12a9d39f51d2ae75ff8a5e0d1e3",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "leanprover/LNSym",
+        "commit": "9dbef107d4ffc5d1e9b0816c5b3f70d97c4de57e",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "mathlib-analysis",
+      "artifact_identity": "6a579a79640fd9b42d1d5e1e7f1ac89cdc35acd34f0b0e13d4ec20aae80a0667",
+      "split_pin": "cc9ebb8c05654336f4e2ffe6e169c191811150024761f95ed3be67c9d40dfbbf",
+      "generation_id": "38f2b57267621422f58fdd831e975d1c8b0def831989bf825fb0853b63ce47de",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "leanprover-community/mathlib4",
+        "commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "mathlib-foundations",
+      "artifact_identity": "bbe764800500ce3c2850a136dd985c7d08a2f3694900a73e28209cffa475d1c8",
+      "split_pin": "370a292dc16fce7c0ee1d3718274fabba0571163548660e4bf3dcbec8a69cc9b",
+      "generation_id": "9c8caa4a3a4ff4ff82f030f408f81013debe76d331b68fbb8243d81ce07ab9f0",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "leanprover-community/mathlib4",
+        "commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "mathlib-order",
+      "artifact_identity": "53a4fd233b552f7c3236efb4e7e597ba59d0fd9ab95762f057b6444ce89b4042",
+      "split_pin": "60dd568bc052ed201bdeb3a208844160e9ced5e6567ed1d4504111638689d7d7",
+      "generation_id": "dd63607c8785bfdcc93efb1a29b834b091ac417a2db8645f59449142a1cf5624",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "leanprover-community/mathlib4",
+        "commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "nikolaou-proof-space",
+      "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+      "split_pin": "44a2b7869fe9c6f6c0ad77bb811e85053a71385fda67950779425d1903cad8fb",
+      "generation_id": "bb0668e6a08fc6091b5021c4992b9e288d962eba9298390aa81c6a11f32ff40f",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "nnikolaou/Proof-space-similarity",
+        "commit": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "openai-cdc-lean",
+      "artifact_identity": "154e254c84a94b262f8df022e5e81bea4ee544677830a7de6e1d44b2ea15d978",
+      "split_pin": "6f29f9312515e91ffa8f9d22d0efe7103fbe75f2aca6b5711afff6106a3de50d",
+      "generation_id": "98ee7824fd9c74021530b2a0596dc5febe2b728da36a2a593607c9c544a3c12d",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/cdc-lean",
+        "commit": "577e9d9ea326d520f80672ee69b830bf1d513df5",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "openai-edit-distance",
+      "artifact_identity": "ca8eef8f211d71073737e44bcae3a08e7de454286c7b22168ddf685b99d611e7",
+      "split_pin": "7d677b50079c86ff3c9a8583c1906d6590b7963f8d20e0559defc716ff679a61",
+      "generation_id": "f3b014aa64606257b4eab3e3116fea4f9c8f0f8e6669c45d393df19ebcfb705b",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/math",
+        "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+        "subdir": "lean"
+      }
+    },
+    {
+      "source_id": "openai-euler",
+      "artifact_identity": "d96ee5ae8f32131dc18193cd86a695fe63b9e641de1fe37ac7f16defc41c6a09",
+      "split_pin": "1a549f9248bcded6341584ab4639fa666c32bdc9de80fc7cf09741ca4216a67a",
+      "generation_id": "801e1528a275d8b5ca513fd9ccdc81c555daed3c2082141d4ef30d2c0933dfc3",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/NavierStokesAndEuler",
+        "commit": "f9e8bc5b38b6e212696e8a30e3e91517af887bbd",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "openai-long-gaps",
+      "artifact_identity": "9c062327474441f85bbb3cbbf6a7b9cc5ec4d79af45af9ac524ce27c93272b5d",
+      "split_pin": "f1b460b5088a12c4e51774016e8a5e03e41d8093e700ed2393c5037d3b0a8736",
+      "generation_id": "7de5c4aa92404c07a15aefa9fdaaf2d5a56d241c398c01027bd79c034c89b7c3",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/LongGapsBetweenPrimes",
+        "commit": "03a1190d0bc5502d9f54eeb60ad3e45e22b0df0b",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "openai-matrix-exponent",
+      "artifact_identity": "db43e3627eeb6d8ffb1c2a1b8db69c46eea2cc354994d2205429d3259e5f78b0",
+      "split_pin": "6c848a462e1d9d26ba440ce44e0ad062e9a1470d90e907a1811fee10dcd591ea",
+      "generation_id": "c9930c615d454bbe1683d74686b1e81991c64feea3e529d43b056b748bba51bb",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/math",
+        "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+        "subdir": "lean"
+      }
+    },
+    {
+      "source_id": "openai-navier-stokes",
+      "artifact_identity": "83408cf0626503c2a6f04e2bcb068d70103dc0af18c563f93e459123f90d0fc8",
+      "split_pin": "e467a5949195f269999f388fa59cf8e62bb0394828111d43f45e727c34a47ce5",
+      "generation_id": "1694bb14e997a65965d8aba1e88b6f50d3a91fd7a181c9721c466a6a3a45a699",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/NavierStokesAndEuler",
+        "commit": "f9e8bc5b38b6e212696e8a30e3e91517af887bbd",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "openai-prime-gaps-186",
+      "artifact_identity": "c2179956c151e840f0804eccc67c987d02a82d30c845f621e64734f32567ddce",
+      "split_pin": "8e33461201892813d1800786d75ad2b25d88b91cdfb1c586cf04f99379c5f27d",
+      "generation_id": "25e0694b1014cfea344b01bf9a6f9f7c8f5cea6e3f606c8e135a1f78deff24ef",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/PrimeGaps186",
+        "commit": "61340d0b74163003b32756bb16e91d9209a5e330",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "openai-ten-proofs-compactness-degeneracy",
+      "artifact_identity": "56fd3aaaa913054f2ec9f129b3d61ad0c22223d52d2c454a1c0a4ef989e4aba5",
+      "split_pin": "bd95571728cda96a53bd8578a8c509d1167d6ca0abe44520b01e88b94294c3ee",
+      "generation_id": "70574f50fc1dd1365cb371312552bf733c639b35843901814a5696cfd8e609e8",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/ten-proofs",
+        "commit": "94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "openai-ten-proofs-connes-rigidity",
+      "artifact_identity": "ab6b61dd51b0598081d317423ac52965fe2011f53e413f173666ea878f06d8ef",
+      "split_pin": "8686c9b9036f7f93130805cc3110bb80b643460ac7da1276a0ad306970620c39",
+      "generation_id": "6ee7a40c755a320f9175fb6e2bbbcae55bdce90a040eb6e6ad813aa201eccd9f",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/ten-proofs",
+        "commit": "94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "openai-ten-proofs-ehrhart",
+      "artifact_identity": "58dd32b798fbac0431f8266a542484ecfad1a80fe3d03bee5f7aadc86ea5c4a8",
+      "split_pin": "15f640fc832b29f1e9891458bb4729c43b36b377d59c9d8b68073c6875b0d304",
+      "generation_id": "208fe236dd990804d230cdb0f2f29b4525caed2b61c4dab3becad89ff5d2850f",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/ten-proofs",
+        "commit": "94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "openai-ten-proofs-gap-cvp",
+      "artifact_identity": "5ef64520d8fa115028c5bd04e832d501305dd832d12711be31168d5dabb2ba4d",
+      "split_pin": "c5b7de09c2b4a9e4b7325d623d88bfd34492d59bc37d7f64c11c21dfe34e2560",
+      "generation_id": "796395cb9f0464492630a4b81314efa43fde90ead96190c97d9a938899632cdc",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/ten-proofs",
+        "commit": "94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "openai-ten-proofs-metric-codes",
+      "artifact_identity": "4185b2baa6fc54bfdf369f74cf00781f20bf04d2fc83f216b995bbd0cb0a5684",
+      "split_pin": "c5ece23977af04878848f7c12eb024d642826080f0601e8cb91bf2f9490a9c9e",
+      "generation_id": "26e08b15a77227fd8ecf39a57ed1d73aabe2a9d48bfe4c174b3b1d0f95fc0d78",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/ten-proofs",
+        "commit": "94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "openai-ten-proofs-multicolor",
+      "artifact_identity": "3f2d8edd1077cc4db1d2f991c6d51b0b1259840a83542bf2eb49612335cc9690",
+      "split_pin": "3d510c9b7a1a3e29faeb177c7f9fba372d8263d647d24c7f25fc3f2be2ee3c8c",
+      "generation_id": "5c719bcd0427f919ed88c4a0143b3c577a57817740f9227455683f93ee1a49f2",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/ten-proofs",
+        "commit": "94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "openai-ten-proofs-non-sofic",
+      "artifact_identity": "1aebfced96d3d61c6190fdd5828fb4dd14b166f804842b5ab39b06e9c05b8dca",
+      "split_pin": "d6c4be94b4b427c2c53b6d81b5c48a6fd359ff3eb011a2b51f2ef7a0150af7f4",
+      "generation_id": "421a7811eddfc48fcf9b8443ce99dd4a41c4f35fb8212fcf8549830bd2131bd2",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/ten-proofs",
+        "commit": "94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "openai-ten-proofs-permanent",
+      "artifact_identity": "b097ff91a1413a83bd9aaf2edc88bf16fa1ba339f1976f2e62f20b8ca0b8232c",
+      "split_pin": "d4357dc72ba544ce3dc4ef9f4e5084bdac7596f542d68658fdf0817a0ccef6d6",
+      "generation_id": "ce9fef54105def98a65cb6632815b2ba3f06f6e72cdeadee63ba8ccf507dc318",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/ten-proofs",
+        "commit": "94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "openai-ten-proofs-quantum-repetition",
+      "artifact_identity": "48895ebe70405d1d4c6b44c4e37f59b8310bbe832bd9aa2d26f9cb25696cc6d5",
+      "split_pin": "5f381b91f41600aa6f40f329e705e3c4fd810150d70be51c7016a6f338e1d27c",
+      "generation_id": "2d07de7df13170eabd1282d48cc948774094796c42eae11c393621f1227be1ba",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/ten-proofs",
+        "commit": "94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "openai-ten-proofs-sphere-packing",
+      "artifact_identity": "5350eca08be34180e7cb562b569bf5837873548dc6eb5e0ee62a42fce62e1cc9",
+      "split_pin": "6cf96b82a576932b5f12803718911f2ea2309f47205dec119e8975f588248a08",
+      "generation_id": "e342a1ac5d5621a92433b6f05eb48a563ef3bd153b21996e89a55b5146cc1105",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/ten-proofs",
+        "commit": "94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "poincare-proof-endpoints",
+      "artifact_identity": "18cfe03363dbed559f00b79c97e3a82cb387c770c208c3b5751f129fa2ef3797",
+      "split_pin": "47b781dccea0da361083501168a700afeb102753db10279d9d0c0760ee16fe7b",
+      "generation_id": "84b9b1e70a7e27ad87e3f7e8d0188a0e995a1a812a57cd29cb5ae2855452d74b",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "frenzymath/PoincareConjecture",
+        "commit": "62db01af9388dc1d9b56b66d6674f4c09b2318a2",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "provenance-lean",
+      "artifact_identity": "ecae319eb6c00353f2b6d27d7f1ccbd589e52271864e34130f6c5776f6c2a44f",
+      "split_pin": "d3143216dbfec6c2ee8f16c8baa2ac399291d9f9642f62815c2106858557e827",
+      "generation_id": "6266ea4a95f9a273aefae4012767d76f03a50d4fc05e1dc9fc271577e13622d7",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "PierreSenellart/provenance-lean",
+        "commit": "e129074e768f217dda611fda43fb47741d868af1",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "radix-memory",
+      "artifact_identity": "f13437f3923c572fa82a5f56009932c81a2c8ba7d41ff8caa9376579bcab9dc1",
+      "split_pin": "da46f5824a514fa2bd5790f5088aa1e1e676562f6813b4f145f129e88119fc07",
+      "generation_id": "4d3847e94f5eb387a7e6e6eb92fb420c0233f844c43d531885f1e496d1b02c9b",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "Provenance-Works/Radix",
+        "commit": "9919d308324e7c4f895f6b3ffbe1f02b36397745",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "sphere-eversion-main",
+      "artifact_identity": "37e76b8ebaecb87adcc1690235bdefe326828b4a986c5884ee1db5c80e73d235",
+      "split_pin": "85a34a09851415611bd3d90bd869e901b332564d51454072ae02f3eb824859b6",
+      "generation_id": "916f87b522a3b09739061b78b7ef2fb3879a49a312f7ed0ba982cefb913e3f4c",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "leanprover-community/sphere-eversion",
+        "commit": "33ab3d626854a0f0f04ed5772e3102d652e96475",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "statlean-conformal",
+      "artifact_identity": "e2e5865ff2c271d3102a9bd34aa395d5c7e835bb7ae592c020718c293029d0a3",
+      "split_pin": "c6a900c0676a8172b67446f908407fc2c0948376c8775d1a6258bf444365dafd",
+      "generation_id": "6a63b577b7206a329ba72074cdc1a30644eb11f281ce97229438fe4c6af90d2f",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "StatLean/Stat-Lean",
+        "commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "statlean-mixing",
+      "artifact_identity": "ff13718e3f5de99e473bb6046c876912e6c537c0e5b7d10da147491966995b51",
+      "split_pin": "c5da6e8c95aba065b133eb1fb18be77bd85691d03778335d3cd7b128430dd2ea",
+      "generation_id": "c3f2a93b88d66f3fed138562af026dd362d0cd36ec0727bf0e8d8579ba0a36b2",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "StatLean/Stat-Lean",
+        "commit": "b972a0814e305fc132179660e3b2f9f1bfaf5b92",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "teorth-pfr",
+      "artifact_identity": "b375f752c2a205bd23e6f566cd5bb126c0fd0adcbe36437d9e41237a7efc1764",
+      "split_pin": "3bb8897e1e515119752afecc218b7e8e989fdc8cc35c6c1901c00f3368827271",
+      "generation_id": "df92f8bdb5a7e729e4e3e1a3c3854ac44bf3ccb1b8bf8a9b37431c257aa38683",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "teorth/pfr",
+        "commit": "e41b48166c47ec1bbd9af95cb500a8f69b7bd7a8",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "theseus-digamma",
+      "artifact_identity": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+      "split_pin": "9b838d6b66ba8e5a47ae07ef9b70a214caf94dad6c3798a0171f1f3803368595",
+      "generation_id": "2edd787a9bcfbb6b0e5242281492e573690e414c0786a697c4e3b747b7c9950f",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "TeaShaman-cyber/theseus-math-research-lab",
+        "commit": "038d0d12d969a41991262ecdb1bf65972884494c",
+        "subdir": "lean-calculator/probes/digamma"
+      }
+    },
+    {
+      "source_id": "veil",
+      "artifact_identity": "81071f68ec2fbf1eb31f86ce5b01b7e6b19fa2fd0808da49c67044842b6812b5",
+      "split_pin": "d00b26843b7745fea116a3a788e249989b74ab8489ddaf6d896b8954ab1b3b82",
+      "generation_id": "fd6382210de6dbb8afb9299fc7e0d88a7af7dd0261ba699a206febfc493c8f26",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "verse-lab/veil",
+        "commit": "b1128cc5e0df337443b268e3c78dd2aaabf2706e",
+        "subdir": ""
+      }
+    },
+    {
+      "source_id": "zeta23",
+      "artifact_identity": "786b5ab339dd85b7817642d6f4921747e5e0cdcdd3ffed2dd9d02bd79277ae2c",
+      "split_pin": "ed2d639c9700b871e55f7ae53e3cda4e01352a9cabd391574b5d2741bc08e4a7",
+      "generation_id": "dda1b6676db87ddbb2badd64d67d693ade1b255468a08824040d9afd63f3bb2f",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "anthropics/formal-math",
+        "commit": "fbdc36bbf17d20af3fd0447c6d1a8a02773c9844",
+        "subdir": "zeta23"
+      }
+    }
+  ]
+}

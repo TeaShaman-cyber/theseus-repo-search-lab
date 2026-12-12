@@ -7,6 +7,7 @@ import hmac
 import os
 import re
 from argparse import Namespace
+from dataclasses import asdict
 from pathlib import Path
 
 from starlette.applications import Starlette
@@ -39,7 +40,7 @@ def authorized(request: Request, token_sha256: str) -> bool:
         hashlib.sha256(token.encode("latin-1")).hexdigest(), token_sha256)
 
 
-async def read_request(request: Request, sources: frozenset[str]) -> tuple[str, str, int] | JSONResponse:
+async def read_json(request: Request):
     try:
         raw = bytearray()
         async with asyncio.timeout(5):
@@ -47,21 +48,27 @@ async def read_request(request: Request, sources: frozenset[str]) -> tuple[str, 
                 if len(raw) + len(chunk) > MAX_BODY:
                     return failure(413, "BODY_LIMIT")
                 raw.extend(chunk)
-        body = strict_json_loads(raw.decode("utf-8"))
-        if not isinstance(body, dict) or set(body) != {"source_id", "query", "limit"}:
-            return failure(400, "REQUEST_SCHEMA")
-        source, query, limit = body["source_id"], body["query"], body["limit"]
-        if (not isinstance(source, str) or source not in sources
-                or not query_allowed(query) or type(limit) is not int or not 1 <= limit <= 5):
-            return failure(400, "REQUEST_BOUNDS")
-        return source, query, limit
+        return strict_json_loads(raw.decode("utf-8"))
     except TimeoutError:
         return failure(408, "BODY_TIMEOUT")
     except (ValueError, UnicodeError, RecursionError, ClientDisconnect):
         return failure(400, "REQUEST_JSON")
 
 
-def make_app(token_sha256: str, sources: frozenset[str], search) -> Starlette:
+async def read_request(request: Request, sources: frozenset[str]) -> tuple[str, str, int] | JSONResponse:
+    body = await read_json(request)
+    if isinstance(body, JSONResponse):
+        return body
+    if not isinstance(body, dict) or set(body) != {"source_id", "query", "limit"}:
+        return failure(400, "REQUEST_SCHEMA")
+    source, query, limit = body["source_id"], body["query"], body["limit"]
+    if (not isinstance(source, str) or source not in sources
+            or not query_allowed(query) or type(limit) is not int or not 1 <= limit <= 5):
+        return failure(400, "REQUEST_BOUNDS")
+    return source, query, limit
+
+
+def make_app(token_sha256: str, sources: frozenset[str], search, *, catalog=None, catalog_search=None, catalog_lookup=None, catalog_routes=None) -> Starlette:
     if re.fullmatch(r"[a-f0-9]{64}", token_sha256) is None or not sources:
         raise ValueError("invalid reserve configuration")
     gate = asyncio.Lock()
@@ -74,11 +81,33 @@ def make_app(token_sha256: str, sources: frozenset[str], search) -> Starlette:
         if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/json":
             return failure(415, "CONTENT_TYPE")
         async with gate:
-            parsed = await read_request(request, sources)
-            if isinstance(parsed, JSONResponse):
-                return parsed
+            path = request.url.path
+            args: tuple[object, ...]
+            if path in ("/v2/search", "/v2/lookup"):
+                parsed = await read_json(request)
+                if isinstance(parsed, JSONResponse):
+                    return parsed
+                try:
+                    if path == "/v2/search":
+                        from gce_catalog import request_options
+
+                        args = (request_options(catalog, parsed),)
+                        handler = catalog_search
+                    else:
+                        from gce_lookup import lookup_options
+
+                        args = (lookup_options(catalog, catalog_routes, parsed),)
+                        handler = catalog_lookup
+                except RepoSearchError:
+                    return failure(400, "REQUEST_BOUNDS")
+            else:
+                parsed = await read_request(request, sources)
+                if isinstance(parsed, JSONResponse):
+                    return parsed
+                args = parsed
+                handler = search
             try:
-                result = await run_in_threadpool(search, *parsed)
+                result = await run_in_threadpool(handler, *args)
                 response = JSONResponse(result, headers=NO_STORE)
                 if len(response.body) > MAX_RESPONSE:
                     return failure(503, "RESPONSE_LIMIT")
@@ -86,22 +115,37 @@ def make_app(token_sha256: str, sources: frozenset[str], search) -> Starlette:
             except Exception:  # noqa: BLE001 - HTTP failure boundary, never serialize driver details
                 return failure(503, "READER_UNAVAILABLE")
 
-    return Starlette(routes=[Route("/v1/search", lookup, methods=["POST"])])
+    routes = [Route("/v1/search", lookup, methods=["POST"])]
+    if catalog_search is not None:
+        if catalog is None:
+            raise ValueError("GCE catalog required")
+        routes.append(Route("/v2/search", lookup, methods=["POST"]))
+    if catalog_lookup is not None:
+        if catalog is None or catalog_routes is None:
+            raise ValueError("GCE lookup catalog required")
+        routes.append(Route("/v2/lookup", lookup, methods=["POST"]))
+    return Starlette(routes=routes)
 
 
-def local_search(catalog):
-    from pg_reader.observations import capture_postgres
-    from runtime_postgres import connection_factory, discovered_reader
-
-    from theseus_repo_search.cli import agent_search_payload
+def local_connection():
+    from runtime_postgres import connection_factory
 
     # This dedicated process must not inherit libpq defaults from another service.
     if any(key.startswith("PG") for key in os.environ):
         raise ValueError("ambient PostgreSQL configuration is not allowed")
 
-    connect = connection_factory({"host": "/var/run/postgresql", "port": 5432,
-                                  "dbname": "repo_search", "user": "repo_search_reader",
-                                  "sslmode": "disable"})
+    return connection_factory({"host": "/var/run/postgresql", "port": 5432,
+                               "dbname": "repo_search", "user": "repo_search_reader",
+                               "sslmode": "disable"})
+
+
+def local_search(catalog):
+    from pg_reader.observations import capture_postgres
+    from runtime_postgres import discovered_reader
+
+    from theseus_repo_search.cli import agent_search_payload
+
+    connect = local_connection()
 
     def no_graph():
         raise RepoSearchError("UNAVAILABLE_LOCAL_GRAPH", "reserve lexical only")
@@ -129,6 +173,29 @@ def local_search(catalog):
     return search
 
 
+def local_catalog_search(catalog):
+    from gce_catalog import decode_result, encode_result, routes_for
+    from pg_reader.observations import capture_postgres
+    from runtime_postgres import published_reader
+
+    routes = routes_for(catalog)
+    document = {"schema": "theseus.repo-search.published-routes.v1",
+                "routes": [asdict(route) for route, _ in routes.values()]}
+    connect = local_connection()
+
+    def search(options):
+        # The e2-micro has one shared CPU and 1 GiB RAM. Keep the existing
+        # per-request read deadline and limit simultaneous database reads.
+        reader = published_reader(catalog, document, lambda _: connect(None), workers=2)
+        with capture_postgres() as capture:
+            result = reader.search_catalog(catalog, **options)
+        payload = encode_result(result, options, capture.receipt())
+        decode_result(catalog, routes, options, payload)
+        return payload
+
+    return search
+
+
 def main():
     import uvicorn
 
@@ -138,7 +205,16 @@ def main():
     catalog = load_accepted_catalog(root / "producer/accepted-corpora.json")
     if not RESERVE_SOURCES.issubset({item.source_id for item in catalog.corpora}):
         raise ValueError("reserve source not in accepted catalog")
-    app = make_app(os.environ["REPO_SEARCH_RESERVE_TOKEN_SHA256"], RESERVE_SOURCES, local_search(catalog))
+    options = {}
+    if os.environ.get("REPO_SEARCH_GCE_CATALOG") == "1":
+        from gce_catalog import routes_for
+        from gce_lookup import local_lookup
+
+        routes = routes_for(catalog)
+        options = {"catalog_search": local_catalog_search(catalog), "catalog_routes": routes,
+                   "catalog_lookup": local_lookup(catalog, routes, local_connection())}
+    app = make_app(os.environ["REPO_SEARCH_RESERVE_TOKEN_SHA256"], RESERVE_SOURCES,
+                   local_search(catalog), catalog=catalog, **options)
     uvicorn.run(app, host="127.0.0.1", port=8081, workers=1, limit_concurrency=4,
                 timeout_keep_alive=2, timeout_graceful_shutdown=30, proxy_headers=False, access_log=False)
 
