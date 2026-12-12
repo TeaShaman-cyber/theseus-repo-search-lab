@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+from contextlib import contextmanager
 
 from runtime_postgres import build_reader, connection_options
 
@@ -62,3 +63,14 @@ def configured_workbench_postgres(catalog, env):
 
         return configured_catalog_reader(catalog, env)
     return build_reader(catalog, reader_options(env))
+
+
+@contextmanager
+def workbench_graph_connection(item, search):
+    """Reuse the fixed governed Layerbase target and bounded graph reader."""
+    from layerbase_intake import connect
+    from remote_frontier import RemoteGraphConnection
+
+    with connect() as conn:
+        yield RemoteGraphConnection(search, item, lambda sql, params: conn.execute(sql, params).fetchall(),
+                                    graph_backend="layerbase")

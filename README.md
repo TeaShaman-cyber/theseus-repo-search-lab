@@ -69,7 +69,7 @@ and historical decisions, not the enduring product definition.
 The canonical [accepted catalog](producer/accepted-corpora.json) selects 56
 corpora/slices. The active private MCP uses PostgreSQL/Neon across ten
 physical shards for lexical/source retrieval, Layerbase for hosted typed
-graph context, Kusto for analytical reachability and local DuckDB for CLI
+graph context, Kusto for analytical reachability and Layerbase or local DuckDB for CLI
 split context. The same catalog binds all three live data projections.
 Immutable GitHub releases remain recovery authority. The Dec 11 operational
 snapshot (#465) is DEGRADED: network-quota exhaustion on shards 05/10
@@ -546,7 +546,7 @@ The installed PostgreSQL CLI and hosted MCP use PostgreSQL read-only
 lexical/source queries; an unconfigured development checkout defaults to
 the legacy Turso profile. Local SQLite commands remain available. Kusto
 executes reachability and structural discovery. Typed split graph operations
-use local DuckDB edges with the selected lexical profile for metadata/text;
+use the selected compact graph profile (Layerbase or local DuckDB) with the selected lexical profile for metadata/text;
 the hosted MCP uses Layerbase for those graph frontiers. MotherDuck retains
 verified historical split graphs, not warm query results. Private MCP and authenticated feedback journal are operational
 (#123, #162); remaining trace/credential qualification is separate. Optional
@@ -605,7 +605,7 @@ declarations and their shortest distance (excluding the root), with depth
 The result carries accepted artifact identity, revision, root modules and dependency
 boundary; result completeness is limited to that indexed graph and depth.
 It does not certify a proof. Existing deps/rdeps/path/context still return
-typed evidence via the selected Turso or split local DuckDB graph. ADX uses the governed az-owner workbench wrapper;
+typed evidence via the selected lexical backend and compact graph profile. ADX uses the governed az-owner workbench wrapper;
 this is not a least-privilege external serving credential.
 
 `reach-all` checks the exact declaration across the entire accepted catalog and
