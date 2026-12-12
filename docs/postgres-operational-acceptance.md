@@ -382,3 +382,27 @@ dependent; do not force index scans or claim a universal speedup.
 References: PostgreSQL 17
 https://www.postgresql.org/docs/17/indexes-multicolumn.html
 and https://www.postgresql.org/docs/17/sql-createindex.html.
+
+### Indexed suffix resolution (#465)
+
+A direct GCE profile of the same broad discovery found 56 suffix scans
+consuming 13,795 ms in aggregate (two workers), compared with 3,922 ms
+for ranked retrieval and hydration. A leading-wildcard LIKE cannot use
+a normal B-tree. For the existing unescaped ASCII-folded suffix
+statement only, local physical search reverses both operands and uses
+a C-collation expression index on reverse(translate(id,...)).
+Reversal preserves unescaped LIKE wildcard semantics; existing direct
+ID precedence, ambiguity handling, ordering, escaped predicates and
+remote FDW behavior are unchanged. PostgreSQL fixtures compare old/new
+results against SQLite including Unicode, wildcards, backslashes,
+spaces and ambiguous matches. New local imports ensure both physical
+indexes. Backfill with the reviewed physical_indexes.py utility; index
+shape, generation and capacity checks apply. No extension, altered
+generation hash, new server setting or added resource. ANALYZE collects
+statistics for the expression index. Qualify against live old/new
+read-only plans and broad search before switching the reader.
+
+References: PostgreSQL 17
+https://www.postgresql.org/docs/17/indexes-types.html
+https://www.postgresql.org/docs/17/indexes-expressional.html
+https://www.postgresql.org/docs/17/functions-matching.html.
