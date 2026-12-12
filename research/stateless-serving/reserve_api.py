@@ -192,7 +192,7 @@ def local_catalog_search(catalog):
     def search(options):
         # The e2-micro has one shared CPU and 1 GiB RAM. Keep the existing
         # per-request read deadline and limit simultaneous database reads.
-        reader = published_reader(catalog, document, lambda _: connect(None), workers=2)
+        reader = published_reader(catalog, document, lambda _: connect(None), workers=2, indexed_phrase=True)
         with capture_postgres() as capture:
             result = reader.search_catalog(catalog, **options)
         payload = encode_result(result, options, capture.receipt())

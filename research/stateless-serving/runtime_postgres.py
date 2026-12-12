@@ -248,7 +248,7 @@ def build_shard_reader(catalog, options):
     return discovered_shard_reader(catalog, tuple(connection_factory(o) for o in options))
 
 
-def published_reader(catalog, document, connect, *, workers=8):
+def published_reader(catalog, document, connect, *, workers=8, indexed_phrase=False):
     """Use one accepted placement per source; do not inventory unrelated shards.
 
     Transport is supplied by the hosting adapter. The published document never
@@ -268,7 +268,8 @@ def published_reader(catalog, document, connect, *, workers=8):
         return connect(routes[item.source_id])
 
     return PostgresFederatedReader(catalog, pins, open_selected,
-                                   locations={name: route.shard_id for name, route in routes.items()}, workers=workers)
+                                   locations={name: route.shard_id for name, route in routes.items()}, workers=workers,
+                                   indexed_phrase=indexed_phrase)
 
 
 def configured_postgres(catalog, env):

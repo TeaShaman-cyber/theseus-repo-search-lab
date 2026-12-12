@@ -213,6 +213,7 @@ class CatalogTests(unittest.TestCase):
             factory.return_value.search_catalog.side_effect = search
             self.assertEqual(local_catalog_search(CATALOG)(OPTS), PAYLOAD)
             self.assertEqual(factory.call_args.kwargs["workers"], 2)
+            self.assertTrue(factory.call_args.kwargs["indexed_phrase"])
 
     def test_real_route_file_matches_accepted_catalog(self):
         from pathlib import Path
