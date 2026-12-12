@@ -221,3 +221,25 @@ class CatalogTests(unittest.TestCase):
 
         catalog = load_accepted_catalog(Path(__file__).resolve().parents[2] / "producer/accepted-corpora.json")
         self.assertEqual(set(routes_for(catalog)), {item.source_id for item in catalog.corpora})
+
+    def test_separate_cli_credential_does_not_change_legacy_auth(self):
+        from reserve_api import make_app
+        from starlette.testclient import TestClient
+
+        primary, cli = "x"*43, "y"*43
+        digest = hashlib.sha256(primary.encode()).hexdigest()
+        cli_digest = hashlib.sha256(cli.encode()).hexdigest()
+        reader = Mock(return_value=PAYLOAD)
+        legacy = Mock(return_value={"status": "FOUND"})
+        app = make_app(digest, frozenset({"git-a"}), legacy, catalog=CATALOG,
+                       catalog_search=reader, cli_token_sha256=cli_digest)
+        client = TestClient(app)
+        cli_auth = {"Authorization": "Bearer " + cli}
+        self.assertEqual(client.post("/v2/search", json=OPTS, headers=cli_auth).status_code, 200)
+        self.assertEqual(client.post("/v2/search", json=OPTS, headers={"Authorization": "Bearer " + primary}).status_code, 200)
+        self.assertEqual(client.post("/v1/search", json={"source_id":"git-a","query":"x","limit":1}, headers=cli_auth).status_code, 401)
+        self.assertEqual(client.post("/v2/search", json=OPTS, headers={"Authorization":"Bearer wrong"}).status_code, 401)
+        legacy.assert_not_called()
+        for bad in ("invalid", digest, ""):
+            with self.assertRaises(ValueError):
+                make_app(digest, frozenset({"git-a"}), legacy, cli_token_sha256=bad)

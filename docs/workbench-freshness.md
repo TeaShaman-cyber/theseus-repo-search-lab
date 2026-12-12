@@ -127,6 +127,36 @@ remain visible and must not be relabeled as transport failures. New
 workbench backend enrollment requires deliberate operator promotion; normal
 revision updates do not alter the profile.
 
-The catalog-wide remote GCE lexical candidate is documented in
-[stateless serving](../research/stateless-serving/README.md#catalog-wide-gce-https-candidate-465).
-It is not the installed default and is not yet a full context replacement.
+## Remote GCE workbench enrollment (#465)
+
+The existing protected MCP uses the GCE catalog route. For the existing
+exe.dev CLI, reuse the same HTTPS search and exact lookup adapter. The
+operator enrolls a separate random 32-byte reader token in GNOME Secret
+Service under `app=theseus, credential=repo-search-gce-cli`. Never export the
+Vercel Sensitive variable or store the token in source, shell arguments,
+logs or a plaintext launcher. Only its SHA-256 digest is configured in the
+existing GCE reader environment as `REPO_SEARCH_RESERVE_CLI_TOKEN_SHA256`;
+it admits the two v2 read-only routes, not v1. The existing MCP token and
+authorization are unchanged. Removing this digest revokes the CLI token.
+
+Prepare a dedicated workbench Python 3.12 environment using the existing
+hashed `gateway/requirements.lock` and
+`research/portable-journal/requirements.lock`; no dependency install occurs
+at query time. Preserve the previous launcher, revision and environment
+for rollback. In the installed launcher select:
+
+    export REPO_SEARCH_LEXICAL_BACKEND=postgres
+    export REPO_SEARCH_POSTGRES_PROFILE=gce-https
+    unset REPO_SEARCH_NEON_CLI_PROFILE
+    REPO_SEARCH_RESERVE_TOKEN=$(secret-tool lookup app theseus credential repo-search-gce-cli) || exit 1
+    test -n "$REPO_SEARCH_RESERVE_TOKEN" || exit 1
+    export REPO_SEARCH_RESERVE_TOKEN
+
+Set `REPO_SEARCH_PYTHON` to the prepared environment, retain the canonical
+checkout and existing local graph/Kusto settings. Verify the actual
+launcher freshness, scoped and broad lexical coverage, local graph/context
+and Kusto. Do not equate an enrolled key with successful client acceptance.
+No Neon fallback, new database listener or new service is needed.
+
+See the [shared GCE transport](../research/stateless-serving/README.md#catalog-wide-gce-https-candidate-465).
+The live MCP and CLI have independent acceptance receipts.
