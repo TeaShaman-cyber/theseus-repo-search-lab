@@ -72,7 +72,9 @@ ENUMS = {"lexical_route": {"gce-reserve"}, "operation": OPERATIONS, "status": ST
          "lexical_retry_outcome": {"RECOVERED", "FAILED"}}
 COUNTS = {"elapsed_ms", "searched_corpora", "unavailable_corpora", "hits",
           "graph_seeds", "unbound_hits", "omitted_exact", "omitted_chunks",
-          "lexical_retry_first_ms", "lexical_retry_second_ms"}
+          "lexical_retry_first_ms", "lexical_retry_second_ms", "graph_skipped", "context_skipped",
+          "gce_search_calls", "gce_search_elapsed_ms", "gce_search_errors",
+          "gce_lookup_calls", "gce_lookup_elapsed_ms", "gce_lookup_errors"}
 
 
 def safe_attributes(row, ref):

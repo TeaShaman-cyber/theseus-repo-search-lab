@@ -211,6 +211,9 @@ def summarize(operation, result):
             "graph_seeds": count(payload.get("graph_seeds")),
             "unbound_hits": count(result.get("unbound_hits")),
             "omitted_exact": list_count(result.get("omitted_exact")),
+            **({"graph_skipped": list_count(payload.get("graph_skipped")),
+                "context_skipped": list_count(result.get("context_skipped", []))}
+               if payload.get("graph_enrichment") == "bound_exact_or_full_literal_coverage" else {}),
             "context_statuses": dict(Counter(safe_status(c.get("status")) for c in contexts
                                             if isinstance(c, dict))) if isinstance(contexts, list) else {},
             "omitted_chunks": list_count(result.get("omitted_chunks"))}

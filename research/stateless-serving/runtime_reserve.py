@@ -2,8 +2,12 @@
 import asyncio
 import json
 import re
+import time
 import urllib.request
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import PurePosixPath
+from urllib.parse import urlsplit
 
 import httpx2 as httpx
 
@@ -20,25 +24,61 @@ HTTP_BUDGET = 20
 MAX_RESPONSE = 262144
 
 
-async def read_response(request, *, budget=None):
-    """Bound the entire async HTTP exchange, not just individual socket reads."""
-    budget = HTTP_BUDGET if budget is None else budget
+_observations = ContextVar("gce_transport_observations", default=None)
+
+
+@contextmanager
+def capture_reserve():
+    """Request-local timing totals; no query, token, body or source IDs."""
+    counts = {}
+    token = _observations.set(counts)
     try:
-        async with asyncio.timeout(budget), httpx.AsyncClient(
-                timeout=budget, follow_redirects=False, trust_env=False) as client, client.stream(
-                    "POST", request.full_url, content=request.data,
-                    headers={**dict(request.header_items()), "Accept-Encoding": "identity"}) as response:
-            if response.status_code != 200:
-                code = "UNAVAILABLE_RESERVE_AUTH" if response.status_code in (401, 403) else "UNAVAILABLE_RESERVE_TRANSPORT"
-                raise RepoSearchError(code, "reserve HTTP request unavailable", http_status=response.status_code)
-            if response.headers.get("content-encoding", "identity").lower() != "identity":
-                raise RepoSearchError("UNAVAILABLE_RESERVE_RESPONSE", "unexpected reserve encoding")
-            raw = bytearray()
-            async for chunk in response.aiter_bytes(chunk_size=8192):
-                if len(raw) + len(chunk) > MAX_RESPONSE:
-                    raise RepoSearchError("UNAVAILABLE_RESERVE_RESPONSE", "reserve response too large")
-                raw.extend(chunk)
-            return strict_json_loads(raw.decode("utf-8"))
+        yield counts
+    finally:
+        _observations.reset(token)
+
+
+async def _read_stream(client, request, budget):
+    async with client.stream(
+            "POST", request.full_url, content=request.data, timeout=budget,
+            headers={**dict(request.header_items()), "Accept-Encoding": "identity"}) as response:
+        if response.status_code != 200:
+            code = "UNAVAILABLE_RESERVE_AUTH" if response.status_code in (401, 403) else "UNAVAILABLE_RESERVE_TRANSPORT"
+            raise RepoSearchError(code, "reserve HTTP request unavailable", http_status=response.status_code)
+        if response.headers.get("content-encoding", "identity").lower() != "identity":
+            raise RepoSearchError("UNAVAILABLE_RESERVE_RESPONSE", "unexpected reserve encoding")
+        raw = bytearray()
+        async for chunk in response.aiter_bytes(chunk_size=8192):
+            if len(raw) + len(chunk) > MAX_RESPONSE:
+                raise RepoSearchError("UNAVAILABLE_RESERVE_RESPONSE", "reserve response too large")
+            raw.extend(chunk)
+        return strict_json_loads(raw.decode("utf-8"))
+
+
+def _record_transport(request, started, ok):
+    counts = _observations.get()
+    route = {"/v1/search": "search", "/v2/search": "search", "/v2/lookup": "lookup"}.get(
+        urlsplit(request.full_url).path)
+    if counts is not None and route is not None:
+        for name, value in (("calls", 1), ("elapsed_ms", (time.monotonic_ns() - started) // 1_000_000),
+                            ("errors", int(not ok))):
+            key = "gce_" + route + "_" + name
+            counts[key] = counts.get(key, 0) + value
+
+
+async def read_response(request, *, budget=None, client=None):
+    """Bound the entire exchange even when reusing an existing HTTP client."""
+    budget = HTTP_BUDGET if budget is None else budget
+    started, ok = time.monotonic_ns(), False
+    try:
+        async with asyncio.timeout(budget):
+            if client is None:
+                async with httpx.AsyncClient(timeout=budget, follow_redirects=False, trust_env=False) as fresh:
+                    result = await _read_stream(fresh, request, budget)
+            else:
+                result = await _read_stream(client, request, budget)
+        ok = True
+        return result
     except (TimeoutError, httpx.TimeoutException):
         raise RepoSearchError("UNAVAILABLE_RESERVE_TRANSPORT", "reserve deadline exhausted",
                               transport_class="TIMEOUT") from None
@@ -46,11 +86,27 @@ async def read_response(request, *, budget=None):
         raise RepoSearchError("UNAVAILABLE_RESERVE_TRANSPORT", "reserve HTTP unavailable") from None
     except (ValueError, UnicodeError, RecursionError):
         raise RepoSearchError("UNAVAILABLE_RESERVE_RESPONSE", "reserve response invalid") from None
+    finally:
+        _record_transport(request, started, ok)
 
 
 def request_json(request, *, budget=None):
     # Federation tool handlers are synchronous worker-thread calls.
     return asyncio.run(read_response(request, budget=budget))
+
+
+@contextmanager
+def request_session():
+    """One HTTP client/event loop per synchronous context, never shared across requests."""
+    async def open_client():
+        return httpx.AsyncClient(timeout=HTTP_BUDGET, follow_redirects=False, trust_env=False)
+
+    with asyncio.Runner() as runner:
+        client = runner.run(open_client())
+        try:
+            yield lambda request, *, budget=None: runner.run(read_response(request, budget=budget, client=client))
+        finally:
+            runner.run(client.aclose())
 
 
 def valid_evidence(hit, item, rank):

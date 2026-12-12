@@ -52,6 +52,18 @@ class GatewayTests(unittest.TestCase):
         self.assertNotIn("PRIVATE_", json.dumps(trace))
         self.assertNotIn(b"PRIVATE_", (self.root / "events.sqlite").read_bytes())
 
+    def test_discovery_policy_skip_counts_survive_journal_without_content(self):
+        result = {"status": "DEGRADED", "discovery": {
+            "graph_enrichment": "bound_exact_or_full_literal_coverage",
+            "graph_skipped": [{"reason": "PARTIAL_LITERAL_COVERAGE", "root": "PRIVATE_ROOT"}]},
+            "context_skipped": [{"reason": "PARTIAL_LITERAL_COVERAGE", "root": "PRIVATE_ROOT"}]}
+        with patch.object(self.gateway, "_execute", return_value=(result, "none", [], "NOT_OBSERVED")):
+            reply = self.gateway.query("discover", "PRIVATE_QUERY")
+        record = self.journal.get("requests", reply["request_ref"])
+        self.assertEqual(record["graph_skipped"], 1)
+        self.assertEqual(record["context_skipped"], 1)
+        self.assertNotIn("PRIVATE_", json.dumps(record))
+
     def test_found_does_not_prejudge_relevance_and_feedback_is_idempotent(self):
         with patch.object(self.gateway, "_execute", return_value=(
                 {"status": "FOUND", "hits": [], "searched_corpora": 46,
