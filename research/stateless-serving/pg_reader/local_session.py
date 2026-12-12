@@ -4,20 +4,20 @@ from __future__ import annotations
 import time
 from contextlib import ExitStack, contextmanager
 from threading import BoundedSemaphore, Lock
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from psycopg import Connection
-from psycopg.pq import TransactionStatus
+if TYPE_CHECKING:
+    from psycopg import Connection
 
 from theseus_repo_search.errors import RepoSearchError
 
 from .observations import active_deadline
 
-Lease = tuple[Connection[Any], ExitStack]
+Lease = tuple["Connection[Any]", ExitStack]
 
 
 def _idle(conn: Connection[Any]) -> bool:
-    return not conn.closed and conn.autocommit and conn.info.transaction_status == TransactionStatus.IDLE
+    return not conn.closed and conn.autocommit and conn.info.transaction_status.name == "IDLE"
 
 
 def _discard(entry: Lease) -> None:

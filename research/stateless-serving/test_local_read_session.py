@@ -4,10 +4,10 @@ import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 from pg_reader.observations import read_deadline
-from psycopg.pq import TransactionStatus
 
 from theseus_repo_search.errors import RepoSearchError
 
@@ -20,7 +20,7 @@ class LocalReadSessionTests(unittest.TestCase):
     @contextmanager
     def connect(self, _):
         conn = Mock(autocommit=True, closed=False)
-        conn.info.transaction_status = TransactionStatus.IDLE
+        conn.info.transaction_status = SimpleNamespace(name="IDLE")
         self.opened.append(conn)
         try:
             yield conn
@@ -62,7 +62,7 @@ class LocalReadSessionTests(unittest.TestCase):
 
         with local_read_session(self.connect, workers=2) as connect:
             with self.assertRaises(RepoSearchError), connect(None) as conn:
-                conn.info.transaction_status = TransactionStatus.INTRANS
+                conn.info.transaction_status = SimpleNamespace(name="INTRANS")
             conn.close.assert_called_once()
             self.assertEqual(self.closed, [conn])
 
