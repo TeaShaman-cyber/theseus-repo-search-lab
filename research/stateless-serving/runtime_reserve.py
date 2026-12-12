@@ -24,13 +24,13 @@ HTTP_BUDGET = 20
 MAX_RESPONSE = 262144
 
 
-_observations = ContextVar("gce_transport_observations", default=None)
+_observations: ContextVar[dict[str, int] | None] = ContextVar("gce_transport_observations", default=None)
 
 
 @contextmanager
 def capture_reserve():
     """Request-local timing totals; no query, token, body or source IDs."""
-    counts = {}
+    counts: dict[str, int] = {}
     token = _observations.set(counts)
     try:
         yield counts
