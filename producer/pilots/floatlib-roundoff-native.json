@@ -1,0 +1,24 @@
+{
+  "schema": "theseus.native-shard-plan.v1",
+  "source_descriptor": "producer/sources/floatlib-roundoff.json",
+  "runner_config": "producer/runners/leandepviz-exact-names-streaming.json",
+  "groups": [
+    [
+      "FloatLib.Numerics.MixedError.Basic"
+    ],
+    [
+      "FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.Finiteness",
+      "FloatLib.Floats.Formats.BinaryInterchange.Rounding.Proof",
+      "FloatLib.Floats.Formats.BinaryInterchange.Rounding.Accuracy.Proof",
+      "FloatLib.Floats.Formats.BinaryInterchange.Analysis.Error",
+      "FloatLib.Floats.Formats.BinaryInterchange.Analysis.StandardModel",
+      "FloatLib.Floats.Formats.BinaryInterchange.Analysis.HalfUlp"
+    ],
+    [
+      "FloatLib.Floats.Formats.BinaryInterchange.Analysis.Sterbenz",
+      "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError",
+      "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedPrecision",
+      "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError.Rounding"
+    ]
+  ]
+}

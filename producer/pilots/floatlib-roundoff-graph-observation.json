@@ -1,0 +1,68 @@
+{
+  "status": "NORMALIZED_CHECKPOINT_NOT_ACCEPTED",
+  "raw_nodes": 4507,
+  "raw_edges": 45572,
+  "graph_nodes": 257,
+  "graph_edges": 992,
+  "graph_modules": [
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.Error",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.HalfUlp",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError.Attribute",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError.Rounding",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedPrecision",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.StandardModel",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.Sterbenz",
+    "FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.Finiteness",
+    "FloatLib.Floats.Formats.BinaryInterchange.Rounding.Accuracy.Proof",
+    "FloatLib.Floats.Formats.BinaryInterchange.Rounding.Proof",
+    "FloatLib.Numerics.MixedError.Basic"
+  ],
+  "excluded_raw_modules": 278,
+  "preregistered_direct_edges_found": 5,
+  "observations": [
+    {
+      "module": "FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.Finiteness",
+      "declaration": "FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_roundDyadic_of_isIEEE_of_abs_toReal_le_posMaxFinite",
+      "neighbor": "FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_signedZero_ieee",
+      "note": "Textual reference to private theorem; exact elaborated name may be private. Do not assert this edge until extraction.",
+      "expected_direct_edge_present": false,
+      "selected_control_neighbor": "FloatLib.Floats.Formats.BinaryInterchange.Model.Dyadic.leadingExponent_le_maxNormalExponent"
+    },
+    {
+      "module": "FloatLib.Floats.Formats.BinaryInterchange.Analysis.HalfUlp",
+      "declaration": "FloatLib.Floats.Formats.BinaryInterchange.Model.halfUlpAt_mono",
+      "neighbor": "FloatLib.Floats.Formats.BinaryInterchange.Model.ulpAt_mono",
+      "expected_direct_edge_present": true,
+      "selected_control_neighbor": "FloatLib.Floats.Formats.BinaryInterchange.Model.ulpAt_mono"
+    },
+    {
+      "module": "FloatLib.Floats.Formats.BinaryInterchange.Analysis.Sterbenz",
+      "declaration": "FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_sub_eq_of_sterbenz_of_same_sign",
+      "neighbor": "FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_sub_of_same_sign",
+      "expected_direct_edge_present": true,
+      "selected_control_neighbor": "FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_sub_of_same_sign"
+    },
+    {
+      "module": "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError",
+      "declaration": "FloatLib.Floats.Formats.BinaryInterchange.Model.mixedError_roundAt",
+      "neighbor": "FloatLib.Floats.Formats.BinaryInterchange.Model.unitRoundoffAt_pos",
+      "expected_direct_edge_present": true,
+      "selected_control_neighbor": "FloatLib.Floats.Formats.BinaryInterchange.Model.unitRoundoffAt_pos"
+    },
+    {
+      "module": "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError.Rounding",
+      "declaration": "FloatLib.Floats.Formats.BinaryInterchange.Model.add_rounding",
+      "neighbor": "FloatLib.Numerics.MixedError.of_abs_sub_le_mul",
+      "expected_direct_edge_present": true,
+      "selected_control_neighbor": "FloatLib.Numerics.MixedError.of_abs_sub_le_mul"
+    },
+    {
+      "module": "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError",
+      "declaration": "FloatLib.Floats.Formats.BinaryInterchange.Model.mixedError_toReal_add",
+      "neighbor": "FloatLib.Numerics.MixedError.trans",
+      "expected_direct_edge_present": true,
+      "selected_control_neighbor": "FloatLib.Numerics.MixedError.trans"
+    }
+  ]
+}

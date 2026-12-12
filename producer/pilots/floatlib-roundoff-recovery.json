@@ -1,0 +1,11 @@
+{
+  "schema": "theseus.native-checkpoint-recovery.v1",
+  "plan": "producer/pilots/floatlib-roundoff-native.json",
+  "producer_head": "7e2dc3f201a4e9de7918b2a189b26f6b149e8e47",
+  "run_id": 48992938101,
+  "artifact_id": 16624782649,
+  "archive_sha256": "a34af6e9fa053e80a71b2f8b07129cc9a91305edb444f12394bc3dcd148bb608",
+  "raw_sha256": "3a15a6de0be20ec97fbc41a36eac008c392826058188025073485c4824e2e697",
+  "receipt_sha256": "3df6be603c542c215f0d8cd189554b24ab4235f0af54a880a424eeed9930af55",
+  "artifact_identity": "f5cd7d49419c114cdbab47c2c442bbf949714aa3d5b735dec130c8575f478b0c"
+}

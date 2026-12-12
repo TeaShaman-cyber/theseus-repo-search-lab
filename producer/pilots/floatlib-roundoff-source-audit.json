@@ -1,0 +1,60 @@
+{
+  "source_repo": "lean-dojo/FloatLib",
+  "source_commit": "cae852a3ad458573386ec4574c0a46960fb5ac30",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "lake_manifest_sha256": "8c54916547cedcaa8d0cb3196fdb2faf738bb65953a2d7baef70503cffa9e99e",
+  "license": "MIT",
+  "license_sha256": "8954e456b3d125b797af11d55d70ded0a04e47564fd3f7d9897ac1bd380472a3",
+  "tracked_lean_paths": 2318,
+  "eligible_lean_paths": 1937,
+  "library_paths": 1936,
+  "graph_roots": [
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.Error",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.HalfUlp",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError.Rounding",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedPrecision",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.StandardModel",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.Sterbenz",
+    "FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.Finiteness",
+    "FloatLib.Floats.Formats.BinaryInterchange.Rounding.Accuracy.Proof",
+    "FloatLib.Floats.Formats.BinaryInterchange.Rounding.Proof",
+    "FloatLib.Numerics.MixedError.Basic"
+  ],
+  "scope": "11 exact planned root modules; imported modules outside selected prefixes not claimed typed coverage. Full library lexical eligibility plus lakefile.lean; benchmark/test/site excluded. Actual chunk-bearing paths and graph coverage to be measured after extraction.",
+  "preregistered_source_witnesses": [
+    {
+      "module": "FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.Finiteness",
+      "declaration": "FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_roundDyadic_of_isIEEE_of_abs_toReal_le_posMaxFinite",
+      "neighbor": "FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_signedZero_ieee",
+      "note": "Textual reference to private theorem; exact elaborated name may be private. Do not assert this edge until extraction."
+    },
+    {
+      "module": "FloatLib.Floats.Formats.BinaryInterchange.Analysis.HalfUlp",
+      "declaration": "FloatLib.Floats.Formats.BinaryInterchange.Model.halfUlpAt_mono",
+      "neighbor": "FloatLib.Floats.Formats.BinaryInterchange.Model.ulpAt_mono"
+    },
+    {
+      "module": "FloatLib.Floats.Formats.BinaryInterchange.Analysis.Sterbenz",
+      "declaration": "FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_sub_eq_of_sterbenz_of_same_sign",
+      "neighbor": "FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_sub_of_same_sign"
+    },
+    {
+      "module": "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError",
+      "declaration": "FloatLib.Floats.Formats.BinaryInterchange.Model.mixedError_roundAt",
+      "neighbor": "FloatLib.Floats.Formats.BinaryInterchange.Model.unitRoundoffAt_pos"
+    },
+    {
+      "module": "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError.Rounding",
+      "declaration": "FloatLib.Floats.Formats.BinaryInterchange.Model.add_rounding",
+      "neighbor": "FloatLib.Numerics.MixedError.of_abs_sub_le_mul"
+    },
+    {
+      "module": "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError",
+      "declaration": "FloatLib.Floats.Formats.BinaryInterchange.Model.mixedError_toReal_add",
+      "neighbor": "FloatLib.Numerics.MixedError.trans"
+    }
+  ],
+  "status": "SOURCE_AUDITED_NOT_EXTRACTED"
+}
