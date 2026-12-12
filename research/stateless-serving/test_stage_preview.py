@@ -7,7 +7,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from stage_preview import journal_driver_requirements, stage_catalog, stage_journal
+from stage_preview import (
+    journal_driver_requirements,
+    main,
+    stage_catalog,
+    stage_journal,
+)
 
 
 class JournalDriverRequirementsTests(unittest.TestCase):
@@ -70,3 +75,23 @@ class JournalDriverRequirementsTests(unittest.TestCase):
             path.write_text("{bad")
             with self.assertRaises(RepoSearchError):
                 load_bundled_catalog(path)
+
+    def test_staged_host_envelope_preserves_region_and_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prepared = Path(tmp) / "prepared"
+            out = Path(tmp) / "upload"
+            for name in ("src", "scripts", "canary", "bundle", "bin"):
+                (prepared / "runtime" / name).mkdir(parents=True)
+            (prepared / "receipt.json").write_text(json.dumps({
+                "status": "PASS", "exact_parity": 6, "restart_parity": True,
+            }))
+            with (patch("sys.argv", ["stage_preview", "--prepared", str(prepared), "--out", str(out)]),
+                  patch("stage_preview.verify_prepared_code", return_value="a" * 40),
+                  patch("stage_preview.stage_catalog")):
+                main()
+            config = json.loads((out / "vercel.json").read_text())
+            self.assertEqual(config["functions"]["app.py"], {
+                "maxDuration": 60,
+                "includeFiles": "{bundle,bin,src,scripts,canary,journal,graphs}/**",
+            })
+            self.assertEqual(config["regions"], ["fra1"])
