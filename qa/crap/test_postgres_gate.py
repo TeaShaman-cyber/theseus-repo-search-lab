@@ -19,7 +19,7 @@ EXPECTED_SHA=fixture
  git() { printf '%s\\n' fixture; }
  uv() { printf '%s\\n' install >> "$out/calls"; [ "$FAIL_STAGE" != install ]; }
 ''' + block + '\nprintf "%s\\n" combined >> "$out/calls"\n'
-        stages = ['install', 'profile', 'scorer', 'canary']
+        stages = ['install', 'profile', 'scorer', 'candidate', 'canary']
         for failure in [*stages, 'none']:
             with self.subTest(failure=failure), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
@@ -29,6 +29,7 @@ EXPECTED_SHA=fixture
 case "$*" in
   *test_workbench_reader_profile.py*) stage=profile ;;
   *test_runtime_scorer_pushdown.py*) stage=scorer ;;
+  *test_prepare_candidate.py*) stage=candidate ;;
   *generation_canary.py*) stage=canary ;;
   *) exit 99 ;;
 esac
