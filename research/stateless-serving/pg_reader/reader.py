@@ -96,7 +96,7 @@ def _runtime_terms(phrases: list[list[str]]) -> list[str]:
     return list(dict.fromkeys(term for phrase in phrases for term in phrase))
 
 
-def _ranked_statement(*, keys_only: bool = False):
+def _ranked_statement(*, keys_only: bool = False, indexed_phrase: bool = False):
     text = (HERE / "scorer.sql").read_text(encoding="utf-8")
     prefix, marker, _ = text.partition(",\ntop_hits AS (")
     if not marker:
@@ -110,7 +110,10 @@ def _ranked_statement(*, keys_only: bool = False):
     prefix = prefix.replace("),\nstats AS MATERIALIZED (",
                             "),\n" + candidate + "stats AS MATERIALIZED (")
     prefix = prefix.replace("JOIN postings p", "JOIN candidate_postings p")
-    prefix = prefix.replace("FROM postings next", "FROM candidate_postings next")
+    # Remote FDW reads need the bounded materialized candidate set; a local
+    # physical postings table can use its (term, doc, field) primary index.
+    if not indexed_phrase:
+        prefix = prefix.replace("FROM postings next", "FROM candidate_postings next")
     # Original SQLite tie order is rowid when path and line also tie.
     if keys_only:
         return prefix + """
@@ -127,11 +130,11 @@ def _ranked_statement(*, keys_only: bool = False):
 
 
 def ranked_hydrated(conn: Connection[Any], phrases: list[list[str]], operator: str,
-                    count: int) -> list[tuple[Any, ...]]:
+                    count: int, *, indexed_phrase: bool = False) -> list[tuple[Any, ...]]:
     """Rank narrow keys, then hydrate only selected rows in the same snapshot."""
     if operator not in ("AND", "OR") or not 1 <= count <= 50:
         raise ValueError("invalid ranked query bounds")
-    keys = conn.execute(sql.SQL(_ranked_statement(keys_only=True)),
+    keys = conn.execute(sql.SQL(_ranked_statement(keys_only=True, indexed_phrase=indexed_phrase)),
                         (Jsonb(phrases), _runtime_terms(phrases), operator, count)).fetchall()
     if not keys:
         return []
@@ -179,7 +182,7 @@ def open_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str, 
 
 
 def search_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str, query: str,
-                      *, limit: int = 10, mode: SearchMode = "discovery", deadline=None) -> list[SearchHit]:
+                      *, limit: int = 10, mode: SearchMode = "discovery", deadline=None, indexed_phrase: bool = False) -> list[SearchHit]:
     if not 1 <= limit <= 50 or not 1 <= len(query) <= 512 or mode not in ("discovery", "evidence"):
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "invalid search bounds")
     with open_generation(conn, item, identity, deadline=deadline) as (lookup, provenance):
@@ -187,7 +190,7 @@ def search_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str
             with closing(sqlite3.connect(":memory:")) as tokenizer:
                 phrases = tokenize_phrases(tokenizer, terms)
             with observe("postgres.query"):
-                return ranked_hydrated(conn, phrases, operator, count)
+                return ranked_hydrated(conn, phrases, operator, count, indexed_phrase=indexed_phrase)
 
         return search_connection(lookup, query, limit=limit, mode=mode,
                                  provenance=provenance, lexical_reader=lexical)

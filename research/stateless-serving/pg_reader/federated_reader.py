@@ -16,13 +16,14 @@ from .reader import open_generation, search_generation
 
 
 class PostgresFederatedReader:
-    def __init__(self, catalog, pins, connect, *, discover=None, locations=None, gateway_connect=False, workers=8):
+    def __init__(self, catalog, pins, connect, *, discover=None, locations=None, gateway_connect=False, workers=8, indexed_phrase=False):
         self._catalog = catalog
         self._connect = connect
         self._discover = discover
         self._locations = locations if locations is not None else {}
         self._gateway_connect = gateway_connect
         self._workers = workers
+        self._indexed_phrase = indexed_phrase
         self._lock = Lock()
         self._failure: tuple[str, str, str | None, str | None] | None = None
         self._ambiguous: frozenset[str] = frozenset()
@@ -93,7 +94,7 @@ class PostgresFederatedReader:
             try:
                 with read_deadline(budget.deadline), self._connect(item) as conn:
                     result = search_generation(conn, item, identity, query, limit=limit, mode=mode,
-                                               deadline=budget.deadline)
+                                               deadline=budget.deadline, indexed_phrase=self._indexed_phrase)
                 if attempt == 2:
                     budget.retry_succeeded(retry_key)
                 return result

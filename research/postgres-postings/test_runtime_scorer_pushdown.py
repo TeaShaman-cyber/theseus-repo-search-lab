@@ -1,10 +1,54 @@
 """Runtime scorer must bound remote postings without changing canonical scorer.sql."""
+import os
 import unittest
 
 from pg_reader.reader import _ranked_statement, _runtime_terms
 
 
 class RuntimeScorerPushdownTests(unittest.TestCase):
+    def test_local_phrase_checks_use_physical_index_without_changing_remote_sql(self):
+        from unittest.mock import Mock
+
+        from pg_reader.reader import ranked_hydrated
+
+        conn = Mock()
+        conn.execute.return_value.fetchall.return_value = []
+        self.assertEqual(ranked_hydrated(conn, [["t", "real", "cos"]], "OR", 5,
+                                         indexed_phrase=True), [])
+        statement = conn.execute.call_args.args[0].as_string()
+        self.assertIn("FROM postings next", statement)
+        self.assertIn("FROM postings WHERE term = ANY(%s::text[])", statement)
+        self.assertIn("FROM candidate_postings next", _ranked_statement())
+        self.assertIn("FROM postings next", _ranked_statement(indexed_phrase=True))
+
+    @unittest.skipUnless(os.environ.get("RS_LOCAL_COPY_FIXTURE") == "1", "disposable PostgreSQL required")
+    def test_indexed_phrase_matches_existing_ranker_on_postgres(self):
+        import psycopg
+        from pg_reader.reader import ranked_hydrated
+
+        with psycopg.connect(host="127.0.0.1", port=os.environ["PGPORT"],
+                             dbname="repo_search_ci", user="postgres",
+                             password=os.environ["PGPASSWORD"], connect_timeout=5) as conn:
+            conn.execute("CREATE TEMP TABLE postings(term text,doc bigint,field smallint,positions integer[],PRIMARY KEY(term,doc,field))")
+            conn.execute("CREATE TEMP TABLE lengths(doc bigint PRIMARY KEY,tokens integer)")
+            conn.execute("CREATE TEMP TABLE sources(doc bigint PRIMARY KEY,id text,source_revision text,source_path text,source_start_line integer,source_end_line integer,declaration_hint text,text text)")
+            conn.execute("INSERT INTO lengths VALUES (1,8),(2,6),(3,5),(4,7)")
+            conn.execute("INSERT INTO sources SELECT d,'id'||d,'rev','test.lean',d::integer,d::integer,NULL,'text' FROM generate_series(1,4) d")
+            conn.execute("""INSERT INTO postings VALUES
+              ('t',1,0,ARRAY[0,4]),('real',1,0,ARRAY[1,5]),('cos',1,0,ARRAY[2,6]),
+              ('t',2,0,ARRAY[0]),('real',2,0,ARRAY[2]),('cos',2,0,ARRAY[3]),
+              ('t',3,0,ARRAY[0]),('real',3,1,ARRAY[1]),('cos',3,1,ARRAY[2]),
+              ('t',4,1,ARRAY[0,1]),('real',4,1,ARRAY[2]),('cos',4,1,ARRAY[3])""")
+            for phrases in ([["t","real","cos"]], [["t","t","real"]], [["t","real"],["cos"]],
+                            [["real"],["cos"]], [["not-present","cos"]], [["t","real"],["missing"]]):
+                for mode in ("OR","AND"):
+                    with self.subTest(phrases=phrases,mode=mode):
+                        old = ranked_hydrated(conn, phrases, mode, 5)
+                        new = ranked_hydrated(conn, phrases, mode, 5, indexed_phrase=True)
+                        self.assertEqual(new, old)
+                        if phrases == [["t","real","cos"]]:
+                            self.assertEqual({row[0] for row in new}, {"id1","id4"})
+
     def test_runtime_sql_filters_postings_by_bound_query_terms(self):
         statement = _ranked_statement()
         self.assertIn("candidate_postings AS MATERIALIZED", statement)
@@ -59,7 +103,7 @@ class RuntimeScorerPushdownTests(unittest.TestCase):
               patch("pg_reader.reader.search_connection", side_effect=lexical_control),
               patch("pg_reader.reader.ranked_hydrated", return_value=rows) as hydrated):
             self.assertEqual(search_generation(conn, item, "identity", "theorem", limit=1), rows)
-            hydrated.assert_called_once_with(conn, [["theorem"]], "OR", 1)
+            hydrated.assert_called_once_with(conn, [["theorem"]], "OR", 1, indexed_phrase=False)
             conn.execute.assert_not_called()
 
     def test_invalid_ranking_bounds_rejected_before_query(self):
