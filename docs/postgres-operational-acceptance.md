@@ -353,3 +353,32 @@ Psycopg pipeline rationale
 (https://www.psycopg.org/psycopg3/docs/advanced/pipeline.html).
 The relevant cost is the HTTP round trip as well as local SQL execution;
 database pipeline mode alone would not eliminate the inter-service calls.
+
+### Physical source-location index (#465)
+
+The local GCE reader's exact source binding uses path and line extent.
+A non-unique B-tree on `(source_path, source_start_line, source_end_line)`
+supports that predicate without indexing full text. It is a physical
+optimization outside the hashed generation layout: the schema/finish
+templates, generation ID, logical rows and scorer remain unchanged.
+New local imports and replays ensure and validate the index before
+capacity/readback acceptance; remote Neon imports remain unchanged.
+
+On the existing GCE host, use the same local operator route and reviewed
+versioned loader code as above. Run `physical_indexes.py --source mathlib-analysis`
+first, with the existing PostgreSQL administrator and pinned Python/PYTHONPATH;
+then `--all` for the active exact catalog if the pilot qualifies. The utility
+verifies the generation receipt, shares the loader advisory lock, checks
+capacity/headroom and commits one generation at a time. It validates the
+index shape and validity, including on replay. A regular B-tree build is
+appropriate for these immutable tables: it permits ordinary reads, not
+concurrent writes; the loader lock and bounded lock/statement limits apply.
+No reader restart or catalog selection is needed. Failure rolls back the
+current transaction; do not silently drop or rebuild a conflicting index.
+
+Compare the same read-only EXPLAIN (ANALYZE, BUFFERS, TIMING OFF) before and
+after and verify actual context/search parity. Index selection is planner
+dependent; do not force index scans or claim a universal speedup.
+References: PostgreSQL 17
+https://www.postgresql.org/docs/17/indexes-multicolumn.html
+and https://www.postgresql.org/docs/17/sql-createindex.html.

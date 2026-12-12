@@ -1,4 +1,5 @@
 """Local reserve loader invariants independent of a live DB."""
+import os
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -113,3 +114,60 @@ class LocalReadbackTests(unittest.TestCase):
             verify_data(Mock(), Mock(), "fixture", {}, local_copy=True)
         remote.assert_not_called()
         scorer.assert_not_called()
+
+
+class PhysicalIndexTests(unittest.TestCase):
+    def test_existing_index_requires_exact_valid_shape(self):
+        from physical_indexes import ensure_source_index
+
+        from theseus_repo_search.pg_generation import generation_schema
+
+        schema = generation_schema("a"*64)
+        conn = Mock()
+        conn.execute.return_value.fetchone.return_value = (False,)
+        with self.assertRaises(ValueError):
+            ensure_source_index(conn, schema)
+        conn.execute.return_value.fetchone.return_value = (True,)
+        ensure_source_index(conn, schema)
+        self.assertIn("CREATE INDEX IF NOT EXISTS", conn.execute.call_args_list[-2].args[0].as_string())
+        self.assertIn("indisvalid", conn.execute.call_args.args[0])
+
+    def test_invalid_schema_rejected_without_sql(self):
+        from physical_indexes import ensure_source_index
+
+        conn = Mock()
+        with self.assertRaises(ValueError):
+            ensure_source_index(conn, "public")
+        conn.execute.assert_not_called()
+
+    @unittest.skipUnless(os.environ.get("RS_LOCAL_COPY_FIXTURE") == "1", "disposable PostgreSQL required")
+    def test_real_postgres_index_is_idempotent_and_preserves_rows(self):
+        import psycopg
+        from physical_indexes import INDEX, ensure_source_index
+        from psycopg import sql
+
+        from theseus_repo_search.pg_generation import generation_schema
+
+        schema = generation_schema("f"*64)
+        with psycopg.connect(host="127.0.0.1", port=os.environ["PGPORT"],
+                             dbname="repo_search_ci", user="postgres",
+                             password=os.environ["PGPASSWORD"], connect_timeout=5,
+                             autocommit=True) as conn, conn.transaction(force_rollback=True):
+            table = sql.Identifier(schema, "sources")
+            conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+            conn.execute(sql.SQL("CREATE TABLE {}(id int PRIMARY KEY, source_path text, source_start_line int, source_end_line int, declaration_hint text)").format(table))
+            conn.execute(sql.SQL("INSERT INTO {} SELECT i,'file'||i,1,2,'x' FROM generate_series(1,10000) i").format(table))
+            conn.execute(sql.SQL("ANALYZE {}").format(table))
+            query = sql.SQL("SELECT id FROM {} WHERE source_path=%s AND source_start_line=%s AND source_end_line=%s").format(table)
+            params = ("file500",1,2)
+            before = conn.execute(query, params).fetchall()
+            ensure_source_index(conn, schema)
+            ensure_source_index(conn, schema)
+            self.assertEqual(conn.execute(query, params).fetchall(), before)
+            plan = conn.execute(sql.SQL("EXPLAIN (ANALYZE, BUFFERS, TIMING OFF, FORMAT JSON) ") + query, params).fetchone()[0]
+            self.assertIn(INDEX, str(plan))
+            with conn.transaction(force_rollback=True):
+                conn.execute(sql.SQL("DROP INDEX {}").format(sql.Identifier(schema, INDEX)))
+                conn.execute(sql.SQL("CREATE INDEX {} ON {}(id)").format(sql.Identifier(INDEX), table))
+                with self.assertRaises(ValueError):
+                    ensure_source_index(conn, schema)
