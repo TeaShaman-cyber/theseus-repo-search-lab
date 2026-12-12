@@ -406,3 +406,39 @@ References: PostgreSQL 17
 https://www.postgresql.org/docs/17/indexes-types.html
 https://www.postgresql.org/docs/17/indexes-expressional.html
 https://www.postgresql.org/docs/17/functions-matching.html.
+
+### Request-local PostgreSQL connections (#465)
+
+The local catalog search opened one Unix-socket PostgreSQL connection per
+corpus (56 in the current accepted catalog). A bounded request-local session
+reuses at most two connections, one per active read. Each corpus still opens
+its own REPEATABLE READ READ ONLY transaction, revalidates the generation,
+and applies the existing transaction-local timeout/search path/JIT settings.
+Connections are returned only in autocommit/IDLE state; errors discard them
+before retry, and request exit closes all leases. The admission gate, read
+deadline, existing credentials and FDW/remote paths are unchanged.
+
+Live read-only ABBA pilot on the same GCE reader/catalog, 2 workers:
+monotone Boolean function fresh 1696ms / reused 1015ms / reused 1188ms /
+fresh 1775ms; CovByVAdd reused 505ms / fresh 1002ms. Full response digests
+match across both routes; 56/56 sources and 56 vs 2 connections.
+This is a warm control, not a cold-cache latency guarantee.
+
+Negative controls: replacing all length lookups by a materialized CTE
+initially appeared faster, but reversed order gave 3749 vs 3530ms for
+monotone and 6289 vs 1202ms for CovByVAdd. Rejected unconditional CTE change.
+Candidate coverage tokenization took 35.6ms for 1061 candidates/778493 bytes;
+not a priority. The e2-micro has 0.25 sustained vCPU and 1GiB, with
+30GB pd-standard; raising concurrency or work_mem has no measured warrant.
+
+References: SQLite FTS5 BM25
+https://www.sqlite.org/fts5.html ; PostgreSQL 17 CTE/resource/EXPLAIN docs
+https://www.postgresql.org/docs/17/queries-with.html
+https://www.postgresql.org/docs/17/runtime-config-resource.html
+https://www.postgresql.org/docs/17/sql-explain.html ;
+Google shared-core https://docs.cloud.google.com/docs/compute-area/vcpus .
+Exa, Parallel and Tavily identified pg_textsearch and pg_fts (index-stored
+BM25 statistics and exact top-k pruning); potential future experiments,
+not installed or claimed compatible with our SQLite scoring contract.
+https://github.com/timescale/pg_textsearch
+https://github.com/gburd/pg_fts

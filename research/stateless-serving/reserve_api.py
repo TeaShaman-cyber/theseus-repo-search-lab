@@ -222,6 +222,7 @@ def local_search(catalog):
 
 def local_catalog_search(catalog, document=None):
     from gce_catalog import decode_result, encode_result, routes_for
+    from pg_reader.local_session import local_read_session
     from pg_reader.observations import capture_postgres
     from runtime_postgres import published_reader
 
@@ -233,8 +234,8 @@ def local_catalog_search(catalog, document=None):
     def search(options):
         # The e2-micro has one shared CPU and 1 GiB RAM. Keep the existing
         # per-request read deadline and limit simultaneous database reads.
-        reader = published_reader(catalog, document, lambda _: connect(None), workers=2, indexed_phrase=True)
-        with capture_postgres() as capture:
+        with local_read_session(connect, workers=2) as request_connect, capture_postgres() as capture:
+            reader = published_reader(catalog, document, request_connect, workers=2, indexed_phrase=True)
             result = reader.search_catalog(catalog, **options)
         payload = encode_result(result, options, capture.receipt())
         decode_result(catalog, routes, options, payload)
