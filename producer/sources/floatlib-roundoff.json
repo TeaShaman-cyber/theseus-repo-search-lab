@@ -1,0 +1,26 @@
+{
+  "schema": "theseus.lean-git-source.v2",
+  "source_id": "floatlib-roundoff",
+  "source_repo": "lean-dojo/FloatLib",
+  "source_commit": "cae852a3ad458573386ec4574c0a46960fb5ac30",
+  "source_subdir": "",
+  "root_modules": [
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.Error",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.HalfUlp",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError.Rounding",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedPrecision",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.StandardModel",
+    "FloatLib.Floats.Formats.BinaryInterchange.Analysis.Sterbenz",
+    "FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.Finiteness",
+    "FloatLib.Floats.Formats.BinaryInterchange.Rounding.Accuracy.Proof",
+    "FloatLib.Floats.Formats.BinaryInterchange.Rounding.Proof",
+    "FloatLib.Numerics.MixedError.Basic"
+  ],
+  "build_target": "FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError.Rounding",
+  "exclude_source_prefixes": [
+    "benchmarks/",
+    "site/",
+    "tests/"
+  ]
+}
