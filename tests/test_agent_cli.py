@@ -224,9 +224,9 @@ class AgentCliTests(unittest.TestCase):
 
     def test_nd03_discover_matches_direct_graph_and_context(self):
         with patch.object(cli, "_agent_kusto_client"), patch.object(cli, "expand_search_hits", return_value={
-                "graph_status": "FOUND", "graphs": [], "graph_seeds": 5}):
-            _, direct = self.invoke("graph-search", "moment")
-            rc, result = self.invoke("discover", "moment")
+                "graph_status": "FOUND", "graphs": [], "graph_seeds": 5, "graph_unavailable": []}):
+            _, direct = self.invoke("graph-search", "moment", "--mode", "evidence")
+            rc, result = self.invoke("discover", "moment", "--mode", "evidence")
         self.assertEqual(rc, 0)
         self.assertEqual(result["discovery"], direct)
         self.assertTrue(result["contexts"])
@@ -259,7 +259,7 @@ class AgentCliTests(unittest.TestCase):
         from theseus_repo_search.errors import RepoSearchError
 
         with patch.object(cli, "_agent_kusto_client"), patch.object(cli, "expand_search_hits", return_value={
-                "graph_status": "FOUND", "graphs": [], "graph_seeds": 5}), patch.object(
+                "graph_status": "FOUND", "graphs": [], "graph_seeds": 5, "graph_unavailable": []}), patch.object(
                     cli, "_turso_graph_query_payload", side_effect=RepoSearchError("UNAVAILABLE_LOCAL_GRAPH", "unavailable")):
             rc, result = self.invoke("discover", "moment", "--context-limit", "1")
         self.assertEqual(rc, 0)
@@ -269,7 +269,7 @@ class AgentCliTests(unittest.TestCase):
 
     def test_nd02_discover_preserves_context_timeout(self):
         with patch.object(cli, "_agent_kusto_client"), patch.object(cli, "expand_search_hits", return_value={
-                "graph_status": "FOUND", "graphs": [], "graph_seeds": 5}), patch.object(
+                "graph_status": "FOUND", "graphs": [], "graph_seeds": 5, "graph_unavailable": []}), patch.object(
                     cli, "_turso_graph_query_payload", side_effect=TimeoutError("native graph session timed out")):
             rc, result = self.invoke("discover", "moment", "--context-limit", "1")
         self.assertEqual(rc, 0)
