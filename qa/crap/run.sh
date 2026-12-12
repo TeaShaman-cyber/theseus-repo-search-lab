@@ -77,6 +77,8 @@ if [ "${RS_POSTGRES_MEASURE:-0}" = 1 ]; then
             "$py" -m coverage run -m unittest discover -s research/postgres-postings -p test_workbench_reader_profile.py || exit 1
         PYTHONPATH="$PWD/src:$PWD/research/stateless-serving:$PWD/research/postgres-postings" \
             "$py" -m coverage run -m unittest discover -s research/postgres-postings -p test_runtime_scorer_pushdown.py || exit 1
+        PYTHONPATH="$PWD:$PWD/src:$PWD/research/stateless-serving:$PWD/research/postgres-postings" \
+            "$py" -m coverage run -m unittest discover -s research/postgres-postings -p test_prepare_candidate.py || exit 1
         PYTHONPATH="$PWD:$PWD/src:$PWD/research/stateless-serving:$PWD/gateway" \
             GH_TOKEN="$prepared_token" "$py" -m coverage run research/postgres-postings/generation_canary.py || exit 1
     ) >"$out/postgres-tests.log" 2>&1 || { cat "$out/postgres-tests.log"; exit 1; }

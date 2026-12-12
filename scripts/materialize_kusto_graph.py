@@ -35,7 +35,7 @@ from theseus_repo_search.split_projection import (
 )
 
 
-def load_prepared_candidate_graph(root: Path, work: Path, source: str, revision: str):
+def verify_candidate_documents(root: Path, work: Path, source: str, revision: str):
     """Use a verified main preparation archive, not a local unpinned extraction."""
     candidate = load_intake_candidate(root, source)
     item = candidate.item
@@ -68,6 +68,10 @@ def load_prepared_candidate_graph(root: Path, work: Path, source: str, revision:
                 "sources": split["sources"], "controls": receipt["controls"]}
     if summary != expected:
         raise ValueError("candidate summary mismatch")
+    return item, split
+
+
+def read_graph_files(work, split):
     for filename in ("nodes.csv", "edges.csv"):
         path = work / "split" / filename
         if path.is_symlink() or not path.is_file():
@@ -77,13 +81,6 @@ def load_prepared_candidate_graph(root: Path, work: Path, source: str, revision:
                         "bytes": path.stat().st_size}
         if split["files"][filename] != observed:
             raise ValueError("prepared graph file mismatch")
-    with (work / "stage/meta.csv").open(newline="", encoding="utf-8") as stream:
-        metadata = list(csv.reader(stream))
-    meta = dict(metadata)
-    if len(meta) != len(metadata) or meta.get("artifact_identity") != item.artifact_identity:
-        raise ValueError("invalid candidate source metadata")
-    columns = {"source_commit"} if "artifact_schema" not in meta else {"source_revision"}
-    provenance = _validate_projection_metadata(meta, columns, columns)
     with (work / "split/nodes.csv").open(newline="", encoding="utf-8") as stream:
         rows = csv.reader(stream)
         if tuple(next(rows, [])) != NODE_HEADER:
@@ -100,6 +97,20 @@ def load_prepared_candidate_graph(root: Path, work: Path, source: str, revision:
     edges = list(_edge_rows(work / "split/edges.csv", ids))
     if (len(nodes), len(edges)) != (split["nodes"], split["edges"]):
         raise ValueError("graph count mismatch")
+    return nodes, edges
+
+
+def load_prepared_candidate_graph(root: Path, work: Path, source: str, revision: str):
+    """Use a verified main preparation archive, not a local unpinned extraction."""
+    item, split = verify_candidate_documents(root, work, source, revision)
+    nodes, edges = read_graph_files(work, split)
+    with (work / "stage/meta.csv").open(newline="", encoding="utf-8") as stream:
+        metadata = list(csv.reader(stream))
+    meta = dict(metadata)
+    if len(meta) != len(metadata) or meta.get("artifact_identity") != item.artifact_identity:
+        raise ValueError("invalid candidate source metadata")
+    columns = {"source_commit"} if "artifact_schema" not in meta else {"source_revision"}
+    provenance = _validate_projection_metadata(meta, columns, columns)
     return item, nodes, edges, meta, provenance
 
 

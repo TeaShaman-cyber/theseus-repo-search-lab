@@ -34,22 +34,28 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def bundle_member(member: tarfile.TarInfo, pattern: re.Pattern[str]) -> tuple[str, str, str] | None:
+    name = member.name.removeprefix("./")
+    if member.isdir() and name in (".", ""):
+        return None
+    group, _, filename = name.partition("/")
+    match = pattern.fullmatch(group)
+    if match is None:
+        raise ValueError("unexpected bundle member")
+    return match[1], group, filename
+
+
 def bundle_stages(tar: tarfile.TarFile, *, candidate: bool = False) -> dict[str, dict[str, tarfile.TarInfo]]:
     pattern, files = (CANDIDATE_GROUP, CANDIDATE_FILES) if candidate else (GROUP, FILES)
     stages: dict[str, dict[str, tarfile.TarInfo]] = {}
     groups: dict[str, str] = {}
     for member in tar.getmembers():
-        name = member.name.removeprefix("./")
-        if member.isdir() and name in (".", ""):
+        parts = bundle_member(member, pattern)
+        if parts is None:
             continue
-        group, _, filename = name.partition("/")
-        match = pattern.fullmatch(group)
-        if match is None:
-            raise ValueError("unexpected bundle member")
-        source = match[1]
-        if source in groups and groups[source] != group:
+        source, group, filename = parts
+        if groups.setdefault(source, group) != group:
             raise ValueError("duplicate source in delivery")
-        groups[source] = group
         if member.isdir() and not filename:
             continue
         entries = stages.setdefault(source, {})
@@ -106,6 +112,39 @@ def unpack_stage(archive: Path, work: Path, *, candidate: bool = False) -> None:
         tar.extractall(work, filter="data")
 
 
+def selected_sources(args, stages):
+    if len(stages) != args.expect_count:
+        raise ValueError("delivery inventory differs from requested scope")
+    if args.candidate:
+        for source in stages:
+            select_load_catalog(HERE.parents[1], source, candidate=True)
+    else:
+        catalog = load_accepted_catalog(HERE.parents[1] / "producer/accepted-corpora.json")
+        if not set(stages) <= {item.source_id for item in catalog.corpora}:
+            raise ValueError("delivery inventory differs from accepted scope")
+    sources = args.only or list(stages)
+    if len(sources) != len(set(sources)) or not set(sources) <= set(stages):
+        raise ValueError("invalid selected source list")
+    # Give the known unavailable compact corpus first priority.
+    return sources if args.only else sorted(sources, key=lambda source: (source != "poincare-proof-endpoints", source))
+
+
+def import_source(args, tar, source, entries):
+    print(json.dumps({"source_id": source, "status": "STARTED"}), flush=True)
+    with tempfile.TemporaryDirectory(prefix="reserve-stage-", dir=args.bundle.parent) as tmp:
+        work = Path(tmp)
+        archive = extract_stage(tar, entries, work, candidate=args.candidate)
+        unpack_stage(archive, work, candidate=args.candidate)
+        receipt = strict_json_loads((work / "receipt.json").read_text())
+        if not isinstance(receipt, dict):
+            raise TypeError("invalid preparation receipt")
+        revision = receipt.get("revision")
+        if not isinstance(revision, str) or revision not in args.prepare_revision:
+            raise ValueError("unapproved preparation revision")
+        subprocess.run([sys.executable, "-B", str(HERE / "reserve_materialize.py"),
+                        str(work), source, revision, *(["--candidate"] if args.candidate else [])], check=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bundle", type=Path)
@@ -121,35 +160,9 @@ def main() -> None:
         raise ValueError("delivery checksum mismatch")
     with tarfile.open(args.bundle, "r:") as tar:
         stages = bundle_stages(tar, candidate=args.candidate)
-        if len(stages) != args.expect_count:
-            raise ValueError("delivery inventory differs from requested scope")
-        if args.candidate:
-            for source in stages:
-                select_load_catalog(HERE.parents[1], source, candidate=True)
-        else:
-            catalog = load_accepted_catalog(HERE.parents[1] / "producer/accepted-corpora.json")
-            if not set(stages) <= {item.source_id for item in catalog.corpora}:
-                raise ValueError("delivery inventory differs from accepted scope")
-        sources = args.only or list(stages)
-        if len(sources) != len(set(sources)) or not set(sources) <= set(stages):
-            raise ValueError("invalid selected source list")
-        # Give the known unavailable compact corpus first priority.
-        if not args.only:
-            sources = sorted(sources, key=lambda source: (source != "poincare-proof-endpoints", source))
+        sources = selected_sources(args, stages)
         for source in sources:
-            print(json.dumps({"source_id": source, "status": "STARTED"}), flush=True)
-            with tempfile.TemporaryDirectory(prefix="reserve-stage-", dir=args.bundle.parent) as tmp:
-                work = Path(tmp)
-                archive = extract_stage(tar, stages[source], work, candidate=args.candidate)
-                unpack_stage(archive, work, candidate=args.candidate)
-                receipt = strict_json_loads((work / "receipt.json").read_text())
-                if not isinstance(receipt, dict):
-                    raise TypeError("invalid preparation receipt")
-                revision = receipt.get("revision")
-                if not isinstance(revision, str) or revision not in args.prepare_revision:
-                    raise ValueError("unapproved preparation revision")
-                subprocess.run([sys.executable, "-B", str(HERE / "reserve_materialize.py"),
-                                str(work), source, revision, *(["--candidate"] if args.candidate else [])], check=True)
+            import_source(args, tar, source, stages[source])
         print(json.dumps({"status": "COMPLETE", "sources": len(sources)}), flush=True)
 
 

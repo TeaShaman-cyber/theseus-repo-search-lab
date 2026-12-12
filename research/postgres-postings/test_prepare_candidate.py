@@ -80,6 +80,56 @@ class PrepareCandidateTests(unittest.TestCase):
             self.assertEqual(len(edges), split["edges"])
             self.assertEqual(meta["artifact_identity"], item.artifact_identity)
             self.assertTrue(provenance.created_from_authoritative_source)
+            # The operator must select the exact registered generation before
+            # contacting a provider. Preserve the ordinary accepted SQLite path.
+            import contextlib
+            import io
+
+            from scripts import materialize_kusto_graph as kusto
+
+            for args in (
+                ["--source", item.source_id, "--candidate-stage", str(work), "--prepare-revision", revision],
+                ["--source", item.source_id, "--catalog", str(root / "prospective.json"),
+                 "--db", str(full), "--fingerprint", fingerprint],
+            ):
+                (root / "prospective.json").write_text(json.dumps({
+                    "schema": candidate.catalog.schema, "release_repository": candidate.catalog.release_repository,
+                    "corpora": [corpus_payload(c) for c in candidate.catalog.corpora]}))
+                with (patch.object(kusto, "__file__", str(repo / "scripts/materialize_kusto_graph.py")),
+                      patch("sys.argv", ["materialize_kusto_graph.py", *args]),
+                      patch.dict(os.environ, {"REPO_SEARCH_KUSTO_CLUSTER": "fixture",
+                                             "REPO_SEARCH_KUSTO_DATABASE": "fixture"}),
+                      patch.object(kusto, "KustoClient", side_effect=RuntimeError("provider boundary")) as connect,
+                      self.assertRaisesRegex(RuntimeError, "provider boundary")):
+                    kusto.main()
+                connect.assert_called_once_with("fixture", "fixture")
+            for args in (
+                ["--source", item.source_id, "--candidate-stage", str(work)],
+                ["--source", item.source_id, "--db", str(full)],
+            ):
+                with (patch("sys.argv", ["materialize_kusto_graph.py", *args]),
+                      contextlib.redirect_stderr(io.StringIO()), patch.object(kusto, "KustoClient") as connect,
+                      self.assertRaises(SystemExit)):
+                    kusto.main()
+                connect.assert_not_called()
+            for filename, changed in (
+                ("receipt.json", []),
+                ("receipt.json", {**receipt, "generation_id": "0"*64}),
+                ("receipt.json", {**receipt, "release_tag": "wrong"}),
+                ("receipt.json", {**receipt, "catalog_sha256": "0"*64}),
+                ("receipt.json", {**receipt, "controls": 0}),
+                ("candidate-summary.json", {**summary, "status": "ACTIVE"}),
+            ):
+                target = work / filename
+                original = target.read_bytes()
+                target.write_text(json.dumps(changed))
+                with self.subTest(filename=filename, changed=changed), self.assertRaises((ValueError, TypeError)):
+                    load_prepared_candidate_graph(repo, work, item.source_id, revision)
+                target.write_bytes(original)
+            with self.assertRaises(ValueError):
+                load_prepared_candidate_graph(repo, work, item.source_id, "bad")
+            with self.assertRaises(ValueError):
+                kusto.read_graph_files(work, {**split, "nodes": split["nodes"] + 1})
             with self.assertRaises(ValueError):
                 load_prepared_candidate_graph(repo, work, item.source_id, "0"*40)
             edge_path = work / "split/edges.csv"
