@@ -11,6 +11,7 @@ from theseus_repo_search.accepted_catalog import (
     accepted_catalog_sha256,
 )
 from theseus_repo_search.cli import agent_search_payload
+from theseus_repo_search.errors import RepoSearchError
 from theseus_repo_search.helper_discovery import compose_discovery
 from theseus_repo_search.multicorpus import MultiCorpusHit, MultiCorpusResult
 
@@ -73,6 +74,30 @@ class DiscoverySelectionTests(unittest.TestCase):
         output = compose_discovery(self.catalog, result, context)
         self.assertEqual([c.args[1] for c in context.call_args_list], ["lean:Strong", "lean:Exact"])
         self.assertEqual(len(output["context_skipped"]), 1)
+
+    def test_skipped_root_does_not_spend_context_limit(self):
+        weak = self.hit("lean:Weak", "hitting time")
+        strong = self.hit("lean:Strong", "hitting set transversal")
+        overflow = self.hit("lean:Overflow", "hitting set transversal")
+        graph = {"graph_status": "FOUND", "graph_seeds": 2, "graphs": [], "graph_unavailable": []}
+        with patch("theseus_repo_search.cli.expand_search_hits", return_value=graph):
+            result, _ = self.run_query([weak, strong, overflow], Mock())
+        context = Mock(return_value={"status": "UNAVAILABLE"})
+        output = compose_discovery(self.catalog, result, context, context_limit=1)
+        context.assert_called_once_with("a", "lean:Strong")
+        self.assertEqual([x["root"] for x in output["context_skipped"]], ["lean:Weak"])
+        self.assertEqual([x["root"] for x in output["omitted_exact"]], ["lean:Overflow"])
+
+    def test_provider_failure_preserves_unbound_receipts(self):
+        strong = self.hit("lean:Strong", "hitting set transversal")
+        unbound = self.hit(None, "hitting time")
+        with patch("theseus_repo_search.cli.expand_search_hits",
+                   side_effect=RepoSearchError("UNAVAILABLE_KUSTO", "unavailable")):
+            result, _ = self.run_query([strong, unbound], Mock())
+        self.assertEqual(result["graph_status"], "UNAVAILABLE")
+        self.assertEqual([x["code"] for x in result["graph_unavailable"]],
+                         ["UNAVAILABLE_KUSTO", "NO_DECLARATION_ID"])
+        self.assertEqual(len(result["hits"]), 2)
 
     def test_strong_occurrence_of_same_root_is_not_suppressed_by_weak_one(self):
         weak = self.hit("lean:Shared", "hitting time")
