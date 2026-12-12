@@ -5,43 +5,147 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import hashlib
 import io
 import json
 import os
+import re
 import sqlite3
 import urllib.error
 import urllib.request
 from pathlib import Path
 
-from theseus_repo_search.accepted_catalog import load_accepted_catalog
+from theseus_repo_search.accepted_catalog import (
+    accepted_catalog_sha256,
+    load_accepted_catalog,
+)
+from theseus_repo_search.intake_candidate import load_intake_candidate
+from theseus_repo_search.json_contract import strict_json_loads
 from theseus_repo_search.kusto_query import READY_COLUMNS, KustoClient, tables
+from theseus_repo_search.pg_generation import build_manifest, generation_id
 from theseus_repo_search.projection import (
+    _validate_projection_metadata,
     projection_fingerprint,
     read_projection_provenance,
 )
+from theseus_repo_search.split_projection import (
+    NODE_HEADER,
+    _edge_rows,
+    split_projection_sha256,
+)
+
+
+def verify_candidate_documents(root: Path, work: Path, source: str, revision: str):
+    """Use a verified main preparation archive, not a local unpinned extraction."""
+    candidate = load_intake_candidate(root, source)
+    item = candidate.item
+    receipt = strict_json_loads((work / "receipt.json").read_text())
+    summary = strict_json_loads((work / "candidate-summary.json").read_text())
+    split = strict_json_loads((work / "split/receipt.json").read_text())
+    baseline = strict_json_loads((work / "baseline.json").read_text())
+    if (not isinstance(receipt, dict) or not isinstance(summary, dict)
+            or not isinstance(split, dict) or not isinstance(baseline, dict)):
+        raise TypeError("invalid prepared candidate documents")
+    if item.split_projection_sha256 is None or re.fullmatch(r"[a-f0-9]{40}", revision) is None:
+        raise ValueError("invalid candidate pin or preparation revision")
+    manifest = receipt["manifest"]
+    if (manifest != build_manifest(work / "stage", source_id=source, artifact_identity=item.artifact_identity,
+                                   split_pin=item.split_projection_sha256, layout_sha256=manifest["layout_sha256"])
+            or receipt["generation_id"] != generation_id(manifest)
+            or receipt["revision"] != revision or receipt["release_tag"] != item.release_tag
+            or receipt["catalog_sha256"] != accepted_catalog_sha256(candidate.catalog)
+            or receipt["controls"] != len(baseline["controls"])
+            or not baseline["controls"]
+            or split["artifact_identity"] != item.artifact_identity
+            or split_projection_sha256(split) != item.split_projection_sha256):
+        raise ValueError("prepared candidate identity mismatch")
+    expected = {"status": "PREPARED_NOT_ACTIVE", "revision": revision,
+                "base_catalog_sha256": candidate.base_catalog_sha256,
+                "candidate_catalog_sha256": receipt["catalog_sha256"],
+                "source_id": source, "artifact_identity": item.artifact_identity,
+                "generation_id": receipt["generation_id"], "split_pin": item.split_projection_sha256,
+                "nodes": split["nodes"], "edges": split["edges"],
+                "sources": split["sources"], "controls": receipt["controls"]}
+    if summary != expected:
+        raise ValueError("candidate summary mismatch")
+    return item, split
+
+
+def read_graph_files(work, split):
+    for filename in ("nodes.csv", "edges.csv"):
+        path = work / "split" / filename
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("invalid graph input")
+        with path.open("rb") as stream:
+            observed = {"sha256": hashlib.file_digest(stream, "sha256").hexdigest(),
+                        "bytes": path.stat().st_size}
+        if split["files"][filename] != observed:
+            raise ValueError("prepared graph file mismatch")
+    with (work / "split/nodes.csv").open(newline="", encoding="utf-8") as stream:
+        rows = csv.reader(stream)
+        if tuple(next(rows, [])) != NODE_HEADER:
+            raise ValueError("invalid graph node header")
+        ids: dict[int, str] = {}
+        for k, row in enumerate(rows, 1):
+            if len(row) != 2 or row[0] != str(k) or not row[1]:
+                raise ValueError("invalid graph node dictionary")
+            ids[k] = row[1]
+    nodes = [(name,) for name in ids.values()]
+    with (work / "stage/nodes.csv").open(newline="", encoding="utf-8") as stream:
+        if [row[0] for row in csv.reader(stream)] != [row[0] for row in nodes]:
+            raise ValueError("graph dictionary differs from source nodes")
+    edges = list(_edge_rows(work / "split/edges.csv", ids))
+    if (len(nodes), len(edges)) != (split["nodes"], split["edges"]):
+        raise ValueError("graph count mismatch")
+    return nodes, edges
+
+
+def load_prepared_candidate_graph(root: Path, work: Path, source: str, revision: str):
+    """Use a verified main preparation archive, not a local unpinned extraction."""
+    item, split = verify_candidate_documents(root, work, source, revision)
+    nodes, edges = read_graph_files(work, split)
+    with (work / "stage/meta.csv").open(newline="", encoding="utf-8") as stream:
+        metadata = list(csv.reader(stream))
+    meta = dict(metadata)
+    if len(meta) != len(metadata) or meta.get("artifact_identity") != item.artifact_identity:
+        raise ValueError("invalid candidate source metadata")
+    columns = {"source_commit"} if "artifact_schema" not in meta else {"source_revision"}
+    provenance = _validate_projection_metadata(meta, columns, columns)
+    return item, nodes, edges, meta, provenance
 
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--catalog", type=Path, required=True)
+    p.add_argument("--catalog", type=Path)
     p.add_argument("--source", required=True)
-    p.add_argument("--db", type=Path, required=True)
-    p.add_argument("--fingerprint", required=True)
+    inputs = p.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--db", type=Path)
+    inputs.add_argument("--candidate-stage", type=Path)
+    p.add_argument("--fingerprint")
+    p.add_argument("--prepare-revision")
     p.add_argument("--verify-existing", action="store_true", help="verify existing owned graph before adding v2 ready metadata")
     p.add_argument("--resume-empty", action="store_true", help="resume explicitly reconciled empty owned tables")
     args = p.parse_args()
     if args.resume_empty and args.verify_existing:
         p.error("choose one reconciliation mode")
-    item = next(c for c in load_accepted_catalog(args.catalog).corpora if c.source_id == args.source)
-    if projection_fingerprint(args.db) != args.fingerprint:
-        raise ValueError("local projection fingerprint mismatch")
-    with sqlite3.connect(args.db.resolve().as_uri()+"?mode=ro", uri=True) as conn:
-        provenance = read_projection_provenance(conn)
-        meta = dict(conn.execute("SELECT key,value FROM meta"))
-        if meta["artifact_identity"] != item.artifact_identity:
-            raise ValueError("artifact identity mismatch")
-        nodes = conn.execute("SELECT id FROM nodes ORDER BY id").fetchall()
-        edges = conn.execute("SELECT source_id,target_id,relation,evidence_grade,producer FROM edges ORDER BY source_id,target_id,relation,producer").fetchall()
+    if args.candidate_stage:
+        if not args.prepare_revision or args.catalog or args.fingerprint:
+            p.error("candidate requires preparation revision, not an accepted catalog or full SQLite fingerprint")
+        item, nodes, edges, meta, provenance = load_prepared_candidate_graph(
+            Path(__file__).resolve().parents[1], args.candidate_stage, args.source, args.prepare_revision)
+    else:
+        if not args.catalog or not args.fingerprint or args.prepare_revision:
+            p.error("accepted projection requires catalog and full SQLite fingerprint")
+        item = next(c for c in load_accepted_catalog(args.catalog).corpora if c.source_id == args.source)
+        if projection_fingerprint(args.db) != args.fingerprint:
+            raise ValueError("local projection fingerprint mismatch")
+        with sqlite3.connect(args.db.resolve().as_uri()+"?mode=ro", uri=True) as conn:
+            provenance = read_projection_provenance(conn)
+            meta = dict(conn.execute("SELECT key,value FROM meta"))
+            if meta["artifact_identity"] != item.artifact_identity:
+                raise ValueError("artifact identity mismatch")
+            nodes = conn.execute("SELECT id FROM nodes ORDER BY id").fetchall()
+            edges = conn.execute("SELECT source_id,target_id,relation,evidence_grade,producer FROM edges ORDER BY source_id,target_id,relation,producer").fetchall()
     ids = {r[0] for r in nodes}
     if len(ids) != len(nodes) or any(r[0] not in ids or r[1] not in ids for r in edges):
         raise ValueError("invalid graph endpoints")

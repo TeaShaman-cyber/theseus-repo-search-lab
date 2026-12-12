@@ -50,33 +50,53 @@ jobs:
             [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
             run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN")
             jq -e --arg repo "$GITHUB_REPOSITORY" '
-              .path == ".github/workflows/postgres-reserve-prepare.yml" and
+              (.path == ".github/workflows/postgres-reserve-prepare.yml" or
+               .path == ".github/workflows/postgres-candidate-prepare.yml") and
               .head_branch == "main" and .head_repository.full_name == $repo and
               .event == "workflow_dispatch" and .conclusion == "success"
             ' <<< "$run" > /dev/null
             attempt=$(jq -er '.run_attempt | numbers' <<< "$run")
-            prefix="reserve-stage-$SOURCE_RUN-$attempt-"
+            if [[ "$(jq -er .path <<< "$run")" == ".github/workflows/postgres-candidate-prepare.yml" ]]; then
+              kind=inactive-candidate
+              stem=candidate-stage
+            else
+              kind=reserve-stage
+              stem=reserve-stage
+            fi
+            prefix="$kind-$SOURCE_RUN-$attempt-"
             # Select only this attempt's stages; ignore unrelated artifacts.
             artifacts=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts" --paginate --slurp)
             stages=$(jq -ce --arg prefix "$prefix" '[.[].artifacts[] | select(.name | startswith($prefix))]' <<< "$artifacts")
-            jq -e 'length > 0 and all(.[]; .expired == false and (.name | test("^reserve-stage-[0-9]+-[0-9]+-[a-zA-Z0-9_-]+$")))' <<< "$stages" > /dev/null
+            jq -e --arg pattern "^${prefix}[a-z0-9][a-z0-9_-]*$" 'length > 0 and all(.[]; .expired == false and (.name | test($pattern)))' <<< "$stages" > /dev/null
             names=$(jq -r '.[].name' <<< "$stages")
             test -n "$names"
             count=$(jq -r length <<< "$stages")
+            if [[ "$kind" == inactive-candidate ]]; then test "$count" -eq 1; fi
             gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" --pattern "$prefix*" --dir "$batch"
-            if [[ -f "$batch/reserve-stage.tar.gz" ]]; then
+            if [[ -f "$batch/$stem.tar.gz" ]]; then
               test "$count" -eq 1
               mkdir "$batch/$names"
-              mv "$batch/reserve-stage.tar.gz" "$batch/reserve-stage.sha256" "$batch/$names/"
+              mv "$batch/$stem.tar.gz" "$batch/$stem.sha256" "$batch/$names/"
+              if [[ "$kind" == inactive-candidate ]]; then
+                mv "$batch/candidate-stage" "$batch/$names/"
+              fi
             fi
             test "$(find "$batch" -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq "$count"
             while IFS= read -r name; do
-              [[ "$name" =~ ^reserve-stage-[0-9]+-[0-9]+-[a-zA-Z0-9_-]+$ ]]
+              [[ "$name" =~ ^${prefix}[a-z0-9][a-z0-9_-]*$ ]]
               (
                 cd "$batch/$name"
-                test "$(wc -l < reserve-stage.sha256)" -eq 1
-                grep -Eq '^[0-9a-f]{64}  reserve-stage\.tar\.gz$' reserve-stage.sha256
-                sha256sum --strict -c reserve-stage.sha256
+                test "$(wc -l < "$stem.sha256")" -eq 1
+                grep -Eq "^[0-9a-f]{64}  $stem\\.tar\\.gz$" "$stem.sha256"
+                sha256sum --strict -c "$stem.sha256"
+                if [[ "$kind" == inactive-candidate ]]; then
+                  test ! -e candidate-summary.json
+                  mv candidate-stage/candidate-summary.json candidate-summary.json
+                  rmdir candidate-stage
+                  test -f candidate-summary.json
+                  jq -e --arg revision "$(jq -er .head_sha <<< "$run")" \
+                    '.status == "PREPARED_NOT_ACTIVE" and .revision == $revision' candidate-summary.json > /dev/null
+                fi
               )
             done <<< "$names"
             printf 'Verified %s prepared stages from run %s attempt %s\n' "$count" "$SOURCE_RUN" "$attempt"

@@ -19,6 +19,7 @@ from theseus_repo_search.accepted_catalog import (
     accepted_catalog_sha256,
     load_accepted_catalog,
 )
+from theseus_repo_search.intake_candidate import load_intake_candidate
 from theseus_repo_search.json_contract import strict_json_loads
 from theseus_repo_search.pg_generation import generation_id
 
@@ -52,17 +53,27 @@ def check_disk(data: Path, manifest: dict[str, Any]) -> None:
         raise ValueError("insufficient reserve disk headroom")
 
 
+def select_load_catalog(root: Path, source_id: str, *, candidate: bool = False) -> tuple[AcceptedCatalog, AcceptedCorpus]:
+    if candidate:
+        pending = load_intake_candidate(root, source_id)
+        if pending.shard_id != "01":
+            raise ValueError("GCE candidate requires explicit local placement 01")
+        return pending.catalog, pending.item
+    catalog = load_accepted_catalog(root / "producer/accepted-corpora.json")
+    return catalog, next(x for x in catalog.corpora if x.source_id == source_id)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work", type=Path)
     parser.add_argument("source_id")
     parser.add_argument("prepare_revision")
+    parser.add_argument("--candidate", action="store_true", help="load reviewed inactive generation only")
     args = parser.parse_args()
     if any(key.startswith("PG") for key in os.environ):
         raise ValueError("ambient PostgreSQL configuration is not allowed")
     root = Path(__file__).resolve().parents[2]
-    catalog = load_accepted_catalog(root / "producer/accepted-corpora.json")
-    item = next(x for x in catalog.corpora if x.source_id == args.source_id)
+    catalog, item = select_load_catalog(root, args.source_id, candidate=args.candidate)
     stage = args.work / "stage"
     baseline = strict_json_loads((args.work / "baseline.json").read_text())
     receipt = strict_json_loads((args.work / "receipt.json").read_text())
@@ -95,6 +106,7 @@ def main() -> None:
         free = shutil.disk_usage(data).free
         print(json.dumps({**result, "source_id": item.source_id, "prepare_revision": args.prepare_revision,
                           "catalog_sha256": accepted_catalog_sha256(catalog),
+                          "candidate": args.candidate,
                           "database_bytes_before": before[0], "database_bytes_after": after[0] if after else None,
                           "disk_free_bytes": free, "disk_headroom_ok": free >= DISK_HEADROOM,
                           "elapsed_s": round(time.monotonic()-start, 3)}, sort_keys=True))
