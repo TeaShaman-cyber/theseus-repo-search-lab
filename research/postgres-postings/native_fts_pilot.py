@@ -158,14 +158,37 @@ def mixed_workload():
             ("zzzz_no_hit_401","discovery"))
 
 
+def verify_source_witness(conn, hit):
+    """Independent immutable SQLite source row readback, not ranking parity."""
+    fields = ("source_revision","source_path","source_start_line","source_end_line",
+              "declaration_hint","text")
+    if hit["source_row_id"] is not None:
+        columns = {r[1] for r in conn.execute("PRAGMA table_info(sources)")}
+        revision = "source_revision" if "source_revision" in columns else "source_commit"
+        row = conn.execute("SELECT " + revision +
+            ",source_path,source_start_line,source_end_line,declaration_hint,text "
+            "FROM sources WHERE id=?",(hit["source_row_id"],)).fetchone()
+        if row != tuple(hit[k] for k in fields):
+            raise ValueError("source witness differs")
+    if hit["declaration_id"] is not None:
+        columns = {r[1] for r in conn.execute("PRAGMA table_info(nodes)")}
+        revision = "source_revision" if "source_revision" in columns else "source_commit"
+        node = conn.execute("SELECT " + revision + " FROM nodes WHERE id=?",
+                            (hit["declaration_id"],)).fetchone()
+        if node != (hit["source_revision"],):
+            raise ValueError("declaration witness differs")
+
+
 def run_shared_chain(conn, root, work):
     """Three accepted generations, one memory-capped PG, actual federated reader."""
+    from contextlib import contextmanager
     from dataclasses import asdict, replace
     from functools import partial
     from threading import Event, Thread
     from unittest.mock import patch
 
     from gce_catalog import decode_result, encode_result, routes_for
+    from materialize import grant_verified_reader
     from pg_reader.local_session import local_read_session
     from pg_reader.observations import capture_postgres
     from pg_reader.reader import open_generation, search_generation
@@ -184,18 +207,37 @@ def run_shared_chain(conn, root, work):
     routes = routes_for(catalog,route_doc)
     document = {"schema":"theseus.repo-search.published-routes.v1",
                 "routes":[asdict(route) for route,_ in routes.values()]}
+    conn.execute("CREATE ROLE repo_search_reader NOLOGIN")
     for source in sources:
         directory = work / source
         directory.mkdir()
         item = prepare_accepted(root,directory,source)
-        _,identity = prepare_reader_fixture(conn,item,directory)
+        schema,identity = prepare_reader_fixture(conn,item,directory)
+        grant_verified_reader(conn,schema)
         if identity != routes[source][0].generation_id:
             raise ValueError("fixture generation differs from published route")
 
-    connect = connection_factory({"host":"127.0.0.1","port":int(os.environ["PGPORT"]),
+    # Only the disposable database has this test grant. No live ACL changes.
+    function = "public.fts_search(regclass,public.ftsquery,integer)"
+    before_grant = conn.execute("SELECT has_function_privilege(%s,%s,%s)",
+                               ("repo_search_reader",function,"EXECUTE")).fetchone()[0]
+    if before_grant:
+        raise ValueError("unexpected public execution privilege")
+    conn.execute("GRANT EXECUTE ON FUNCTION public.fts_search(regclass,public.ftsquery,integer) TO repo_search_reader")
+    print(json.dumps({"kind":"fixture_role","before_execute":before_grant,"after_execute":conn.execute(
+        "SELECT has_function_privilege(%s,%s,%s)",("repo_search_reader",function,"EXECUTE")).fetchone()[0]}),flush=True)
+    owner_connect = connection_factory({"host":"127.0.0.1","port":int(os.environ["PGPORT"]),
                                   "dbname":"repo_search_ci","user":"postgres",
                                   "password":os.environ["PGPASSWORD"],
                                   "options":"-c work_mem=2MB -c jit=off"})
+    @contextmanager
+    def connect(route):
+        with owner_connect(route) as connection:
+            connection.execute("SET ROLE repo_search_reader")
+            if connection.execute("SELECT current_user").fetchone() != ("repo_search_reader",):
+                raise ValueError("unexpected reader role")
+            yield connection
+
     def candidate(connection,item,identity,query,*,limit,mode,deadline,indexed_phrase):
         with open_generation(connection,item,identity,deadline=deadline,
                              indexed_suffix=indexed_phrase) as (lookup,provenance):
@@ -245,6 +287,10 @@ def run_shared_chain(conn, root, work):
             samples.append(int((memory/"memory.current").read_text()))
             if decoded.searched_corpora != 3 or decoded.unavailable_corpora:
                 raise ValueError("incomplete fixture coverage")
+            for entry in payload["result"]["hits"]:
+                db = work / entry["source_id"] / "split/search.sqlite"
+                with closing(sqlite3.connect(db.as_uri()+"?mode=ro&immutable=1",uri=True)) as reference:
+                    verify_source_witness(reference,entry["hit"])
             print(json.dumps({"kind":"shared_query","engine":engine,"query":query,"mode":mode,
                               "ms":elapsed,"memory_samples":len(samples),
                               "memory_max_sample":max(samples,default=0),

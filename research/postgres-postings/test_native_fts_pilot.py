@@ -55,3 +55,21 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(mixed_workload()[1], ("theorem", "discovery"))
         self.assertEqual(mixed_workload()[2], mixed_workload()[0])
         self.assertIn(("Fermat prime", "evidence"), mixed_workload())
+
+    def test_source_witness_detects_wrong_text(self):
+        import sqlite3
+        from contextlib import closing
+
+        from native_fts_pilot import verify_source_witness
+
+        with closing(sqlite3.connect(":memory:")) as conn:
+            conn.execute("CREATE TABLE sources(id,source_revision,source_path,source_start_line,source_end_line,declaration_hint,text)")
+            conn.execute("CREATE TABLE nodes(id,source_revision)")
+            conn.execute("INSERT INTO sources VALUES ('src:a','rev','a.lean',1,2,'a','body')")
+            conn.execute("INSERT INTO nodes VALUES ('lean:a','rev')")
+            hit = {"source_row_id":"src:a","source_revision":"rev","source_path":"a.lean",
+                   "source_start_line":1,"source_end_line":2,"declaration_hint":"a",
+                   "text":"body","declaration_id":"lean:a"}
+            verify_source_witness(conn,hit)
+            with self.assertRaises(ValueError):
+                verify_source_witness(conn,{**hit,"text":"wrong"})
