@@ -27,6 +27,9 @@ class SpecdInstallTests(unittest.TestCase):
         p = self.root / name
         p.mkdir()
         shutil.copy2(ROOT / 'tools/specd/install', p / 'install')
+        runner = ROOT / 'tools/specd/run'
+        if runner.exists():
+            shutil.copy2(runner, p / 'run')
         (p / 'package.json').write_text('{}')
         (p / 'package-lock.json').write_text(lock)
         recipe = p / 'install-local'
@@ -96,3 +99,68 @@ class SpecdInstallTests(unittest.TestCase):
         self.assertNotEqual(self.invoke(p).returncode, 0)
         self.assertEqual((p / 'node_modules').resolve(), foreign)
         self.assertFalse(list((self.root / 'cache').glob('*/node_modules')))
+
+    def managed(self, p):
+        shared = self.root / '.local/opt/theseus-shared-tools/specd'
+        shared.mkdir(parents=True)
+        for name in ('package.json', 'package-lock.json', 'install-local'):
+            shutil.copy2(p / name, shared / name)
+        subprocess.run([str(shared / 'install-local')], check=True, env=self.env)
+        launcher = self.root / 'bin/theseus-run'
+        launcher.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$HOME/managed-calls"\nexec "$@"\n')
+        launcher.chmod(0o755)
+        return shared
+
+    def test_managed_install_reuses_shared_without_local_link(self):
+        p = self.project('a')
+        self.managed(p)
+        result = self.invoke(p, SPECD_CACHE_ROOT='', FAIL_INSTALL='1')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((p / 'node_modules').exists())
+        self.assertFalse((self.root / '.cache/theseus-specd').exists())
+        calls = (self.root / 'managed-calls').read_text().splitlines()
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(calls[0].endswith('/node_modules/.bin/specd --version'))
+        self.assertTrue(calls[1].startswith('node -e '))
+
+    def test_managed_pin_drift_fails_without_installing(self):
+        p = self.project('a')
+        shared = self.managed(p)
+        (shared / 'package-lock.json').write_text('drift')
+        result = self.invoke(p, SPECD_CACHE_ROOT='')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((p / 'node_modules').exists())
+        self.assertIn('pin mismatch', result.stderr)
+
+    def test_managed_run_ignores_stale_project_link(self):
+        p = self.project('a')
+        self.managed(p)
+        (p / 'node_modules').symlink_to(self.root / 'missing')
+        runner = p / 'run'
+        self.assertTrue(runner.is_file(), 'missing managed QA entrypoint')
+        result = subprocess.run([str(runner), '--version'],
+                                env=dict(self.env, SPECD_CACHE_ROOT=''),
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), '0.2.0')
+        calls = (self.root / 'managed-calls').read_text().splitlines()
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(calls[0].endswith('/node_modules/.bin/specd --version'))
+        self.assertTrue((p / 'node_modules').is_symlink())
+
+    def test_managed_native_failure_does_not_install_fallback(self):
+        p = self.project('a')
+        self.managed(p)
+        result = self.invoke(p, SPECD_CACHE_ROOT='', FAIL_NATIVE='1')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((p / 'node_modules').exists())
+        self.assertFalse((self.root / '.cache/theseus-specd').exists())
+
+    def test_ci_does_not_use_managed_launcher(self):
+        p = self.project('a')
+        self.managed(p)
+        result = self.invoke(p, SPECD_CACHE_ROOT='', CI='true')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.root / 'managed-calls').exists())
+        self.assertTrue((p / 'node_modules').is_dir())
+        self.assertFalse((p / 'node_modules').is_symlink())

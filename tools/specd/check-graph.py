@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CLI = ROOT / "tools/specd/node_modules/.bin/specd"
+CLI = ROOT / "tools/specd/run"
 
 
 def main():

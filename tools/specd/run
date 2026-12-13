@@ -1,0 +1,40 @@
+#!/bin/sh
+set -eu
+project=$(CDPATH='' cd -- "$(dirname "$0")" && pwd -P)
+shared="$HOME/.local/opt/theseus-shared-tools/specd"
+managed() {
+    [ -z "${CI:-}" ] && [ -z "${SPECD_CACHE_ROOT:-}" ] &&
+        [ "$(uname -s)" = Linux ] && command -v theseus-run >/dev/null 2>&1
+}
+if [ "${1:-}" = --managed-available ]; then
+    managed
+    exit
+fi
+root=$project
+if managed; then
+    for pin in package.json package-lock.json install-local; do
+        cmp -s "$project/$pin" "$shared/$pin" || {
+            printf 'SpecD managed pin mismatch: %s; use a compatible managed toolchain or an explicit SPECD_CACHE_ROOT with Node 22\n' "$pin" >&2
+            exit 1
+        }
+    done
+    root=$shared
+fi
+execute() {
+    if [ "$root" = "$shared" ]; then
+        theseus-run "$@"
+    else
+        "$@"
+    fi
+}
+cli="$root/node_modules/.bin/specd"
+test -x "$cli" || { echo 'SpecD QA toolchain missing: run ./tools/specd/install' >&2; exit 1; }
+if [ "${1:-}" = --check-toolchain ]; then
+    test "$(execute "$cli" --version)" = 0.2.0
+    execute node -e 'const p=process.argv[1]; if (require(p+"/@specd/schema-std/package.json").version !== "0.1.1") process.exit(1); const DB=require(p+"/better-sqlite3"); new DB(":memory:").close()' "$root/node_modules"
+    exit
+fi
+if [ "$root" = "$shared" ]; then
+    exec theseus-run "$cli" "$@"
+fi
+exec "$cli" "$@"
