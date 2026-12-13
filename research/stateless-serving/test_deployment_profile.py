@@ -137,3 +137,41 @@ class DeploymentProfileTests(unittest.TestCase):
             self.assertEqual(json.loads(out.getvalue())["status"], "PLAN_ONLY")
             with patch("sys.argv", [*args, "--deploy"]), redirect_stderr(StringIO()), self.assertRaises(SystemExit):
                 main()
+
+    def test_live_reader_accepts_only_complete_expected_environment_files(self):
+        from unittest.mock import patch
+
+        from deployment_profile import verify_live_gce
+
+        code = "/opt/theseus-repo-reserve/releases/" + REV + "/code"
+        envfile = "/etc/theseus-repo-reserve/catalog-reader-" + REV[:7] + ".env"
+        entry = code + "/research/stateless-serving/reserve_api.py"
+        paths = ":".join([code, code+"/src", code+"/research/stateless-serving"])
+        state = ("MainPID=123\nActiveState=active\nSubState=running\n"
+                 "EnvironmentFiles=/etc/theseus-repo-reserve/reader.env (ignore_errors=no)\n"
+                 f"EnvironmentFiles={envfile} (ignore_errors=no)\n")
+
+        def proc_bytes(path):
+            if path.name == "cmdline":
+                return b"python\0" + entry.encode() + b"\0"
+            if path.name == "environ":
+                return b"PYTHONPATH=" + paths.encode() + b"\0"
+            raise AssertionError(path.name)
+
+        with patch("deployment_profile.Path.read_bytes", autospec=True, side_effect=proc_bytes):
+            with patch("deployment_profile.service_state", return_value=state):
+                self.assertEqual(verify_live_gce(REV),
+                                 {"status": "PATHS_VERIFIED", "revision": REV, "pid": 123})
+            invalid = (state.replace(envfile, envfile + ".bak"),
+                       state.replace("ActiveState=active", "ActiveState=failed"),
+                       state.replace("MainPID=123", "MainPID=0"),
+                       state.replace("ignore_errors=no", "ignore_errors=yes"),
+                       state + "EnvironmentFiles=/tmp/unexpected.env (ignore_errors=no)\n",
+                       state.replace("SubState=running", "SubState=exited"))
+            for value in invalid:
+                with (self.subTest(state=value), patch("deployment_profile.service_state", return_value=value),
+                      self.assertRaises(ValueError)):
+                    verify_live_gce(REV)
+            with (patch("deployment_profile.service_state", side_effect=[state, state.replace("MainPID=123", "MainPID=124")]),
+                  self.assertRaises(ValueError)):
+                verify_live_gce(REV)

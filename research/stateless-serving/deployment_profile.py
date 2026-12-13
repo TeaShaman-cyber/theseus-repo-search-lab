@@ -97,16 +97,20 @@ def verify_live_gce(revision: str) -> dict[str, str | int]:
     pid = int(values.get("MainPID", "0"))
     if pid <= 0:
         raise ValueError("GCE reader PID missing")
-    envfiles = re.findall(r"/etc/theseus-repo-reserve/catalog-reader-[a-f0-9]+\.env", state)
+    envfiles = [line.removeprefix("EnvironmentFiles=").removesuffix(" (ignore_errors=no)")
+                for line in state.splitlines() if line.startswith("EnvironmentFiles=")]
+    expected = "/etc/theseus-repo-reserve/catalog-reader-" + revision[:7] + ".env"
+    if envfiles != ["/etc/theseus-repo-reserve/reader.env", expected]:
+        raise ValueError("GCE environment files mismatch")
     proc = Path("/proc") / str(pid)
     entries = [p.decode() for p in (proc / "cmdline").read_bytes().split(b"\0")
                if p.endswith(b"/reserve_api.py")]
     # Only the required nonsecret path is interpreted; never print process environment.
     paths = [p[len(b"PYTHONPATH="):].decode() for p in (proc / "environ").read_bytes().split(b"\0")
              if p.startswith(b"PYTHONPATH=")]
-    if len(envfiles) != 1 or len(entries) != 1 or len(paths) != 1:
+    if len(entries) != 1 or len(paths) != 1:
         raise ValueError("GCE runtime identity incomplete")
-    verify_gce_paths(revision, entries[0], paths[0], envfiles[0])
+    verify_gce_paths(revision, entries[0], paths[0], envfiles[1])
     if service_state() != state:
         raise ValueError("GCE service changed during verification")
     return {"status": "PATHS_VERIFIED", "revision": revision, "pid": pid}
