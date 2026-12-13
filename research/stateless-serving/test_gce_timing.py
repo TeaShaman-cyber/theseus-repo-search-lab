@@ -1,11 +1,14 @@
 """Same-response GCE timing is optional, bounded and content-free."""
 import hashlib
 import json
+import sys
 import tempfile
 import unittest
 import urllib.request
 from pathlib import Path
 from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gateway"))
 
 import httpx2 as httpx
 from adapter import Journal
