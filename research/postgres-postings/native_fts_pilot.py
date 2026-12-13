@@ -324,6 +324,11 @@ def main():
         conn.execute("SET maintenance_work_mem='64MB'")
         conn.execute("SET jit=off")
         conn.execute("CREATE EXTENSION pg_fts VERSION '1.18.5'")
+        if os.environ.get("NATIVE_FTS_MODE") == "relevance":
+            from native_fts_relevance import run_relevance
+
+            run_relevance(conn,root,work)
+            return
         if os.environ.get("NATIVE_FTS_MODE") == "shared":
             run_shared_chain(conn,root,work)
             return

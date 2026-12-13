@@ -73,3 +73,11 @@ class PilotTests(unittest.TestCase):
             verify_source_witness(conn,hit)
             with self.assertRaises(ValueError):
                 verify_source_witness(conn,{**hit,"text":"wrong"})
+
+    def test_matched_fusion_is_bounded_and_preserves_distinct_ids(self):
+        from native_fts_relevance import fuse_top10
+
+        self.assertEqual(fuse_top10([1, 2], [3, 2]), [2, 1, 3])
+        self.assertEqual(fuse_top10([], list(range(20))), list(range(10)))
+        with self.assertRaises(ValueError):
+            fuse_top10([1, 1], [2])
