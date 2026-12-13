@@ -457,3 +457,20 @@ BM25 statistics and exact top-k pruning); potential future experiments,
 not installed or claimed compatible with our SQLite scoring contract.
 https://github.com/timescale/pg_textsearch
 https://github.com/gburd/pg_fts
+
+### Same-request GCE timing receipt (#465)
+
+Authenticated `/v2/search` responses may include `x-theseus-search-timing-v1`.
+The optional bounded JSON header contains handler wall milliseconds, captured
+attempt count, worker elapsed sum and exact lookup, lexical rank and binding
+phase sums. It reuses the bounded lexical capture, omits truncated or absent
+measurements, and contains no query, source ID, row data or SQL. Older servers
+and clients retain the original result contract. Invalid timing headers are
+ignored; the strict result/generation validation remains unchanged. The Preview
+adds only validated aggregates and the number of observed timing responses to
+the existing request journal and root trace. Worker sums overlap and are not
+wall durations. HTTP exchange minus handler time is residual transport/client
+work, not pure network RTT. The root span still ends before synchronous OTLP
+export; no synthetic remote span or unverified clock alignment is introduced.
+Qualify GCE first, then protected Preview and native MCP with exact journal and
+Tempo readback before claiming active end-to-end observability.

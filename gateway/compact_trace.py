@@ -74,7 +74,9 @@ COUNTS = {"elapsed_ms", "searched_corpora", "unavailable_corpora", "hits",
           "graph_seeds", "unbound_hits", "omitted_exact", "omitted_chunks",
           "lexical_retry_first_ms", "lexical_retry_second_ms", "graph_skipped", "context_skipped",
           "gce_search_calls", "gce_search_elapsed_ms", "gce_search_errors",
-          "gce_lookup_calls", "gce_lookup_elapsed_ms", "gce_lookup_errors"}
+          "gce_lookup_calls", "gce_lookup_elapsed_ms", "gce_lookup_errors",
+          "gce_search_timing_calls", "gce_search_handler_ms", "gce_search_attempts",
+          "gce_search_worker_sum_ms", "gce_search_exact_sum_ms", "gce_search_rank_sum_ms", "gce_search_bind_sum_ms"}
 
 
 def safe_attributes(row, ref):

@@ -11,6 +11,8 @@ from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
 )
 from otlp_export import KEYRING_HOST, KEYRING_INSTANCE, basic_auth, send_https
 
+from theseus_repo_search.gce_timing import TRACE_FIELDS
+
 SERVICE = "theseus-repo-search-mcp-preview"
 DELIVERY = {"ACCEPTED_NOT_VERIFIED","ACCEPTED_WITH_WARNING_NOT_VERIFIED","PARTIAL","REJECTED","UNKNOWN"}
 
@@ -39,7 +41,7 @@ class PreviewTrace:
             ("operation","status","lexical_route","cli_revision","catalog_sha256","artifact_identity","elapsed_ms","hits",
              "searched_corpora","unavailable_corpora","graph_skipped","context_skipped",
              "gce_search_calls","gce_search_elapsed_ms","gce_search_errors",
-             "gce_lookup_calls","gce_lookup_elapsed_ms","gce_lookup_errors")
+             "gce_lookup_calls","gce_lookup_elapsed_ms","gce_lookup_errors", *TRACE_FIELDS)
             if record.get(key) is not None}
         attributes[ATTR+"request_ref"]=ref
         attributes[ATTR+"journal_status"]=journal_status
