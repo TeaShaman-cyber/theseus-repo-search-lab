@@ -36,6 +36,20 @@ REQUIRED = (
 
 
 class WorkflowStructureTests(unittest.TestCase):
+    def test_fourier_package_pilot_is_read_only_and_reuses_main_acceptance(self):
+        path = ROOT / ".github/workflows/fourier-package-pilot.yml"
+        self.assertTrue(path.is_file())
+        text = path.read_text()
+        for required in ('runs-on: ubuntu-latest', 'contents: read', 'actions: read',
+                         '48629901893', '16446369972', '16447287035',
+                         'package_accepted_artifact.py', 'consume_accepted_release.py',
+                         'cmp _package/accepted.tar.gz _package/repeat.tar.gz',
+                         'verify_split_projection', 'split_projection_sha256'):
+            self.assertIn(required, text)
+        for forbidden in ('contents: write', 'gh release create', 'lake build',
+                          'neon-control-plane', 'secrets.'):
+            self.assertNotIn(forbidden, text)
+
     def test_native_worker_fetches_missing_pinned_adapter(self):
         text = (ROOT / ".github/workflows/lean-native-shard-worker.yml").read_text()
         branch = text.split("TeaShaman-cyber/theseus-repo-search-lab)", 1)[1]

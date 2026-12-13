@@ -1,0 +1,96 @@
+name: Fourier hosted package qualification
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/fourier-package-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: fourier-package-pilot-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      ACCEPTED_HEAD: 5963625a2cbe2fb1f748d7d23a5af8b62bc81a4a
+      ACCEPTANCE_RUN: '48629901893'
+      IDENTITY: 0ce5e23e7dbbb4c45a6a2b9c720b33c6ad50d3edfacc946e83db68cdbc2dbfb1
+      DESCRIPTOR: producer/sources/mathlib-analysis-fourier-candidate.json
+      RUNNER: producer/runners/leandepviz-exact-names-streaming.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Recover exact successful main consumer inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$ACCEPTED_HEAD" refs/remotes/origin/main
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ACCEPTANCE_RUN" | jq -e --arg head "$ACCEPTED_HEAD" '.head_branch=="main" and .head_sha==$head and .path==".github/workflows/lean-native-checkpoint-consumer.yml" and .conclusion=="success"' >/dev/null
+          git diff --exit-code "$ACCEPTED_HEAD" HEAD -- "$DESCRIPTOR" "$RUNNER" producer/pilots/mathlib-analysis-recovery.json
+          mkdir _package
+          recover() {
+            local id="$1" name="$2" digest="$3" dest="$4"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" | jq -e --arg name "$name" --arg digest "sha256:$digest" --arg head "$ACCEPTED_HEAD" --argjson run "$ACCEPTANCE_RUN" '.name==$name and .digest==$digest and .workflow_run.id==$run and .workflow_run.head_sha==$head and .expired==false' >/dev/null
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "_package/$id.zip"
+            printf '%s  %s\n' "$digest" "_package/$id.zip" | sha256sum --check
+            unzip -q "_package/$id.zip" -d "$dest"
+          }
+          recover 16446369972 native-checkpoint-normalized 2c0b6b8c106e9f04e37ac66b1bfe06a3d3515aebd1dbe406adf26486b4702f98 _package/normalized
+          recover 16447287035 native-checkpoint-consumer-receipt d339d98ca4b6fc16a6c89217d6b5902c247feaec919e9fe5e8ce9fa3fda3ae56 _package/consumer
+          cmp _package/normalized/replay.json _package/consumer/replay.json
+          cmp _package/normalized/coverage.json _package/consumer/coverage.json
+          jq -e --arg head "$ACCEPTED_HEAD" --arg identity "$IDENTITY" --arg run "$ACCEPTANCE_RUN" '.result=="PASS" and .workflow.repository_head==$head and .workflow.run_id==$run and .artifact.identity==$identity' _package/consumer/consumer-receipt.json
+      - name: Build deterministic package twice
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in accepted repeat; do
+            /usr/bin/time -v python3 scripts/package_accepted_artifact.py --artifact _package/normalized/artifact --replay _package/normalized/replay.json --source-descriptor "$DESCRIPTOR" --runner-config "$RUNNER" --consumer-receipt _package/consumer/consumer-receipt.json --repository-root "$GITHUB_WORKSPACE" --archive "_package/$name.tar.gz" --receipt "_package/$name.json" > "_package/$name.log"
+          done
+          cmp _package/accepted.tar.gz _package/repeat.tar.gz
+          cmp _package/accepted.json _package/repeat.json
+          jq -e --arg identity "$IDENTITY" '.artifact.identity==$identity' _package/accepted.json
+      - name: Cold package verification and exact split projection
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir _package/cold
+          cp _package/accepted.tar.gz _package/cold/accepted.tar.gz
+          cp _package/accepted.json _package/cold/release-receipt.json
+          cp "$DESCRIPTOR" _package/cold/source-descriptor.json
+          cp "$RUNNER" _package/cold/runner.json
+          (cd _package/cold && /usr/bin/time -v python3 "$GITHUB_WORKSPACE/scripts/consume_accepted_release.py")
+          /usr/bin/time -v python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          from theseus_repo_search.projection import build_projection
+          from theseus_repo_search.split_projection import build_split_projection, verify_split_projection, split_projection_sha256
+          p = Path('_package')
+          fp = build_projection(p/'cold/verified/artifact', p/'full.sqlite')
+          receipt = build_split_projection(p/'full.sqlite', p/'split', fp)
+          assert verify_split_projection(p/'split', fp) == receipt
+          assert receipt['artifact_identity'] == os.environ['IDENTITY']
+          result = {'status':'PASS', 'artifact_identity':os.environ['IDENTITY'], 'split_pin':split_projection_sha256(receipt), 'full_projection_fingerprint':fp, 'search_sqlite_bytes':(p/'split/search.sqlite').stat().st_size, 'receipt':receipt}
+          (p/'split-qualification.json').write_text(json.dumps(result,sort_keys=True)+'\n')
+          print(json.dumps(result,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: fourier-package-qualified-candidate
+          path: |
+            _package/accepted.tar.gz
+            _package/accepted.json
+            _package/cold/verification.json
+            _package/split-qualification.json
+            _package/consumer/coverage.json
+          if-no-files-found: error
+          retention-days: 7
