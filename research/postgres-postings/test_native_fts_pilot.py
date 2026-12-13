@@ -81,3 +81,35 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(fuse_top10([], list(range(20))), list(range(10)))
         with self.assertRaises(ValueError):
             fuse_top10([1, 1], [2])
+
+    def test_math_projection_keeps_discriminating_symbols(self):
+        from native_fts_math import math_tokens, project_document, project_field
+
+        for a,b in (("a ≤ b","a ≥ b"),("a = b","a ≠ b"),
+                    ("∀ x, P x","∃ x, P x"),("P → Q","P ↔ Q"),
+                    ("x + y","x - y"),("PD.Gauss.I","PD.Gauss.I'")):
+            with self.subTest(a=a,b=b):
+                self.assertNotEqual(math_tokens(a),math_tokens(b))
+        self.assertEqual(math_tokens("Nat.Prime"),math_tokens("Nat Prime"))
+        self.assertEqual(math_tokens("x <= y"),math_tokens("x<=y"))
+        marker = math_tokens("=")[0]
+        self.assertNotEqual(math_tokens(marker),[marker])
+        self.assertNotIn("zzrsboundary",project_field("zzrsboundary").split())
+        self.assertEqual(project_document("alpha","beta").split(),
+                         ["alpha","zzrsboundary","beta"])
+
+    def test_literal_filter_precedes_limit_and_respects_field_boundary(self):
+        import sqlite3
+        from contextlib import closing
+
+        from native_fts_math_replay import (
+            build,
+            install_literal_sources,
+            literal_search,
+        )
+
+        rows = [("a b", "a ≤ b"), ("a", "≥ b"), ("", "a ≥ b"), ("", "a ≥ b'")]
+        with closing(sqlite3.connect(":memory:")) as db:
+            build(db,rows,symbolic=False)
+            install_literal_sources(db,rows)
+            self.assertEqual(literal_search(db,"a ≥ b",1),[3])

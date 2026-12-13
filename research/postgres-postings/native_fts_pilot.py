@@ -324,6 +324,11 @@ def main():
         conn.execute("SET maintenance_work_mem='64MB'")
         conn.execute("SET jit=off")
         conn.execute("CREATE EXTENSION pg_fts VERSION '1.18.5'")
+        if os.environ.get("NATIVE_FTS_MODE") == "math":
+            from native_fts_math import run_native_math
+
+            run_native_math(conn)
+            return
         if os.environ.get("NATIVE_FTS_MODE") == "relevance":
             from native_fts_relevance import run_relevance
 

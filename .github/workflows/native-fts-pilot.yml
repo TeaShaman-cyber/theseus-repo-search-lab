@@ -6,13 +6,14 @@ on:
       - '.github/workflows/native-fts-pilot.yml'
       - 'research/postgres-postings/native_fts_pilot.py'
       - 'research/postgres-postings/native_fts_relevance*'
+      - 'research/postgres-postings/native_fts_math*'
       - 'research/postgres-postings/test_native_fts_pilot.py'
   workflow_dispatch:
     inputs:
       mode:
         type: choice
-        options: [relevance, shared, reader, comparison]
-        default: relevance
+        options: [math, relevance, shared, reader, comparison]
+        default: math
 
 permissions:
   contents: read
@@ -24,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source_id: ${{ fromJSON((inputs.mode == 'reader' || inputs.mode == 'comparison') && '["clrs-lean","anthropic-fermats-last-theorem","poincare-proof-endpoints"]' || (inputs.mode == 'shared' && '["shared"]' || '["relevance"]')) }}
+        source_id: ${{ fromJSON((inputs.mode == 'reader' || inputs.mode == 'comparison') && '["clrs-lean","anthropic-fermats-last-theorem","poincare-proof-endpoints"]' || (inputs.mode == 'shared' && '["shared"]' || (inputs.mode == 'relevance' && '["relevance"]' || '["math"]'))) }}
     services:
       postgres:
         image: postgres@sha256:e711be2c7ff64c9eb8883fc87571621be6caa2f943d825a49e5d20ac5b0221d7
@@ -70,7 +71,7 @@ jobs:
           SOURCE_ID: ${{ matrix.source_id }}
           PGPORT: ${{ job.services.postgres.ports['5432'] }}
           PGPASSWORD: local-fixture-only
-          NATIVE_FTS_MODE: ${{ inputs.mode || 'relevance' }}
+          NATIVE_FTS_MODE: ${{ inputs.mode || 'math' }}
           FIXTURE: ${{ job.services.postgres.id }}
           EXPECTED_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
           PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src:${{ github.workspace }}/research/postgres-postings:${{ github.workspace }}/research/stateless-serving
