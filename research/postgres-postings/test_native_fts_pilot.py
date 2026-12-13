@@ -18,3 +18,11 @@ class PilotTests(unittest.TestCase):
     def test_engine_order_is_balanced(self):
         self.assertEqual(interleave(("bm25", "gin", "fts")), [
             "bm25", "gin", "fts", "fts", "gin", "bm25"])
+
+    def test_namespace_normalization_preserves_phrase_and_case(self):
+        from native_fts_pilot import normalize_terms
+
+        self.assertEqual(normalize_terms(("Nat.Prime", "Chapter17.amortizedCost")),
+                         ("Nat Prime", "Chapter17 amortizedCost"))
+        self.assertEqual(fts_query(normalize_terms(("Nat.Prime",)), "AND"), '"Nat Prime"')
+        self.assertEqual(normalize_terms(("ℕ", "α", "insertion_sort")), ("ℕ", "α", "insertion_sort"))

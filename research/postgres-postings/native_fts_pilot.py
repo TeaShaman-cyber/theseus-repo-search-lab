@@ -19,6 +19,8 @@ CASES = (
     (("ℕ", "α"), "OR"),
     (("theorem", "theorem"), "OR"),
     (("zzzz_no_hit_401",), "OR"),
+    (("Nat Prime",), "AND"),
+    (("Chapter17 amortizedCost",), "AND"),
 )
 
 
@@ -26,6 +28,10 @@ def fts_query(terms, op):
     if op not in ("AND", "OR") or not terms or any('"' in t or not t for t in terms):
         raise ValueError("invalid pilot query")
     return (" & " if op == "AND" else " | ").join('"' + t + '"' for t in terms)
+
+
+def normalize_terms(terms):
+    return tuple(term.replace(".", " ") for term in terms)
 
 
 def interleave(engines):
@@ -51,7 +57,7 @@ def main():
     manifest = stage_manifest(stage, item)
     with psycopg.connect(host="127.0.0.1", port=os.environ["PGPORT"],
                          dbname="repo_search_ci", user="postgres",
-                         password="local-fixture-only", autocommit=True,
+                         password=os.environ["PGPASSWORD"], autocommit=True,
                          prepare_threshold=None) as conn:
         version = conn.execute("SHOW server_version_num").fetchone()[0]
         if not version.startswith("17"):
@@ -74,14 +80,14 @@ def main():
         # This may admit cross-field phrases: measure separately, not parity.
         t = time.monotonic()
         conn.execute("""CREATE TABLE gin_docs AS SELECT doc,
-          to_tsvector('simple',coalesce(declaration_hint,'') || ' ' || text) AS vec
+          to_tsvector('simple',replace(coalesce(declaration_hint,'') || ' ' || text,'.',' ')) AS vec
           FROM sources""")
         conn.execute("CREATE INDEX gin_docs_idx ON gin_docs USING gin(vec) WITH (fastupdate=off)")
         conn.execute("VACUUM ANALYZE gin_docs")
         build_gin = time.monotonic() - t
         t = time.monotonic()
         conn.execute("""CREATE INDEX fts_docs_idx ON sources
-          USING fts (to_ftsdoc('simple',coalesce(declaration_hint,'') || ' ' || text))
+          USING fts (to_ftsdoc('simple',replace(coalesce(declaration_hint,'') || ' ' || text,'.',' ')))
           WITH (positions=on)""")
         conn.execute("ANALYZE sources")
         build_fts = time.monotonic() - t
@@ -90,8 +96,9 @@ def main():
         print(json.dumps({"kind":"inventory","source":source,"manifest":manifest,
                           "pg_version":version,"build_s":[build_bm25,build_gin,build_fts],
                           "sizes":sizes,"docs":conn.execute("SELECT count(*) FROM sources").fetchone()[0],
+                          "normalization":"split-dot-v1",
                           "extension":conn.execute("SELECT extversion FROM pg_extension WHERE extname='pg_fts'").fetchone()[0]}), flush=True)
-        expr = "to_ftsdoc('simple',coalesce(declaration_hint,'') || ' ' || text)"
+        expr = "to_ftsdoc('simple',replace(coalesce(declaration_hint,'') || ' ' || text,'.',' '))"
         with closing(sqlite3.connect(":memory:")) as tokenizer:
             for terms, op in CASES:
                 phrases = tokenize_phrases(tokenizer, terms)
@@ -100,9 +107,10 @@ def main():
                 if any(not p for p in phrases):
                     print(json.dumps({"kind":"unsupported","terms":terms,"op":op}), flush=True)
                     continue
+                normalized = normalize_terms(terms)
                 q = conn.execute("SELECT " + (" && " if op == "AND" else " || ").join(
-                    "phraseto_tsquery('simple',%s)" for _ in terms), terms).fetchone()[0]
-                fq = fts_query(terms, op)
+                    "phraseto_tsquery('simple',%s)" for _ in normalized), normalized).fetchone()[0]
+                fq = fts_query(normalized, op)
                 baseline = _ranked_statement(keys_only=True, indexed_phrase=True)
                 # Rank and fetch doc keys only. Late hydration is common to all.
                 gin = """SELECT doc,-ts_rank_cd(vec,%s::tsquery,32) AS score
@@ -131,6 +139,32 @@ def main():
                         print(json.dumps({"kind":"error","source":source,"engine":engine,
                                           "terms":terms,"op":op,"sqlstate":exc.sqlstate}),flush=True)
 
+
+        # Compare membership separately from top-K ranking. Small result sets
+        # are fully enumerated; broad controls retain counts only.
+        with closing(sqlite3.connect((work / "split/search.sqlite").as_uri() +
+                                     "?mode=ro&immutable=1", uri=True)) as ref:
+            for terms, op in CASES:
+                reference_query = (" " + op + " ").join(
+                    '"' + term.replace('"', '""') + '"' for term in terms)
+                normalized = normalize_terms(terms)
+                q = conn.execute("SELECT " + (" && " if op == "AND" else " || ").join(
+                    "phraseto_tsquery('simple',%s)" for _ in normalized), normalized).fetchone()[0]
+                fq = fts_query(normalized, op)
+                ref_sql = "FROM sources_fts JOIN sources s ON s.rowid=sources_fts.rowid WHERE sources_fts MATCH ?"
+                gin_sql = "FROM gin_docs g JOIN sources s USING(doc) WHERE g.vec @@ %s::tsquery"
+                fts_sql = "FROM sources s WHERE " + expr + " @@@ to_ftsquery('simple',%s)"
+                counts = [ref.execute("SELECT count(*) " + ref_sql,(reference_query,)).fetchone()[0],
+                          conn.execute("SELECT count(*) " + gin_sql,(q,)).fetchone()[0],
+                          conn.execute("SELECT count(*) " + fts_sql,(fq,)).fetchone()[0]]
+                result = {"kind":"membership","source":source,"terms":terms,"op":op,
+                          "counts":dict(zip(("sqlite","gin","fts"),counts,strict=True))}
+                if max(counts) <= 100:
+                    reference = {r[0] for r in ref.execute("SELECT s.id " + ref_sql,(reference_query,))}
+                    for name, stmt, param in (("gin",gin_sql,q),("fts",fts_sql,fq)):
+                        actual = {r[0] for r in conn.execute("SELECT s.id " + stmt,(param,))}
+                        result[name] = {"missing":sorted(reference-actual),"extra":sorted(actual-reference)}
+                print(json.dumps(result),flush=True)
 
 if __name__ == "__main__":
     main()

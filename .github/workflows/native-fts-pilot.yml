@@ -63,6 +63,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SOURCE_ID: ${{ matrix.source_id }}
           PGPORT: ${{ job.services.postgres.ports['5432'] }}
+          PGPASSWORD: local-fixture-only
           EXPECTED_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
           PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src:${{ github.workspace }}/research/postgres-postings:${{ github.workspace }}/research/stateless-serving
           UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/native-fts-venv
