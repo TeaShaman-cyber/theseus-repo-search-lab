@@ -135,5 +135,5 @@ class DeploymentProfileTests(unittest.TestCase):
                     main()
                 launch.assert_not_called()
             self.assertEqual(json.loads(out.getvalue())["status"], "PLAN_ONLY")
-            with patch("sys.argv", args + ["--deploy"]), redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            with patch("sys.argv", [*args, "--deploy"]), redirect_stderr(StringIO()), self.assertRaises(SystemExit):
                 main()
