@@ -107,3 +107,40 @@ class GCETimingTests(unittest.TestCase):
                     json.dumps({**TIMING, "rank_sum_ms": 181}),
                     json.dumps(TIMING)[:-1] + ',"attempts":2}'):
             self.assertIsNone(parse_timing(row))
+
+    def test_authenticated_legacy_search_has_no_timing_header(self):
+        token = "x"*43
+        payload = {"status": "FOUND", "hits": []}
+        search = Mock(return_value=payload)
+        client = TestClient(make_app(hashlib.sha256(token.encode()).hexdigest(),
+                                     frozenset({"git-a"}), search))
+        response = client.post("/v1/search", json={"source_id": "git-a", "query": "example", "limit": 1},
+                               headers={"Authorization": "Bearer " + token})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), payload)
+        self.assertNotIn(HEADER, response.headers)
+
+    def test_non_search_response_does_not_record_search_timing(self):
+        original = httpx.AsyncClient
+
+        async def handler(_):
+            return httpx.Response(200, json={"rows": []}, headers={HEADER: json.dumps(TIMING)})
+
+        with capture_reserve() as counts, patch(
+                "runtime_reserve.httpx.AsyncClient",
+                side_effect=lambda **kw: original(transport=httpx.MockTransport(handler), **kw)):
+            self.assertEqual(request_json(urllib.request.Request("https://example.invalid/v2/lookup", data=b"x")), {"rows": []})
+            self.assertEqual(counts["gce_lookup_calls"], 1)
+            self.assertFalse(any(key.startswith("gce_search_") for key in counts))
+
+    def test_search_timing_without_capture_is_not_retained(self):
+        from runtime_reserve import _record_search_timing
+
+        request = urllib.request.Request("https://example.invalid/v2/search", data=b"x")
+        with capture_reserve() as before:
+            _record_search_timing(request, json.dumps(TIMING))
+        snapshot = before.copy()
+        _record_search_timing(request, json.dumps(TIMING))
+        self.assertEqual(before, snapshot)
+        with capture_reserve() as after:
+            self.assertEqual(after, {})
