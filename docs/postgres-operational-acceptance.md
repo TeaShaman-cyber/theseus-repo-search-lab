@@ -407,6 +407,21 @@ https://www.postgresql.org/docs/17/indexes-types.html
 https://www.postgresql.org/docs/17/indexes-expressional.html
 https://www.postgresql.org/docs/17/functions-matching.html.
 
+### Physical declaration-name index (#465)
+
+End-to-end audit in #465 (comment 7672588528) found exact-name lookup
+still using sequential scans despite the existing ID and reversed suffix
+indexes. All 56 accepted local generations lacked a leading-name B-tree.
+The local loader and reviewed backfill now ensure a non-unique B-tree on
+`nodes(name)`, with validity, shape, column collation and operator class
+readback. No change to exact-name ambiguity, ordering, logical rows,
+generation pins, remote import layout or ranking. Existing `--source`
+pilot and `--all` backfill share the loader lock and capacity guards;
+receipts also report `name_index_bytes`. The fixture covers duplicate,
+case-distinct, unique and absent names, idempotency, actual index use and
+wrong-shape rejection. Measure the live MCP before and after the pilot;
+local index use alone does not establish end-to-end acceleration.
+
 ### Request-local PostgreSQL connections (#465)
 
 The local catalog search opened one Unix-socket PostgreSQL connection per

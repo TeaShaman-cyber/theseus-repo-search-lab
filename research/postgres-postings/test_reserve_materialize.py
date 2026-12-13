@@ -238,3 +238,63 @@ class SuffixIndexTests(unittest.TestCase):
                 conn.execute(sql.SQL("CREATE INDEX {} ON {}(id)").format(sql.Identifier(SUFFIX_INDEX), table))
                 with self.assertRaises(ValueError):
                     ensure_suffix_index(conn, schema)
+
+
+class NameIndexTests(unittest.TestCase):
+    def test_local_indexes_include_name_index(self):
+        from physical_indexes import ensure_local_indexes
+
+        from theseus_repo_search.pg_generation import generation_schema
+
+        schema = generation_schema("a"*64)
+        conn = Mock()
+        conn.execute.return_value.fetchone.return_value = (True,)
+        ensure_local_indexes(conn, schema)
+        statements = [str(call.args[0]) for call in conn.execute.call_args_list]
+        self.assertTrue(any("rs_nodes_name_idx" in stmt and "CREATE INDEX" in stmt for stmt in statements))
+
+    def test_name_index_rejects_invalid_schema_and_wrong_shape(self):
+        from physical_indexes import ensure_name_index
+
+        from theseus_repo_search.pg_generation import generation_schema
+
+        conn = Mock()
+        with self.assertRaises(ValueError):
+            ensure_name_index(conn, "public")
+        conn.execute.assert_not_called()
+        conn.execute.return_value.fetchone.return_value = (False,)
+        with self.assertRaises(ValueError):
+            ensure_name_index(conn, generation_schema("a"*64))
+
+    @unittest.skipUnless(os.environ.get("RS_LOCAL_COPY_FIXTURE") == "1", "disposable PostgreSQL required")
+    def test_real_name_index_preserves_lookup_and_rejects_wrong_index(self):
+        import psycopg
+        from physical_indexes import NAME_INDEX, ensure_name_index
+        from psycopg import sql
+
+        from theseus_repo_search.pg_generation import generation_schema
+
+        schema = generation_schema("d"*64)
+        with psycopg.connect(host="127.0.0.1", port=os.environ["PGPORT"],
+                             dbname="repo_search_ci", user="postgres",
+                             password=os.environ["PGPASSWORD"], connect_timeout=5,
+                             autocommit=True) as conn, conn.transaction(force_rollback=True):
+            table = sql.Identifier(schema, "nodes")
+            conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+            conn.execute(sql.SQL("CREATE TABLE {}(id text PRIMARY KEY, name text NOT NULL)").format(table))
+            conn.execute(sql.SQL("INSERT INTO {} SELECT 'lean:S.n'||i,'n'||i FROM generate_series(1,10000) i").format(table))
+            conn.execute(sql.SQL("INSERT INTO {} VALUES ('lean:A.Foo','Foo'),('lean:B.Foo','Foo'),('lean:C.foo','foo')").format(table))
+            conn.execute(sql.SQL("ANALYZE {}").format(table))
+            query = sql.SQL('SELECT id FROM {} WHERE name=%s ORDER BY id COLLATE "C"').format(table)
+            names = ("n500", "Foo", "foo", "absent")
+            before = [conn.execute(query, (name,)).fetchall() for name in names]
+            ensure_name_index(conn, schema)
+            ensure_name_index(conn, schema)
+            self.assertEqual([conn.execute(query, (name,)).fetchall() for name in names], before)
+            plan = conn.execute(sql.SQL("EXPLAIN (ANALYZE, BUFFERS, TIMING OFF, FORMAT JSON) ") + query, ("n500",)).fetchone()[0]
+            self.assertIn(NAME_INDEX, str(plan))
+            with conn.transaction(force_rollback=True):
+                conn.execute(sql.SQL("DROP INDEX {}").format(sql.Identifier(schema, NAME_INDEX)))
+                conn.execute(sql.SQL("CREATE INDEX {} ON {}(id)").format(sql.Identifier(NAME_INDEX), table))
+                with self.assertRaises(ValueError):
+                    ensure_name_index(conn, schema)
