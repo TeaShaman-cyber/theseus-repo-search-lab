@@ -54,23 +54,18 @@ def index_hydrated_rows(rows, count):
     return [(*r[1:-1], -float(r[-1])) for r in rows]
 
 
-def run_reader_chain(conn, item, work):
-    """Same production exact lookup, source binding and generation check; fixture only."""
-    from dataclasses import asdict
-
+def prepare_reader_fixture(conn, item, work):
     from materialize import materialize
-    from pg_reader.reader import open_generation, ranked_hydrated
     from physical_indexes import ensure_local_indexes
     from psycopg import sql
-
-    from theseus_repo_search.pg_postings import tokenize_phrases
-    from theseus_repo_search.retrieval import search_connection
 
     baseline = json.loads((work / "baseline.json").read_text())
     receipt = materialize(conn, work / "stage", item, baseline,
                           shared_database_limit=3 * 1024**3)
     schema = receipt["schema"]
     identity = receipt["generation_id"]
+    if not isinstance(schema, str) or not isinstance(identity, str):
+        raise TypeError("invalid generation receipt types")
     ensure_local_indexes(conn, schema)
     conn.execute(sql.SQL("""
         CREATE INDEX fts_docs_idx ON {}
@@ -83,21 +78,39 @@ def run_reader_chain(conn, item, work):
                       "fts_bytes":conn.execute("SELECT pg_relation_size(%s::regclass)",
                                                (schema+".fts_docs_idx",)).fetchone()[0]}),flush=True)
 
-    def indexed(terms, op, count):
-        query = fts_query(tuple(t.replace("."," ").replace("/"," ") for t in terms), op)
-        rows = conn.execute("""SELECT s.doc,s.id,s.source_revision,s.source_path,
-               s.source_start_line,s.source_end_line,s.declaration_hint,s.text,f.score
-            FROM public.fts_search(%s::regclass,public.to_ftsquery('simple',%s),%s) f
-            JOIN sources s ON s.ctid=f.ctid
-            ORDER BY f.score DESC,s.source_path COLLATE "C",s.source_start_line,s.doc""",
-                            (schema+".fts_docs_idx",query,count)).fetchall()
-        return index_hydrated_rows(rows,count)
+    return schema, identity
+
+
+def index_read(conn, schema, terms, op, count):
+    query = fts_query(tuple(t.replace("."," ").replace("/"," ") for t in terms), op)
+    rows = conn.execute("""SELECT s.doc,s.id,s.source_revision,s.source_path,
+           s.source_start_line,s.source_end_line,s.declaration_hint,s.text,f.score
+        FROM public.fts_search(%s::regclass,public.to_ftsquery('simple',%s),%s) f
+        JOIN sources s ON s.ctid=f.ctid
+        ORDER BY f.score DESC,s.source_path COLLATE "C",s.source_start_line,s.doc""",
+                        (schema+".fts_docs_idx",query,count)).fetchall()
+    return index_hydrated_rows(rows,count)
+
+
+def run_reader_chain(conn, item, work):
+    """Same production exact lookup, source binding and generation check; fixture only."""
+    from dataclasses import asdict
+
+    from pg_reader.reader import open_generation, ranked_hydrated
+
+    from theseus_repo_search.pg_postings import tokenize_phrases
+    from theseus_repo_search.retrieval import SearchHit, SearchMode, search_connection
+
+    schema, identity = prepare_reader_fixture(conn,item,work)
+
+    def indexed(terms,op,count):
+        return index_read(conn,schema,terms,op,count)
 
     def original(terms, op, count):
         with closing(sqlite3.connect(":memory:")) as tokenizer:
             return ranked_hydrated(conn,tokenize_phrases(tokenizer,terms),op,count,indexed_phrase=True)
 
-    controls = [("theorem","discovery"),("monotone Boolean function","discovery"),
+    controls: list[tuple[str, SearchMode]] = [("theorem","discovery"),("monotone Boolean function","discovery"),
                 ("monotone Boolean function","evidence"),("Fermat prime","evidence"),
                 ("Poincare manifold","discovery"),("amortizedCost","discovery"),
                 ("Nat.add_assoc","evidence"),("ℕ α","discovery"),
@@ -110,10 +123,10 @@ def run_reader_chain(conn, item, work):
         raise ValueError("missing exact declaration witness")
     controls.extend((r[0],"evidence") for r in exact)
     for query,mode in controls:
-        result = {}
+        result: dict[str, list[tuple[list[SearchHit], list[tuple[list[str], str, int]]]]] = {}
         for engine, reader in (("bm25",original),("fts_api",indexed),
                                ("fts_api",indexed),("bm25",original)):
-            calls = []
+            calls: list[tuple[list[str], str, int]] = []
             def tracked(terms,op,count,*,calls=calls,reader=reader):
                 calls.append((terms,op,count))
                 return reader(terms,op,count)
@@ -138,6 +151,107 @@ def run_reader_chain(conn, item, work):
             raise ValueError("candidate reader replay mismatch")
 
 
+def mixed_workload():
+    return (("monotone Boolean function","discovery"),("theorem","discovery"),
+            ("monotone Boolean function","discovery"),("Fermat prime","evidence"),
+            ("Poincare manifold","discovery"),("Nat.add_assoc","evidence"),
+            ("zzzz_no_hit_401","discovery"))
+
+
+def run_shared_chain(conn, root, work):
+    """Three accepted generations, one memory-capped PG, actual federated reader."""
+    from dataclasses import asdict, replace
+    from functools import partial
+    from threading import Event, Thread
+    from unittest.mock import patch
+
+    from gce_catalog import decode_result, encode_result, routes_for
+    from pg_reader.local_session import local_read_session
+    from pg_reader.observations import capture_postgres
+    from pg_reader.reader import open_generation, search_generation
+    from prepare_accepted import prepare_accepted
+    from runtime_postgres import connection_factory, published_reader
+
+    from theseus_repo_search.accepted_catalog import load_accepted_catalog
+    from theseus_repo_search.pg_generation import generation_schema
+    from theseus_repo_search.retrieval import search_connection
+
+    sources = ("clrs-lean","anthropic-fermats-last-theorem","poincare-proof-endpoints")
+    catalog = load_accepted_catalog(root / "producer/accepted-corpora.json")
+    catalog = replace(catalog,corpora=tuple(x for x in catalog.corpora if x.source_id in sources))
+    route_doc = json.loads((root / "research/stateless-serving/gce_catalog_routes.json").read_text())
+    route_doc["routes"] = [r for r in route_doc["routes"] if r["source_id"] in sources]
+    routes = routes_for(catalog,route_doc)
+    document = {"schema":"theseus.repo-search.published-routes.v1",
+                "routes":[asdict(route) for route,_ in routes.values()]}
+    for source in sources:
+        directory = work / source
+        directory.mkdir()
+        item = prepare_accepted(root,directory,source)
+        _,identity = prepare_reader_fixture(conn,item,directory)
+        if identity != routes[source][0].generation_id:
+            raise ValueError("fixture generation differs from published route")
+
+    connect = connection_factory({"host":"127.0.0.1","port":int(os.environ["PGPORT"]),
+                                  "dbname":"repo_search_ci","user":"postgres",
+                                  "password":os.environ["PGPASSWORD"],
+                                  "options":"-c work_mem=2MB -c jit=off"})
+    def candidate(connection,item,identity,query,*,limit,mode,deadline,indexed_phrase):
+        with open_generation(connection,item,identity,deadline=deadline,
+                             indexed_suffix=indexed_phrase) as (lookup,provenance):
+            connection.execute("SET LOCAL jit=off")
+            return search_connection(lookup,query,limit=limit,mode=mode,provenance=provenance,
+                lexical_reader=partial(index_read,connection,generation_schema(identity)))
+
+    memory = Path(os.environ["PILOT_CGROUP"])
+    if int((memory/"memory.max").read_text()) != 1024**3:
+        raise ValueError("fixture memory limit differs")
+
+    def snapshot():
+        return list(conn.execute("""SELECT blks_read,blks_hit,temp_files,temp_bytes
+            FROM pg_stat_database WHERE datname=current_database()""").fetchone())
+
+    for engine in ("bm25","fts_api","fts_api","bm25"):
+        for query,mode in mixed_workload():
+            options = {"query":query,"mode":mode,"limit":5,"source_id":None,
+                       "grouped":False,"prefer_graph":False,
+                       "ranking":"coverage" if mode=="discovery" else "local-rank",
+                       "snapshot_budget":None}
+            before = snapshot()
+            samples: list[int] = [int((memory/"memory.current").read_text())]
+            stop = Event()
+            def sample(*,samples=samples,stop=stop):
+                while not stop.is_set():
+                    samples.append(int((memory/"memory.current").read_text()))
+                    stop.wait(.01)
+            thread = Thread(target=sample)
+            thread.start()
+            t = time.monotonic_ns()
+            try:
+                # Swap only the lexical search implementation in the isolated
+                # fixture; use unchanged fanout, budgets, pooling and wire contract.
+                with patch("pg_reader.federated_reader.search_generation",
+                           candidate if engine=="fts_api" else search_generation):
+                    with local_read_session(connect,workers=2) as request_connect, capture_postgres() as cap:
+                        reader = published_reader(catalog,document,request_connect,workers=2,indexed_phrase=True)
+                        result = reader.search_catalog(catalog,**options)
+                    payload = encode_result(result,options,cap.receipt())
+                    decoded = decode_result(catalog,routes,options,payload)
+            finally:
+                elapsed = (time.monotonic_ns()-t)/1e6
+                stop.set()
+                thread.join()
+            after = snapshot()
+            samples.append(int((memory/"memory.current").read_text()))
+            if decoded.searched_corpora != 3 or decoded.unavailable_corpora:
+                raise ValueError("incomplete fixture coverage")
+            print(json.dumps({"kind":"shared_query","engine":engine,"query":query,"mode":mode,
+                              "ms":elapsed,"memory_samples":len(samples),
+                              "memory_max_sample":max(samples,default=0),
+                              "pg_delta":[b-a for a,b in zip(before,after,strict=True)],
+                              "receipt":cap.receipt(),"payload":payload},ensure_ascii=False),flush=True)
+
+
 def main():
     import psycopg
     from materialize import _apply, _copy_in, layout_files, stage_manifest
@@ -152,9 +266,6 @@ def main():
     root = Path(__file__).resolve().parents[2]
     work = Path.cwd()
     source = os.environ["SOURCE_ID"]
-    item = prepare_accepted(root, work, source)
-    stage = work / "stage"
-    manifest = stage_manifest(stage, item)
     with psycopg.connect(host="127.0.0.1", port=os.environ["PGPORT"],
                          dbname="repo_search_ci", user="postgres",
                          password=os.environ["PGPASSWORD"], autocommit=True,
@@ -167,6 +278,12 @@ def main():
         conn.execute("SET maintenance_work_mem='64MB'")
         conn.execute("SET jit=off")
         conn.execute("CREATE EXTENSION pg_fts VERSION '1.18.5'")
+        if os.environ.get("NATIVE_FTS_MODE") == "shared":
+            run_shared_chain(conn,root,work)
+            return
+        item = prepare_accepted(root,work,source)
+        stage = work / "stage"
+        manifest = stage_manifest(stage,item)
         if os.environ.get("NATIVE_FTS_MODE") == "reader":
             run_reader_chain(conn,item,work)
             return

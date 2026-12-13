@@ -10,8 +10,8 @@ on:
     inputs:
       mode:
         type: choice
-        options: [reader, comparison]
-        default: reader
+        options: [shared, reader, comparison]
+        default: shared
 
 permissions:
   contents: read
@@ -19,11 +19,11 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        source_id: [clrs-lean, anthropic-fermats-last-theorem, poincare-proof-endpoints]
+        source_id: ${{ fromJSON((inputs.mode == 'reader' || inputs.mode == 'comparison') && '["clrs-lean","anthropic-fermats-last-theorem","poincare-proof-endpoints"]' || '["shared"]') }}
     services:
       postgres:
         image: postgres@sha256:e711be2c7ff64c9eb8883fc87571621be6caa2f943d825a49e5d20ac5b0221d7
@@ -69,7 +69,8 @@ jobs:
           SOURCE_ID: ${{ matrix.source_id }}
           PGPORT: ${{ job.services.postgres.ports['5432'] }}
           PGPASSWORD: local-fixture-only
-          NATIVE_FTS_MODE: ${{ inputs.mode || 'reader' }}
+          NATIVE_FTS_MODE: ${{ inputs.mode || 'shared' }}
+          FIXTURE: ${{ job.services.postgres.id }}
           EXPECTED_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
           PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src:${{ github.workspace }}/research/postgres-postings:${{ github.workspace }}/research/stateless-serving
           UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/native-fts-venv
@@ -78,6 +79,13 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_REVISION"
           uv sync --project research/portable-journal --python 3.12 --locked --no-build
           "$UV_PROJECT_ENVIRONMENT/bin/python" -B -m unittest test_native_fts_pilot
+          if [ "$NATIVE_FTS_MODE" = shared ]; then
+            pid=$(docker inspect --format '{{.State.Pid}}' "$FIXTURE")
+            cg=$(sed -n 's/^0:://p' "/proc/$pid/cgroup")
+            test -n "$cg"
+            export PILOT_CGROUP="/sys/fs/cgroup$cg"
+            test "$(cat "$PILOT_CGROUP/memory.max")" = 1073741824
+          fi
           work="$RUNNER_TEMP/native-fts-work"
           mkdir "$work"
           cd "$work"

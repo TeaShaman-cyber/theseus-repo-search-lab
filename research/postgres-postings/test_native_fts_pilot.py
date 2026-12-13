@@ -47,3 +47,11 @@ class PilotTests(unittest.TestCase):
                             ([row, (*row[:-1], 2.0)], 1)):
             with self.subTest(rows=rows, limit=limit), self.assertRaises(ValueError):
                 index_hydrated_rows(rows, limit)
+
+    def test_mixed_workload_has_paired_cache_pressure_controls(self):
+        from native_fts_pilot import mixed_workload
+
+        self.assertEqual(mixed_workload()[0], ("monotone Boolean function", "discovery"))
+        self.assertEqual(mixed_workload()[1], ("theorem", "discovery"))
+        self.assertEqual(mixed_workload()[2], mixed_workload()[0])
+        self.assertIn(("Fermat prime", "evidence"), mixed_workload())
