@@ -64,10 +64,13 @@ class DeploymentProfileTests(unittest.TestCase):
             root = self.stage(Path(tmp))
             p = root / "vercel.json"
             doc = json.loads(p.read_text())
+            wrong_region = {**doc, "regions": ["iad1"]}
             doc["functions"]["app.py"]["maxDuration"] = 30
-            p.write_text(json.dumps(doc))
-            with self.assertRaises(ValueError):
-                preview_command(root, REV)
+            for invalid in (doc, wrong_region):
+                with self.subTest(envelope=invalid):
+                    p.write_text(json.dumps(invalid))
+                    with self.assertRaises(ValueError):
+                        preview_command(root, REV)
 
     def test_gce_entrypoint_and_import_paths_must_agree(self):
         code = "/opt/theseus-repo-reserve/releases/" + REV + "/code"
@@ -174,4 +177,34 @@ class DeploymentProfileTests(unittest.TestCase):
                     verify_live_gce(REV)
             with (patch("deployment_profile.service_state", side_effect=[state, state.replace("MainPID=123", "MainPID=124")]),
                   self.assertRaises(ValueError)):
+                verify_live_gce(REV)
+
+    def test_exact_revision_is_required(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.stage(Path(tmp))
+            for invalid in ("a"*7, "A"*40, "g"*40):
+                with self.subTest(revision=invalid):
+                    with self.assertRaisesRegex(ValueError, "exact commit required"):
+                        preview_command(root, invalid)
+                    with self.assertRaisesRegex(ValueError, "exact commit required"):
+                        verify_gce_paths(invalid, "", "", "")
+
+    def test_live_reader_rejects_missing_or_ambiguous_process_identity(self):
+        from unittest.mock import patch
+
+        from deployment_profile import verify_live_gce
+
+        code = "/opt/theseus-repo-reserve/releases/" + REV + "/code"
+        envfile = "/etc/theseus-repo-reserve/catalog-reader-" + REV[:7] + ".env"
+        entry = (code + "/research/stateless-serving/reserve_api.py").encode() + b"\0"
+        path = ("PYTHONPATH=" + ":".join([code, code+"/src", code+"/research/stateless-serving"])).encode() + b"\0"
+        state = ("MainPID=123\nActiveState=active\nSubState=running\n"
+                 "EnvironmentFiles=/etc/theseus-repo-reserve/reader.env (ignore_errors=no)\n"
+                 f"EnvironmentFiles={envfile} (ignore_errors=no)\n")
+        for cmdline, environ in ((b"python\0", path), (entry*2, path),
+                                 (entry, b""), (entry, path*2)):
+            with (self.subTest(cmdline=cmdline, environ=environ),
+                  patch("deployment_profile.service_state", return_value=state),
+                  patch("deployment_profile.Path.read_bytes", side_effect=[cmdline, environ]),
+                  self.assertRaisesRegex(ValueError, "runtime identity incomplete")):
                 verify_live_gce(REV)
