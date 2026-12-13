@@ -69,7 +69,9 @@ def literal_search(db, expression, limit):
            ORDER BY docs.rank,docs.rowid LIMIT ?""",(match,expression,expression,limit))]
 
 
-def run(root, cache, out):
+def run():
+    root = Path(__file__).resolve().parents[2]
+    cache = Path.home()/".cache/theseus-repo-search"
     from theseus_repo_search.accepted_catalog import load_accepted_catalog
     from theseus_repo_search.split_projection import (
         split_projection_sha256,
@@ -170,14 +172,8 @@ def run(root, cache, out):
             entry["matched_controls"] = comparisons
             formal_reports.append(entry)
     report["panel_sha256"] = hashlib.sha256((root/"research/postgres-postings/native_fts_relevance_panel.json").read_bytes()).hexdigest()
-    out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
     print(json.dumps(report,ensure_ascii=False),flush=True)
 
 
 if __name__ == "__main__":
-    import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out",type=Path,required=True)
-    parser.add_argument("--cache",type=Path,default=Path.home()/".cache/theseus-repo-search")
-    args = parser.parse_args()
-    run(Path(__file__).resolve().parents[2],args.cache,args.out)
+    run()

@@ -340,6 +340,11 @@ def main():
         item = prepare_accepted(root,work,source)
         stage = work / "stage"
         manifest = stage_manifest(stage,item)
+        if os.environ.get("NATIVE_FTS_MODE") == "math-real":
+            from native_fts_formal import run_real_formal
+
+            run_real_formal(conn,item,work)
+            return
         if os.environ.get("NATIVE_FTS_MODE") == "reader":
             run_reader_chain(conn,item,work)
             return

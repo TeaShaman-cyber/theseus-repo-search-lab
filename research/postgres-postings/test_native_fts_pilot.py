@@ -113,3 +113,16 @@ class PilotTests(unittest.TestCase):
             build(db,rows,symbolic=False)
             install_literal_sources(db,rows)
             self.assertEqual(literal_search(db,"a ≥ b",1),[3])
+
+    def test_formal_query_keeps_operators_in_literal_not_lexical_query(self):
+        from native_fts_formal import formal_query
+
+        q, pattern = formal_query("a ≥ b")
+        self.assertEqual(q, '"a" & "b"')
+        self.assertIn("≥", pattern)
+        self.assertNotEqual(pattern, formal_query("a ≤ b")[1])
+        q, pattern = formal_query("Nat.Prime (n + 1)")
+        self.assertEqual(q, '"Nat" & "Prime" & "n" & "1"')
+        self.assertIn(r"Nat\.Prime \(n \+ 1\)", pattern)
+        with self.assertRaises(ValueError):
+            formal_query("≥")
