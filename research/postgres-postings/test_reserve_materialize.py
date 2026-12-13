@@ -243,6 +243,7 @@ class SuffixIndexTests(unittest.TestCase):
 class NameIndexTests(unittest.TestCase):
     def test_local_indexes_include_name_index(self):
         from physical_indexes import ensure_local_indexes
+
         from theseus_repo_search.pg_generation import generation_schema
 
         schema = generation_schema("a"*64)
@@ -254,6 +255,7 @@ class NameIndexTests(unittest.TestCase):
 
     def test_name_index_rejects_invalid_schema_and_wrong_shape(self):
         from physical_indexes import ensure_name_index
+
         from theseus_repo_search.pg_generation import generation_schema
 
         conn = Mock()
@@ -269,6 +271,7 @@ class NameIndexTests(unittest.TestCase):
         import psycopg
         from physical_indexes import NAME_INDEX, ensure_name_index
         from psycopg import sql
+
         from theseus_repo_search.pg_generation import generation_schema
 
         schema = generation_schema("d"*64)
