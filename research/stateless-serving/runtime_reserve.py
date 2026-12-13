@@ -13,6 +13,7 @@ import httpx2 as httpx
 
 from theseus_repo_search.accepted_catalog import accepted_catalog_sha256
 from theseus_repo_search.errors import RepoSearchError
+from theseus_repo_search.gce_timing import HEADER, parse_timing
 from theseus_repo_search.json_contract import strict_json_loads
 from theseus_repo_search.reserve_contract import query_allowed
 
@@ -52,7 +53,21 @@ async def _read_stream(client, request, budget):
             if len(raw) + len(chunk) > MAX_RESPONSE:
                 raise RepoSearchError("UNAVAILABLE_RESERVE_RESPONSE", "reserve response too large")
             raw.extend(chunk)
-        return strict_json_loads(raw.decode("utf-8"))
+        result = strict_json_loads(raw.decode("utf-8"))
+        _record_search_timing(request, response.headers.get(HEADER))
+        return result
+
+
+def _record_search_timing(request, raw):
+    counts = _observations.get()
+    if counts is None or urlsplit(request.full_url).path != "/v2/search":
+        return
+    timing = parse_timing(raw)
+    if timing is not None:
+        counts["gce_search_timing_calls"] = counts.get("gce_search_timing_calls", 0) + 1
+        for key, value in timing.items():
+            name = "gce_search_" + key
+            counts[name] = counts.get(name, 0) + value
 
 
 def _record_transport(request, started, ok):

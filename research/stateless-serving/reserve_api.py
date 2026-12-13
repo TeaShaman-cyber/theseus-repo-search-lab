@@ -6,7 +6,9 @@ import hashlib
 import hmac
 import os
 import re
+import time
 from argparse import Namespace
+from contextlib import nullcontext
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -21,7 +23,9 @@ from theseus_repo_search.accepted_catalog import (
     accepted_catalog_sha256,
 )
 from theseus_repo_search.errors import RepoSearchError
+from theseus_repo_search.gce_timing import HEADER, encode_timing
 from theseus_repo_search.json_contract import strict_json_loads
+from theseus_repo_search.lexical_observations import capture_lexical_attempts
 from theseus_repo_search.reserve_contract import query_allowed
 
 MAX_BODY = 8192
@@ -154,10 +158,17 @@ def make_app(token_sha256: str, sources: frozenset[str], search, *, catalog=None
                 args = parsed
                 handler = search
             try:
-                result = await run_in_threadpool(handler, *args)
+                started = time.monotonic_ns()
+                observations = capture_lexical_attempts(max_http=0) if path == "/v2/search" else nullcontext()
+                with observations as capture:
+                    result = await run_in_threadpool(handler, *args)
                 response = JSONResponse(result, headers=NO_STORE)
                 if len(response.body) > MAX_RESPONSE:
                     return failure(503, "RESPONSE_LIMIT")
+                if capture is not None:
+                    timing = encode_timing(capture.receipt(), (time.monotonic_ns()-started)//1_000_000)
+                    if timing is not None:
+                        response.headers[HEADER] = timing
                 return response
             except Exception:  # noqa: BLE001 - HTTP failure boundary, never serialize driver details
                 return failure(503, "READER_UNAVAILABLE")
