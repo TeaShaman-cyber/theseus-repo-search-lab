@@ -64,7 +64,8 @@ class DeploymentProfileTests(unittest.TestCase):
             root = self.stage(Path(tmp))
             p = root / "vercel.json"
             doc = json.loads(p.read_text())
-            wrong_region = {**doc, "regions": ["iad1"]}
+            wrong_region = json.loads(json.dumps(doc))
+            wrong_region["regions"] = ["iad1"]
             doc["functions"]["app.py"]["maxDuration"] = 30
             for invalid in (doc, wrong_region):
                 with self.subTest(envelope=invalid):
