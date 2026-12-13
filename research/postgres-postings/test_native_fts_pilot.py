@@ -126,3 +126,11 @@ class PilotTests(unittest.TestCase):
         self.assertIn(r"Nat\.Prime \(n \+ 1\)", pattern)
         with self.assertRaises(ValueError):
             formal_query("≥")
+
+    def test_literal_prefilter_preserves_exact_pattern_and_binding_order(self):
+        from native_fts_formal import formal_query, literal_filter_args
+
+        expression = "a ≥ b'"
+        _, pattern = formal_query(expression)
+        self.assertEqual(literal_filter_args(expression, pattern),
+                         (expression, pattern, expression, pattern))
