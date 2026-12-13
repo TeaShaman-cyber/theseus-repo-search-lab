@@ -474,3 +474,69 @@ work, not pure network RTT. The root span still ends before synchronous OTLP
 export; no synthetic remote span or unverified clock alignment is introduced.
 Qualify GCE first, then protected Preview and native MCP with exact journal and
 Tempo readback before claiming active end-to-end observability.
+
+### Versioned live deployment profile (#465)
+
+The 2026-12-13 rollout exposed three distinct configuration drifts:
+ExecStart changed without its release-specific EnvironmentFile, the Preview
+lost its OAuth selectors, then it silently selected Turso instead of GCE.
+See #465 comments 7673543341 and 7673588503. Keep the six nonsecret Preview
+selectors together in `research/stateless-serving/deployment_profile.py`.
+The existing sensitive Preview values remain in their current provider store;
+do not export, copy, print or rotate them for routine deployment.
+
+**Preview**: use a clean, reviewed exact revision, the existing replay and
+`stage_preview.py --journal` without `--graphs-cache` (Layerbase is remote).
+Retain the existing verified project link in the disposable stage. Run the
+following from the source checkout, using the governed CLI path:
+
+```sh
+python3 -B research/stateless-serving/deployment_profile.py preview \
+    --stage "$STAGE" --revision "$REVISION" \
+    --vercel "$HOME/.local/bin/vercel"
+```
+
+This emits a plan only. The profile checks project/team identity, staged
+journal revision, required catalog/route files, region, invocation envelope
+and absence of local graph bundle. The prior staging receipt attests
+source and data identity; the plan is not a replacement for that receipt.
+After reviewing the plan and confirming current provider project/protection,
+the same command with `--deploy` creates only an unaliased Preview candidate
+through the existing CLI. No production target, alias assignment, secret
+management or protection changes are performed by the script. Independently
+read deployment READY and exact revision, qualify protected raw host and
+OAuth boundary, retain both previous alias targets, then perform authorized
+alias cutover and native lexical/context acceptance. Require correct
+`lexical_route=gce-reserve`, expected catalog identity, full coverage, journal
+revision and matching Tempo trace. Roll back both aliases if these fail;
+record explicit degraded graph/context behavior separately.
+
+**GCE**: maintain a new release directory, a new release-specific
+EnvironmentFile copied using the existing root-only mechanism (only
+revision paths change), and the corresponding systemd drop-in as one
+versioned change unit. Retain the old paths and config for rollback. Do
+not mutate secrets, database roles or snapshot selection. Before switching,
+verify the proposed exact paths with:
+
+```sh
+python3 -B research/stateless-serving/deployment_profile.py gce-plan \
+    --revision "$REVISION" --entrypoint "$ENTRYPOINT" \
+    --pythonpath "$PLANNED_PYTHONPATH" --environment-file "$ENVFILE"
+```
+
+Only the nonsecret path values are inputs. Confirm the new module imports
+with that actual planned Python path and existing pinned interpreter before
+restart. After the switch, run the checker on GCE as the existing reader OS
+identity, from the staged/installed checked script:
+
+```sh
+python3 -B deployment_profile.py gce --revision "$REVISION"
+```
+
+The live checker requires active/running, a stable process ID, the exact
+entrypoint, three leading code paths and the expected release-specific
+EnvironmentFile. It prints only status, revision and PID, not process
+environment. PATHS_VERIFIED is a configuration check, not a health probe.
+Require a real native MCP witness with matching journal and Tempo before
+declaring activation. Preserve the previous service configuration and
+restore it on startup or semantic failure.
