@@ -500,9 +500,11 @@ journal revision, required catalog/route files, region, invocation envelope
 and absence of local graph bundle. The prior staging receipt attests
 source and data identity; the plan is not a replacement for that receipt.
 After reviewing the plan and confirming current provider project/protection,
-the same command with `--deploy` creates only an unaliased Preview candidate
-through the existing CLI. No production target, alias assignment, secret
-management or protection changes are performed by the script. Independently
+execute its explicit argv through the existing governed CLI in the stated
+cwd as a separate authorized operation. Do not evaluate untrusted shell text.
+The planner has no deployment execution capability; its command targets
+only an unaliased Preview. No upload, alias assignment, secret management
+or protection changes are performed by the script. Independently
 read deployment READY and exact revision, qualify protected raw host and
 OAuth boundary, retain both previous alias targets, then perform authorized
 alias cutover and native lexical/context acceptance. Require correct

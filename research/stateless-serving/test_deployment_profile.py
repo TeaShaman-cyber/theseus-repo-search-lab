@@ -113,8 +113,27 @@ class DeploymentProfileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.stage(Path(tmp))
             args = ["deployment_profile", "preview", "--stage", str(root),
-                    "--revision", REV, "--vercel", "/untrusted/program", "--deploy"]
+                    "--revision", REV, "--vercel", "/untrusted/program"]
             with patch("sys.argv", args), patch("deployment_profile.subprocess.run") as launch:
                 with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
                     main()
                 launch.assert_not_called()
+
+    def test_preview_cli_is_plan_only(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+
+        from deployment_profile import main
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.stage(Path(tmp))
+            args = ["deployment_profile", "preview", "--stage", str(root), "--revision", REV]
+            out = StringIO()
+            with patch("sys.argv", args), patch("deployment_profile.subprocess.run") as launch:
+                with redirect_stdout(out):
+                    main()
+                launch.assert_not_called()
+            self.assertEqual(json.loads(out.getvalue())["status"], "PLAN_ONLY")
+            with patch("sys.argv", args + ["--deploy"]), redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                main()

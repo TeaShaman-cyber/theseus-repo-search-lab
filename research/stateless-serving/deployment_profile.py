@@ -1,7 +1,7 @@
 """Versioned nonsecret deployment contract for the existing GCE-backed Preview.
 
-Planning and GCE verification are read-only. Upload requires --deploy.
-No alias assignment, secret management or production promotion.
+Planning and GCE verification are read-only. No upload, alias assignment,
+secret management or production promotion.
 """
 import argparse
 import json
@@ -118,7 +118,6 @@ def main() -> None:
     preview = sub.add_parser("preview")
     preview.add_argument("--stage", type=Path, required=True)
     preview.add_argument("--revision", required=True)
-    preview.add_argument("--deploy", action="store_true")
     plan = sub.add_parser("gce-plan")
     plan.add_argument("--revision", required=True)
     plan.add_argument("--entrypoint", required=True)
@@ -136,10 +135,7 @@ def main() -> None:
         return
     stage = args.stage.resolve()
     command = preview_command(stage, args.revision)
-    if args.deploy:
-        subprocess.run(command, cwd=stage, check=True)
-    else:
-        print(json.dumps({"status": "PLAN_ONLY", "cwd": str(stage), "argv": command}))
+    print(json.dumps({"status": "PLAN_ONLY", "cwd": str(stage), "argv": command}))
 
 
 if __name__ == "__main__":
