@@ -7,6 +7,11 @@ on:
       - 'research/postgres-postings/native_fts_pilot.py'
       - 'research/postgres-postings/test_native_fts_pilot.py'
   workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [reader, comparison]
+        default: reader
 
 permissions:
   contents: read
@@ -64,6 +69,7 @@ jobs:
           SOURCE_ID: ${{ matrix.source_id }}
           PGPORT: ${{ job.services.postgres.ports['5432'] }}
           PGPASSWORD: local-fixture-only
+          NATIVE_FTS_MODE: ${{ inputs.mode || 'reader' }}
           EXPECTED_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
           PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src:${{ github.workspace }}/research/postgres-postings:${{ github.workspace }}/research/stateless-serving
           UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/native-fts-venv

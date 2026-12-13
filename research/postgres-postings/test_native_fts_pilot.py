@@ -36,3 +36,14 @@ class PilotTests(unittest.TestCase):
         self.assertFalse(index_scores_valid([(1, 2.0), (1, 1.0)]))
         self.assertFalse(index_scores_valid([(1, float("nan"))]))
         self.assertFalse(index_scores_valid([(1, -1.0)]))
+
+    def test_index_hydration_preserves_existing_score_direction(self):
+        from native_fts_pilot import index_hydrated_rows
+
+        row = (1, "src:a", "rev", "a.lean", 1, 2, "hint", "text", 3.5)
+        self.assertEqual(index_hydrated_rows([row], 1),
+                         [("src:a", "rev", "a.lean", 1, 2, "hint", "text", -3.5)])
+        for rows, limit in (([row, row], 2), ([row], 0), ([row], 51),
+                            ([row, (*row[:-1], 2.0)], 1)):
+            with self.subTest(rows=rows, limit=limit), self.assertRaises(ValueError):
+                index_hydrated_rows(rows, limit)

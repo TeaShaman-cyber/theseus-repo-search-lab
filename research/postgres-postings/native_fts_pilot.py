@@ -46,6 +46,98 @@ def index_scores_valid(rows):
             and scores == sorted(scores, reverse=True))
 
 
+def index_hydrated_rows(rows, count):
+    if not 1 <= count <= 50 or len(rows) > count or not index_scores_valid(
+            [(r[0], r[-1]) for r in rows]):
+        raise ValueError("invalid index hydrated rows")
+    # SearchHit's existing convention is lower-is-better.
+    return [(*r[1:-1], -float(r[-1])) for r in rows]
+
+
+def run_reader_chain(conn, item, work):
+    """Same production exact lookup, source binding and generation check; fixture only."""
+    from dataclasses import asdict
+
+    from materialize import materialize
+    from pg_reader.reader import open_generation, ranked_hydrated
+    from physical_indexes import ensure_local_indexes
+    from psycopg import sql
+
+    from theseus_repo_search.pg_postings import tokenize_phrases
+    from theseus_repo_search.retrieval import search_connection
+
+    baseline = json.loads((work / "baseline.json").read_text())
+    receipt = materialize(conn, work / "stage", item, baseline,
+                          shared_database_limit=3 * 1024**3)
+    schema = receipt["schema"]
+    identity = receipt["generation_id"]
+    ensure_local_indexes(conn, schema)
+    conn.execute(sql.SQL("""
+        CREATE INDEX fts_docs_idx ON {}
+        USING fts (to_ftsdoc('simple',translate(coalesce(declaration_hint,'') || ' ' || text,'./','  ')))
+        WITH (positions=on)
+    """).format(sql.Identifier(schema, "sources")))
+    conn.execute(sql.SQL("VACUUM ANALYZE {}").format(sql.Identifier(schema, "sources")))
+    print(json.dumps({"kind":"reader_inventory","source":item.source_id,
+                      "generation":receipt,"normalization":"split-dot-slash-v2",
+                      "fts_bytes":conn.execute("SELECT pg_relation_size(%s::regclass)",
+                                               (schema+".fts_docs_idx",)).fetchone()[0]}),flush=True)
+
+    def indexed(terms, op, count):
+        query = fts_query(tuple(t.replace("."," ").replace("/"," ") for t in terms), op)
+        rows = conn.execute("""SELECT s.doc,s.id,s.source_revision,s.source_path,
+               s.source_start_line,s.source_end_line,s.declaration_hint,s.text,f.score
+            FROM public.fts_search(%s::regclass,public.to_ftsquery('simple',%s),%s) f
+            JOIN sources s ON s.ctid=f.ctid
+            ORDER BY f.score DESC,s.source_path COLLATE "C",s.source_start_line,s.doc""",
+                            (schema+".fts_docs_idx",query,count)).fetchall()
+        return index_hydrated_rows(rows,count)
+
+    def original(terms, op, count):
+        with closing(sqlite3.connect(":memory:")) as tokenizer:
+            return ranked_hydrated(conn,tokenize_phrases(tokenizer,terms),op,count,indexed_phrase=True)
+
+    controls = [("theorem","discovery"),("monotone Boolean function","discovery"),
+                ("monotone Boolean function","evidence"),("Fermat prime","evidence"),
+                ("Poincare manifold","discovery"),("amortizedCost","discovery"),
+                ("Nat.add_assoc","evidence"),("ℕ α","discovery"),
+                ("zzzz_no_hit_401","discovery")]
+    with open_generation(conn,item,identity,indexed_suffix=True) as (_, _provenance):
+        exact = conn.execute("""SELECT id FROM nodes WHERE id LIKE 'lean:%%'
+            AND source_path IS NOT NULL AND source_start_line IS NOT NULL
+            ORDER BY id COLLATE "C" LIMIT 3""").fetchall()
+    if not exact:
+        raise ValueError("missing exact declaration witness")
+    controls.extend((r[0],"evidence") for r in exact)
+    for query,mode in controls:
+        result = {}
+        for engine, reader in (("bm25",original),("fts_api",indexed),
+                               ("fts_api",indexed),("bm25",original)):
+            calls = []
+            def tracked(terms,op,count,*,calls=calls,reader=reader):
+                calls.append((terms,op,count))
+                return reader(terms,op,count)
+            t = time.monotonic_ns()
+            with open_generation(conn,item,identity,indexed_suffix=True) as (lookup, provenance):
+                conn.execute("SET LOCAL jit=off")
+                hits = search_connection(lookup,query,mode=mode,limit=5,
+                                         provenance=provenance,lexical_reader=tracked)
+            elapsed = (time.monotonic_ns()-t)/1e6
+            record = {"kind":"reader_query","source":item.source_id,"engine":engine,
+                      "query":query,"mode":mode,"ms":elapsed,"lexical_calls":len(calls),
+                      "hits":[asdict(h) for h in hits]}
+            # Evidence-grade enum is a string enum; retain provenance and text.
+            print(json.dumps(record,ensure_ascii=False),flush=True)
+            result.setdefault(engine,[]).append((hits,calls))
+        if query.startswith("lean:"):
+            first = result["bm25"][0][0]
+            if (not first or first[0].match_mode!="exact"
+                    or any(hits!=first or calls for runs in result.values() for hits,calls in runs)):
+                raise ValueError("exact route changed")
+        if result["fts_api"][0][0] != result["fts_api"][1][0]:
+            raise ValueError("candidate reader replay mismatch")
+
+
 def main():
     import psycopg
     from materialize import _apply, _copy_in, layout_files, stage_manifest
@@ -75,6 +167,9 @@ def main():
         conn.execute("SET maintenance_work_mem='64MB'")
         conn.execute("SET jit=off")
         conn.execute("CREATE EXTENSION pg_fts VERSION '1.18.5'")
+        if os.environ.get("NATIVE_FTS_MODE") == "reader":
+            run_reader_chain(conn,item,work)
+            return
         t = time.monotonic()
         schema, finish = layout_files(item)
         with conn.transaction():
