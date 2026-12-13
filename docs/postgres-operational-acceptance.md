@@ -488,12 +488,11 @@ do not export, copy, print or rotate them for routine deployment.
 **Preview**: use a clean, reviewed exact revision, the existing replay and
 `stage_preview.py --journal` without `--graphs-cache` (Layerbase is remote).
 Retain the existing verified project link in the disposable stage. Run the
-following from the source checkout, using the governed CLI path:
+following from the source checkout; the governed CLI path is fixed in the profile:
 
 ```sh
 python3 -B research/stateless-serving/deployment_profile.py preview \
-    --stage "$STAGE" --revision "$REVISION" \
-    --vercel "$HOME/.local/bin/vercel"
+    --stage "$STAGE" --revision "$REVISION"
 ```
 
 This emits a plan only. The profile checks project/team identity, staged

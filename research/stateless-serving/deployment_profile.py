@@ -22,6 +22,7 @@ SELECTORS = {
     "REPO_SEARCH_POSTGRES_PROFILE": "gce-https",
     "REPO_SEARCH_GRAPH_BACKEND": "layerbase",
 }
+VERCEL = "/home/exedev/.local/bin/vercel"
 SERVICE = "theseus-repo-reserve-reader.service"
 RELEASES = "/opt/theseus-repo-reserve/releases/"
 
@@ -59,7 +60,7 @@ def preview_command(stage: Path, revision: str) -> list[str]:
         raise ValueError("Preview runtime envelope mismatch")
     if (stage / "graphs").exists():
         raise ValueError("live profile uses remote Layerbase graphs")
-    args = ["vercel", "deploy", "--environment", "preview", "--scope", "semyon-s-nakama",
+    args = [VERCEL, "deploy", "--environment", "preview", "--scope", "semyon-s-nakama",
             "--project", PROJECT["projectId"], "--yes", "--no-wait",
             "--meta", "gitCommitSha=" + revision]
     for key, value in SELECTORS.items():
@@ -117,7 +118,6 @@ def main() -> None:
     preview = sub.add_parser("preview")
     preview.add_argument("--stage", type=Path, required=True)
     preview.add_argument("--revision", required=True)
-    preview.add_argument("--vercel", default="vercel")
     preview.add_argument("--deploy", action="store_true")
     plan = sub.add_parser("gce-plan")
     plan.add_argument("--revision", required=True)
@@ -136,7 +136,6 @@ def main() -> None:
         return
     stage = args.stage.resolve()
     command = preview_command(stage, args.revision)
-    command[0] = args.vercel
     if args.deploy:
         subprocess.run(command, cwd=stage, check=True)
     else:

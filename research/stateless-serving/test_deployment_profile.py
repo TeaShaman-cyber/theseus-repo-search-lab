@@ -40,6 +40,7 @@ class DeploymentProfileTests(unittest.TestCase):
             args = preview_command(self.stage(Path(tmp)), REV)
         env = dict(args[i+1].split("=", 1) for i, a in enumerate(args) if a == "--env")
         self.assertEqual(env, SELECTORS)
+        self.assertEqual(args[0], "/home/exedev/.local/bin/vercel")
         self.assertEqual(args[args.index("--environment")+1], "preview")
         self.assertEqual(args[args.index("--scope")+1], "semyon-s-nakama")
         self.assertNotIn("--prod", args)
@@ -101,3 +102,19 @@ class DeploymentProfileTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_gce_paths(REV, entry, paths,
                              "/etc/theseus-repo-reserve/catalog-reader-" + REV[:7] + ".env")
+
+    def test_preview_plan_cannot_choose_an_arbitrary_executable(self):
+        from contextlib import redirect_stderr
+        from io import StringIO
+        from unittest.mock import patch
+
+        from deployment_profile import main
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.stage(Path(tmp))
+            args = ["deployment_profile", "preview", "--stage", str(root),
+                    "--revision", REV, "--vercel", "/untrusted/program", "--deploy"]
+            with patch("sys.argv", args), patch("deployment_profile.subprocess.run") as launch:
+                with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                    main()
+                launch.assert_not_called()
