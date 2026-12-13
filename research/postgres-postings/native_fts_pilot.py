@@ -1,5 +1,6 @@
 """Disposable PostgreSQL17 runner experiment; never selects a live catalog."""
 import json
+import math
 import os
 import sqlite3
 import time
@@ -36,6 +37,13 @@ def normalize_terms(terms):
 
 def interleave(engines):
     return [*engines, *reversed(engines)]
+
+
+def index_scores_valid(rows):
+    scores = [row[1] for row in rows]
+    return (len({row[0] for row in rows}) == len(rows)
+            and all(math.isfinite(score) and score >= 0 for score in scores)
+            and scores == sorted(scores, reverse=True))
 
 
 def main():
@@ -117,8 +125,16 @@ def main():
                          FROM gin_docs WHERE vec @@ %s::tsquery ORDER BY score,doc LIMIT 20"""
                 fts = ("SELECT doc," + expr + " <=> to_ftsquery('simple',%s) AS score FROM sources "
                        "WHERE " + expr + " @@@ to_ftsquery('simple',%s) ORDER BY score LIMIT 20")
+                # fts_search exposes the actual index BM25. CTIDs are resolved
+                # within one statement/snapshot; never persist them as IDs.
+                api = """SELECT s.doc, f.score
+                    FROM fts_search('pilot.fts_docs_idx'::regclass,
+                                    to_ftsquery('simple',%s),20) f
+                    JOIN sources s ON s.ctid=f.ctid
+                    ORDER BY f.score DESC,s.doc"""
                 statements = {"bm25": (baseline,(Jsonb(phrases),_runtime_terms(phrases),op,20)),
-                              "gin": (gin,(q,q)), "fts": (fts,(fq,fq))}
+                              "gin": (gin,(q,q)), "fts": (fts,(fq,fq)),
+                              "fts_api": (api,(fq,))}
                 for engine in interleave(tuple(statements)):
                     statement, params = statements[engine]
                     try:
@@ -127,6 +143,8 @@ def main():
                                             statement,params).fetchone()[0][0]
                         rows = conn.execute(statement,params).fetchall()
                         wall = time.monotonic()-t
+                        if engine == "fts_api" and (len(rows)>20 or not index_scores_valid(rows)):
+                            raise ValueError("invalid index score rows")
                         docs = [r[0] for r in rows]
                         bound = dict(conn.execute("SELECT doc,id FROM sources WHERE doc=ANY(%s::bigint[])",(docs,)))
                         if len(bound) != len(docs):
@@ -159,12 +177,39 @@ def main():
                           conn.execute("SELECT count(*) " + fts_sql,(fq,)).fetchone()[0]]
                 result = {"kind":"membership","source":source,"terms":terms,"op":op,
                           "counts":dict(zip(("sqlite","gin","fts"),counts,strict=True))}
-                if max(counts) <= 100:
+                if max(counts) <= 100 or counts[0] != counts[2]:
                     reference = {r[0] for r in ref.execute("SELECT s.id " + ref_sql,(reference_query,))}
                     for name, stmt, param in (("gin",gin_sql,q),("fts",fts_sql,fq)):
                         actual = {r[0] for r in conn.execute("SELECT s.id " + stmt,(param,))}
                         result[name] = {"missing":sorted(reference-actual),"extra":sorted(actual-reference)}
                 print(json.dumps(result),flush=True)
+                # Independent exhaustive heap-side BM25 uses the index's N,
+                # avgdl and df, but exact rather than quantized document lengths.
+                # This is deliberately separate from measured top-k latency.
+                stats = """WITH st AS MATERIALIZED (
+                    SELECT ndocs,avgdl,fts_index_df('pilot.fts_docs_idx'::regclass,
+                          to_ftsquery('simple',%s)) AS dfs
+                    FROM fts_index_stats('pilot.fts_docs_idx'::regclass)
+                ) """
+                score_expr = "fts_bm25(" + expr + ",to_ftsquery('simple',%s),st.ndocs,st.avgdl,st.dfs)"
+                ref_rank = (stats + "SELECT s.doc," + score_expr + " AS score "
+                            "FROM sources s CROSS JOIN st WHERE " + expr +
+                            " @@@ to_ftsquery('simple',%s) ORDER BY score DESC,s.doc LIMIT 20")
+                expected = conn.execute(ref_rank,(fq,fq,fq)).fetchall()
+                actual = conn.execute(api,(fq,)).fetchall()
+                kth = float(expected[-1][1]) if expected else None
+                scored = conn.execute(
+                    stats + "SELECT doc," + score_expr +
+                    " FROM sources CROSS JOIN st WHERE doc=ANY(%s::bigint[])",
+                    (fq,fq,[r[0] for r in actual])).fetchall()
+                errors = [abs(float(score)-float(dict(scored)[doc])) for doc,score in actual]
+                below = sum(float(score) < kth*0.99-1e-9 for _,score in scored) if kth is not None else 0
+                print(json.dumps({"kind":"score_check","source":source,"terms":terms,"op":op,
+                                  "index_rows":len(actual),"reference_rows":len(expected),
+                                  "reference_kth":kth,"below_reference_1pct":below,
+                                  "max_abs_error":max(errors,default=0),
+                                  "index_order_valid":index_scores_valid(actual),
+                                  "overlap":len({r[0] for r in actual}&{r[0] for r in expected})}),flush=True)
 
 if __name__ == "__main__":
     main()

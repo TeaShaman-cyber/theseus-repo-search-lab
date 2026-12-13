@@ -26,3 +26,13 @@ class PilotTests(unittest.TestCase):
                          ("Nat Prime", "Chapter17 amortizedCost"))
         self.assertEqual(fts_query(normalize_terms(("Nat.Prime",)), "AND"), '"Nat Prime"')
         self.assertEqual(normalize_terms(("ℕ", "α", "insertion_sort")), ("ℕ", "α", "insertion_sort"))
+
+    def test_index_score_validation(self):
+        from native_fts_pilot import index_scores_valid
+
+        self.assertTrue(index_scores_valid([(1, 3.5), (2, 2.0), (3, 2.0)]))
+        self.assertTrue(index_scores_valid([]))
+        self.assertFalse(index_scores_valid([(1, 1.0), (2, 2.0)]))
+        self.assertFalse(index_scores_valid([(1, 2.0), (1, 1.0)]))
+        self.assertFalse(index_scores_valid([(1, float("nan"))]))
+        self.assertFalse(index_scores_valid([(1, -1.0)]))
