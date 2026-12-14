@@ -10,6 +10,8 @@ on:
       - 'tests/test_axiom_reference_gate.py'
       - 'src/theseus_repo_search/lean_axioms_output.py'
       - 'src/theseus_repo_search/research_evidence.py'
+      - 'src/theseus_repo_search/evidence_class.py'
+      - 'scripts/producer_guard.py'
       - 'src/theseus_repo_search/proof_evidence_sidecar.py'
       - 'producer/lean/ReadModuleFacts.lean'
   workflow_dispatch:
