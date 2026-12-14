@@ -106,12 +106,22 @@ class ReviewedAuditRegistryTests(unittest.TestCase):
         reports = _reports(a)
         healthy = replace(a,names=(healthy_name,))
         failed = replace(a,names=(failed_name,),run=("b"*40,"123","2"))
+        for failure in (ValueError("invalid batch"), RuntimeError("archive read"), NotImplementedError("compression")):
+            with patch("theseus_repo_search.retained_proof_selection._load_registry",
+                       return_value=(healthy,failed)), patch(
+                       "theseus_repo_search.retained_proof_selection._reports",
+                       side_effect=[{healthy_name:reports[healthy_name]},failure]):
+                result = select_retained_proofs(self.catalog,a.source,a.artifact,a.revision,
+                                                ["lean:"+failed_name,"lean:"+healthy_name])
+            self.assertEqual(result["status"],"DEGRADED")
+            self.assertEqual(result["counts"],{"INCLUDE":1,"EXCLUDE":0,"UNKNOWN":1})
+            self.assertEqual([r["disposition"] for r in result["decisions"]],["UNKNOWN","INCLUDE"])
+
+    def test_decoder_failure_is_degraded(self):
+        a = _load_registry()[0]
         with patch("theseus_repo_search.retained_proof_selection._load_registry",
-                   return_value=(healthy,failed)), patch(
-                   "theseus_repo_search.retained_proof_selection._reports",
-                   side_effect=[{healthy_name:reports[healthy_name]},ValueError("invalid batch")]):
+                   side_effect=RecursionError("decoder depth")):
             result = select_retained_proofs(self.catalog,a.source,a.artifact,a.revision,
-                                            ["lean:"+failed_name,"lean:"+healthy_name])
+                                            ["lean:"+a.names[0]])
         self.assertEqual(result["status"],"DEGRADED")
-        self.assertEqual(result["counts"],{"INCLUDE":1,"EXCLUDE":0,"UNKNOWN":1})
-        self.assertEqual([r["disposition"] for r in result["decisions"]],["UNKNOWN","INCLUDE"])
+        self.assertEqual(result["counts"]["INCLUDE"],0)

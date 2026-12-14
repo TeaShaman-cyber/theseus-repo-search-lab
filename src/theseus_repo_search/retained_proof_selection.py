@@ -129,7 +129,8 @@ def _reports(audit: _ReviewedAudit) -> dict[str, bytes]:
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         members = archive.infolist()
         if (len(members)!=len(_ARCHIVE_MEMBERS) or {m.filename for m in members}!=_ARCHIVE_MEMBERS
-                or any(m.file_size>MAX_STDOUT_BYTES for m in members)
+                or any(m.file_size>MAX_STDOUT_BYTES or m.flag_bits & 1
+                       or m.compress_type not in (zipfile.ZIP_STORED,zipfile.ZIP_DEFLATED) for m in members)
                 or sum(m.file_size for m in members)>2*MAX_STDOUT_BYTES):
             raise ValueError("invalid reviewed witness inventory")
         if (archive.read("stderr.txt") or archive.read("exit-code.txt")!=b"0\n"
@@ -167,7 +168,7 @@ def select_retained_proofs(catalog: AcceptedCatalog, source_id: str, artifact: s
     else:
         try:
             audits = _load_registry()
-        except (OSError,ValueError,TypeError):
+        except (OSError,ValueError,TypeError,RecursionError):
             degraded = True
             rows = [_unknown(c,"REVIEWED_REGISTRY_UNAVAILABLE") for c in candidates]
         else:
@@ -182,7 +183,7 @@ def select_retained_proofs(catalog: AcceptedCatalog, source_id: str, artifact: s
                     continue
                 try:
                     reports = _reports(audit)
-                except (OSError,ValueError,KeyError,zipfile.BadZipFile):
+                except (OSError,ValueError,KeyError,RuntimeError,zipfile.BadZipFile):
                     degraded = True
                     for c in requested:
                         by_candidate[c] = _unknown(c,"RETAINED_WITNESS_UNAVAILABLE")
