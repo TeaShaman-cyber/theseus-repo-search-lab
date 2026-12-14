@@ -1,0 +1,138 @@
+name: Accepted corpus axiom coverage
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/lean-accepted-coverage.yml'
+      - 'tests/fixtures/lean_axioms/Accepted*Coverage.lean'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - panel: nikolaou
+            lean: '4.37.0-rc1'
+            archive: '2e1bbb832870bb81b7131cb70b13aec2cc7ed9f22e2bdbb236b86076ae20382d'
+            repo: 'nnikolaou/Proof-space-similarity'
+            revision: 'c8c2fcf8df475c804a4940b0325832962e6f2737'
+            lock: 'd19f48c6b2aeea9d2369c634d1f18dc26119207325569052a48f861ff8790d06'
+          - panel: marton
+            lean: '4.33.0-rc1'
+            archive: '25e7b3e18ec75a4e2529fc23194be8e3cc3183df99b553f870d8a111c7488210'
+            repo: 'ImperialCollegeLondon/AnnalsChallenge'
+            revision: 'e32eb1411db0d700ca874dd695aea92f78699db8'
+            lock: 'b25d285ccf3d7d0c12fff8f0037db3a50419e25f05d115858ee1bd282a6eb08b'
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      PANEL: ${{ matrix.panel }}
+      LEAN_VERSION: ${{ matrix.lean }}
+      LEAN_ARCHIVE_SHA256: ${{ matrix.archive }}
+      SOURCE_REPO: ${{ matrix.repo }}
+      SOURCE_COMMIT: ${{ matrix.revision }}
+      LOCK_SHA256: ${{ matrix.lock }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Verify runtime archive and exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p _coverage
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$LEAN_ARCHIVE_SHA256" > _coverage/run.txt
+          curl --fail --location --retry 2 --proto '=https' --tlsv1.2 --output "$RUNNER_TEMP/lean.tar.zst" "https://github.com/leanprover/lean4/releases/download/v$LEAN_VERSION/lean-$LEAN_VERSION-linux.tar.zst"
+          echo "$LEAN_ARCHIVE_SHA256  $RUNNER_TEMP/lean.tar.zst" | sha256sum --check
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          bin="$RUNNER_TEMP/lean-$LEAN_VERSION-linux/bin"
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/lean" --version | tee _coverage/lean-version.txt
+          sha256sum "$bin/lean" > _coverage/lean-binary.sha256
+          src="$RUNNER_TEMP/audit-source"
+          python3 scripts/producer_guard.py checkout --repo-url "https://github.com/$SOURCE_REPO.git" --commit "$SOURCE_COMMIT" --dest "$src"
+          python3 scripts/producer_guard.py verify --repo-dir "$src" --expected "$SOURCE_COMMIT"
+          printf '%s\n' "$SOURCE_COMMIT" > _coverage/source-commit.txt
+          cd "$src"
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v$LEAN_VERSION"
+
+      - name: Verify Nikolaou sources and restore locked imports
+        if: matrix.panel == 'nikolaou'
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/_coverage"
+          cd "$RUNNER_TEMP/audit-source"
+          sha256sum --check <<'PINS'
+          f11739c25d1640e2b3fda8a98af6d64e97d7b2b1c99840535587a9079b3afee7  lean-toolchain
+          c33dc14e1f33b92cb58c70890da93efc8d9df8cf49eead90221ace5b34d47227  lakefile.toml
+          eb4ef2544cc8b90c19c0001321a7288fd1c4c30645fb48c3a0044ec99a14848f  ProofDist/Gauss.lean
+          3b495075dc1f7e50aacc0a09cfec8847e8dbb6b954a72716eb433e132c0ba8d6  ProofDist/Primes.lean
+          8296f0cc86b4816aca58f16972e4c6778a5b19f7bb0df6cdef27a230af59fbd8  ProofDist/Sqrt2.lean
+          PINS
+          lake update
+          cmp lake-manifest.json "$GITHUB_WORKSPACE/producer/locks/nikolaou-proof-space.json"
+          sha256sum lean-toolchain lakefile.toml ProofDist/{Gauss,Primes,Sqrt2}.lean "$GITHUB_WORKSPACE/tests/fixtures/lean_axioms/AcceptedNikolaouCoverage.lean" > "$out/source.sha256"
+          lake exe cache get
+          lake build ProofDist.Gauss ProofDist.Primes ProofDist.Sqrt2
+          sha256sum .lake/build/lib/lean/ProofDist/{Gauss,Primes,Sqrt2}.olean > "$out/compiled-module.sha256"
+
+      - name: Verify Marton sources and restore only required imports
+        if: matrix.panel == 'marton'
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/_coverage"
+          cd "$RUNNER_TEMP/audit-source"
+          file=AnnalsChallenge/AnnalsOfMathematics/2025-201-2-ConjectureOfMarton
+          echo "a07d6d29b17aca763e05952382612dac0451405895deefa13bee94d9ea518fab  $file.lean" | sha256sum --check
+          echo "$LOCK_SHA256  lake-manifest.json" | sha256sum --check
+          sha256sum lean-toolchain lake-manifest.json "$file.lean" "$GITHUB_WORKSPACE/tests/fixtures/lean_axioms/AcceptedMartonCoverage.lean" > "$out/source.sha256"
+          lake exe cache get Mathlib.Algebra.Field.ZMod Mathlib.Combinatorics.Additive.CovBySMul
+          lake build 'AnnalsChallenge.AnnalsOfMathematics.«2025-201-2-ConjectureOfMarton»'
+          sha256sum ".lake/build/lib/lean/$file.olean" > "$out/compiled-module.sha256"
+
+      - name: Verify resolved lock and collect exact axiom reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/_coverage"
+          cd "$RUNNER_TEMP/audit-source"
+          echo "$LOCK_SHA256  lake-manifest.json" | sha256sum --check
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          for p in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+              actual = subprocess.check_output(
+                  ["git", "-C", str(Path(".lake/packages") / p["name"]), "rev-parse", "HEAD"],
+                  text=True).strip()
+              assert actual == p["rev"], (p["name"], actual, p["rev"])
+          print("DEPENDENCY_SOURCE_PINS_VERIFIED")
+          PY
+          test -z "$(git status --porcelain --untracked-files=no)"
+          cp lake-manifest.json "$out/resolved-lake-manifest.json"
+          case "$PANEL" in
+            nikolaou) probe=AcceptedNikolaouCoverage.lean ;;
+            marton) probe=AcceptedMartonCoverage.lean ;;
+            *) exit 2 ;;
+          esac
+          lake env lean "$GITHUB_WORKSPACE/tests/fixtures/lean_axioms/$probe" > "$out/stdout.txt" 2> "$out/stderr.txt"
+          test ! -s "$out/stderr.txt"
+          sha256sum "$out/stdout.txt" "$out/stderr.txt"
+          printf '0\n' > "$out/exit-code.txt"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: accepted-axiom-coverage-${{ matrix.panel }}
+          path: _coverage/
+          if-no-files-found: warn
+          retention-days: 30
