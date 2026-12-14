@@ -1,0 +1,90 @@
+name: Accepted digamma axiom coverage
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/lean-accepted-digamma.yml'
+      - 'tests/fixtures/lean_axioms/AcceptedDigammaCoverage.lean'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      SOURCE_COMMIT: 038d0d12d969a41991262ecdb1bf65972884494c
+      LEAN_VERSION: 4.33.0-rc2
+      LEAN_ARCHIVE_SHA256: 48010c7d6264dc992574e9b0e09ece1f9c648e8f5106066b2cdb6834a6a60a6c
+      LOCK_SHA256: 77edda44e23dc904edb58ba5e0f13c6ee0cb6158227886bc7a2d6157475f6f47
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Verify runtime archive and exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p _digamma
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$LEAN_ARCHIVE_SHA256" > _digamma/run.txt
+          curl --fail --location --retry 2 --proto '=https' --tlsv1.2 --output "$RUNNER_TEMP/lean.tar.zst" "https://github.com/leanprover/lean4/releases/download/v$LEAN_VERSION/lean-$LEAN_VERSION-linux.tar.zst"
+          echo "$LEAN_ARCHIVE_SHA256  $RUNNER_TEMP/lean.tar.zst" | sha256sum --check
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          bin="$RUNNER_TEMP/lean-$LEAN_VERSION-linux/bin"
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/lean" --version | tee _digamma/lean-version.txt
+          sha256sum "$bin/lean" > _digamma/lean-binary.sha256
+          src="$RUNNER_TEMP/digamma-source"
+          python3 scripts/producer_guard.py checkout --repo-url https://github.com/TeaShaman-cyber/theseus-math-research-lab.git --commit "$SOURCE_COMMIT" --dest "$src"
+          python3 scripts/producer_guard.py verify --repo-dir "$src" --expected "$SOURCE_COMMIT"
+          printf '%s\n' "$SOURCE_COMMIT" > _digamma/source-commit.txt
+          cd "$src/lean-calculator/probes/digamma"
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v$LEAN_VERSION"
+          sha256sum --check <<'PINS'
+          0d3c76ccd8772d8bcbe207241421a760312b71a6aa82f84194391fdf5cb026d6  lean-toolchain
+          77edda44e23dc904edb58ba5e0f13c6ee0cb6158227886bc7a2d6157475f6f47  lake-manifest.json
+          779cc10e11cdc3e872c261db8b18314d69d0c1999709d8e95cbbed55471eda11  lakefile.toml
+          cf15583a1ccf2259bcf871650c15bf71ca7fb04dd0718183f6b51469729d7fd7  TheseusDigamma/Curvature.lean
+          5816ebe7ff0520b20140eaec4b7ef09b6e5a19abd2d84e8bb271b6aee48e0e70  TheseusDigamma/Remainder.lean
+          PINS
+          sha256sum lean-toolchain lake-manifest.json lakefile.toml TheseusDigamma/{Curvature,Remainder}.lean "$GITHUB_WORKSPACE/tests/fixtures/lean_axioms/AcceptedDigammaCoverage.lean" > "$GITHUB_WORKSPACE/_digamma/source.sha256"
+
+      - name: Compile exact accepted modules and observe all theorem nodes
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/_digamma"
+          cd "$RUNNER_TEMP/digamma-source/lean-calculator/probes/digamma"
+          lake exe cache get
+          lake build TheseusDigamma.Curvature TheseusDigamma.Remainder
+          echo "$LOCK_SHA256  lake-manifest.json" | sha256sum --check
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          for p in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+              actual = subprocess.check_output(
+                  ["git", "-C", str(Path(".lake/packages") / p["name"]), "rev-parse", "HEAD"],
+                  text=True).strip()
+              assert actual == p["rev"], (p["name"], actual, p["rev"])
+          print("DEPENDENCY_SOURCE_PINS_VERIFIED")
+          PY
+          test -z "$(git status --porcelain --untracked-files=no)"
+          cp lake-manifest.json "$out/resolved-lake-manifest.json"
+          sha256sum .lake/build/lib/lean/TheseusDigamma/{Curvature,Remainder}.olean > "$out/compiled-module.sha256"
+          lake env lean "$GITHUB_WORKSPACE/tests/fixtures/lean_axioms/AcceptedDigammaCoverage.lean" > "$out/stdout.txt" 2> "$out/stderr.txt"
+          test ! -s "$out/stderr.txt"
+          sha256sum "$out/stdout.txt" "$out/stderr.txt"
+          printf '0\n' > "$out/exit-code.txt"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: accepted-digamma-axiom-coverage
+          path: _digamma/
+          if-no-files-found: warn
+          retention-days: 30
