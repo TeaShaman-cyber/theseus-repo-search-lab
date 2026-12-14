@@ -1,0 +1,40 @@
+{
+  "artifact_identity": "1d0d8ce2fbeb279fc9024856a94f788a2ed015dca5aeaee94786040b89d8f17c",
+  "counts": {
+    "EXCLUDE": 1,
+    "INCLUDE": 0,
+    "UNKNOWN": 0
+  },
+  "environment_members": {
+    "compiled-module.sha256": "12f393032d08b08bc452cffc01dfd87b8da2b3611cc8435109aad446f789e006",
+    "lean-binary.sha256": "91cca62773cc6bfeb787a21452d100a499733d43e9e54261cd57267f75700476",
+    "lean-version.txt": "ae146854170a6cd1a13fc8fc6b3b596871cfda4f6cdb614884b2af5f7e9e5ed1",
+    "resolved-lake-manifest.json": "b25d285ccf3d7d0c12fff8f0037db3a50419e25f05d115858ee1bd282a6eb08b",
+    "run.txt": "89937da16f1d695aaef1fcf7d81e608f31e41da6b4890c5310d816a44a5f3f01",
+    "source-commit.txt": "38e1a6775ee57285842df001c947834a1ec0660509e2a2c812fb325496b73231",
+    "source.sha256": "7fc04e1536955a8df7f91ad4a916725f231d19f6a0707c12b2fe726cba7f28a7"
+  },
+  "environment_sha256": "8b7bdc60f5ec102efdb067fa3e51dd14b72b2977bc396b57dbebca6ddda7d9ac",
+  "provider_zip_sha256": "4a38e9f24b6f41e00cf7b33bceb6cabeea3cfe48836f63cd42fc17cb20970e72",
+  "rows": [
+    {
+      "axioms": [
+        "propext",
+        "sorryAx",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "ConjectureOfMarton.theorem_1_2",
+      "disposition": "EXCLUDE",
+      "reason": "ADMITTED_DEPENDENCY"
+    }
+  ],
+  "scope": "OFFLINE_RESEARCH_REPLAY_OBSERVED_RUN_NOT_LIVE_PROOF_PROMOTION",
+  "source_revision": "e32eb1411db0d700ca874dd695aea92f78699db8",
+  "stdout_sha256": "9825a128f34059fda29884850fbca3a07371d2f5faee698da4a5d843580d403d",
+  "without_observations": {
+    "EXCLUDE": 0,
+    "INCLUDE": 0,
+    "UNKNOWN": 1
+  }
+}

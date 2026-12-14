@@ -37,7 +37,7 @@ class RetainedProofSelectionTests(unittest.TestCase):
                                                 ["lean:PD.Gauss.I"])["status"],"UNKNOWN")
 
     def test_bad_witness_never_includes(self):
-        with patch("theseus_repo_search.retained_proof_selection._read_gauss_witness",return_value=b"not witness"):
+        with patch("theseus_repo_search.retained_proof_selection._read_witness",return_value=b"not witness"):
             result = select_retained_proofs(self.catalog,SOURCE,ARTIFACT,REVISION,["lean:PD.Gauss.I"])
         self.assertEqual(result["status"],"DEGRADED")
         self.assertEqual(result["counts"]["INCLUDE"],0)
@@ -53,3 +53,15 @@ class RetainedProofSelectionTests(unittest.TestCase):
         self.assertEqual(emit.call_args.args[0]["counts"]["INCLUDE"],1)
         pg.assert_not_called()
         turso.assert_not_called()
+
+    def test_complete_nikolaou_and_marton_observations(self):
+        result = select_retained_proofs(self.catalog,SOURCE,ARTIFACT,REVISION,
+                                        ["lean:PD.Primes.E","lean:PD.Sqrt2.P"])
+        self.assertEqual(result["counts"],{"INCLUDE":2,"EXCLUDE":0,"UNKNOWN":0})
+        self.assertTrue(all(r["run_id"]=="49368251055" for r in result["decisions"]))
+        result = select_retained_proofs(self.catalog,"annals-challenge-marton",
+            "1d0d8ce2fbeb279fc9024856a94f788a2ed015dca5aeaee94786040b89d8f17c",
+            "e32eb1411db0d700ca874dd695aea92f78699db8",
+            ["lean:ConjectureOfMarton.theorem_1_2","lean:ConjectureOfMarton.F"])
+        self.assertEqual(result["counts"],{"INCLUDE":0,"EXCLUDE":1,"UNKNOWN":1})
+        self.assertEqual(result["decisions"][0]["reason"],"ADMITTED_DEPENDENCY")

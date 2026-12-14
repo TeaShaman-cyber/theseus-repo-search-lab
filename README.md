@@ -771,7 +771,7 @@ from the retrieved context. No graph or lexical backend calls are made here.
 "$HOME/.local/bin/repo-search" query select-proofs nikolaou-proof-space --artifact 15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b --revision c8c2fcf8df475c804a4940b0325832962e6f2737 --candidate lean:PD.Gauss.I
 ```
 
-Only the reviewed Gauss audit is registered in this pilot. Other declarations
+The reviewed audits cover all 30 Nikolaou theorem nodes and the Marton statement. Other declarations
 remain UNKNOWN. This selects research evidence relative to the explicit
 standard axiom baseline and historical observed environment; it does not
 certify a new proof or alter search or graph results.
