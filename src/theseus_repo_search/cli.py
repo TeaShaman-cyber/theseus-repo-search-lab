@@ -1262,6 +1262,15 @@ def _cmd_agent_query(args: argparse.Namespace) -> int:
                "release_repository": catalog.release_repository,
                "corpora": [corpus_payload(item) for item in catalog.corpora]})
         return 0
+    if args.operation == "select-proofs":
+        from .retained_proof_selection import select_retained_proofs
+
+        try:
+            payload = select_retained_proofs(catalog,args.source_id,args.artifact,args.revision,args.candidate)
+        except ValueError as exc:
+            raise RepoSearchError("BLOCKED_QUERY_BOUNDS",str(exc)) from exc
+        _emit(payload)
+        return 0
     if args.operation in ("reach", "reach-all"):
         item = next((c for c in catalog.corpora if c.source_id == getattr(args, "source_id", None)), None)
         if args.operation == "reach" and item is None:
@@ -1344,6 +1353,12 @@ def _add_agent_query(subparsers) -> None:
     ops.add_parser("freshness", help=operation_help("freshness"), description=operation_help("freshness"))
     ops.add_parser("capabilities", help=operation_help("capabilities"), description=operation_help("capabilities"))
     ops.add_parser("corpora", help=operation_help("corpora"), description=operation_help("corpora"))
+    proofs = ops.add_parser("select-proofs", help=operation_help("select-proofs"),
+                            description=operation_help("select-proofs"))
+    proofs.add_argument("source_id")
+    proofs.add_argument("--artifact", required=True)
+    proofs.add_argument("--revision", required=True)
+    proofs.add_argument("--candidate", action="append", required=True)
     page = ops.add_parser("search-page", help=operation_help("search-page"), description=operation_help("search-page"))
     page.add_argument("snapshot", type=Path)
     page.add_argument("--cursor", help="exact next_cursor from the previous page; omit to replay first page")
