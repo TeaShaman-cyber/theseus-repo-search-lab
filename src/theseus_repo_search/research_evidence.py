@@ -12,8 +12,9 @@ from dataclasses import dataclass
 from enum import Enum
 
 from .evidence_class import _is_sorry_axiom
+from .proof_evidence_sidecar import BoundAxiomReport
 
-POLICY_VERSION = "declaration-research-selection.v1"
+POLICY_VERSION = "declaration-research-selection.v2"
 
 
 class ProofSystem(str, Enum):
@@ -63,11 +64,12 @@ class DeclarationPin:
     source_revision: str
     declaration: str
     proof_system: ProofSystem
-    environment_sha256: str
+    environment_sha256: str | None
 
     def __post_init__(self) -> None:
         _digest(self.artifact_identity)
-        _digest(self.environment_sha256)
+        if self.environment_sha256 is not None:
+            _digest(self.environment_sha256)
         if not self.source_revision or not self.declaration or not isinstance(self.proof_system, ProofSystem):
             raise ValueError("incomplete declaration identity")
 
@@ -138,6 +140,7 @@ class Decision:
     reason: str
     claim: Claim | None
     observation: AuditObservation | None
+    historical_report: BoundAxiomReport | None = None
 
 
 @dataclass(frozen=True)
@@ -156,16 +159,27 @@ class Selection:
 
 
 def _verdict(pin: DeclarationPin, claim: Claim | None, audit: AuditObservation | None,
-             policy: Policy) -> tuple[Disposition, str]:
+             policy: Policy, historical: BoundAxiomReport | None) -> tuple[Disposition, str]:
     if pin.proof_system != policy.proof_system:
         return Disposition.UNKNOWN, "PROOF_SYSTEM_MISMATCH"
     negative_claim = claim is not None and claim.completeness in (Completeness.STATEMENT, Completeness.ADMITTED)
+    historical_admitted = False
+    if historical is not None:
+        if (pin.proof_system != ProofSystem.LEAN4
+                or (historical.artifact_identity, historical.source_revision, historical.declaration)
+                != (pin.artifact_identity, pin.source_revision, pin.declaration)):
+            return Disposition.UNKNOWN, "HISTORICAL_REPORT_PIN_MISMATCH"
+        historical_admitted = any(_is_sorry_axiom(x) for x in historical.reported_axioms)
     if audit is None:
+        if historical_admitted:
+            return Disposition.EXCLUDE, "HISTORICAL_ADMITTED_REPORT"
         if negative_claim:
             return Disposition.EXCLUDE, "REPORTED_INCOMPLETE"
         return Disposition.UNKNOWN, "MISSING_OBSERVATION"
     if audit.pin != pin:
         return Disposition.UNKNOWN, "OBSERVATION_PIN_MISMATCH"
+    if pin.environment_sha256 is None:
+        return Disposition.UNKNOWN, "ENVIRONMENT_PIN_UNKNOWN"
     if not audit.checked:
         return Disposition.EXCLUDE, "CHECK_FAILED"
     if audit.proof_present is False:
@@ -176,6 +190,8 @@ def _verdict(pin: DeclarationPin, claim: Claim | None, audit: AuditObservation |
         return Disposition.EXCLUDE, "ADMITTED_DEPENDENCY"
     if audit.proof_present is None:
         return Disposition.UNKNOWN, "PROOF_PRESENCE_UNKNOWN"
+    if historical_admitted:
+        return Disposition.UNKNOWN, "HISTORICAL_OBSERVATION_CONFLICT"
     if negative_claim:
         return Disposition.UNKNOWN, "CLAIM_OBSERVATION_CONFLICT"
     extra = set(audit.transitive_axioms) - set(policy.baseline_axioms)
@@ -191,6 +207,8 @@ def select_declarations(
     claims: Mapping[DeclarationPin, Claim],
     observations: Mapping[DeclarationPin, AuditObservation],
     policy: Policy,
+    *,
+    historical_reports: Mapping[DeclarationPin, BoundAxiomReport] | None = None,
 ) -> Selection:
     """Select a fixed population under explicit policy; never alter search results.
 
@@ -199,8 +217,9 @@ def select_declarations(
     """
     if len(set(population)) != len(population):
         raise ValueError("duplicate declaration in population")
+    reports = historical_reports if historical_reports is not None else {}
     return Selection(POLICY_VERSION, policy, tuple(
-        Decision(pin, *_verdict(pin, claims.get(pin), observations.get(pin), policy),
-                 claims.get(pin), observations.get(pin))
+        Decision(pin, *_verdict(pin, claims.get(pin), observations.get(pin), policy, reports.get(pin)),
+                 claims.get(pin), observations.get(pin), reports.get(pin))
         for pin in population
     ))

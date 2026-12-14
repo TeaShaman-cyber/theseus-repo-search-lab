@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 from .artifact import artifact_identity, load_artifact
@@ -99,13 +100,25 @@ def _axioms_from_exact_report(raw: bytes, declaration: str) -> tuple[str, ...]:
     return names
 
 
-def verify_bound_proof_evidence(
+@dataclass(frozen=True)
+class BoundAxiomReport:
+    artifact_identity: str
+    source_revision: str
+    declaration: str
+    corpus_class: CorpusEvidenceClass
+    toolchain: str
+    reported_axioms: tuple[str, ...]
+    allowed_axioms: tuple[str, ...]
+    sidecar_sha256: str
+
+
+def read_bound_axiom_report(
     *,
     artifact: Path,
     sidecar: Path | None,
     transcript: Path | None,
     expected_sidecar_sha256: str | None,
-) -> ProofEligibility:
+) -> BoundAxiomReport | None:
     """Verify coherence of an externally pinned, detached axiom report.
 
     An externally passed digest is an expected *byte identity*, not by itself
@@ -114,7 +127,7 @@ def verify_bound_proof_evidence(
     if sidecar is None:
         if transcript is not None or expected_sidecar_sha256 is not None:
             raise ValueError("INCOMPLETE_EVIDENCE: sidecar is missing")
-        return ProofEligibility.UNKNOWN_NOT_PROOF_EVIDENCE
+        return None
     if transcript is None:
         raise ValueError("INCOMPLETE_EVIDENCE: transcript is missing")
     if not _is_sha256(expected_sidecar_sha256):
@@ -156,7 +169,7 @@ def verify_bound_proof_evidence(
         {"toolchain", "command", "transcript_sha256", "observed_axioms", "allowed_axioms"},
         "Lean audit",
     )
-    _string(audit["toolchain"], "Lean toolchain")
+    toolchain = _string(audit["toolchain"], "Lean toolchain")
     if audit["command"] != f"#print axioms {declaration}":
         raise ValueError("Lean audit command/declaration mismatch")
     if not _is_sha256(audit["transcript_sha256"]):
@@ -175,8 +188,26 @@ def verify_bound_proof_evidence(
         raise ValueError("source revision mismatch")
     if declaration not in {node.full_name for node in nodes}:
         raise ValueError("declaration absent from accepted artifact")
+    return BoundAxiomReport(declared_identity, declared_revision, declaration, klass,
+                           toolchain, observed, allowed, _sha256(sidecar_bytes))
+
+
+def verify_bound_proof_evidence(
+    *,
+    artifact: Path,
+    sidecar: Path | None,
+    transcript: Path | None,
+    expected_sidecar_sha256: str | None,
+) -> ProofEligibility:
+    """Preserve the existing conservative corpus-level eligibility contract."""
+    report = read_bound_axiom_report(
+        artifact=artifact, sidecar=sidecar, transcript=transcript,
+        expected_sidecar_sha256=expected_sidecar_sha256,
+    )
+    if report is None:
+        return ProofEligibility.UNKNOWN_NOT_PROOF_EVIDENCE
     return evaluate_proof_eligibility(
-        corpus_class=klass,
-        observed_axioms=observed,
-        allowed_axioms=allowed,
+        corpus_class=report.corpus_class,
+        observed_axioms=report.reported_axioms,
+        allowed_axioms=report.allowed_axioms,
     )
