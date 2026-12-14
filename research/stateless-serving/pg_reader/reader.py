@@ -26,6 +26,7 @@ from theseus_repo_search.turso_query import ReadCursor
 
 from .lookup_contract import LOCAL_SUFFIX, SUFFIX_STATEMENT
 from .lookup_contract import LOOKUPS as _LOOKUPS
+from .native_fts import native_ranked_hydrated
 from .observations import pg_failure
 
 HERE = Path(__file__).resolve().parent
@@ -205,7 +206,8 @@ def open_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str, 
 
 
 def search_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str, query: str,
-                      *, limit: int = 10, mode: SearchMode = "discovery", deadline=None, indexed_phrase: bool = False) -> list[SearchHit]:
+                      *, limit: int = 10, mode: SearchMode = "discovery", deadline=None, indexed_phrase: bool = False,
+                      native_fts: bool = False) -> list[SearchHit]:
     if not 1 <= limit <= 50 or not 1 <= len(query) <= 512 or mode not in ("discovery", "evidence"):
         raise RepoSearchError("BLOCKED_QUERY_BOUNDS", "invalid search bounds")
     with open_generation(conn, item, identity, deadline=deadline, indexed_suffix=indexed_phrase) as (lookup, provenance):
@@ -215,6 +217,9 @@ def search_generation(conn: Connection[Any], item: AcceptedCorpus, identity: str
             conn.execute("SET LOCAL jit=off")
 
         def lexical(terms: list[str], operator: str, count: int):
+            if native_fts:
+                with observe("postgres.query"):
+                    return native_ranked_hydrated(conn,identity,terms,operator,count)
             with closing(sqlite3.connect(":memory:")) as tokenizer:
                 phrases = tokenize_phrases(tokenizer, terms)
             with observe("postgres.query"):

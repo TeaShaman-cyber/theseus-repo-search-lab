@@ -8,13 +8,18 @@ on:
       - 'research/postgres-postings/native_fts_relevance*'
       - 'research/postgres-postings/native_fts_math*'
       - 'research/postgres-postings/native_fts_formal.py'
+      - 'research/postgres-postings/physical_indexes.py'
+      - 'research/postgres-postings/test_native_fts_reader.py'
+      - 'research/stateless-serving/pg_reader/**'
+      - 'research/stateless-serving/runtime_postgres.py'
+      - 'research/stateless-serving/reserve_api.py'
       - 'research/postgres-postings/test_native_fts_pilot.py'
   workflow_dispatch:
     inputs:
       mode:
         type: choice
         options: [math-real, math, relevance, shared, reader, comparison]
-        default: math-real
+        default: shared
 
 permissions:
   contents: read
@@ -26,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source_id: ${{ fromJSON((inputs.mode == 'reader' || inputs.mode == 'comparison') && '["clrs-lean","anthropic-fermats-last-theorem","poincare-proof-endpoints"]' || (inputs.mode == 'shared' && '["shared"]' || (inputs.mode == 'relevance' && '["relevance"]' || (inputs.mode == 'math' && '["math"]' || '["mathlib-order","poincare-proof-endpoints"]')))) }}
+        source_id: ${{ fromJSON((inputs.mode == 'reader' || inputs.mode == 'comparison') && '["clrs-lean","anthropic-fermats-last-theorem","poincare-proof-endpoints"]' || ((inputs.mode == 'shared' || github.event_name == 'pull_request') && '["shared"]' || (inputs.mode == 'relevance' && '["relevance"]' || (inputs.mode == 'math' && '["math"]' || '["mathlib-order","poincare-proof-endpoints"]')))) }}
     services:
       postgres:
         image: postgres@sha256:e711be2c7ff64c9eb8883fc87571621be6caa2f943d825a49e5d20ac5b0221d7
@@ -72,7 +77,7 @@ jobs:
           SOURCE_ID: ${{ matrix.source_id }}
           PGPORT: ${{ job.services.postgres.ports['5432'] }}
           PGPASSWORD: local-fixture-only
-          NATIVE_FTS_MODE: ${{ inputs.mode || 'math-real' }}
+          NATIVE_FTS_MODE: ${{ inputs.mode || 'shared' }}
           FIXTURE: ${{ job.services.postgres.id }}
           EXPECTED_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
           PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src:${{ github.workspace }}/research/postgres-postings:${{ github.workspace }}/research/stateless-serving
@@ -81,7 +86,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_REVISION"
           uv sync --project research/portable-journal --python 3.12 --locked --no-build
-          "$UV_PROJECT_ENVIRONMENT/bin/python" -B -m unittest test_native_fts_pilot
+          "$UV_PROJECT_ENVIRONMENT/bin/python" -B -m unittest test_native_fts_pilot test_native_fts_reader
           if [ "$NATIVE_FTS_MODE" = shared ]; then
             pid=$(docker inspect --format '{{.State.Pid}}' "$FIXTURE")
             cg=$(sed -n 's/^0:://p' "/proc/$pid/cgroup")

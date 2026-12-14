@@ -56,7 +56,7 @@ def index_hydrated_rows(rows, count):
 
 def prepare_reader_fixture(conn, item, work):
     from materialize import materialize
-    from physical_indexes import ensure_local_indexes
+    from physical_indexes import ensure_local_indexes, ensure_native_index
     from psycopg import sql
 
     baseline = json.loads((work / "baseline.json").read_text())
@@ -67,11 +67,28 @@ def prepare_reader_fixture(conn, item, work):
     if not isinstance(schema, str) or not isinstance(identity, str):
         raise TypeError("invalid generation receipt types")
     ensure_local_indexes(conn, schema)
-    conn.execute(sql.SQL("""
-        CREATE INDEX fts_docs_idx ON {}
-        USING fts (to_ftsdoc('simple',translate(coalesce(declaration_hint,'') || ' ' || text,'./','  ')))
-        WITH (positions=on)
-    """).format(sql.Identifier(schema, "sources")))
+    from pg_reader.native_fts import require_native_index
+
+    from theseus_repo_search.errors import RepoSearchError
+
+    # A missing or wrongly shaped index cannot masquerade as an empty result.
+    with conn.transaction(force_rollback=True):
+        conn.execute("SET LOCAL search_path = pg_catalog, pg_temp")
+        for present in (False,True):
+            if present:
+                conn.execute(sql.SQL("CREATE INDEX fts_docs_idx ON {}(doc)").format(
+                    sql.Identifier(schema,"sources")))
+            try:
+                require_native_index(conn,identity)
+            except RepoSearchError as exc:
+                if exc.code != "BLOCKED_PROJECTION_INTEGRITY":
+                    raise
+            else:
+                raise ValueError("unqualified native index accepted")
+    with conn.transaction():
+        conn.execute("SET LOCAL search_path = pg_catalog, pg_temp")
+        ensure_native_index(conn,identity)
+        ensure_native_index(conn,identity)  # idempotent physical build
     conn.execute(sql.SQL("VACUUM ANALYZE {}").format(sql.Identifier(schema, "sources")))
     print(json.dumps({"kind":"reader_inventory","source":item.source_id,
                       "generation":receipt,"normalization":"split-dot-slash-v2",
@@ -183,21 +200,16 @@ def run_shared_chain(conn, root, work):
     """Three accepted generations, one memory-capped PG, actual federated reader."""
     from contextlib import contextmanager
     from dataclasses import asdict, replace
-    from functools import partial
     from threading import Event, Thread
-    from unittest.mock import patch
 
     from gce_catalog import decode_result, encode_result, routes_for
     from materialize import grant_verified_reader
     from pg_reader.local_session import local_read_session
     from pg_reader.observations import capture_postgres
-    from pg_reader.reader import open_generation, search_generation
     from prepare_accepted import prepare_accepted
     from runtime_postgres import connection_factory, published_reader
 
     from theseus_repo_search.accepted_catalog import load_accepted_catalog
-    from theseus_repo_search.pg_generation import generation_schema
-    from theseus_repo_search.retrieval import search_connection
 
     sources = ("clrs-lean","anthropic-fermats-last-theorem","poincare-proof-endpoints")
     catalog = load_accepted_catalog(root / "producer/accepted-corpora.json")
@@ -238,13 +250,6 @@ def run_shared_chain(conn, root, work):
                 raise ValueError("unexpected reader role")
             yield connection
 
-    def candidate(connection,item,identity,query,*,limit,mode,deadline,indexed_phrase):
-        with open_generation(connection,item,identity,deadline=deadline,
-                             indexed_suffix=indexed_phrase) as (lookup,provenance):
-            connection.execute("SET LOCAL jit=off")
-            return search_connection(lookup,query,limit=limit,mode=mode,provenance=provenance,
-                lexical_reader=partial(index_read,connection,generation_schema(identity)))
-
     memory = Path(os.environ["PILOT_CGROUP"])
     if int((memory/"memory.max").read_text()) != 1024**3:
         raise ValueError("fixture memory limit differs")
@@ -270,15 +275,13 @@ def run_shared_chain(conn, root, work):
             thread.start()
             t = time.monotonic_ns()
             try:
-                # Swap only the lexical search implementation in the isolated
-                # fixture; use unchanged fanout, budgets, pooling and wire contract.
-                with patch("pg_reader.federated_reader.search_generation",
-                           candidate if engine=="fts_api" else search_generation):
-                    with local_read_session(connect,workers=2) as request_connect, capture_postgres() as cap:
-                        reader = published_reader(catalog,document,request_connect,workers=2,indexed_phrase=True)
-                        result = reader.search_catalog(catalog,**options)
-                    payload = encode_result(result,options,cap.receipt())
-                    decoded = decode_result(catalog,routes,options,payload)
+                # Actual operator-selected serving adapter, no lexical monkeypatch.
+                with local_read_session(connect,workers=2) as request_connect, capture_postgres() as cap:
+                    reader = published_reader(catalog,document,request_connect,workers=2,indexed_phrase=True,
+                                              native_fts=engine=="fts_api")
+                    result = reader.search_catalog(catalog,**options)
+                payload = encode_result(result,options,cap.receipt())
+                decoded = decode_result(catalog,routes,options,payload)
             finally:
                 elapsed = (time.monotonic_ns()-t)/1e6
                 stop.set()

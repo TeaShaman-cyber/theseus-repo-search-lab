@@ -16,7 +16,7 @@ from .reader import open_generation, search_generation
 
 
 class PostgresFederatedReader:
-    def __init__(self, catalog, pins, connect, *, discover=None, locations=None, gateway_connect=False, workers=8, indexed_phrase=False):
+    def __init__(self, catalog, pins, connect, *, discover=None, locations=None, gateway_connect=False, workers=8, indexed_phrase=False, native_fts=False):
         self._catalog = catalog
         self._connect = connect
         self._discover = discover
@@ -24,6 +24,7 @@ class PostgresFederatedReader:
         self._gateway_connect = gateway_connect
         self._workers = workers
         self._indexed_phrase = indexed_phrase
+        self._native_fts = native_fts
         self._lock = Lock()
         self._failure: tuple[str, str, str | None, str | None] | None = None
         self._ambiguous: frozenset[str] = frozenset()
@@ -94,7 +95,8 @@ class PostgresFederatedReader:
             try:
                 with read_deadline(budget.deadline), self._connect(item) as conn:
                     result = search_generation(conn, item, identity, query, limit=limit, mode=mode,
-                                               deadline=budget.deadline, indexed_phrase=self._indexed_phrase)
+                                               deadline=budget.deadline, indexed_phrase=self._indexed_phrase,
+                                               native_fts=self._native_fts)
                 if attempt == 2:
                     budget.retry_succeeded(retry_key)
                 return result
