@@ -18,7 +18,7 @@ class NativeReaderTests(unittest.TestCase):
                                     Mock(fetchall=Mock(return_value=[ROW]))]
         self.assertEqual(native_ranked_hydrated(conn, IDENTITY, ["Nat","Prime"], "AND", 5),
                          [(*ROW[1:-1],-3.0)])
-        self.assertEqual(conn.execute.call_args.args[1][1:], ('"Nat" & "Prime"',5))
+        self.assertEqual(conn.execute.call_args.args[1], ('"Nat" & "Prime"',5))
 
     def test_missing_or_wrong_index_is_not_empty_success(self):
         from pg_reader.native_fts import native_ranked_hydrated
@@ -62,10 +62,10 @@ class NativeReaderTests(unittest.TestCase):
         from physical_indexes import ensure_native_index
 
         conn = Mock()
-        conn.execute.return_value.fetchone.return_value = (True,)
+        conn.execute.return_value.fetchone.side_effect = [(True,),("repo_search_owner",)]
         ensure_native_index(conn, IDENTITY)
         self.assertIn("CREATE INDEX",str(conn.execute.call_args_list[0].args[0]))
-        self.assertEqual(conn.execute.call_count,2)
+        self.assertEqual(conn.execute.call_count,6)
 
     def test_native_query_rejects_non_word_tokens(self):
         from pg_reader.native_fts import native_query
@@ -82,4 +82,41 @@ class NativeReaderTests(unittest.TestCase):
         conn.execute.side_effect = [Mock(fetchone=Mock(return_value=(True,))),
                                     Mock(fetchall=Mock(return_value=[]))]
         self.assertEqual(native_ranked_hydrated(conn,IDENTITY,["α"],"OR",5),[])
-        self.assertEqual(conn.execute.call_args.args[1][1:], ('"α"',5))
+        self.assertEqual(conn.execute.call_args.args[1], ('"α"',5))
+
+    def test_native_read_uses_scoped_interface_without_index_argument(self):
+        from pg_reader.native_fts import native_ranked_hydrated
+
+        conn = Mock()
+        conn.execute.side_effect = [Mock(fetchone=Mock(return_value=(True,))),
+                                    Mock(fetchall=Mock(return_value=[ROW]))]
+        native_ranked_hydrated(conn,IDENTITY,["Nat","Prime"],"AND",5)
+        statement,params = conn.execute.call_args.args
+        self.assertIn("rs_native_search_v1",str(statement))
+        self.assertNotIn("fts_search(",str(statement))
+        self.assertEqual(params,('"Nat" & "Prime"',5))
+
+    def test_extension_bootstrap_checks_existing_roles_and_acl(self):
+        from physical_indexes import prepare_native_extension
+
+        conn = Mock()
+        conn.execute.return_value.fetchone.side_effect = [(True,),None,(True,),(True,)]
+        prepare_native_extension(conn)
+        statements = [str(c.args[0]) for c in conn.execute.call_args_list]
+        self.assertIn("CREATE SCHEMA rs_native_fts",statements)
+        self.assertIn("REVOKE ALL ON SCHEMA rs_native_fts FROM PUBLIC",statements)
+        self.assertFalse(any("GRANT" in x and "TO repo_search_reader" in x for x in statements))
+        conn = Mock()
+        conn.execute.return_value.fetchone.return_value = (False,)
+        with self.assertRaises(ValueError):
+            prepare_native_extension(conn)
+        self.assertEqual(conn.execute.call_count,1)
+
+    def test_scoped_function_rejects_nonowner_installation(self):
+        from physical_indexes import ensure_native_search
+
+        conn = Mock()
+        conn.execute.return_value.fetchone.return_value = ("postgres",)
+        with self.assertRaises(ValueError):
+            ensure_native_search(conn,"unused")
+        self.assertEqual(conn.execute.call_count,1)

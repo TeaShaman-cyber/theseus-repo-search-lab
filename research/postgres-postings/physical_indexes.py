@@ -83,8 +83,104 @@ def ensure_local_indexes(conn, schema: str) -> None:
 
 
 
+def prepare_native_extension(conn) -> None:
+    """Administrator-only bootstrap, within a single transaction on the target DB."""
+    if conn.execute("""
+        SELECT current_user='postgres'
+          AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname='repo_search_owner'
+                      AND NOT rolcanlogin AND NOT rolsuper AND NOT rolcreaterole AND NOT rolcreatedb)
+          AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname='repo_search_reader'
+                      AND rolcanlogin AND NOT rolsuper AND NOT rolcreaterole AND NOT rolcreatedb)
+          AND NOT pg_has_role('repo_search_reader','repo_search_owner','MEMBER')
+          AND NOT has_database_privilege('repo_search_reader',current_database(),'CREATE')
+    """).fetchone() != (True,):
+        raise ValueError("unexpected native extension administrator or role inventory")
+    existing = conn.execute("""
+        SELECT n.nspowner=current_user::regrole AND e.extowner=current_user::regrole
+            AND e.extversion='1.18.5'
+        FROM pg_namespace n LEFT JOIN pg_extension e
+          ON e.extnamespace=n.oid AND e.extname='pg_fts'
+        WHERE n.nspname='rs_native_fts'
+    """).fetchone()
+    if existing is None:
+        conn.execute("CREATE SCHEMA rs_native_fts")
+    elif existing != (True,):
+        raise ValueError("unexpected existing native extension schema")
+    conn.execute("REVOKE ALL ON SCHEMA rs_native_fts FROM PUBLIC")
+    conn.execute("CREATE EXTENSION IF NOT EXISTS pg_fts WITH SCHEMA rs_native_fts VERSION '1.18.5'")
+    if conn.execute("""
+        SELECT e.extversion='1.18.5' AND n.nspname='rs_native_fts'
+        FROM pg_extension e JOIN pg_namespace n ON n.oid=e.extnamespace
+        WHERE e.extname='pg_fts'
+    """).fetchone() != (True,):
+        raise ValueError("unexpected extension schema or version")
+    conn.execute("REVOKE ALL ON ALL FUNCTIONS IN SCHEMA rs_native_fts FROM PUBLIC")
+    conn.execute("REVOKE ALL ON SCHEMA rs_native_fts FROM repo_search_reader")
+    conn.execute("GRANT USAGE ON SCHEMA rs_native_fts TO repo_search_owner")
+    conn.execute("""GRANT EXECUTE ON FUNCTION
+        rs_native_fts.to_ftsdoc(regconfig,text),
+        rs_native_fts.to_ftsquery(regconfig,text),
+        rs_native_fts.fts_search(regclass,rs_native_fts.ftsquery,integer)
+        TO repo_search_owner""")
+    if conn.execute("""
+        SELECT NOT has_schema_privilege('repo_search_reader','rs_native_fts','USAGE')
+           AND NOT EXISTS (
+               SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+               WHERE n.nspname='rs_native_fts'
+                 AND has_function_privilege('repo_search_reader',p.oid,'EXECUTE')
+           )
+           AND NOT EXISTS (
+               SELECT 1 FROM pg_namespace n, LATERAL aclexplode(n.nspacl) a
+               WHERE n.nspname='rs_native_fts'
+                 AND a.grantee NOT IN (n.nspowner,'repo_search_owner'::regrole)
+           )
+    """).fetchone() != (True,):
+        raise ValueError("native extension permission boundary differs")
+
+
+def ensure_native_search(conn, schema: str) -> None:
+    """A fixed generation interface owned by the existing non-login corpus owner."""
+    if conn.execute("SELECT current_user").fetchone() != ("repo_search_owner",):
+        raise ValueError("native search must be owned by corpus owner")
+    ident = sql.Identifier(schema)
+    table = sql.Literal(schema+".sources")
+    index = sql.Literal(schema+".fts_docs_idx")
+    # No caller-selected relation, no dynamic SQL. The existing session role's
+    # table privilege remains mandatory; row-secured sources are not supported.
+    conn.execute(sql.SQL("""
+        CREATE OR REPLACE FUNCTION {}.rs_native_search_v1(query_text text, result_limit integer)
+        RETURNS TABLE(ctid tid, score double precision)
+        LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp
+        AS $body$
+        BEGIN
+            IF session_user <> 'repo_search_reader'
+               OR NOT has_table_privilege(session_user,{}::regclass,'SELECT')
+               OR NOT EXISTS (SELECT 1 FROM pg_class WHERE oid={}::regclass
+                              AND relkind='r' AND NOT relrowsecurity)
+               OR NOT EXISTS (
+                   SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
+                   JOIN pg_am a ON a.oid=c.relam
+                   WHERE i.indrelid={}::regclass AND i.indexrelid={}::regclass
+                     AND i.indisvalid AND i.indisready AND i.indislive AND a.amname='fts'
+               ) THEN
+                RAISE EXCEPTION 'native search access denied' USING ERRCODE='42501';
+            END IF;
+            IF query_text IS NULL OR length(query_text)>2048
+               OR query_text !~ '^"[[:alnum:]_]+"( [|&] "[[:alnum:]_]+")*$'
+               OR result_limit IS NULL OR result_limit NOT BETWEEN 1 AND 50 THEN
+                RAISE EXCEPTION 'invalid native search bounds' USING ERRCODE='22023';
+            END IF;
+            RETURN QUERY SELECT f.ctid,f.score FROM rs_native_fts.fts_search(
+                {}::regclass,rs_native_fts.to_ftsquery('simple',query_text),result_limit) f;
+        END;
+        $body$
+    """).format(ident,table,table,table,index,index))
+    conn.execute(sql.SQL("REVOKE ALL ON FUNCTION {}.rs_native_search_v1(text,integer) FROM PUBLIC").format(ident))
+    conn.execute(sql.SQL("GRANT EXECUTE ON FUNCTION {}.rs_native_search_v1(text,integer) TO repo_search_reader").format(ident))
+
+
 def ensure_native_index(conn, identity: str) -> None:
-    """Create the disposable native projection; caller owns verified transaction."""
+    """Create the native projection in an already verified owner transaction."""
     from pg_reader.native_fts import INDEX as NATIVE_INDEX
     from pg_reader.native_fts import require_native_index
 
@@ -93,10 +189,11 @@ def ensure_native_index(conn, identity: str) -> None:
     schema = generation_schema(identity)
     conn.execute(sql.SQL("""
         CREATE INDEX IF NOT EXISTS {} ON {}
-        USING fts (public.to_ftsdoc('simple',translate(coalesce(declaration_hint,'') || ' ' || text,'./','  ')))
+        USING fts (rs_native_fts.to_ftsdoc('simple',translate(coalesce(declaration_hint,'') || ' ' || text,'./','  ')))
         WITH (positions=on)
     """).format(sql.Identifier(NATIVE_INDEX), sql.Identifier(schema,"sources")))
     require_native_index(conn,identity)
+    ensure_native_search(conn,schema)
 
 
 def main() -> None:
@@ -121,6 +218,7 @@ def main() -> None:
     scope = parser.add_mutually_exclusive_group(required=True)
     scope.add_argument("--source")
     scope.add_argument("--all", action="store_true")
+    scope.add_argument("--prepare-native-extension", action="store_true")
     parser.add_argument("--native-fts", action="store_true",
                         help="build the separate pg_fts projection; leave existing indexes intact")
     args = parser.parse_args()
@@ -130,7 +228,9 @@ def main() -> None:
     catalog = load_accepted_catalog(root / "producer/accepted-corpora.json")
     routes = routes_for(catalog)
     items = tuple(item for item in catalog.corpora if args.all or item.source_id == args.source)
-    if not items:
+    if args.prepare_native_extension and args.native_fts:
+        parser.error("prepare the extension separately from index construction")
+    if not items and not args.prepare_native_extension:
         raise ValueError("source not in accepted catalog")
     with psycopg.connect(host="/var/run/postgresql", port=5432, user="postgres",
                          dbname="repo_search", autocommit=True, connect_timeout=5) as conn:
@@ -139,6 +239,13 @@ def main() -> None:
             raise ValueError("unexpected local loader connection")
         if conn.execute("SELECT pg_try_advisory_lock(%s)", (LOAD_LOCK,)).fetchone() != (True,):
             raise ValueError("another reserve load is active")
+        if args.prepare_native_extension:
+            with conn.transaction():
+                conn.execute("SET LOCAL search_path = pg_catalog, pg_temp")
+                prepare_native_extension(conn)
+            print(json.dumps({"status":"VERIFIED","extension":"pg_fts","version":"1.18.5",
+                              "schema":"rs_native_fts","reader_raw_access":False}),flush=True)
+            return
         data = Path(conn.execute("SHOW data_directory").fetchone()[0])
         conn.execute("SET ROLE repo_search_owner")
         for item in items:
