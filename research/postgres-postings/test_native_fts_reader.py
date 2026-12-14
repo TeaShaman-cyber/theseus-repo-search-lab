@@ -35,7 +35,9 @@ class NativeReaderTests(unittest.TestCase):
         from pg_reader.native_fts import native_ranked_hydrated
 
         for rows in ([ROW,ROW],[(*ROW[:-1],float("nan"))],
-                     [(*ROW[:-1],-1.0)],[(None,*ROW[1:])]):
+                     [(*ROW[:-1],-1.0)],[(None,*ROW[1:])], [(7,None,*ROW[2:])],
+                     [(*ROW[:-1],1.0),(8,*ROW[1:-1],2.0)],
+                     [(i,*ROW[1:]) for i in range(6)]):
             conn = Mock()
             conn.execute.side_effect = [Mock(fetchone=Mock(return_value=(True,))),
                                         Mock(fetchall=Mock(return_value=rows))]
@@ -69,6 +71,15 @@ class NativeReaderTests(unittest.TestCase):
         from pg_reader.native_fts import native_query
 
         for terms,op,count in ((["a b"],"AND",5), (["a"],"OTHER",5),
-                               (["a"],"AND",51), ([], "OR",5)):
+                               (["a"],"AND",51), (["a"],"AND",True), ([], "OR",5)):
             with self.assertRaises(ValueError):
                 native_query(terms,op,count)
+
+    def test_empty_is_success_only_after_readiness_check(self):
+        from pg_reader.native_fts import native_ranked_hydrated
+
+        conn = Mock()
+        conn.execute.side_effect = [Mock(fetchone=Mock(return_value=(True,))),
+                                    Mock(fetchall=Mock(return_value=[]))]
+        self.assertEqual(native_ranked_hydrated(conn,IDENTITY,["α"],"OR",5),[])
+        self.assertEqual(conn.execute.call_args.args[1][1:], ('"α"',5))

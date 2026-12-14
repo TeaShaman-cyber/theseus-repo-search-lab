@@ -161,6 +161,24 @@ class ReserveWiringTests(unittest.TestCase):
         self.assertEqual(TestClient(app).post("/v1/search",json=BODY,headers=AUTH).status_code,200)
         search.assert_called_once_with("openai-euler","lean:Example.a",1)
 
+    def test_catalog_startup_selects_operator_engine_for_both_snapshots(self):
+        for engine, native in (("postings",False),("pg_fts",True)):
+            with self.subTest(engine=engine), patch.dict(os.environ,{
+                    "REPO_SEARCH_RESERVE_TOKEN_SHA256":hashlib.sha256(TOKEN.encode()).hexdigest(),
+                    "REPO_SEARCH_GCE_CATALOG":"1",
+                    "REPO_SEARCH_GCE_LEXICAL_ENGINE":engine,
+                    "REPO_SEARCH_GCE_PREVIOUS_SNAPSHOT":"/fixture/previous",
+                },clear=True), patch("reserve_api.local_search"), patch(
+                    "reserve_api.local_catalog_search") as search, patch(
+                    "reserve_api.local_previous_view") as previous, patch(
+                    "reserve_api.local_connection"), patch("gce_lookup.local_lookup"), patch(
+                    "reserve_api.make_app") as app, patch("uvicorn.run") as run:
+                main()
+                self.assertEqual(search.call_args.kwargs,{"native_fts":native})
+                previous.assert_called_once_with(Path("/fixture/previous"),native_fts=native)
+                self.assertIs(app.call_args.kwargs["previous"],previous.return_value)
+                run.assert_called_once()
+
     def test_startup_rejects_missing_accepted_source(self):
         from theseus_repo_search.accepted_catalog import AcceptedCatalog
         with patch("theseus_repo_search.accepted_catalog.load_accepted_catalog",
