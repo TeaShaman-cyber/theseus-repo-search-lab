@@ -1,0 +1,112 @@
+name: Lean axiom reference controls
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/lean-axiom-reference.yml'
+      - 'tests/fixtures/lean_axioms/*Controls*.lean'
+      - 'tests/fixtures/lean_axioms/FormalConjecturesReferenceProbe.lean'
+      - 'scripts/axiom_reference_gate.py'
+      - 'tests/test_axiom_reference_gate.py'
+      - 'src/theseus_repo_search/lean_axioms_output.py'
+      - 'src/theseus_repo_search/research_evidence.py'
+      - 'src/theseus_repo_search/proof_evidence_sidecar.py'
+      - 'producer/lean/ReadModuleFacts.lean'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - panel: fixture
+            lean: '4.36.0'
+            archive: '2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb'
+          - panel: upstream
+            lean: '4.33.1'
+            archive: '890afd185370f85666025b883914ab4f4b339136f8c96167b69cfb62aecaf235'
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      LEAN_VERSION: ${{ matrix.lean }}
+      LEAN_ARCHIVE_SHA256: ${{ matrix.archive }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Pin exact checkout and official runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p _reference
+          curl --fail --location --retry 2 --proto '=https' --tlsv1.2 --output "$RUNNER_TEMP/lean.tar.zst" "https://github.com/leanprover/lean4/releases/download/v$LEAN_VERSION/lean-$LEAN_VERSION-linux.tar.zst"
+          echo "$LEAN_ARCHIVE_SHA256  $RUNNER_TEMP/lean.tar.zst" | sha256sum --check
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          bin="$RUNNER_TEMP/lean-$LEAN_VERSION-linux/bin"
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/lean" --version | tee _reference/lean-version.txt
+          sha256sum "$bin/lean" > _reference/lean-binary.sha256
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$LEAN_ARCHIVE_SHA256" > _reference/run.txt
+      - name: Independent small fixture and native graph extractor
+        if: matrix.panel == 'fixture'
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE"
+          out="$root/_reference"
+          work="$RUNNER_TEMP/edge-control"
+          mkdir "$work"
+          cp tests/fixtures/lean_axioms/EdgeControls{,Probe}.lean "$work/"
+          cd "$work"
+          export LEAN_PATH="$work"
+          lean -o EdgeControls.olean EdgeControls.lean > "$out/compile.txt" 2> "$out/compile-stderr.txt"
+          lean EdgeControlsProbe.lean > "$out/stdout.txt" 2> "$out/stderr.txt"
+          test ! -s "$out/stderr.txt"
+          env -u LEAN_PATH lean --run "$root/producer/lean/ReadModuleFacts.lean" EdgeControls EdgeControls.olean > "$out/facts.jsonl"
+          sha256sum EdgeControls.lean EdgeControlsProbe.lean "$root/producer/lean/ReadModuleFacts.lean" > "$out/source.sha256"
+          python3 "$root/scripts/axiom_reference_gate.py" --panel fixture --stdout "$out/stdout.txt" --stdout-pin "$(sha256sum "$out/stdout.txt" | cut -d ' ' -f1)" --source-pin "$(sha256sum "$out/source.sha256" | cut -d ' ' -f1)" --environment-pin "$LEAN_ARCHIVE_SHA256" --facts "$out/facts.jsonl" --out "$out/gate.json"
+      - name: Exact public reference declarations (not an import into Repo Search)
+        if: matrix.panel == 'upstream'
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE"
+          out="$root/_reference"
+          src="$RUNNER_TEMP/formal-conjectures"
+          commit=599cfdfc8758de33186b134b3da34563305b7e9c
+          python3 scripts/producer_guard.py checkout --repo-url https://github.com/google-deepmind/formal-conjectures.git --commit "$commit" --dest "$src"
+          python3 scripts/producer_guard.py verify --repo-dir "$src" --expected "$commit"
+          cd "$src"
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v$LEAN_VERSION"
+          python3 -c 'import json; assert [p["rev"] for p in json.load(open("lake-manifest.json"))["packages"] if p["name"]=="mathlib"]==["0df444a360eaa60ab8c11dca51a86af692955474"]'
+          modules=(
+            'FormalConjectures.Arxiv.«2507.17780».«4»'
+            'FormalConjectures.ErdosProblems.«394»'
+            'FormalConjectures.ErdosProblems.«686»'
+            'FormalConjectures.ErdosProblems.«340»'
+            FormalConjectures.Wikipedia.SteinerSystem
+            FormalConjectures.WrittenOnTheWallII.GraphConjecture103
+            FormalConjectures.WrittenOnTheWallII.GraphConjecture36
+            FormalConjectures.Wikipedia.Selfridge
+          )
+          sha256sum lean-toolchain lake-manifest.json FormalConjectures/Arxiv/2507.17780/4.lean FormalConjectures/ErdosProblems/{394,686,340}.lean FormalConjectures/Wikipedia/{SteinerSystem,Selfridge}.lean FormalConjectures/WrittenOnTheWallII/GraphConjecture{103,36}.lean "$root/tests/fixtures/lean_axioms/FormalConjecturesReferenceProbe.lean" > "$out/source.sha256"
+          printf '%s\n' "$commit" > "$out/upstream-commit.txt"
+          lake exe cache get
+          lake build "${modules[@]}"
+          lake env lean "$root/tests/fixtures/lean_axioms/FormalConjecturesReferenceProbe.lean" > "$out/stdout.txt" 2> "$out/stderr.txt"
+          test ! -s "$out/stderr.txt"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          python3 "$root/scripts/axiom_reference_gate.py" --panel upstream --stdout "$out/stdout.txt" --stdout-pin "$(sha256sum "$out/stdout.txt" | cut -d ' ' -f1)" --source-pin "$(sha256sum "$out/source.sha256" | cut -d ' ' -f1)" --environment-pin "$LEAN_ARCHIVE_SHA256" --out "$out/gate.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: lean-axiom-reference-${{ matrix.panel }}
+          path: _reference/
+          if-no-files-found: warn
+          retention-days: 30
