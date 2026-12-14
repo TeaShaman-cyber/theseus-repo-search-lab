@@ -166,3 +166,19 @@ class AxiomReferenceGateTests(unittest.TestCase):
         for bad in (facts+facts[:1],facts[:-1],[dict(facts[0],schema="wrong"),*facts[1:]]):
             with self.assertRaises(ValueError):
                 check_fixture_graph(bad)
+
+    def test_reference_workflow_preserves_execution_and_receipt_contract(self):
+        from pathlib import Path
+
+        workflow = (Path(__file__).resolve().parents[1] /
+                    ".github/workflows/lean-axiom-reference.yml").read_text()
+        self.assertLess(workflow.index("sha256sum --check"),workflow.index("tar --zstd"))
+        self.assertIn('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"',workflow)
+        self.assertIn('commit=599cfdfc8758de33186b134b3da34563305b7e9c',workflow)
+        self.assertIn('producer_guard.py verify --repo-dir "$src" --expected "$commit"',workflow)
+        self.assertIn('["0df444a360eaa60ab8c11dca51a86af692955474"]',workflow)
+        self.assertIn('if: always()',workflow)
+        self.assertEqual(workflow.count('--exit-code 0 --stdout-pin "$stdout_pin" --source-pin "$source_pin" --environment-pin "$LEAN_ARCHIVE_SHA256"'),2)
+        for path in ("scripts/materialize_archive_source.py","src/theseus_repo_search/artifact.py",
+                     "src/theseus_repo_search/evidence_class.py","scripts/producer_guard.py"):
+            self.assertIn("- '"+path+"'",workflow)
