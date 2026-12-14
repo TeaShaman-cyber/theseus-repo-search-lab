@@ -1,0 +1,329 @@
+{
+  "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+  "counts": {
+    "EXCLUDE": 0,
+    "INCLUDE": 30,
+    "UNKNOWN": 0
+  },
+  "environment_members": {
+    "compiled-module.sha256": "4ae3d46fddc967973992ed00b5922a2fa6edade0fef91c966b261b03de36063c",
+    "lean-binary.sha256": "800a07711ae19b4b6aac5d9c2b45b9bf1007da3d51e7fbdbbb7e0ee9259e8aec",
+    "lean-version.txt": "91cb3661433be8a70db28be8ac1889777bc65ed26eafa0e835f229b4e0e4baae",
+    "resolved-lake-manifest.json": "d19f48c6b2aeea9d2369c634d1f18dc26119207325569052a48f861ff8790d06",
+    "run.txt": "1b2b84bd7ae042bbfd1e011603a01b25d613a7b460a34a4898758fba03cf92fe",
+    "source-commit.txt": "1029c27499fd98c06c01ee31ae22eff9250eb14e9e416531223defe541230cf6",
+    "source.sha256": "3475191a0a1a6742dd5e43781e03bd1033c2fcfd8c3b1887c90559e732271ff2"
+  },
+  "environment_sha256": "6f3632a9ebd551433aaf2399a376c730f53b2277311e988cc2a8bf080e8ac155",
+  "provider_zip_sha256": "4944f3a8df7c86ab51524376866ecc72cf4f04ffac576fc19594e4fb84d89519",
+  "rows": [
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Gauss.Aux.step",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Gauss.B",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Gauss.Gp",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Gauss.H",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Gauss.I",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Gauss.I'",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Gauss.Ialpha",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Gauss.Iplus",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Primes.Aux.missingPrime",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Primes.E",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Primes.E'",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Primes.Ealpha",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Primes.Eplus",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Primes.Eu",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Primes.F",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Primes.Furst.infinite_of_open",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Primes.Furst.isClosed_multiples",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Primes.Furst.union_multiples",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Primes.G",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Primes.M",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Sqrt2.Aux.descent",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Sqrt2.Aux.two_dvd_of_two_dvd_sq",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Sqrt2.Aux.two_dvd_of_two_dvd_sq'",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Sqrt2.P",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Sqrt2.P'",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Sqrt2.Palpha",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Sqrt2.Pplus",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Sqrt2.R",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Sqrt2.T",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Sqrt2.V",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    }
+  ],
+  "scope": "OFFLINE_RESEARCH_REPLAY_OBSERVED_RUN_NOT_LIVE_PROOF_PROMOTION",
+  "source_revision": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+  "stdout_sha256": "5cd3086d6e11e85e5aa9153725cf995e35d78b08d114f344af70ad830ad3a61d",
+  "without_observations": {
+    "EXCLUDE": 0,
+    "INCLUDE": 0,
+    "UNKNOWN": 30
+  }
+}
