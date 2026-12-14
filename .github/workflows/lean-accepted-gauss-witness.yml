@@ -1,0 +1,107 @@
+name: Accepted Gauss declaration audit
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/lean-accepted-gauss-witness.yml'
+      - 'tests/fixtures/lean_axioms/AcceptedGaussProbe.lean'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: accepted-gauss-witness-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      SOURCE_COMMIT: c8c2fcf8df475c804a4940b0325832962e6f2737
+      LEAN_VERSION: 4.37.0-rc1
+      LEAN_ARCHIVE_SHA256: 2e1bbb832870bb81b7131cb70b13aec2cc7ed9f22e2bdbb236b86076ae20382d
+      MATHLIB_COMMIT: 7dde1da6462d490beca415534c082b4f0435c9a9
+      MATHLIB_LOCK_SHA256: 46546150bb73a30b041568eaa7a0a1cf173356698749802c8f6e8190a2ffb14b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Fetch and verify exact runtime and source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p _gauss
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$LEAN_ARCHIVE_SHA256" > _gauss/run.txt
+          curl --fail --location --retry 2 --proto '=https' --tlsv1.2 --output "$RUNNER_TEMP/lean.tar.zst" "https://github.com/leanprover/lean4/releases/download/v$LEAN_VERSION/lean-$LEAN_VERSION-linux.tar.zst"
+          echo "$LEAN_ARCHIVE_SHA256  $RUNNER_TEMP/lean.tar.zst" | sha256sum --check
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          bin="$RUNNER_TEMP/lean-$LEAN_VERSION-linux/bin"
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/lean" --version | tee _gauss/lean-version.txt
+          sha256sum "$bin/lean" > _gauss/lean-binary.sha256
+          src="$RUNNER_TEMP/proofdist"
+          python3 scripts/producer_guard.py checkout --repo-url https://github.com/nnikolaou/Proof-space-similarity.git --commit "$SOURCE_COMMIT" --dest "$src"
+          python3 scripts/producer_guard.py verify --repo-dir "$src" --expected "$SOURCE_COMMIT"
+          cd "$src"
+          printf '%s\n' "$SOURCE_COMMIT" > "$GITHUB_WORKSPACE/_gauss/source-commit.txt"
+          sha256sum --check <<'PINS'
+          f11739c25d1640e2b3fda8a98af6d64e97d7b2b1c99840535587a9079b3afee7  lean-toolchain
+          c33dc14e1f33b92cb58c70890da93efc8d9df8cf49eead90221ace5b34d47227  lakefile.toml
+          eb4ef2544cc8b90c19c0001321a7288fd1c4c30645fb48c3a0044ec99a14848f  ProofDist/Gauss.lean
+          PINS
+          sha256sum lean-toolchain lakefile.toml ProofDist/Gauss.lean "$GITHUB_WORKSPACE/tests/fixtures/lean_axioms/AcceptedGaussProbe.lean" > "$GITHUB_WORKSPACE/_gauss/source.sha256"
+
+      - name: Resolve and check the exact transitive source lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/proofdist"
+          lake update
+          printf '%s  %s\n' "$MATHLIB_LOCK_SHA256" .lake/packages/mathlib/lake-manifest.json | sha256sum --check
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v$LEAN_VERSION"
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          expected = {p["name"]: p["rev"] for p in json.loads(
+              Path(".lake/packages/mathlib/lake-manifest.json").read_text())["packages"]}
+          expected["mathlib"] = os.environ["MATHLIB_COMMIT"]
+          resolved = {p["name"]: p["rev"] for p in json.loads(
+              Path("lake-manifest.json").read_text())["packages"]}
+          assert resolved == expected, (resolved, expected)
+          for name, rev in expected.items():
+              actual = subprocess.check_output(
+                  ["git", "-C", str(Path(".lake/packages") / name), "rev-parse", "HEAD"],
+                  text=True).strip()
+              assert actual == rev, (name, actual, rev)
+          print("DEPENDENCY_SOURCE_PINS_VERIFIED", json.dumps(expected, sort_keys=True))
+          PY
+          cp lake-manifest.json "$GITHUB_WORKSPACE/_gauss/resolved-lake-manifest.json"
+          cp .lake/packages/mathlib/lake-manifest.json "$GITHUB_WORKSPACE/_gauss/mathlib-lake-manifest.json"
+
+      - name: Compile exact accepted source and observe eight declarations
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/_gauss"
+          cd "$RUNNER_TEMP/proofdist"
+          lake exe cache get
+          lake build ProofDist.Gauss
+          test -z "$(git status --porcelain --untracked-files=no)"
+          sha256sum .lake/build/lib/lean/ProofDist/Gauss.olean > "$out/compiled-module.sha256"
+          lake env lean "$GITHUB_WORKSPACE/tests/fixtures/lean_axioms/AcceptedGaussProbe.lean" > "$out/stdout.txt" 2> "$out/stderr.txt"
+          test ! -s "$out/stderr.txt"
+          sha256sum "$out/stdout.txt" "$out/stderr.txt"
+          printf '0\n' > "$out/exit-code.txt"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: accepted-gauss-axiom-witness
+          path: _gauss/
+          if-no-files-found: warn
+          retention-days: 30
