@@ -8,13 +8,18 @@ on:
       - 'research/postgres-postings/native_fts_relevance*'
       - 'research/postgres-postings/native_fts_math*'
       - 'research/postgres-postings/native_fts_formal.py'
+      - 'research/postgres-postings/physical_indexes.py'
+      - 'research/postgres-postings/test_native_fts_reader.py'
+      - 'research/stateless-serving/pg_reader/**'
+      - 'research/stateless-serving/runtime_postgres.py'
+      - 'research/stateless-serving/reserve_api.py'
       - 'research/postgres-postings/test_native_fts_pilot.py'
   workflow_dispatch:
     inputs:
       mode:
         type: choice
         options: [math-real, math, relevance, shared, reader, comparison]
-        default: math-real
+        default: shared
 
 permissions:
   contents: read
@@ -26,10 +31,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source_id: ${{ fromJSON((inputs.mode == 'reader' || inputs.mode == 'comparison') && '["clrs-lean","anthropic-fermats-last-theorem","poincare-proof-endpoints"]' || (inputs.mode == 'shared' && '["shared"]' || (inputs.mode == 'relevance' && '["relevance"]' || (inputs.mode == 'math' && '["math"]' || '["mathlib-order","poincare-proof-endpoints"]')))) }}
+        source_id: ${{ fromJSON((inputs.mode == 'reader' || inputs.mode == 'comparison') && '["clrs-lean","anthropic-fermats-last-theorem","poincare-proof-endpoints"]' || ((inputs.mode == 'shared' || github.event_name == 'pull_request') && '["shared"]' || (inputs.mode == 'relevance' && '["relevance"]' || (inputs.mode == 'math' && '["math"]' || '["mathlib-order","poincare-proof-endpoints"]')))) }}
     services:
       postgres:
-        image: postgres@sha256:e711be2c7ff64c9eb8883fc87571621be6caa2f943d825a49e5d20ac5b0221d7
+        image: postgres@sha256:c7a16500f728a9c09731e772f228ee7a29615585e8019772f05b620522f62d03
         env:
           POSTGRES_DB: repo_search_ci
           POSTGRES_PASSWORD: local-fixture-only
@@ -59,20 +64,48 @@ jobs:
           gh release download v1.18.5 -R gburd/pg_fts -p pg_fts-1.18.5.zip
           echo 'dabda268f7e73dfc06e23b834f8a015c7d470d476a500b2b4fe9cf0d2f58ac2e  pg_fts-1.18.5.zip' | sha256sum -c -
           unzip -q pg_fts-1.18.5.zip
-      - name: Build extension inside disposable database container
+      - name: Build exact Bookworm extension package and install in disposable database
         env:
           FIXTURE: ${{ job.services.postgres.id }}
         run: |
           set -euo pipefail
           docker cp "$RUNNER_TEMP/pg_fts-1.18.5" "$FIXTURE:/tmp/pg_fts"
-          docker exec "$FIXTURE" sh -ec 'apt-get update -qq; apt-get install -y --no-install-recommends build-essential postgresql-server-dev-17; cd /tmp/pg_fts; make -j1 PG_CONFIG=/usr/lib/postgresql/17/bin/pg_config; make install PG_CONFIG=/usr/lib/postgresql/17/bin/pg_config; rm -rf /tmp/pg_fts'
+          docker exec "$FIXTURE" sh -ec '
+            . /etc/os-release
+            test "$VERSION_ID" = 12
+            test "$(dpkg --print-architecture)" = amd64
+            test "$(dpkg-query -W -f=\${Version} postgresql-17)" = 17.12-1.pgdg12+1
+            apt-get update -qq
+            apt-get install -y --no-install-recommends build-essential postgresql-server-dev-17=17.12-1.pgdg12+1
+            cd /tmp/pg_fts
+            make -j1 PG_CONFIG=/usr/lib/postgresql/17/bin/pg_config
+            make install PG_CONFIG=/usr/lib/postgresql/17/bin/pg_config DESTDIR=/tmp/pg-fts-package
+            mkdir -p /tmp/pg-fts-package/DEBIAN /tmp/pg-fts-package/usr/share/doc/theseus-pg-fts-17
+            cp LICENSE /tmp/pg-fts-package/usr/share/doc/theseus-pg-fts-17/copyright
+            cp vendor/sm.c vendor/sm.h /tmp/pg-fts-package/usr/share/doc/theseus-pg-fts-17/
+            printf "%s\n" "Package: theseus-pg-fts-17" "Version: 1.18.5-1" "Architecture: amd64" "Maintainer: Theseus project" "Depends: postgresql-17 (= 17.12-1.pgdg12+1)" "Description: Pinned pg_fts extension for PostgreSQL 17 on Debian 12" > /tmp/pg-fts-package/DEBIAN/control
+            dpkg-deb --build --root-owner-group /tmp/pg-fts-package /tmp/theseus-pg-fts-17_1.18.5-1_amd64.deb
+            dpkg -i /tmp/theseus-pg-fts-17_1.18.5-1_amd64.deb
+            ldd /usr/lib/postgresql/17/lib/pg_fts.so > /tmp/pg-fts-ldd.txt
+            cat /tmp/pg-fts-ldd.txt
+            ! grep -q "not found" /tmp/pg-fts-ldd.txt
+            dpkg -V theseus-pg-fts-17
+            rm -rf /tmp/pg_fts /tmp/pg-fts-package
+          '
+          mkdir "$RUNNER_TEMP/native-fts-package"
+          docker cp "$FIXTURE:/tmp/theseus-pg-fts-17_1.18.5-1_amd64.deb" "$RUNNER_TEMP/native-fts-package/"
+          docker cp "$FIXTURE:/tmp/pg-fts-ldd.txt" "$RUNNER_TEMP/native-fts-package/"
+          cd "$RUNNER_TEMP/native-fts-package"
+          sha256sum ./*.deb > SHA256SUMS
+          dpkg-deb --info ./*.deb
+          dpkg-deb --contents ./*.deb
       - name: Run existing locked consumer and pilot
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_ID: ${{ matrix.source_id }}
           PGPORT: ${{ job.services.postgres.ports['5432'] }}
           PGPASSWORD: local-fixture-only
-          NATIVE_FTS_MODE: ${{ inputs.mode || 'math-real' }}
+          NATIVE_FTS_MODE: ${{ inputs.mode || 'shared' }}
           FIXTURE: ${{ job.services.postgres.id }}
           EXPECTED_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
           PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src:${{ github.workspace }}/research/postgres-postings:${{ github.workspace }}/research/stateless-serving
@@ -81,7 +114,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_REVISION"
           uv sync --project research/portable-journal --python 3.12 --locked --no-build
-          "$UV_PROJECT_ENVIRONMENT/bin/python" -B -m unittest test_native_fts_pilot
+          "$UV_PROJECT_ENVIRONMENT/bin/python" -B -m unittest test_native_fts_pilot test_native_fts_reader
           if [ "$NATIVE_FTS_MODE" = shared ]; then
             pid=$(docker inspect --format '{{.State.Pid}}' "$FIXTURE")
             cg=$(sed -n 's/^0:://p' "/proc/$pid/cgroup")
@@ -100,3 +133,10 @@ jobs:
           path: ${{ runner.temp }}/native-fts-results.jsonl
           if-no-files-found: warn
           retention-days: 7
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: success()
+        with:
+          name: pg-fts-bookworm-amd64-${{ matrix.source_id }}
+          path: ${{ runner.temp }}/native-fts-package/
+          if-no-files-found: error
+          retention-days: 14

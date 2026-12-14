@@ -82,6 +82,23 @@ def ensure_local_indexes(conn, schema: str) -> None:
     ensure_suffix_index(conn, schema)
 
 
+
+def ensure_native_index(conn, identity: str) -> None:
+    """Create the disposable native projection; caller owns verified transaction."""
+    from pg_reader.native_fts import INDEX as NATIVE_INDEX
+    from pg_reader.native_fts import require_native_index
+
+    from theseus_repo_search.pg_generation import generation_schema
+
+    schema = generation_schema(identity)
+    conn.execute(sql.SQL("""
+        CREATE INDEX IF NOT EXISTS {} ON {}
+        USING fts (public.to_ftsdoc('simple',translate(coalesce(declaration_hint,'') || ' ' || text,'./','  ')))
+        WITH (positions=on)
+    """).format(sql.Identifier(NATIVE_INDEX), sql.Identifier(schema,"sources")))
+    require_native_index(conn,identity)
+
+
 def main() -> None:
     """Backfill only accepted GCE generations using the existing local owner route."""
     import argparse
@@ -93,6 +110,7 @@ def main() -> None:
 
     import psycopg
     from gce_catalog import routes_for
+    from pg_reader.native_fts import INDEX as NATIVE_INDEX
     from pg_reader.reader import _identity
     from reserve_materialize import DATABASE_LIMIT, DISK_HEADROOM, LOAD_LOCK
 
@@ -103,6 +121,8 @@ def main() -> None:
     scope = parser.add_mutually_exclusive_group(required=True)
     scope.add_argument("--source")
     scope.add_argument("--all", action="store_true")
+    parser.add_argument("--native-fts", action="store_true",
+                        help="build the separate pg_fts projection; leave existing indexes intact")
     args = parser.parse_args()
     if any(key.startswith("PG") for key in os.environ):
         raise ValueError("ambient PostgreSQL configuration is not allowed")
@@ -137,15 +157,22 @@ def main() -> None:
                     (schema + ".sources", schema + ".nodes")).fetchone()
                 if before + heap > DATABASE_LIMIT or shutil.disk_usage(data).free < DISK_HEADROOM + 2 * heap:
                     raise ValueError("insufficient index headroom")
-                ensure_local_indexes(conn, schema)
-                after, index_size, suffix_size, name_size = conn.execute(
-                    "SELECT pg_database_size(current_database()),pg_relation_size(to_regclass(%s)),pg_relation_size(to_regclass(%s)),pg_relation_size(to_regclass(%s))",
-                    (schema + "." + INDEX, schema + "." + SUFFIX_INDEX, schema + "." + NAME_INDEX)).fetchone()
+                if args.native_fts:
+                    ensure_native_index(conn,identity)
+                    after, native_size = conn.execute(
+                        "SELECT pg_database_size(current_database()),pg_relation_size(to_regclass(%s))",
+                        (schema + "." + NATIVE_INDEX,)).fetchone()
+                    inventory = {"native_index_bytes":native_size,"engine":"pg_fts-1.18.5"}
+                else:
+                    ensure_local_indexes(conn, schema)
+                    after, index_size, suffix_size, name_size = conn.execute(
+                        "SELECT pg_database_size(current_database()),pg_relation_size(to_regclass(%s)),pg_relation_size(to_regclass(%s)),pg_relation_size(to_regclass(%s))",
+                        (schema + "." + INDEX, schema + "." + SUFFIX_INDEX, schema + "." + NAME_INDEX)).fetchone()
+                    inventory = {"index_bytes":index_size,"suffix_index_bytes":suffix_size,"name_index_bytes":name_size}
                 if after > DATABASE_LIMIT or shutil.disk_usage(data).free < DISK_HEADROOM:
                     raise ValueError("index exceeds capacity")
             print(json.dumps({"status": "VERIFIED", "source_id": item.source_id,
-                              "generation_id": identity, "index_bytes": index_size, "suffix_index_bytes": suffix_size,
-                              "name_index_bytes": name_size, "elapsed_ms": round((time.monotonic()-started)*1000)}, sort_keys=True), flush=True)
+                              "generation_id": identity, **inventory, "elapsed_ms": round((time.monotonic()-started)*1000)}, sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":

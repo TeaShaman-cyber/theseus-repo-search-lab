@@ -737,6 +737,35 @@ corpus generations require an updated route document and coordinated
 client/server catalog revision; changing IAM or importing old data is
 not required.
 
+### Opt-in native lexical reader (#465)
+
+The local catalog-v2 server accepts the operator setting
+`REPO_SEARCH_GCE_LEXICAL_ENGINE=postings|pg_fts`; omitted means `postings`.
+The setting is not an HTTP/MCP argument. Exact declaration lookup, accepted
+generation identity, source hydration/binding, graph context, coverage and
+request deadlines remain shared. The native adapter requires pg_fts 1.18.5,
+a valid positions-enabled index on the exact accepted generation and the
+qualified split-dot-slash-v2 expression. Missing/incompatible indexes produce
+an explicit integrity failure for lexical retrieval, not a miss or silent
+fallback. Exact declaration lookup does not depend on that lexical index.
+
+Use the existing versioned physical-index operator utility with
+`--native-fts --source SOURCE` (then `--all` after the pilot) only after
+the extension and actual reader permissions have been qualified. It shares
+the existing load lock, accepted generation validation, bounded transaction
+and disk checks. Existing postings remain untouched. Rebuilding the same
+native index is idempotent; a conflicting index is rejected, not dropped.
+
+Initially evidence means AND of word terms and discovery means OR, as before;
+native BM25 ranking and tokenization are not exact SQLite score/rank parity.
+Literal mathematical expressions and same-field phrase verification are
+qualified research paths, not new public query modes in this change.
+The reader rollback selector is `postings`, with the original indexes
+retained. Do not select pg_fts on live GCE before exact package/version,
+least-privilege, complete catalog coverage and end-to-end acceptance.
+The old engine can still serve previous catalog snapshots if those
+generations have no native index; do not activate pg_fts for a mixed fleet.
+
 ### Rollout without mixed catalog snapshots
 
 The hosted GCE profile bundles the catalog from the exact source revision

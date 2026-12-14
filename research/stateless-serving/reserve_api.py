@@ -231,7 +231,14 @@ def local_search(catalog):
     return search
 
 
-def local_catalog_search(catalog, document=None):
+def selected_native_fts(env):
+    engine = env.get("REPO_SEARCH_GCE_LEXICAL_ENGINE","postings")
+    if engine not in ("postings","pg_fts"):
+        raise RepoSearchError("BLOCKED_QUERY_PROFILE","unknown GCE lexical engine")
+    return engine=="pg_fts"
+
+
+def local_catalog_search(catalog, document=None, *, native_fts=False):
     from gce_catalog import decode_result, encode_result, routes_for
     from pg_reader.local_session import local_read_session
     from pg_reader.observations import capture_postgres
@@ -246,7 +253,8 @@ def local_catalog_search(catalog, document=None):
         # The e2-micro has one shared CPU and 1 GiB RAM. Keep the existing
         # per-request read deadline and limit simultaneous database reads.
         with local_read_session(connect, workers=2) as request_connect, capture_postgres() as capture:
-            reader = published_reader(catalog, document, request_connect, workers=2, indexed_phrase=True)
+            reader = published_reader(catalog, document, request_connect, workers=2, indexed_phrase=True,
+                                      native_fts=native_fts)
             result = reader.search_catalog(catalog, **options)
         payload = encode_result(result, options, capture.receipt())
         decode_result(catalog, routes, options, payload)
@@ -256,7 +264,7 @@ def local_catalog_search(catalog, document=None):
 
 
 
-def local_previous_view(root):
+def local_previous_view(root, *, native_fts=False):
     from gce_catalog import routes_for
     from gce_lookup import local_lookup
 
@@ -265,7 +273,7 @@ def local_previous_view(root):
     catalog = load_accepted_catalog(root / "producer/accepted-corpora.json")
     document = strict_json_loads((root / "research/stateless-serving/gce_catalog_routes.json").read_text())
     routes = routes_for(catalog, document)
-    return CatalogView(catalog, local_catalog_search(catalog, document), routes,
+    return CatalogView(catalog, local_catalog_search(catalog, document, native_fts=native_fts), routes,
                        local_lookup(catalog, routes, local_connection()))
 
 
@@ -284,11 +292,12 @@ def main():
         from gce_lookup import local_lookup
 
         routes = routes_for(catalog)
-        options = {"catalog_search": local_catalog_search(catalog), "catalog_routes": routes,
+        native_fts = selected_native_fts(os.environ)
+        options = {"catalog_search": local_catalog_search(catalog, native_fts=native_fts), "catalog_routes": routes,
                    "catalog_lookup": local_lookup(catalog, routes, local_connection())}
         previous = os.environ.get("REPO_SEARCH_GCE_PREVIOUS_SNAPSHOT")
         if previous:
-            options["previous"] = local_previous_view(Path(previous))
+            options["previous"] = local_previous_view(Path(previous), native_fts=native_fts)
     app = make_app(os.environ["REPO_SEARCH_RESERVE_TOKEN_SHA256"], RESERVE_SOURCES,
                    local_search(catalog), catalog=catalog,
                    cli_token_sha256=os.environ.get("REPO_SEARCH_RESERVE_CLI_TOKEN_SHA256"), **options)

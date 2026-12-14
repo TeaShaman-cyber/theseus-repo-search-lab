@@ -275,6 +275,18 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(local_catalog_search(CATALOG)(OPTS), PAYLOAD)
             self.assertEqual(factory.call_args.kwargs["workers"], 2)
             self.assertTrue(factory.call_args.kwargs["indexed_phrase"])
+            self.assertFalse(factory.call_args.kwargs["native_fts"])
+            self.assertEqual(local_catalog_search(CATALOG,native_fts=True)(OPTS),PAYLOAD)
+            self.assertTrue(factory.call_args.kwargs["native_fts"])
+
+    def test_operator_configuration_is_strict(self):
+        from reserve_api import selected_native_fts
+
+        self.assertFalse(selected_native_fts({}))
+        self.assertFalse(selected_native_fts({"REPO_SEARCH_GCE_LEXICAL_ENGINE":"postings"}))
+        self.assertTrue(selected_native_fts({"REPO_SEARCH_GCE_LEXICAL_ENGINE":"pg_fts"}))
+        with self.assertRaises(RepoSearchError):
+            selected_native_fts({"REPO_SEARCH_GCE_LEXICAL_ENGINE":"unknown"})
 
     def test_real_route_file_matches_accepted_catalog(self):
         from pathlib import Path
