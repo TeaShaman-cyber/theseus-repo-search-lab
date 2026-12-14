@@ -749,12 +749,25 @@ qualified split-dot-slash-v2 expression. Missing/incompatible indexes produce
 an explicit integrity failure for lexical retrieval, not a miss or silent
 fallback. Exact declaration lookup does not depend on that lexical index.
 
-Use the existing versioned physical-index operator utility with
-`--native-fts --source SOURCE` (then `--all` after the pilot) only after
-the extension and actual reader permissions have been qualified. It shares
-the existing load lock, accepted generation validation, bounded transaction
-and disk checks. Existing postings remain untouched. Rebuilding the same
-native index is idempotent; a conflicting index is rejected, not dropped.
+Before building indexes, the existing local database administrator uses the
+versioned physical-index utility with `--prepare-native-extension`. This
+creates pg_fts in the dedicated `rs_native_fts` schema, not public. The raw
+index API is not granted to the reader; the schema and routine permissions
+are checked. Only the existing non-login corpus owner can build indexes and
+install the per-generation fixed search function. Its interface takes bounded
+word queries and a result limit, never an arbitrary relation. It checks the
+authenticated reader's existing source-table SELECT privilege, refuses
+row-secured sources, and uses a fixed search path and fixed index. Hydration
+remains in the ordinary reader's read-only snapshot. No new live role or
+expanded reader table rights. A disposable fixture checks a real reader
+login, ACL inventory and denial after removing its source-table read right.
+
+After bootstrap qualification, use `--native-fts --source SOURCE` (then
+`--all` after the pilot). The existing load lock, accepted generation
+validation, bounded transaction and disk checks apply. Existing postings
+remain untouched. Rebuilding the same native index is idempotent; a
+conflicting index is rejected, not dropped. Do not initialize the database
+extension or activate this mode until the exact reviewed fixture passes.
 
 Initially evidence means AND of word terms and discovery means OR, as before;
 native BM25 ranking and tokenization are not exact SQLite score/rank parity.

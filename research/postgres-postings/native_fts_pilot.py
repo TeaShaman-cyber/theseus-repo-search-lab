@@ -54,7 +54,7 @@ def index_hydrated_rows(rows, count):
     return [(*r[1:-1], -float(r[-1])) for r in rows]
 
 
-def prepare_reader_fixture(conn, item, work):
+def prepare_reader_fixture(conn, item, work, *, scoped=False):
     from materialize import materialize
     from physical_indexes import ensure_local_indexes, ensure_native_index
     from psycopg import sql
@@ -67,28 +67,35 @@ def prepare_reader_fixture(conn, item, work):
     if not isinstance(schema, str) or not isinstance(identity, str):
         raise TypeError("invalid generation receipt types")
     ensure_local_indexes(conn, schema)
-    from pg_reader.native_fts import require_native_index
+    if scoped:
+        from pg_reader.native_fts import require_native_index
 
-    from theseus_repo_search.errors import RepoSearchError
+        from theseus_repo_search.errors import RepoSearchError
 
-    # A missing or wrongly shaped index cannot masquerade as an empty result.
-    with conn.transaction(force_rollback=True):
-        conn.execute("SET LOCAL search_path = pg_catalog, pg_temp")
-        for present in (False,True):
-            if present:
-                conn.execute(sql.SQL("CREATE INDEX fts_docs_idx ON {}(doc)").format(
-                    sql.Identifier(schema,"sources")))
-            try:
-                require_native_index(conn,identity)
-            except RepoSearchError as exc:
-                if exc.code != "BLOCKED_PROJECTION_INTEGRITY":
-                    raise
-            else:
-                raise ValueError("unqualified native index accepted")
-    with conn.transaction():
-        conn.execute("SET LOCAL search_path = pg_catalog, pg_temp")
-        ensure_native_index(conn,identity)
-        ensure_native_index(conn,identity)  # idempotent physical build
+        # A missing or wrongly shaped index cannot masquerade as an empty result.
+        with conn.transaction(force_rollback=True):
+            conn.execute("SET LOCAL search_path = pg_catalog, pg_temp")
+            for present in (False,True):
+                if present:
+                    conn.execute(sql.SQL("CREATE INDEX fts_docs_idx ON {}(doc)").format(
+                        sql.Identifier(schema,"sources")))
+                try:
+                    require_native_index(conn,identity)
+                except RepoSearchError as exc:
+                    if exc.code != "BLOCKED_PROJECTION_INTEGRITY":
+                        raise
+                else:
+                    raise ValueError("unqualified native index accepted")
+        with conn.transaction():
+            conn.execute("SET LOCAL search_path = pg_catalog, pg_temp")
+            ensure_native_index(conn,identity)
+            ensure_native_index(conn,identity)  # idempotent physical build
+    else:
+        conn.execute(sql.SQL("""
+            CREATE INDEX fts_docs_idx ON {}
+            USING fts (public.to_ftsdoc('simple',translate(coalesce(declaration_hint,'') || ' ' || text,'./','  ')))
+            WITH (positions=on)
+        """).format(sql.Identifier(schema,"sources")))
     conn.execute(sql.SQL("VACUUM ANALYZE {}").format(sql.Identifier(schema, "sources")))
     print(json.dumps({"kind":"reader_inventory","source":item.source_id,
                       "generation":receipt,"normalization":"split-dot-slash-v2",
@@ -200,16 +207,21 @@ def run_shared_chain(conn, root, work):
     """Three accepted generations, one memory-capped PG, actual federated reader."""
     from contextlib import contextmanager
     from dataclasses import asdict, replace
+    from secrets import token_urlsafe
     from threading import Event, Thread
 
     from gce_catalog import decode_result, encode_result, routes_for
     from materialize import grant_verified_reader
     from pg_reader.local_session import local_read_session
     from pg_reader.observations import capture_postgres
+    from physical_indexes import prepare_native_extension
     from prepare_accepted import prepare_accepted
+    from psycopg import sql
+    from psycopg.errors import InsufficientPrivilege
     from runtime_postgres import connection_factory, published_reader
 
     from theseus_repo_search.accepted_catalog import load_accepted_catalog
+    from theseus_repo_search.pg_generation import generation_schema
 
     sources = ("clrs-lean","anthropic-fermats-last-theorem","poincare-proof-endpoints")
     catalog = load_accepted_catalog(root / "producer/accepted-corpora.json")
@@ -219,36 +231,68 @@ def run_shared_chain(conn, root, work):
     routes = routes_for(catalog,route_doc)
     document = {"schema":"theseus.repo-search.published-routes.v1",
                 "routes":[asdict(route) for route,_ in routes.values()]}
-    conn.execute("CREATE ROLE repo_search_reader NOLOGIN")
+    password = token_urlsafe(32)
+    conn.execute(sql.SQL("CREATE ROLE repo_search_reader LOGIN PASSWORD {}").format(sql.Literal(password)))
+    conn.execute("CREATE ROLE repo_search_owner NOLOGIN")
+    conn.execute("GRANT CREATE ON DATABASE repo_search_ci TO repo_search_owner")
+    with conn.transaction():
+        prepare_native_extension(conn)
     for source in sources:
         directory = work / source
         directory.mkdir()
         item = prepare_accepted(root,directory,source)
-        schema,identity = prepare_reader_fixture(conn,item,directory)
-        grant_verified_reader(conn,schema)
+        conn.execute("SET ROLE repo_search_owner")
+        try:
+            schema,identity = prepare_reader_fixture(conn,item,directory,scoped=True)
+            grant_verified_reader(conn,schema)
+        finally:
+            conn.execute("RESET ROLE")
         if identity != routes[source][0].generation_id:
             raise ValueError("fixture generation differs from published route")
 
-    # Only the disposable database has this test grant. No live ACL changes.
-    function = "public.fts_search(regclass,public.ftsquery,integer)"
-    before_grant = conn.execute("SELECT has_function_privilege(%s,%s,%s)",
-                               ("repo_search_reader",function,"EXECUTE")).fetchone()[0]
-    if before_grant:
-        raise ValueError("unexpected public execution privilege")
-    conn.execute("GRANT EXECUTE ON FUNCTION public.fts_search(regclass,public.ftsquery,integer) TO repo_search_reader")
-    print(json.dumps({"kind":"fixture_role","before_execute":before_grant,"after_execute":conn.execute(
-        "SELECT has_function_privilege(%s,%s,%s)",("repo_search_reader",function,"EXECUTE")).fetchone()[0]}),flush=True)
-    owner_connect = connection_factory({"host":"127.0.0.1","port":int(os.environ["PGPORT"]),
-                                  "dbname":"repo_search_ci","user":"postgres",
-                                  "password":os.environ["PGPASSWORD"],
+    # Verify the permission inventory without granting the raw API.
+    acl = conn.execute("""SELECT
+        has_schema_privilege('repo_search_reader','rs_native_fts','USAGE'),
+        has_function_privilege('repo_search_reader',
+            'rs_native_fts.fts_search(regclass,rs_native_fts.ftsquery,integer)','EXECUTE')
+    """).fetchone()
+    if acl != (False,False):
+        raise ValueError("reader raw extension authority differs")
+    for route,_ in routes.values():
+        schema = generation_schema(route.generation_id)
+        if conn.execute("SELECT has_function_privilege(%s,%s,'EXECUTE')",
+                        ("repo_search_reader",schema+".rs_native_search_v1(text,integer)")).fetchone() != (True,):
+            raise ValueError("scoped search privilege missing")
+    print(json.dumps({"kind":"fixture_role","raw_schema_usage":acl[0],
+                      "raw_execute":acl[1],"scoped_execute":True}),flush=True)
+    reader_connect = connection_factory({"host":"127.0.0.1","port":int(os.environ["PGPORT"]),
+                                  "dbname":"repo_search_ci","user":"repo_search_reader",
+                                  "password":password,
                                   "options":"-c work_mem=2MB -c jit=off"})
     @contextmanager
     def connect(route):
-        with owner_connect(route) as connection:
-            connection.execute("SET ROLE repo_search_reader")
-            if connection.execute("SELECT current_user").fetchone() != ("repo_search_reader",):
+        with reader_connect(route) as connection:
+            if connection.execute("SELECT current_user,session_user").fetchone() != ("repo_search_reader","repo_search_reader"):
                 raise ValueError("unexpected reader role")
             yield connection
+
+    route = next(iter(routes.values()))[0]
+    schema = generation_schema(route.generation_id)
+    relation = sql.Identifier(schema,"sources")
+    scoped_search = sql.SQL("SELECT * FROM {}.rs_native_search_v1(%s,%s)").format(sql.Identifier(schema))
+    conn.execute(sql.SQL("REVOKE SELECT ON {} FROM repo_search_reader").format(relation))
+    try:
+        with connect(route) as connection:
+            try:
+                connection.execute(scoped_search,('"theorem"',1)).fetchall()
+            except InsufficientPrivilege:
+                pass
+            else:
+                raise ValueError("scoped search did not enforce source permission")
+    finally:
+        conn.execute(sql.SQL("GRANT SELECT ON {} TO repo_search_reader").format(relation))
+    print(json.dumps({"kind":"fixture_permission","revoked_source_read":"DENIED",
+                      "restored_source_read":True}),flush=True)
 
     memory = Path(os.environ["PILOT_CGROUP"])
     if int((memory/"memory.max").read_text()) != 1024**3:
@@ -326,7 +370,8 @@ def main():
         conn.execute("SET work_mem='2MB'")
         conn.execute("SET maintenance_work_mem='64MB'")
         conn.execute("SET jit=off")
-        conn.execute("CREATE EXTENSION pg_fts VERSION '1.18.5'")
+        if os.environ.get("NATIVE_FTS_MODE") != "shared":
+            conn.execute("CREATE EXTENSION pg_fts VERSION '1.18.5'")
         if os.environ.get("NATIVE_FTS_MODE") == "math":
             from native_fts_math import run_native_math
 
