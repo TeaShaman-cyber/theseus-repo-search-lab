@@ -1,0 +1,110 @@
+{
+  "artifact_identity": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+  "counts": {
+    "EXCLUDE": 0,
+    "INCLUDE": 8,
+    "UNKNOWN": 0
+  },
+  "environment_members": {
+    "compiled-module.sha256": "e2d1942d5c793c17f579ff61b18e7577debc38b23461a51f9f131b0fad324ef2",
+    "lean-binary.sha256": "800a07711ae19b4b6aac5d9c2b45b9bf1007da3d51e7fbdbbb7e0ee9259e8aec",
+    "lean-version.txt": "91cb3661433be8a70db28be8ac1889777bc65ed26eafa0e835f229b4e0e4baae",
+    "mathlib-lake-manifest.json": "46546150bb73a30b041568eaa7a0a1cf173356698749802c8f6e8190a2ffb14b",
+    "resolved-lake-manifest.json": "d19f48c6b2aeea9d2369c634d1f18dc26119207325569052a48f861ff8790d06",
+    "run.txt": "2cbfcf7f24d2dc5f52e51d9f0c258c3469cf5775484c76ba084eec5cd5385c86",
+    "source-commit.txt": "1029c27499fd98c06c01ee31ae22eff9250eb14e9e416531223defe541230cf6",
+    "source.sha256": "d86c5662458b90f2125d9399062a63a68b202bcf3d84b82ed2a6485788184078"
+  },
+  "environment_sha256": "08f7f2c1095b4c43c025deb1052e8c89e50d8765a968b7de35be090f5a3715b1",
+  "provider_zip_sha256": "dec7268abc3304ec08997056b58290ab77d6c8b9ad7eef52dd8a599e09a72848",
+  "rows": [
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Gauss.I",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Gauss.I'",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Gauss.Iplus",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Gauss.Ialpha",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Gauss.Gp",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Gauss.H",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Gauss.B",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "PD.Gauss.Aux.step",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    }
+  ],
+  "scope": "OFFLINE_RESEARCH_REPLAY_OBSERVED_RUN_NOT_LIVE_PROOF_PROMOTION",
+  "source_revision": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+  "stdout_sha256": "b8ffe07382c4e38d80d4877c4c51c339a3d8938ca53226f2dce448ee16dae4dc",
+  "without_observations": {
+    "EXCLUDE": 0,
+    "INCLUDE": 0,
+    "UNKNOWN": 8
+  }
+}
