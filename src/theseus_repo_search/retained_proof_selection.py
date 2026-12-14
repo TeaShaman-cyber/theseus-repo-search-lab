@@ -9,6 +9,7 @@ import io
 import json
 import re
 import zipfile
+import zlib
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
@@ -183,7 +184,7 @@ def select_retained_proofs(catalog: AcceptedCatalog, source_id: str, artifact: s
                     continue
                 try:
                     reports = _reports(audit)
-                except (OSError,ValueError,KeyError,RuntimeError,zipfile.BadZipFile):
+                except (OSError,ValueError,KeyError,RuntimeError,zipfile.BadZipFile,zlib.error):
                     degraded = True
                     for c in requested:
                         by_candidate[c] = _unknown(c,"RETAINED_WITNESS_UNAVAILABLE")
