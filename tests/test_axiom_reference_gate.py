@@ -44,3 +44,51 @@ class AxiomReferenceGateTests(unittest.TestCase):
         facts[0]["type_dependencies"].append("EdgeControls.admitted")
         with self.assertRaises(ValueError):
             check_fixture_graph(facts)
+
+    def test_wrapped_native_report_preserves_complete_axiom_inventory(self):
+        from scripts.axiom_reference_gate import normalize_reference_stdout
+        raw = ("'Example.long' depends on axioms: [propext,\n"
+               " Classical.choice,\n Example._native.decide.ax_1_1✝]\n").encode()
+        canonical = ("'Example.long' depends on axioms: [propext, "
+                     "Classical.choice, Example._native.decide.ax_1_1✝]\n").encode()
+        self.assertEqual(normalize_reference_stdout(raw,digest(raw)),canonical)
+        for bad in (raw[:-2], raw.replace(b" Classical",b" error: Classical"),
+                    raw+b" extra\n", raw.replace(b",\n",b"\n",1)):
+            with self.assertRaises(ValueError):
+                normalize_reference_stdout(bad,digest(bad))
+        with self.assertRaises(ValueError):
+            normalize_reference_stdout(raw,"0"*64)
+
+    def test_stream_cli_has_no_file_arguments_and_preserves_nonzero_exit(self):
+        from io import BytesIO, StringIO
+
+        from scripts.axiom_reference_gate import run_gate
+        for args in (["--panel","fixture","--exit-code","1","--stdout-pin","a"*64,
+                      "--source-pin","b"*64,"--environment-pin","c"*64],
+                     ["--panel","graph"]):
+            with self.assertRaises(ValueError):
+                run_gate(args,BytesIO(b"invalid\n"),StringIO())
+
+    def test_upstream_long_list_and_stream_output(self):
+        import json
+        from io import BytesIO, StringIO
+
+        from scripts.axiom_reference_gate import UPSTREAM, run_gate
+
+        raw = "".join(
+            f"'{name}' depends on axioms: [" +
+            ",\n ".join(["propext", "Classical.choice", "Quot.sound"] +
+                          [f"Native.ax_{i}✝" for i in range(count)]) + "]\n"
+            for name,count in UPSTREAM.items()
+        ).encode()
+        out = StringIO()
+        run_gate(["--panel","upstream","--exit-code","0","--stdout-pin",digest(raw),
+                  "--source-pin","a"*64,"--environment-pin","b"*64],BytesIO(raw),out)
+        result = json.loads(out.getvalue())
+        self.assertEqual(result["counts"],{"INCLUDE":1,"EXCLUDE":7,"UNKNOWN":0})
+        self.assertEqual([x["extra_count"] for x in result["rows"]],list(UPSTREAM.values()))
+        self.assertNotEqual(result["canonical_stdout_sha256"],result["stdout_sha256"])
+        bad = raw + b"unexpected diagnostic\n"
+        with self.assertRaises(ValueError):
+            run_gate(["--panel","upstream","--exit-code","0","--stdout-pin",digest(bad),
+                      "--source-pin","a"*64,"--environment-pin","b"*64],BytesIO(bad),StringIO())

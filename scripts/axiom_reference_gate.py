@@ -8,8 +8,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from pathlib import Path
-from typing import Any
+import re
+import sys
+from typing import Any, BinaryIO, TextIO
 
 from theseus_repo_search.lean_axioms_output import extract_exact_axiom_reports
 from theseus_repo_search.proof_evidence_sidecar import _axioms_from_exact_report
@@ -48,14 +49,46 @@ UPSTREAM = {
 }
 
 
+def normalize_reference_stdout(raw: bytes, pin: str) -> bytes:
+    """Only unwrap the observed Lean list layout; never discard diagnostics."""
+    if not raw or len(raw)>1024*1024 or hashlib.sha256(raw).hexdigest()!=pin:
+        raise ValueError("invalid raw reference stdout pin or size")
+    text = raw.decode("utf-8")
+    if not text.endswith("\n") or "\r" in text or "\x00" in text:
+        raise ValueError("invalid reference stdout framing")
+    result: list[str] = []
+    pending = ""
+    for line in text.splitlines():
+        if pending:
+            if re.fullmatch(r" [^\s,\[\]]+[,\]]",line) is None:
+                raise ValueError("unexpected wrapped axiom line")
+            pending += line
+            if line.endswith("]"):
+                result.append(pending)
+                pending = ""
+        elif line.startswith(" "):
+            raise ValueError("orphan continuation")
+        elif re.fullmatch(r"'.+' depends on axioms: \[[^\[\]]+,",line):
+            pending = line
+        else:
+            result.append(line)
+    if pending:
+        raise ValueError("truncated axiom list")
+    return ("\n".join(result)+"\n").encode()
+
+
 def check_panel(panel: str, raw: bytes, stdout_pin: str, source_pin: str,
                 environment_pin: str) -> dict[str, Any]:
+    if panel not in ("fixture","upstream"):
+        raise ValueError("unknown reference panel")
+    canonical = normalize_reference_stdout(raw,stdout_pin)
+    canonical_pin = hashlib.sha256(canonical).hexdigest()
     expected = FIXTURE if panel == "fixture" else {
         name: "EXTRA_AXIOM" if count else "BASELINE_AXIOMS" for name, count in UPSTREAM.items()
     }
     reports = extract_exact_axiom_reports(
-        raw, expected_declarations=tuple(expected), exit_code=0,
-        expected_stdout_sha256=stdout_pin,
+        canonical, expected_declarations=tuple(expected), exit_code=0,
+        expected_stdout_sha256=canonical_pin,
     )
     pins = tuple(DeclarationPin(source_pin, "reference-only:"+source_pin, name,
                                 ProofSystem.LEAN4, environment_pin) for name in expected)
@@ -86,7 +119,7 @@ def check_panel(panel: str, raw: bytes, stdout_pin: str, source_pin: str,
                      "extra_count":len(set(ax)-set(BASELINE)),
                      "reported_extra_count":UPSTREAM.get(name)})
     return {"panel":panel,"scope":"REFERENCE_ONLY_NOT_ACCEPTED_CORPUS",
-            "stdout_sha256":stdout_pin,"source_sha256":source_pin,
+            "stdout_sha256":stdout_pin,"canonical_stdout_sha256":canonical_pin,"source_sha256":source_pin,
             "environment_sha256":environment_pin,"counts":selected.counts,
             "claim_only_counts":claim_only.counts,"contradictory_clean_observation":contradictory,
             "rows":rows}
@@ -97,6 +130,8 @@ def check_fixture_graph(facts: list[dict[str, Any]]) -> dict[str, bool]:
     if len(by_name)!=len(facts) or any(r["schema"]!="theseus.lean-semantic-fact.v1"
                                      for r in facts):
         raise ValueError("unexpected fact inventory")
+    if not {"EdgeControls.typeOnly","EdgeControls.valueUse","EdgeControls.nativeIndirect"}.issubset(by_name):
+        raise ValueError("missing fixture graph declaration")
     admitted = "EdgeControls.admitted"
     typed = by_name["EdgeControls.typeOnly"]
     used = by_name["EdgeControls.valueUse"]
@@ -111,28 +146,31 @@ def check_fixture_graph(facts: list[dict[str, Any]]) -> dict[str, bool]:
     return checks
 
 
-def main() -> None:
+def run_gate(argv: list[str], stream: BinaryIO, output: TextIO) -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--panel",choices=("fixture","upstream"),required=True)
-    p.add_argument("--stdout",type=Path,required=True)
-    p.add_argument("--stdout-pin",required=True)
-    p.add_argument("--source-pin",required=True)
-    p.add_argument("--environment-pin",required=True)
-    p.add_argument("--facts",type=Path)
-    p.add_argument("--out",type=Path,required=True)
-    a = p.parse_args()
-    if a.stdout.stat().st_size>1024*1024:
-        raise ValueError("oversized report")
-    result = check_panel(a.panel,a.stdout.read_bytes(),a.stdout_pin,a.source_pin,a.environment_pin)
-    if a.facts is not None:
-        result["graph"] = check_fixture_graph([json.loads(line) for line in a.facts.read_text().splitlines()])
-        result["facts_sha256"] = hashlib.sha256(a.facts.read_bytes()).hexdigest()
-    a.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
-    for row in result["rows"]:
-        print(row["declaration"],row["reason"],"extra",row["extra_count"],"expected",row["matches_expected"])
-    print(result["counts"],result["claim_only_counts"],result["contradictory_clean_observation"])
-    if not all(row["matches_expected"] for row in result["rows"]):
+    p.add_argument("--panel",choices=("fixture","upstream","graph"),required=True)
+    p.add_argument("--stdout-pin")
+    p.add_argument("--source-pin")
+    p.add_argument("--environment-pin")
+    p.add_argument("--exit-code",type=int)
+    a = p.parse_args(argv)
+    raw = stream.read(1024*1024+1)
+    if not raw or len(raw)>1024*1024:
+        raise ValueError("invalid reference stream length")
+    if a.panel == "graph":
+        result = {"graph":check_fixture_graph([json.loads(line) for line in raw.splitlines()]),
+                  "facts_sha256":hashlib.sha256(raw).hexdigest()}
+    else:
+        if a.exit_code!=0 or not all((a.stdout_pin,a.source_pin,a.environment_pin)):
+            raise ValueError("missing successful execution or pin")
+        result = check_panel(a.panel,raw,a.stdout_pin,a.source_pin,a.environment_pin)
+    output.write(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
+    if a.panel!="graph" and not all(row["matches_expected"] for row in result["rows"]):
         raise ValueError("reference expectation differs; retain raw observation")
+
+
+def main() -> None:
+    run_gate(sys.argv[1:],sys.stdin.buffer,sys.stdout)
 
 
 if __name__ == "__main__":

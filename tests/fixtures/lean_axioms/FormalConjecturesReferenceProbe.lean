@@ -9,7 +9,7 @@ import FormalConjectures.WrittenOnTheWallII.GraphConjecture103
 import FormalConjectures.WrittenOnTheWallII.GraphConjecture36
 import FormalConjectures.Wikipedia.Selfridge
 
-set_option pp.width 100000
+/-! Reference axiom closure audit. -/
 #print axioms Arxiv.«2507.17780».tx_graffiti_conjecture_4
 #print axioms Erdos394.erdos_394.variants.factorial_gap_10
 #print axioms Erdos686.erdos_686.variants.non_square

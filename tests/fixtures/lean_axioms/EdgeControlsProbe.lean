@@ -1,6 +1,6 @@
 import EdgeControls
 
-set_option pp.width 100000
+/-! Reference axiom closure audit. -/
 #print axioms EdgeControls.ordinaryHypothesis
 #print axioms EdgeControls.admitted
 #print axioms EdgeControls.typeOnly
