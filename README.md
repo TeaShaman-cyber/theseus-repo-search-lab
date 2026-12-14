@@ -775,6 +775,8 @@ The reviewed audits cover all 30 Nikolaou theorem nodes and the Marton statement
 remain UNKNOWN. This selects research evidence relative to the explicit
 standard axiom baseline and historical observed environment; it does not
 certify a new proof or alter search or graph results.
+The versioned [reviewed audit registry and intake procedure](qa/evidence/accepted-axiom-coverage-v0/README.md#registering-further-reviewed-batches)
+allow additional disjoint, independently verified batches without editing the selector.
 
 ### Symbolic evidence helpers: exact candidates and explicit budgets
 

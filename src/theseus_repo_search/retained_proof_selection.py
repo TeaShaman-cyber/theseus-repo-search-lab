@@ -6,6 +6,7 @@ No arbitrary user-supplied receipt or producer metadata becomes an observation.
 from __future__ import annotations
 
 import io
+import json
 import re
 import zipfile
 from dataclasses import dataclass
@@ -14,7 +15,8 @@ from pathlib import Path
 from typing import Any
 
 from .accepted_catalog import AcceptedCatalog, accepted_catalog_sha256
-from .lean_axioms_output import extract_exact_axiom_reports
+from .json_contract import require_fields, require_string, strict_json_loads
+from .lean_axioms_output import MAX_STDOUT_BYTES, extract_exact_axiom_reports
 from .proof_evidence_sidecar import _axioms_from_exact_report
 from .research_evidence import (
     AuditObservation,
@@ -38,88 +40,106 @@ class _ReviewedAudit:
     filename: str
     lock: str
     names: tuple[str, ...]
+    run: tuple[str, str, str]
 
 
 _BASELINE = ("propext","Classical.choice","Quot.sound")
-_RUN = ("2433645dc5357f59c5fd0df1afa27a58262585af","49368251055","1")
-
-_AUDITS = (
-    _ReviewedAudit(
-        'nikolaou-proof-space',
-        '15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b',
-        'c8c2fcf8df475c804a4940b0325832962e6f2737',
-        '0806d1ff6020843c66e27b009b17888dbbab261cff9ed05d4a5dbb5bc6e889b5',
-        '6f3632a9ebd551433aaf2399a376c730f53b2277311e988cc2a8bf080e8ac155',
-        '4944f3a8df7c86ab51524376866ecc72cf4f04ffac576fc19594e4fb84d89519',
-        '5cd3086d6e11e85e5aa9153725cf995e35d78b08d114f344af70ad830ad3a61d',
-        'nikolaou.zip',
-        'd19f48c6b2aeea9d2369c634d1f18dc26119207325569052a48f861ff8790d06',
-        (
-            'PD.Gauss.Aux.step',
-            'PD.Gauss.B',
-            'PD.Gauss.Gp',
-            'PD.Gauss.H',
-            'PD.Gauss.I',
-            "PD.Gauss.I'",
-            'PD.Gauss.Ialpha',
-            'PD.Gauss.Iplus',
-            'PD.Primes.Aux.missingPrime',
-            'PD.Primes.E',
-            "PD.Primes.E'",
-            'PD.Primes.Ealpha',
-            'PD.Primes.Eplus',
-            'PD.Primes.Eu',
-            'PD.Primes.F',
-            'PD.Primes.Furst.infinite_of_open',
-            'PD.Primes.Furst.isClosed_multiples',
-            'PD.Primes.Furst.union_multiples',
-            'PD.Primes.G',
-            'PD.Primes.M',
-            'PD.Sqrt2.Aux.descent',
-            'PD.Sqrt2.Aux.two_dvd_of_two_dvd_sq',
-            "PD.Sqrt2.Aux.two_dvd_of_two_dvd_sq'",
-            'PD.Sqrt2.P',
-            "PD.Sqrt2.P'",
-            'PD.Sqrt2.Palpha',
-            'PD.Sqrt2.Pplus',
-            'PD.Sqrt2.R',
-            'PD.Sqrt2.T',
-            'PD.Sqrt2.V',
-        ),
-    ),
-    _ReviewedAudit(
-        'annals-challenge-marton',
-        '1d0d8ce2fbeb279fc9024856a94f788a2ed015dca5aeaee94786040b89d8f17c',
-        'e32eb1411db0d700ca874dd695aea92f78699db8',
-        '034c0ab9a11e5e03145372158a78fd388494a84da46df4d18b3a7dd8bacfc03b',
-        '8b7bdc60f5ec102efdb067fa3e51dd14b72b2977bc396b57dbebca6ddda7d9ac',
-        '4a38e9f24b6f41e00cf7b33bceb6cabeea3cfe48836f63cd42fc17cb20970e72',
-        '9825a128f34059fda29884850fbca3a07371d2f5faee698da4a5d843580d403d',
-        'marton.zip',
-        'b25d285ccf3d7d0c12fff8f0037db3a50419e25f05d115858ee1bd282a6eb08b',
-        (
-            'ConjectureOfMarton.theorem_1_2',
-        ),
-    ),
+_ROOT = Path(__file__).resolve().parents[2] / "qa/evidence/accepted-axiom-coverage-v0"
+_MAX_REGISTRY_BYTES = 4 * 1024 * 1024
+_MAX_BATCHES = 256
+_MAX_NAMES = 512
+_MAX_ZIP_BYTES = 65536
+_ENVIRONMENT_MEMBERS = (
+    "lean-version.txt", "lean-binary.sha256", "source.sha256",
+    "source-commit.txt", "compiled-module.sha256",
+    "resolved-lake-manifest.json", "run.txt",
 )
+_ARCHIVE_MEMBERS = frozenset((*_ENVIRONMENT_MEMBERS,"stdout.txt","stderr.txt","exit-code.txt"))
+
+
+def _digest_text(value: object, size: int) -> str:
+    text = require_string(value,"digest")
+    if re.fullmatch(r"[a-f0-9]{"+str(size)+r"}",text) is None:
+        raise ValueError("invalid digest")
+    return text
+
+
+def _parse_registry(raw: bytes) -> tuple[_ReviewedAudit, ...]:
+    if not raw or len(raw)>_MAX_REGISTRY_BYTES:
+        raise ValueError("invalid reviewed registry size")
+    root = require_fields(strict_json_loads(raw.decode("utf-8")),"registry",{"schema","audits"})
+    batches = root["audits"]
+    if root["schema"]!="theseus.reviewed-audit-registry.v1" or not isinstance(batches,list) or len(batches)>_MAX_BATCHES:
+        raise ValueError("invalid reviewed registry schema or batch count")
+    result: list[_ReviewedAudit] = []
+    seen: set[tuple[str,str,str,str]] = set()
+    for entry in batches:
+        item = require_fields(entry,"audit",{"source","artifact","revision","fingerprint","environment","witness","stdout","filename","lock","names","run"})
+        source = require_string(item["source"],"source")
+        filename = require_string(item["filename"],"filename")
+        if re.fullmatch(r"[a-z0-9][a-z0-9-]{0,127}",source) is None or re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,127}\.zip",filename) is None:
+            raise ValueError("invalid reviewed source or witness filename")
+        names = item["names"]
+        run = item["run"]
+        if not isinstance(names,list) or not 1<=len(names)<=_MAX_NAMES or any(
+            not isinstance(n,str) or not 1<=len(n)<=507 or any(ch in n for ch in "\r\n\x00") for n in names
+        ):
+            raise ValueError("invalid reviewed declaration inventory")
+        if not isinstance(run,list) or len(run)!=3:
+            raise ValueError("invalid reviewed run identity")
+        head = _digest_text(run[0],40)
+        run_id = require_string(run[1],"run id")
+        attempt = require_string(run[2],"run attempt")
+        if re.fullmatch(r"[1-9][0-9]{0,19}",run_id) is None or re.fullmatch(r"[1-9][0-9]{0,5}",attempt) is None:
+            raise ValueError("invalid reviewed run number")
+        audit = _ReviewedAudit(
+            source=source,artifact=_digest_text(item["artifact"],64),
+            revision=_digest_text(item["revision"],40),fingerprint=_digest_text(item["fingerprint"],64),
+            environment=_digest_text(item["environment"],64),witness=_digest_text(item["witness"],64),
+            stdout=_digest_text(item["stdout"],64),filename=filename,lock=_digest_text(item["lock"],64),
+            names=tuple(names),run=(head,run_id,attempt),
+        )
+        for name in audit.names:
+            key = (audit.source,audit.artifact,audit.revision,name)
+            if key in seen:
+                raise ValueError("overlapping reviewed declaration batches")
+            seen.add(key)
+        result.append(audit)
+    return tuple(result)
+
+
+def _load_registry() -> tuple[_ReviewedAudit, ...]:
+    with (_ROOT/"registry.json").open("rb") as stream:
+        return _parse_registry(stream.read(_MAX_REGISTRY_BYTES+1))
 
 
 def _read_witness(audit: _ReviewedAudit) -> bytes:
-    path = Path(__file__).resolve().parents[2] / "qa/evidence/accepted-axiom-coverage-v0" / audit.filename
+    # Only a reviewed registry basename, never a request-supplied path.
+    path = _ROOT / audit.filename
+    if path.resolve().parent!=_ROOT.resolve():
+        raise ValueError("reviewed witness outside evidence directory")
     with path.open("rb") as stream:
-        return stream.read(65537)
+        return stream.read(_MAX_ZIP_BYTES+1)
 
 
 def _reports(audit: _ReviewedAudit) -> dict[str, bytes]:
     raw = _read_witness(audit)
-    if len(raw)>65536 or sha256(raw).hexdigest()!=audit.witness:
+    if len(raw)>_MAX_ZIP_BYTES or sha256(raw).hexdigest()!=audit.witness:
         raise ValueError("reviewed witness digest mismatch")
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        members = archive.infolist()
+        if (len(members)!=len(_ARCHIVE_MEMBERS) or {m.filename for m in members}!=_ARCHIVE_MEMBERS
+                or any(m.file_size>MAX_STDOUT_BYTES for m in members)
+                or sum(m.file_size for m in members)>2*MAX_STDOUT_BYTES):
+            raise ValueError("invalid reviewed witness inventory")
         if (archive.read("stderr.txt") or archive.read("exit-code.txt")!=b"0\n"
                 or archive.read("source-commit.txt").decode().strip()!=audit.revision
-                or tuple(archive.read("run.txt").decode().splitlines()[:3])!=_RUN
+                or tuple(archive.read("run.txt").decode().splitlines()[:3])!=audit.run
                 or sha256(archive.read("resolved-lake-manifest.json")).hexdigest()!=audit.lock):
             raise ValueError("reviewed witness execution mismatch")
+        env = {name:sha256(archive.read(name)).hexdigest() for name in _ENVIRONMENT_MEMBERS}
+        if sha256(json.dumps(env,sort_keys=True,separators=(",",":")).encode()).hexdigest()!=audit.environment:
+            raise ValueError("reviewed witness environment mismatch")
         return extract_exact_axiom_reports(archive.read("stdout.txt"),
             expected_declarations=audit.names,exit_code=0,expected_stdout_sha256=audit.stdout)
 
@@ -138,36 +158,50 @@ def select_retained_proofs(catalog: AcceptedCatalog, source_id: str, artifact: s
             or re.fullmatch(r"[a-f0-9]{40}",revision) is None):
         raise ValueError("expected exact pins and 1..32 distinct Lean declaration IDs")
     item = next((c for c in catalog.corpora if c.source_id==source_id),None)
-    audit = next((a for a in _AUDITS if (a.source,a.artifact,a.revision)==(source_id,artifact,revision)),None)
     rows: list[dict[str, object]]
     degraded = False
     if item is None or item.artifact_identity!=artifact:
         rows = [_unknown(c,"ACCEPTED_ARTIFACT_MISMATCH") for c in candidates]
-    elif (catalog.release_repository!="TeaShaman-cyber/theseus-repo-search-lab"
-          or audit is None or item.fingerprint_sha256!=audit.fingerprint):
+    elif catalog.release_repository!="TeaShaman-cyber/theseus-repo-search-lab":
         rows = [_unknown(c,"MISSING_MATCHING_REVIEWED_OBSERVATION") for c in candidates]
     else:
         try:
-            reports = _reports(audit)
-        except (OSError,ValueError,KeyError,zipfile.BadZipFile):
+            audits = _load_registry()
+        except (OSError,ValueError,TypeError):
             degraded = True
-            rows = [_unknown(c,"RETAINED_WITNESS_UNAVAILABLE") for c in candidates]
+            rows = [_unknown(c,"REVIEWED_REGISTRY_UNAVAILABLE") for c in candidates]
         else:
-            pins = tuple(DeclarationPin(artifact,revision,c[5:],ProofSystem.LEAN4,audit.environment)
-                         for c in candidates)
-            observations = {p:AuditObservation(p,True,True,
-                              _axioms_from_exact_report(reports[p.declaration],p.declaration),audit.witness)
-                            for p in pins if p.declaration in reports}
-            selection = select_declarations(pins,{},observations,Policy(ProofSystem.LEAN4,Profile.STRICT,_BASELINE))
-            rows = []
-            for d in selection.decisions:
-                row: dict[str, Any] = {"declaration":"lean:"+d.pin.declaration,
-                                       "disposition":d.disposition.value,"reason":d.reason}
-                if d.observation is not None:
-                    row.update(axioms=list(d.observation.transitive_axioms or ()),
-                               environment_sha256=audit.environment,witness_sha256=audit.witness,
-                               run_id=_RUN[1],run_attempt=1)
-                rows.append(row)
+            matching = tuple(a for a in audits if
+                (a.source,a.artifact,a.revision,a.fingerprint)==(source_id,artifact,revision,item.fingerprint_sha256))
+            by_candidate: dict[str,dict[str,object]] = {
+                c:_unknown(c,"MISSING_OBSERVATION" if matching else "MISSING_MATCHING_REVIEWED_OBSERVATION")
+                for c in candidates}
+            for audit in matching:
+                requested = [c for c in candidates if c[5:] in audit.names]
+                if not requested:
+                    continue
+                try:
+                    reports = _reports(audit)
+                except (OSError,ValueError,KeyError,zipfile.BadZipFile):
+                    degraded = True
+                    for c in requested:
+                        by_candidate[c] = _unknown(c,"RETAINED_WITNESS_UNAVAILABLE")
+                    continue
+                pins = tuple(DeclarationPin(artifact,revision,c[5:],ProofSystem.LEAN4,audit.environment)
+                             for c in requested)
+                observations = {p:AuditObservation(p,True,True,
+                                  _axioms_from_exact_report(reports[p.declaration],p.declaration),audit.witness)
+                                for p in pins}
+                selection = select_declarations(pins,{},observations,Policy(ProofSystem.LEAN4,Profile.STRICT,_BASELINE))
+                for d in selection.decisions:
+                    row: dict[str, Any] = {"declaration":"lean:"+d.pin.declaration,
+                                           "disposition":d.disposition.value,"reason":d.reason}
+                    if d.observation is not None:
+                        row.update(axioms=list(d.observation.transitive_axioms or ()),
+                                   environment_sha256=audit.environment,witness_sha256=audit.witness,
+                                   run_id=audit.run[1],run_attempt=int(audit.run[2]))
+                    by_candidate["lean:"+d.pin.declaration] = row
+            rows = [by_candidate[c] for c in candidates]
     counts = {state:sum(r["disposition"]==state for r in rows) for state in ("INCLUDE","EXCLUDE","UNKNOWN")}
     status = ("DEGRADED" if degraded else "UNKNOWN" if counts["UNKNOWN"]==len(rows)
               else "PARTIAL" if counts["UNKNOWN"] else "FOUND")

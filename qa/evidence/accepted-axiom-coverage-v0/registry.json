@@ -1,0 +1,72 @@
+{
+  "schema": "theseus.reviewed-audit-registry.v1",
+  "audits": [
+    {
+      "source": "nikolaou-proof-space",
+      "artifact": "15f44f717861a3e22e1dba781f3285ec5f7e90f210ab0f79f4f7656d024cae5b",
+      "revision": "c8c2fcf8df475c804a4940b0325832962e6f2737",
+      "fingerprint": "0806d1ff6020843c66e27b009b17888dbbab261cff9ed05d4a5dbb5bc6e889b5",
+      "environment": "6f3632a9ebd551433aaf2399a376c730f53b2277311e988cc2a8bf080e8ac155",
+      "witness": "4944f3a8df7c86ab51524376866ecc72cf4f04ffac576fc19594e4fb84d89519",
+      "stdout": "5cd3086d6e11e85e5aa9153725cf995e35d78b08d114f344af70ad830ad3a61d",
+      "filename": "nikolaou.zip",
+      "lock": "d19f48c6b2aeea9d2369c634d1f18dc26119207325569052a48f861ff8790d06",
+      "names": [
+        "PD.Gauss.Aux.step",
+        "PD.Gauss.B",
+        "PD.Gauss.Gp",
+        "PD.Gauss.H",
+        "PD.Gauss.I",
+        "PD.Gauss.I'",
+        "PD.Gauss.Ialpha",
+        "PD.Gauss.Iplus",
+        "PD.Primes.Aux.missingPrime",
+        "PD.Primes.E",
+        "PD.Primes.E'",
+        "PD.Primes.Ealpha",
+        "PD.Primes.Eplus",
+        "PD.Primes.Eu",
+        "PD.Primes.F",
+        "PD.Primes.Furst.infinite_of_open",
+        "PD.Primes.Furst.isClosed_multiples",
+        "PD.Primes.Furst.union_multiples",
+        "PD.Primes.G",
+        "PD.Primes.M",
+        "PD.Sqrt2.Aux.descent",
+        "PD.Sqrt2.Aux.two_dvd_of_two_dvd_sq",
+        "PD.Sqrt2.Aux.two_dvd_of_two_dvd_sq'",
+        "PD.Sqrt2.P",
+        "PD.Sqrt2.P'",
+        "PD.Sqrt2.Palpha",
+        "PD.Sqrt2.Pplus",
+        "PD.Sqrt2.R",
+        "PD.Sqrt2.T",
+        "PD.Sqrt2.V"
+      ],
+      "run": [
+        "2433645dc5357f59c5fd0df1afa27a58262585af",
+        "49368251055",
+        "1"
+      ]
+    },
+    {
+      "source": "annals-challenge-marton",
+      "artifact": "1d0d8ce2fbeb279fc9024856a94f788a2ed015dca5aeaee94786040b89d8f17c",
+      "revision": "e32eb1411db0d700ca874dd695aea92f78699db8",
+      "fingerprint": "034c0ab9a11e5e03145372158a78fd388494a84da46df4d18b3a7dd8bacfc03b",
+      "environment": "8b7bdc60f5ec102efdb067fa3e51dd14b72b2977bc396b57dbebca6ddda7d9ac",
+      "witness": "4a38e9f24b6f41e00cf7b33bceb6cabeea3cfe48836f63cd42fc17cb20970e72",
+      "stdout": "9825a128f34059fda29884850fbca3a07371d2f5faee698da4a5d843580d403d",
+      "filename": "marton.zip",
+      "lock": "b25d285ccf3d7d0c12fff8f0037db3a50419e25f05d115858ee1bd282a6eb08b",
+      "names": [
+        "ConjectureOfMarton.theorem_1_2"
+      ],
+      "run": [
+        "2433645dc5357f59c5fd0df1afa27a58262585af",
+        "49368251055",
+        "1"
+      ]
+    }
+  ]
+}
