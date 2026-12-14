@@ -108,6 +108,21 @@ class LeanAxiomStdoutTests(unittest.TestCase):
         self.assertEqual(result["Example.foo'"], b"'Example.foo'' depends on axioms: [sorryAx]\n")
         self.assertEqual(result["Example.foo"], b"'Example.foo' does not depend on any axioms\n")
 
+    def test_observed_wrapped_digamma_axiom_report(self):
+        name = "H50.symmetric_digamma_height_transfer_of_nonnegative_mu_zero"
+        raw = (f"'{name}' depends on axioms: [propext,\n"
+               " Classical.choice,\n Quot.sound]\n").encode()
+        reports = parse_with_test_pin(raw,expected_declarations=(name,),exit_code=0)
+        self.assertEqual(reports[name],
+            f"'{name}' depends on axioms: [propext, Classical.choice, Quot.sound]\n".encode())
+        for bad in (raw[:-2],raw.replace(b",\n",b"\n",1),
+                    raw.replace(b" Classical.choice,",b" warning: unexpected"),
+                    raw+b" unexpected\n"):
+            with self.assertRaises(ValueError):
+                parse_with_test_pin(bad,expected_declarations=(name,),exit_code=0)
+        with self.assertRaises(ValueError):
+            parse_with_test_pin(raw,expected_declarations=(name,),exit_code=0,pin="0"*64)
+
 
 if __name__ == "__main__":
     unittest.main()

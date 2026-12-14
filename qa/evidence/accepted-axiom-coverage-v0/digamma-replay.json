@@ -1,0 +1,2190 @@
+{
+  "artifact_identity": "c49fd3e387128935defa120cb4379438bf3c83a39f3def5c529d54bdb2f972a9",
+  "canonical_stdout_sha256": "3a7ab219a429cae3ace344ad625b702ce8d8cf20e1b9d5e427bb44930ec72476",
+  "counts": {
+    "EXCLUDE": 0,
+    "INCLUDE": 216,
+    "UNKNOWN": 0
+  },
+  "environment_members": {
+    "compiled-module.sha256": "ede5a199f1807d7cf7bb1d7d4e7938604d50f253e419e035d5df5797af5a698c",
+    "lean-binary.sha256": "03cbb4c69ffe48e78bd9c0e4833a0e97d860777887f5df255804104ad302d7a5",
+    "lean-version.txt": "d2b0b0a275a0c043b1650ebc4faf0b9c9c686656f0b0f066fc6f77df4f135d3a",
+    "resolved-lake-manifest.json": "77edda44e23dc904edb58ba5e0f13c6ee0cb6158227886bc7a2d6157475f6f47",
+    "run.txt": "8b2fd6646c47a62bbd6b182e4265daaebd5b182beb22b296632c04e1cc753810",
+    "source-commit.txt": "6696a6150cead25409dc624e81741a75fed2d5b255e81864c193bfb0fc3e3dc0",
+    "source.sha256": "84f04f8d716c69f50cb792a36fb80d4e424ad0092b218c4a93821b6810db558d"
+  },
+  "environment_sha256": "afc73eb6fa1b3999d655e0add3e6a7e4b2905324c275bc21e53db0dac8a4e15d",
+  "provider_zip_sha256": "c652d54ce9cdabd5f7fc9bcb7acdfb134cb3f38448582636830197785b840faa",
+  "rows": [
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_cubic_majorant_summable",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_cubic_partial_le_nine",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_cubic_shifted_partial_le_three",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_cubic_tail8_partial_le_three_over_49",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_full_q_split8",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_head8_gt_six_over_49",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_q_series_uniform_nonneg",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_q_tail8_finite_lower",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_q_tail8_summable",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_q_tail8_tsum_lower",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_q_two_tail8_lower",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_source_neg_r_hasDerivAt_q",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_source_neg_r_tsum_hasDerivAt_q",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_source_q_abs_le_majorant",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_source_q_abs_summable",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_source_q_tail8_abs_majorant",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_source_r_abs_le_majorant",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.curvature_square_majorant_summable",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_left_sign64_of_constants",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_left_sign64_of_gamma_only",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_left_sign64_unconditional",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_left_sign_of_finite_bounds",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_right_sign64_of_constants",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_right_sign64_of_gamma_only",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_right_sign64_unconditional",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_right_sign_of_finite_bounds",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_source_finite_tail_bound",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_source_infinite_tail_bound",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_source_prefix_tail_split",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_source_tail_summable",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_source_term_hasDerivAt",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_source_term_le_majorant",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_source_term_nonneg",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_source_tsum_hasDerivAt_first",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_term_decompose",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_term_ge_telescoping_base",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_term_le_majorant",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_term_le_telescoping",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.digamma_term_nonneg",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_eighth_eight_left",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_eighth_eight_right",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_fifth_eight_left",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_fifth_eight_right",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_fourth_eight_left",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_fourth_eight_right",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_prefix_eight_left",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_prefix_eight_right",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_prefix_sixteen_left",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_prefix_sixteen_right",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_prefix_sixtyfour_left",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_prefix_sixtyfour_right",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_prefix_thirtytwo_left",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_prefix_thirtytwo_right",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_second_eight_left",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_second_eight_right",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_seventh_eight_left",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_seventh_eight_right",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_sixth_eight_left",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_sixth_eight_right",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_third_eight_left",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.finite_source_third_eight_right",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.gamma_lower_from_h1024",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.gamma_original_interval",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.gamma_upper_from_h1024",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.harmonic1024_rational_interval",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.hasDerivAt_log_norm_complex_of_nonzero",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.log1024_eq_ten_logtwo",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.log_pi_lower_short",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.log_pi_upper_short",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.lowerBound_upper_endpoint_gt_lipschitz_loss",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.lowerBound_upper_endpoint_pos",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.middle_first_poly_neg",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.mu_twice_ordinate_identity",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.nonnegative_mu_zero_in_corridor",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.nonnegative_mu_zero_in_corridor_of_digamma_signs",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.nonnegative_mu_zero_in_corridor_unconditional",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.q_bin_negative_lower",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.q_bin_positive_lower",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.q_small_lower_one_over_21",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.rational_f_hasDerivAt_r",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.rational_f_second_derivative_eq_neg_q",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.rational_q_abs_le_six_recip_cube",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.rational_r_abs_le_recip_sq",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.rational_r_hasDerivAt_neg_q",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.real_digamma_vertical_hasDerivAt_first",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.real_digamma_vertical_hasSecondDeriv",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.recip_cube_le_telescoping",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.recip_sq_le_telescoping",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.small_second_poly_pos",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.sourceDigammaFirst_hasDerivAt_second",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.sourceDigammaFormula_eq_real_digamma",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.sourceDigammaFormula_hasDerivAt_first",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.sourceDigammaFormula_hasSecondDeriv",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.source_finite_block_split",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.source_prefix64_tail_split",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.source_prefix_split_eight_eight",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.source_prefix_split_sixteen_eight_eight",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.source_prefix_split_thirtytwo_four_eights",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.source_tail64_base_lower",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.source_tail64_finite_upper",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.source_tail64_first8_right",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.source_tail64_infinite_right_lower",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.source_tail64_infinite_upper",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.source_tail64_summable",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.symmetric_digamma_H50_of_nonnegative_mu_zero",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.symmetric_digamma_height_transfer_of_nonnegative_mu_zero",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.symmetric_real_digamma_deriv_midpoint_zero",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.symmetric_real_digamma_first_hasDerivAt_second",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.symmetric_real_digamma_hasDerivAt_first",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.symmetric_real_digamma_hasSecondDeriv",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.symmetric_real_digamma_midpoint_eq_two_log_pi",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.symmetric_real_digamma_midpoint_minimum",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.symmetric_real_digamma_second_derivative_pos",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.tail_first_poly_pos",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.tiny_first_poly_pos",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.wGammaFactor_gamma_regular",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.wGammaFactor_norm_eq",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50.w_horizontal_derivative_expression_nonpos_of_mu_zero",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.axialSum_continuousOn",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.axialSum_strictMono",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.axial_half_pos",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.axial_head4_lower",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.axial_large_pos",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.axial_quarter_neg",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.axial_root_exists",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.axial_tail4_lower",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.axial_term_strictMono",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.centered_cell_error_le",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.centered_cell_identity",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.centered_kernel_bound",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.cos_pi_hasDerivAt",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.cube_tail4_partial",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvatureDD_abs_le",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvatureDD_numerator_sq_le",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvatureDD_square_identity",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvatureD_abs_le",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvatureD_hasDerivAt",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvatureD_numerator_bound",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvatureD_tendsto_zero",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvaturePrimitive_hasDerivAt",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvaturePrimitive_tendsto_zero",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvatureSum_at_root_pos",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvatureSum_axis_lower",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvatureSum_axis_neg_below_root",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvatureSum_axis_strict",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvatureSum_duplication",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvatureSum_eq_digamma",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvatureSum_split3",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvature_double",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvature_finite_remainder",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvature_ge_neg_cube",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvature_hasDerivAt",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvature_hasSum_real",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvature_head_lower",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvature_leading_lower",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvature_shift_coarse",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvature_shift_lower",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvature_summable",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvature_tail_diff_lower",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvature_tail_diff_partial",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvature_tendsto_zero",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvature_tsum_positive",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvature_tsum_remainder",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.curvature_v_hasDerivAt",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.digamma_analytic_offreal",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.digamma_reflection_first",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.digamma_reflection_offreal",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.digamma_reflection_second",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.digamma_second_re_pos",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.digamma_sharp_threshold",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.finite_error_telescope",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.fourth_tail_partial",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.hasSum_digamma_second",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.horizontal_re_hasDerivAt",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.integerComplement_of_offreal",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.inv_square_summable",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.kernelDeriv_hasDerivAt",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.kernel_bounds",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.kernel_hasDerivAt",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.majorantPrimitive_bound",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.majorantPrimitive_hasDerivAt",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.majorantPrimitive_zero",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.nemes_margin",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.offreal_not_neg_nat",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.offreal_open",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.one_sub_complex_hasDerivAt",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.primitive_polynomial_bound",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.re_second_term",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.realDigammaLine_first",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.realDigammaLine_second",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.recip_four_le_telescoping",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.reflected_offreal",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.reflectionCotD_hasDerivAt",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.reflectionCot_hasDerivAt",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.reflection_trig_nonpos",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.reflection_trig_numerator",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.reflection_trig_zero",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.sharpMargin_pos",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.sharpPoly_certificate",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.sharpPoly_pos",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.sharp_threshold_exists",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.shifted_curvatureDD_abs_le",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.sin_pi_hasDerivAt",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.sin_pi_ne_zero_offreal",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.sinh_sq_ge_sq",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.symmetricDigamma_curvature_eq",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.symmetricDigamma_curvature_reduction",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.symmetricDigamma_first",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.symmetricDigamma_second",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.symmetric_curvature_symmetry",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.symmetric_curvature_zero_endpoint",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.symmetric_reflection_nonpos",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.symmetric_strictConvex_iff",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.trapezoid_cell_identity",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.trigamma_term_hasDerivAt",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "H50Remainder.unitRatio_hasDerivAt",
+      "disposition": "INCLUDE",
+      "reason": "BASELINE_AXIOMS"
+    }
+  ],
+  "scope": "OFFLINE_RESEARCH_REPLAY_OBSERVED_RUN_NOT_LIVE_PROOF_PROMOTION",
+  "source_revision": "038d0d12d969a41991262ecdb1bf65972884494c",
+  "stdout_sha256": "aee854748454768fd0426095097962c9713808eeca3a7bd8bab05ea6abfad4f4",
+  "without_observations": {
+    "EXCLUDE": 0,
+    "INCLUDE": 0,
+    "UNKNOWN": 216
+  }
+}
