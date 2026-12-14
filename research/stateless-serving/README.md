@@ -764,7 +764,9 @@ login, ACL inventory and denial after removing its source-table read right.
 
 After bootstrap qualification, use `--native-fts --source SOURCE` (then
 `--all` after the pilot). The existing load lock, accepted generation
-validation, bounded transaction and disk checks apply. Existing postings
+validation, bounded transaction and disk checks apply. Native builds have a
+15-minute per-statement budget on the small VM; ordinary index builds retain
+90 seconds, and query deadlines are unchanged. Existing postings
 remain untouched. Rebuilding the same native index is idempotent; a
 conflicting index is rejected, not dropped. Do not initialize the database
 extension or activate this mode until the exact reviewed fixture passes.

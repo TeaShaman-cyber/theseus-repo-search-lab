@@ -196,6 +196,16 @@ def ensure_native_index(conn, identity: str) -> None:
     ensure_native_search(conn,schema)
 
 
+def configure_index_build(conn, *, native_fts: bool) -> None:
+    """Bound operator-only index construction; reader deadlines stay unchanged."""
+    conn.execute("SET LOCAL search_path = pg_catalog, pg_temp")
+    conn.execute("SET LOCAL lock_timeout = '2s'")
+    conn.execute("SELECT set_config('statement_timeout', %s, true)",
+                 ("900s" if native_fts else "90s",))
+    conn.execute("SET LOCAL maintenance_work_mem = '32MB'")
+    conn.execute("SET LOCAL max_parallel_maintenance_workers = 0")
+
+
 def main() -> None:
     """Backfill only accepted GCE generations using the existing local owner route."""
     import argparse
@@ -253,11 +263,7 @@ def main() -> None:
             schema = generation_schema(identity)
             started = time.monotonic()
             with conn.transaction():
-                conn.execute("SET LOCAL search_path = pg_catalog, pg_temp")
-                conn.execute("SET LOCAL lock_timeout = '2s'")
-                conn.execute("SET LOCAL statement_timeout = '90s'")
-                conn.execute("SET LOCAL maintenance_work_mem = '32MB'")
-                conn.execute("SET LOCAL max_parallel_maintenance_workers = 0")
+                configure_index_build(conn,native_fts=args.native_fts)
                 _identity(conn, schema, item, identity)
                 before, heap = conn.execute(
                     "SELECT pg_database_size(current_database()),pg_relation_size(to_regclass(%s)) + pg_relation_size(to_regclass(%s))",

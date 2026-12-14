@@ -120,3 +120,15 @@ class NativeReaderTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ensure_native_search(conn,"unused")
         self.assertEqual(conn.execute.call_count,1)
+
+    def test_native_build_budget_preserves_ordinary_index_budget(self):
+        from physical_indexes import configure_index_build
+
+        for native, timeout in ((False,"90s"),(True,"900s")):
+            conn = Mock()
+            configure_index_build(conn,native_fts=native)
+            calls = [c.args for c in conn.execute.call_args_list]
+            self.assertIn(("SELECT set_config('statement_timeout', %s, true)",(timeout,)),calls)
+            self.assertIn(("SET LOCAL lock_timeout = '2s'",),calls)
+            self.assertIn(("SET LOCAL maintenance_work_mem = '32MB'",),calls)
+            self.assertIn(("SET LOCAL max_parallel_maintenance_workers = 0",),calls)
