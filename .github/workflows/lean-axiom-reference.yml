@@ -70,7 +70,9 @@ jobs:
           test ! -s "$out/stderr.txt"
           env -u LEAN_PATH lean --run "$root/producer/lean/ReadModuleFacts.lean" EdgeControls EdgeControls.olean > "$out/facts.jsonl"
           sha256sum EdgeControls.lean EdgeControlsProbe.lean "$root/producer/lean/ReadModuleFacts.lean" > "$out/source.sha256"
-          python3 "$root/scripts/axiom_reference_gate.py" --panel fixture --exit-code 0 --stdout-pin "$(sha256sum "$out/stdout.txt" | cut -d ' ' -f1)" --source-pin "$(sha256sum "$out/source.sha256" | cut -d ' ' -f1)" --environment-pin "$LEAN_ARCHIVE_SHA256" < "$out/stdout.txt" > "$out/gate.json"
+          stdout_pin="$(sha256sum "$out/stdout.txt" | cut -d ' ' -f1)"
+          source_pin="$(sha256sum "$out/source.sha256" | cut -d ' ' -f1)"
+          python3 "$root/scripts/axiom_reference_gate.py" --panel fixture --exit-code 0 --stdout-pin "$stdout_pin" --source-pin "$source_pin" --environment-pin "$LEAN_ARCHIVE_SHA256" < "$out/stdout.txt" > "$out/gate.json"
           python3 "$root/scripts/axiom_reference_gate.py" --panel graph < "$out/facts.jsonl" > "$out/graph-gate.json"
       - name: Exact public reference declarations (not an import into Repo Search)
         if: matrix.panel == 'upstream'
@@ -103,7 +105,9 @@ jobs:
           lake env lean "$root/tests/fixtures/lean_axioms/FormalConjecturesReferenceProbe.lean" > "$out/stdout.txt" 2> "$out/stderr.txt"
           test ! -s "$out/stderr.txt"
           test -z "$(git status --porcelain --untracked-files=no)"
-          python3 "$root/scripts/axiom_reference_gate.py" --panel upstream --exit-code 0 --stdout-pin "$(sha256sum "$out/stdout.txt" | cut -d ' ' -f1)" --source-pin "$(sha256sum "$out/source.sha256" | cut -d ' ' -f1)" --environment-pin "$LEAN_ARCHIVE_SHA256" < "$out/stdout.txt" > "$out/gate.json"
+          stdout_pin="$(sha256sum "$out/stdout.txt" | cut -d ' ' -f1)"
+          source_pin="$(sha256sum "$out/source.sha256" | cut -d ' ' -f1)"
+          python3 "$root/scripts/axiom_reference_gate.py" --panel upstream --exit-code 0 --stdout-pin "$stdout_pin" --source-pin "$source_pin" --environment-pin "$LEAN_ARCHIVE_SHA256" < "$out/stdout.txt" > "$out/gate.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

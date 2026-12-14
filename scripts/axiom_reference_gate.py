@@ -157,6 +157,7 @@ def run_gate(argv: list[str], stream: BinaryIO, output: TextIO) -> None:
     raw = stream.read(1024*1024+1)
     if not raw or len(raw)>1024*1024:
         raise ValueError("invalid reference stream length")
+    result: dict[str, Any]
     if a.panel == "graph":
         result = {"graph":check_fixture_graph([json.loads(line) for line in raw.splitlines()]),
                   "facts_sha256":hashlib.sha256(raw).hexdigest()}
