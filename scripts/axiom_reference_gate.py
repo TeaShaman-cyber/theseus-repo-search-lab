@@ -107,7 +107,7 @@ def check_panel(panel: str, raw: bytes, stdout_pin: str, source_pin: str,
     clean = next(pin for pin in pins if expected[pin.declaration] == "BASELINE_AXIOMS")
     contradictory = select_declarations(
         (clean,), {clean: Claim(Completeness.ADMITTED, Provenance.UNKNOWN)}, observations, policy,
-    ).decisions[0].reason
+    ).decisions[0]
     rows = []
     for decision in selected.decisions:
         name = decision.pin.declaration
@@ -115,13 +115,16 @@ def check_panel(panel: str, raw: bytes, stdout_pin: str, source_pin: str,
         assert ax is not None
         rows.append({"declaration":name, "axioms":list(ax),
                      "reason":decision.reason, "disposition":decision.disposition.value,
-                     "matches_expected":decision.reason == expected[name],
+                     "matches_expected":(decision.reason == expected[name]
+                                         and decision.disposition.value == ("INCLUDE" if expected[name]=="BASELINE_AXIOMS" else "EXCLUDE")
+                                         and (panel!="upstream" or len(set(ax)-set(BASELINE))==UPSTREAM[name])),
                      "extra_count":len(set(ax)-set(BASELINE)),
                      "reported_extra_count":UPSTREAM.get(name)})
     return {"panel":panel,"scope":"REFERENCE_ONLY_NOT_ACCEPTED_CORPUS",
             "stdout_sha256":stdout_pin,"canonical_stdout_sha256":canonical_pin,"source_sha256":source_pin,
             "environment_sha256":environment_pin,"counts":selected.counts,
-            "claim_only_counts":claim_only.counts,"contradictory_clean_observation":contradictory,
+            "claim_only_counts":claim_only.counts,"contradictory_clean_observation":contradictory.reason,
+            "contradictory_disposition":contradictory.disposition.value,
             "rows":rows}
 
 
@@ -166,8 +169,15 @@ def run_gate(argv: list[str], stream: BinaryIO, output: TextIO) -> None:
             raise ValueError("missing successful execution or pin")
         result = check_panel(a.panel,raw,a.stdout_pin,a.source_pin,a.environment_pin)
     output.write(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
-    if a.panel!="graph" and not all(row["matches_expected"] for row in result["rows"]):
-        raise ValueError("reference expectation differs; retain raw observation")
+    if a.panel!="graph":
+        expected_includes = 2 if a.panel=="fixture" else 1
+        if (result["counts"]!={"INCLUDE":expected_includes,"EXCLUDE":8-expected_includes,"UNKNOWN":0}
+                or result["claim_only_counts"]!={"INCLUDE":0,"EXCLUDE":0,"UNKNOWN":8}
+                or result["contradictory_clean_observation"]!="CLAIM_OBSERVATION_CONFLICT"
+                or result["contradictory_disposition"]!="UNKNOWN"
+                or len(result["rows"])!=8
+                or not all(row["matches_expected"] for row in result["rows"])):
+            raise ValueError("reference expectation differs; retain raw observation")
 
 
 def main() -> None:

@@ -92,3 +92,69 @@ class AxiomReferenceGateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             run_gate(["--panel","upstream","--exit-code","0","--stdout-pin",digest(bad),
                       "--source-pin","a"*64,"--environment-pin","b"*64],BytesIO(bad),StringIO())
+
+    def test_hosted_gate_rejects_wrong_disposition_and_negative_controls(self):
+        import json
+        from io import BytesIO, StringIO
+        from unittest.mock import patch
+
+        from scripts.axiom_reference_gate import run_gate
+
+        good = {"scope":"REFERENCE_ONLY_NOT_ACCEPTED_CORPUS",
+                "counts":{"INCLUDE":1,"EXCLUDE":7,"UNKNOWN":0},
+                "claim_only_counts":{"INCLUDE":0,"EXCLUDE":0,"UNKNOWN":8},
+                "contradictory_clean_observation":"CLAIM_OBSERVATION_CONFLICT",
+                "contradictory_disposition":"UNKNOWN",
+                "rows":[{"matches_expected":True} for _ in range(8)]}
+        args = ["--panel","upstream","--exit-code","0","--stdout-pin","a"*64,
+                "--source-pin","b"*64,"--environment-pin","c"*64]
+        for key,value in (
+            ("counts",{"INCLUDE":8,"EXCLUDE":0,"UNKNOWN":0}),
+            ("claim_only_counts",{"INCLUDE":8,"EXCLUDE":0,"UNKNOWN":0}),
+            ("contradictory_disposition","INCLUDE"),
+            ("contradictory_clean_observation","BASELINE_AXIOMS"),
+        ):
+            wrong = dict(good, **{key:value})
+            out = StringIO()
+            with patch("scripts.axiom_reference_gate.check_panel",return_value=wrong), self.assertRaises(ValueError):
+                run_gate(args,BytesIO(b"report\n"),out)
+            self.assertEqual(json.loads(out.getvalue()),wrong)
+
+    def test_stream_bounds_and_required_pins(self):
+        from io import BytesIO, StringIO
+
+        from scripts.axiom_reference_gate import normalize_reference_stdout, run_gate
+
+        oversized = b"x"*(1024*1024+1)
+        with self.assertRaises(ValueError):
+            normalize_reference_stdout(oversized,digest(oversized))
+        for raw in (b"",oversized):
+            with self.assertRaises(ValueError):
+                run_gate(["--panel","graph"],BytesIO(raw),StringIO())
+        for panel in ("fixture","upstream"):
+            for flag in ("--source-pin","--environment-pin"):
+                args = ["--panel",panel,"--exit-code","0","--stdout-pin",digest(b"report\n"),
+                        "--source-pin","a"*64,"--environment-pin","b"*64]
+                index = args.index(flag)
+                for bad in (args[:index]+args[index+2:],[*args[:index+1],"",*args[index+2:]]):
+                    with self.assertRaises(ValueError):
+                        run_gate(bad,BytesIO(b"report\n"),StringIO())
+
+    def test_graph_stream_and_inventory_rejections(self):
+        import json
+        from io import BytesIO, StringIO
+
+        from scripts.axiom_reference_gate import run_gate
+
+        facts = [{"schema":"theseus.lean-semantic-fact.v1","full_name":"EdgeControls."+name,
+                  "type_dependencies":["True"],"value_dependencies":values}
+                 for name,values in (("typeOnly",[]),("valueUse",["EdgeControls.admitted"]),
+                                     ("nativeIndirect",["EdgeControls.nativeDirect"]))]
+        raw = "".join(json.dumps(r)+"\n" for r in facts).encode()
+        out = StringIO()
+        run_gate(["--panel","graph"],BytesIO(raw),out)
+        self.assertEqual(json.loads(out.getvalue()),{"graph":check_fixture_graph(facts),
+                                                    "facts_sha256":digest(raw)})
+        for bad in (facts+facts[:1],facts[:-1],[dict(facts[0],schema="wrong"),*facts[1:]]):
+            with self.assertRaises(ValueError):
+                check_fixture_graph(bad)
