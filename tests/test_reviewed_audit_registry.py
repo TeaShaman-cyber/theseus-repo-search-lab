@@ -107,7 +107,7 @@ class ReviewedAuditRegistryTests(unittest.TestCase):
         reports = _reports(a)
         healthy = replace(a,names=(healthy_name,))
         failed = replace(a,names=(failed_name,),run=("b"*40,"123","2"))
-        for failure in (ValueError("invalid batch"), RuntimeError("archive read"), NotImplementedError("compression"), zlib.error("decode failed")):
+        for failure in (ValueError("invalid batch"), RuntimeError("archive read"), NotImplementedError("compression"), zlib.error("decode failed"), OverflowError("invalid archive offset")):
             with patch("theseus_repo_search.retained_proof_selection._load_registry",
                        return_value=(healthy,failed)), patch(
                        "theseus_repo_search.retained_proof_selection._reports",

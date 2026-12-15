@@ -28,4 +28,6 @@ if [ "$ruff_code" -ne 0 ] || [ "$serving_ruff_code" -ne 0 ] || [ "$mypy_code" -n
 fi
 printf '%s\n' '== actual changed-file Ruff witness =='
 python3 -m unittest tests.test_changed_python.ChangedPythonTests.test_actual_ruff_import_order_rejects_then_accepts || exit 1
+printf '%s\n' '== retained proof registry replay =='
+PYTHONPATH=src:. python3 -B -m unittest discover -s tests -p test_reviewed_audit_registry.py || exit 1
 printf '%s\n' 'HEAVY_PYTHON_PASS'
