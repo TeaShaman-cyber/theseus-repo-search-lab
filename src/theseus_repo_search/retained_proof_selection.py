@@ -123,6 +123,19 @@ def _read_witness(audit: _ReviewedAudit) -> bytes:
         return stream.read(_MAX_ZIP_BYTES+1)
 
 
+def _read_member(archive: zipfile.ZipFile, member: zipfile.ZipInfo) -> bytes:
+    """Bound each read as well as the declared and accumulated size."""
+    data = bytearray()
+    with archive.open(member) as stream:
+        while chunk := stream.read(65536):
+            data.extend(chunk)
+            if len(data)>MAX_STDOUT_BYTES or len(data)>member.file_size:
+                raise ValueError("reviewed witness member exceeds bounds")
+    if len(data)!=member.file_size:
+        raise ValueError("reviewed witness member length mismatch")
+    return bytes(data)
+
+
 def _reports(audit: _ReviewedAudit) -> dict[str, bytes]:
     raw = _read_witness(audit)
     if len(raw)>_MAX_ZIP_BYTES or sha256(raw).hexdigest()!=audit.witness:
@@ -134,15 +147,16 @@ def _reports(audit: _ReviewedAudit) -> dict[str, bytes]:
                        or m.compress_type not in (zipfile.ZIP_STORED,zipfile.ZIP_DEFLATED) for m in members)
                 or sum(m.file_size for m in members)>2*MAX_STDOUT_BYTES):
             raise ValueError("invalid reviewed witness inventory")
-        if (archive.read("stderr.txt") or archive.read("exit-code.txt")!=b"0\n"
-                or archive.read("source-commit.txt").decode().strip()!=audit.revision
-                or tuple(archive.read("run.txt").decode().splitlines()[:3])!=audit.run
-                or sha256(archive.read("resolved-lake-manifest.json")).hexdigest()!=audit.lock):
+        contents = {member.filename:_read_member(archive,member) for member in members}
+        if (contents["stderr.txt"] or contents["exit-code.txt"]!=b"0\n"
+                or contents["source-commit.txt"].decode().strip()!=audit.revision
+                or tuple(contents["run.txt"].decode().splitlines()[:3])!=audit.run
+                or sha256(contents["resolved-lake-manifest.json"]).hexdigest()!=audit.lock):
             raise ValueError("reviewed witness execution mismatch")
-        env = {name:sha256(archive.read(name)).hexdigest() for name in _ENVIRONMENT_MEMBERS}
+        env = {name:sha256(contents[name]).hexdigest() for name in _ENVIRONMENT_MEMBERS}
         if sha256(json.dumps(env,sort_keys=True,separators=(",",":")).encode()).hexdigest()!=audit.environment:
             raise ValueError("reviewed witness environment mismatch")
-        return extract_exact_axiom_reports(archive.read("stdout.txt"),
+        return extract_exact_axiom_reports(contents["stdout.txt"],
             expected_declarations=audit.names,exit_code=0,expected_stdout_sha256=audit.stdout)
 
 

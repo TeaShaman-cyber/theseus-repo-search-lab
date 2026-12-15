@@ -126,3 +126,13 @@ class ReviewedAuditRegistryTests(unittest.TestCase):
                                             ["lean:"+a.names[0]])
         self.assertEqual(result["status"],"DEGRADED")
         self.assertEqual(result["counts"]["INCLUDE"],0)
+
+    def test_reads_real_witness_without_unbounded_archive_read(self):
+        import zipfile
+
+        from theseus_repo_search.retained_proof_selection import _reports
+
+        for audit in _load_registry():
+            with patch.object(zipfile.ZipFile,"read",side_effect=AssertionError("unbounded archive read")):
+                reports = _reports(audit)
+            self.assertEqual(set(reports),set(audit.names))
