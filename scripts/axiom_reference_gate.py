@@ -8,11 +8,13 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
 import sys
 from typing import Any, BinaryIO, TextIO
 
 from theseus_repo_search.lean_axioms_output import extract_exact_axiom_reports
+from theseus_repo_search.lean_axioms_output import (
+    normalize_lean_axiom_stdout as normalize_reference_stdout,
+)
 from theseus_repo_search.proof_evidence_sidecar import _axioms_from_exact_report
 from theseus_repo_search.research_evidence import (
     AuditObservation,
@@ -48,33 +50,6 @@ UPSTREAM = {
     "Selfridge.selfridge_seq_conjecture.variants.sufficient_condition": 0,
 }
 
-
-def normalize_reference_stdout(raw: bytes, pin: str) -> bytes:
-    """Only unwrap the observed Lean list layout; never discard diagnostics."""
-    if not raw or len(raw)>1024*1024 or hashlib.sha256(raw).hexdigest()!=pin:
-        raise ValueError("invalid raw reference stdout pin or size")
-    text = raw.decode("utf-8")
-    if not text.endswith("\n") or "\r" in text or "\x00" in text:
-        raise ValueError("invalid reference stdout framing")
-    result: list[str] = []
-    pending = ""
-    for line in text.splitlines():
-        if pending:
-            if re.fullmatch(r" [^\s,\[\]]+[,\]]",line) is None:
-                raise ValueError("unexpected wrapped axiom line")
-            pending += line
-            if line.endswith("]"):
-                result.append(pending)
-                pending = ""
-        elif line.startswith(" "):
-            raise ValueError("orphan continuation")
-        elif re.fullmatch(r"'.+' depends on axioms: \[[^\[\]]+,",line):
-            pending = line
-        else:
-            result.append(line)
-    if pending:
-        raise ValueError("truncated axiom list")
-    return ("\n".join(result)+"\n").encode()
 
 
 def check_panel(panel: str, raw: bytes, stdout_pin: str, source_pin: str,

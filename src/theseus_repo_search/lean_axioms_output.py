@@ -16,6 +16,41 @@ MAX_STDOUT_BYTES = 1024 * 1024
 _SORRY_WARNING = re.compile(r"^.+:[0-9]+:[0-9]+: warning: declaration uses `sorry`$")
 
 
+def normalize_lean_axiom_stdout(raw: bytes, pin: str | None) -> bytes:
+    """Only unwrap the observed Lean list layout; never discard diagnostics."""
+    if not isinstance(pin,str) or re.fullmatch(r"[0-9a-f]{64}",pin) is None:
+        raise ValueError("UNPINNED_STDOUT: missing exact expected digest")
+    if not raw or len(raw)>MAX_STDOUT_BYTES:
+        raise ValueError("invalid Lean stdout length")
+    if hashlib.sha256(raw).hexdigest()!=pin:
+        raise ValueError("LEAN_STDOUT_DIGEST_MISMATCH")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("non-UTF-8 Lean stdout") from exc
+    if not text.endswith("\n") or "\r" in text or "\x00" in text:
+        raise ValueError("invalid Lean stdout framing")
+    result: list[str] = []
+    pending = ""
+    for line in text.splitlines():
+        if pending:
+            if re.fullmatch(r" [^\s,\[\]]+[,\]]",line) is None:
+                raise ValueError("unexpected wrapped axiom line")
+            pending += line
+            if line.endswith("]"):
+                result.append(pending)
+                pending = ""
+        elif line.startswith(" "):
+            raise ValueError("orphan continuation")
+        elif re.fullmatch(r"'.+' depends on axioms: \[[^\[\]]+,",line):
+            pending = line
+        else:
+            result.append(line)
+    if pending:
+        raise ValueError("truncated axiom list")
+    return ("\n".join(result)+"\n").encode()
+
+
 def extract_exact_axiom_reports(
     raw_stdout: bytes,
     *,
@@ -25,21 +60,13 @@ def extract_exact_axiom_reports(
 ) -> dict[str, bytes]:
     """Verify exact stdout pin and isolate one valid report per expected declaration.
 
-    Only the previously observed `sorry` diagnostic is recognized; unknown
+    Only observed wrapped lists and the `sorry` diagnostic are recognized; unknown
     stdout lines, additional declarations and duplicated claims fail closed.
     This does NOT certify Lean execution or mathematical correctness.
     """
     if exit_code != 0:
         raise ValueError("LEAN_EXECUTION_FAILED: nonzero exit")
-    if (
-        not isinstance(expected_stdout_sha256, str)
-        or re.fullmatch(r"[0-9a-f]{64}", expected_stdout_sha256) is None
-    ):
-        raise ValueError("UNPINNED_STDOUT: missing exact expected digest")
-    if not raw_stdout or len(raw_stdout) > MAX_STDOUT_BYTES:
-        raise ValueError("invalid Lean stdout length")
-    if hashlib.sha256(raw_stdout).hexdigest() != expected_stdout_sha256:
-        raise ValueError("LEAN_STDOUT_DIGEST_MISMATCH")
+    canonical = normalize_lean_axiom_stdout(raw_stdout,expected_stdout_sha256)
     if not expected_declarations or len(set(expected_declarations)) != len(expected_declarations):
         raise ValueError("invalid expected declarations")
     if any(
@@ -49,12 +76,7 @@ def extract_exact_axiom_reports(
         for decl in expected_declarations
     ):
         raise ValueError("invalid declaration name")
-    try:
-        stdout = raw_stdout.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise ValueError("non-UTF-8 Lean stdout") from exc
-    if not stdout.endswith("\n") or "\r" in stdout or "\x00" in stdout:
-        raise ValueError("invalid Lean stdout framing")
+    stdout = canonical.decode("utf-8")
 
     reports: dict[str, bytes] = {}
     sorry_warnings = 0
