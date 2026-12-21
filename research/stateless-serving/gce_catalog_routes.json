@@ -419,6 +419,19 @@
       }
     },
     {
+      "source_id": "openai-extended-riemann-hypothesis",
+      "artifact_identity": "c36e2e7ae9c5249d6a8b6d0e0c8d0cc3935c3ae1c800044795c0b68553d05c27",
+      "split_pin": "1aa7dfbe6995dfd47fb8cbbb387888a45ea31d3e42f7aa7c7598c29b71e9dd28",
+      "generation_id": "cc6d1cb7f95f225211918ec10ce42a068f067edf243ca27e5207d4b03e57d5f5",
+      "shard_id": "shard-01",
+      "authority": {
+        "kind": "git",
+        "repo": "openai/math",
+        "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+        "subdir": "lean"
+      }
+    },
+    {
       "source_id": "openai-long-gaps",
       "artifact_identity": "9c062327474441f85bbb3cbbf6a7b9cc5ec4d79af45af9ac524ce27c93272b5d",
       "split_pin": "f1b460b5088a12c4e51774016e8a5e03e41d8093e700ed2393c5037d3b0a8736",
@@ -728,19 +741,6 @@
         "repo": "anthropics/formal-math",
         "commit": "fbdc36bbf17d20af3fd0447c6d1a8a02773c9844",
         "subdir": "zeta23"
-      }
-    },
-    {
-      "source_id": "openai-extended-riemann-hypothesis",
-      "artifact_identity": "c36e2e7ae9c5249d6a8b6d0e0c8d0cc3935c3ae1c800044795c0b68553d05c27",
-      "split_pin": "1aa7dfbe6995dfd47fb8cbbb387888a45ea31d3e42f7aa7c7598c29b71e9dd28",
-      "generation_id": "cc6d1cb7f95f225211918ec10ce42a068f067edf243ca27e5207d4b03e57d5f5",
-      "shard_id": "shard-01",
-      "authority": {
-        "kind": "git",
-        "repo": "openai/math",
-        "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
-        "subdir": "lean"
       }
     }
   ]

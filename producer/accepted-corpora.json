@@ -335,6 +335,17 @@
       "split_projection_sha256": "1a549f9248bcded6341584ab4639fa666c32bdc9de80fc7cf09741ca4216a67a"
     },
     {
+      "source_id": "openai-extended-riemann-hypothesis",
+      "release_tag": "accepted-artifact/openai-extended-riemann-hypothesis/c36e2e7ae9c5249d",
+      "package_asset": "openai-extended-riemann-hypothesis-accepted.tar.gz",
+      "receipt_asset": "openai-extended-riemann-hypothesis-release-receipt.json",
+      "source_descriptor": "producer/sources/openai-extended-riemann-hypothesis.json",
+      "runner_config": "producer/runners/leandepviz-exact-names-streaming.json",
+      "artifact_identity": "c36e2e7ae9c5249d6a8b6d0e0c8d0cc3935c3ae1c800044795c0b68553d05c27",
+      "fingerprint_sha256": "7ca87372e333b1c41bcfb6e7e3de06355eaf4a498fd3c56016bdc75d52b3b8b2",
+      "split_projection_sha256": "1aa7dfbe6995dfd47fb8cbbb387888a45ea31d3e42f7aa7c7598c29b71e9dd28"
+    },
+    {
       "source_id": "openai-long-gaps",
       "release_tag": "accepted-artifact/openai-long-gaps/9c062327474441f8",
       "package_asset": "openai-long-gaps-accepted.tar.gz",
@@ -581,17 +592,6 @@
       "artifact_identity": "786b5ab339dd85b7817642d6f4921747e5e0cdcdd3ffed2dd9d02bd79277ae2c",
       "fingerprint_sha256": "dbd76221cda67976adca51a61aefe7f888225bba606b9298ab5984319436bcc0",
       "split_projection_sha256": "ed2d639c9700b871e55f7ae53e3cda4e01352a9cabd391574b5d2741bc08e4a7"
-    },
-    {
-      "source_id": "openai-extended-riemann-hypothesis",
-      "release_tag": "accepted-artifact/openai-extended-riemann-hypothesis/c36e2e7ae9c5249d",
-      "package_asset": "openai-extended-riemann-hypothesis-accepted.tar.gz",
-      "receipt_asset": "openai-extended-riemann-hypothesis-release-receipt.json",
-      "source_descriptor": "producer/sources/openai-extended-riemann-hypothesis.json",
-      "runner_config": "producer/runners/leandepviz-exact-names-streaming.json",
-      "artifact_identity": "c36e2e7ae9c5249d6a8b6d0e0c8d0cc3935c3ae1c800044795c0b68553d05c27",
-      "fingerprint_sha256": "7ca87372e333b1c41bcfb6e7e3de06355eaf4a498fd3c56016bdc75d52b3b8b2",
-      "split_projection_sha256": "1aa7dfbe6995dfd47fb8cbbb387888a45ea31d3e42f7aa7c7598c29b71e9dd28"
     }
   ]
 }

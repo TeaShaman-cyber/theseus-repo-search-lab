@@ -38,7 +38,8 @@ class ReservePrepareWorkflowTests(unittest.TestCase):
         rows = json.loads(Path("producer/accepted-corpora.json").read_text())["corpora"]
         expected = {r["source_id"] for r in rows} - {
             "openai-euler", "leanprover-community-riemann-readable", "poincare-proof-endpoints"}
-        self.assertEqual(len(expected), 53)
+        self.assertEqual(len(expected), 54)
+        self.assertIn("openai-extended-riemann-hypothesis", expected)
         self.assertEqual(plan(rows, "remaining"), sorted(expected))
         self.assertEqual(plan(rows, "openai-euler"), ["openai-euler"])
         for request in ("", "not-accepted", "../fixture"):
