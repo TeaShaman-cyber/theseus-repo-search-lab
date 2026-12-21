@@ -1,0 +1,10 @@
+{
+  "schema": "theseus.native-checkpoint-candidate.v1",
+  "plan": "producer/pilots/openai-extended-riemann-hypothesis-native.json",
+  "producer_head": "bd34bb005f38bf143c1d73eae78e416af06b2ff0",
+  "run_id": 50809519294,
+  "artifact_id": 17444286609,
+  "archive_sha256": "b8f529bb340150eb0fffce2233ceb846c99a6cf652f93c2aed3864480b4c3495",
+  "raw_sha256": "d47aaa1033f6a6b0a13a66c72ec15d915b60c20568d5e14289b1cf555462bcae",
+  "receipt_sha256": "83c3d4099761d408eb26c660d3f710a4516c508ef43745ec35781cfacf51d3b9"
+}
