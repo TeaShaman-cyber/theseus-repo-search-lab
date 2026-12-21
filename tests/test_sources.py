@@ -46,6 +46,19 @@ class LeanQuotedModuleSourcePathTests(unittest.TestCase):
 
 
 class SourceChunkTests(unittest.TestCase):
+    def test_explicit_public_declarations_retain_boundaries(self):
+        text = ("module\npublic import A\npublic section\n"
+                "-- public theorem fake : True\n"
+                "public theorem critical_line_of_comparison : True := by trivial\n"
+                "@[inline] public noncomputable def helper := 1\n"
+                "public lemma\n  real : True := by trivial\n"
+                "publicity theorem bogus : False\n")
+        chunks = _chunks_from_text("Fixture.lean", text, source_revision="abc")
+        self.assertEqual([c.declaration_hint for c in chunks],
+                         ["critical_line_of_comparison", "helper", "real"])
+        self.assertEqual([(c.source_start_line, c.source_end_line) for c in chunks],
+                         [(4, 5), (6, 6), (7, 9)])
+
     def test_comment_leading_split_header_continuation(self):
         text = ("@[simp] theorem\n"
                 "  /- name -/ real : True := by trivial\n"

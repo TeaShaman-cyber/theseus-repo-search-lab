@@ -60,13 +60,14 @@ def rehydrate_git_sources(manifest: ArtifactManifest, descriptor: Path) -> bytes
         checkout_exact(f"https://github.com/{source.source_repo}.git", source.source_commit, checkout, quiet=True)
         verify_checked_out_commit(checkout, source.source_commit)
         verify_tracked_source_clean(checkout, source.source_subdir)
-        # At most two known scanner policies, on the same verified checkout.
+        # At most three known scanner policies, on the same verified checkout.
         # The immutable member hash selects the only acceptable byte sequence.
-        for legacy in (False, True):
+        for policy in ("current", "before-public", "before-347"):
             chunks = scan_lean_sources(
                 source.resolve_source_root(checkout), source_commit=source.source_commit,
                 tracked_only=True, exclude_prefixes=source.exclude_source_prefixes,
-                legacy_source_reference=legacy,
+                legacy_source_reference=policy == "before-347",
+                pre_public_source_reference=policy == "before-public",
             )
             data = b"".join(_json_line(chunk.to_dict()) for chunk in chunks)
             if sha256(data).hexdigest() == manifest.sources_sha256:

@@ -15,17 +15,20 @@ from .errors import RepoSearchError
 from .json_contract import strict_json_loads
 from .model import Edge, Node, SourceChunk
 
-# Both declaration forms share the same bounded lexical prefix.
-_DECL_MODIFIERS = r"(?:protected\s+|private\s+|noncomputable\s+|unsafe\s+)*"
-_DECL_PREFIX = r"^\s*(?:@\[[^\[\]\n]*\]\s+)*" + _DECL_MODIFIERS
+# Match only a complete modifier followed by a supported declaration kind.
+_ATTRIBUTES = r"^\s*(?:@\[[^\[\]\n]*\]\s+)*"
+_OLD_MODIFIERS = r"(?:protected\s+|private\s+|noncomputable\s+|unsafe\s+)*"
+_DECL_PREFIX = _ATTRIBUTES + r"(?:public\s+|protected\s+|private\s+|noncomputable\s+|unsafe\s+)*"
 _DECL_KIND = r"(?:theorem|lemma|def|abbrev|structure|class|inductive|instance)\s+"
 _DECL_NAME = r"(?P<name>[^\W\d][\w']*(?:\.[^\W\d][\w']*)*)"
 DECL_RE = re.compile(_DECL_PREFIX + _DECL_KIND + _DECL_NAME)
 DECL_HEADER_ONLY_RE = re.compile(_DECL_PREFIX + r"(?:theorem|lemma)\s*$")
 
 # Historical source-reference v1 recovery only. Never used for new intake.
-_LEGACY_DECL_RE = re.compile(r"^\s*" + _DECL_MODIFIERS + _DECL_KIND + _DECL_NAME)
-_LEGACY_HEADER_RE = re.compile(r"^\s*" + _DECL_MODIFIERS + r"(?:theorem|lemma)\s*$")
+_PRE_PUBLIC_DECL_RE = re.compile(_ATTRIBUTES + _OLD_MODIFIERS + _DECL_KIND + _DECL_NAME)
+_PRE_PUBLIC_HEADER_RE = re.compile(_ATTRIBUTES + _OLD_MODIFIERS + r"(?:theorem|lemma)\s*$")
+_LEGACY_DECL_RE = re.compile(r"^\s*" + _OLD_MODIFIERS + _DECL_KIND + _DECL_NAME)
+_LEGACY_HEADER_RE = re.compile(r"^\s*" + _OLD_MODIFIERS + r"(?:theorem|lemma)\s*$")
 
 _RAW_STRING_START = re.compile(r"(?<![\w'])r(#+)?\"" )
 
@@ -331,11 +334,16 @@ def _chunks_from_text(
     *,
     source_revision: str,
     legacy_source_reference: bool = False,
+    pre_public_source_reference: bool = False,
 ) -> list[SourceChunk]:
     lines = text.splitlines(keepends=True)
     code_lines = _code_lines(lines)
-    decl_re = _LEGACY_DECL_RE if legacy_source_reference else DECL_RE
-    header_re = _LEGACY_HEADER_RE if legacy_source_reference else DECL_HEADER_ONLY_RE
+    if legacy_source_reference:
+        decl_re, header_re = _LEGACY_DECL_RE, _LEGACY_HEADER_RE
+    elif pre_public_source_reference:
+        decl_re, header_re = _PRE_PUBLIC_DECL_RE, _PRE_PUBLIC_HEADER_RE
+    else:
+        decl_re, header_re = DECL_RE, DECL_HEADER_ONLY_RE
     declarations: list[tuple[int, str]] = []
     for index, line in enumerate(code_lines):
         match = decl_re.match(line)
@@ -536,6 +544,7 @@ def scan_manifest_backed_lean_sources(
 def scan_lean_sources(
     source_root: Path, *, source_commit: str, tracked_only: bool = False,
     exclude_prefixes: tuple[str, ...] = (), legacy_source_reference: bool = False,
+    pre_public_source_reference: bool = False,
 ) -> list[SourceChunk]:
     source_root = source_root.resolve()
     chunks: list[SourceChunk] = []
@@ -560,6 +569,7 @@ def scan_lean_sources(
                 relative_path,
                 text,
                 source_revision=source_commit, legacy_source_reference=legacy_source_reference,
+                pre_public_source_reference=pre_public_source_reference,
             )
         )
 

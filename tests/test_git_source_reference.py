@@ -21,6 +21,7 @@ class GitSourceReferenceTests(unittest.TestCase):
             repo.mkdir()
             subprocess.run(["git", "init", "-q", str(repo)], check=True)
             (repo/"A.lean").write_text("@[inline] def skipped := 1\ntheorem a : True := by trivial\n")
+            (repo/"Public.lean").write_text("public theorem fresh : True := by trivial\n")
             (repo/"tests").mkdir()
             (repo/"tests/B.lean").write_text("theorem b : True := by trivial\n")
             subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
@@ -52,7 +53,10 @@ class GitSourceReferenceTests(unittest.TestCase):
                 # theorem's exact original source bytes are still authoritative.
                 chunks = scan_lean_sources(repo, source_commit=commit, tracked_only=True,
                                            exclude_prefixes=("tests/",))
-                self.assertEqual([c.declaration_hint for c in chunks], ["skipped", "a"])
+                self.assertEqual([c.declaration_hint for c in chunks], ["skipped", "a", "fresh"])
+                before_public = b"".join(_json_line(c.to_dict()) for c in chunks[:2])
+                historical = replace(manifest, sources_sha256=sha256(before_public).hexdigest())
+                self.assertEqual(rehydrate_git_sources(historical, descriptor), before_public)
                 legacy = _json_line(chunks[1].to_dict())
                 legacy_manifest = replace(manifest, sources_sha256=sha256(legacy).hexdigest())
                 self.assertEqual(rehydrate_git_sources(legacy_manifest, descriptor), legacy)

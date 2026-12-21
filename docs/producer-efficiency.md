@@ -112,11 +112,12 @@ hash before extraction and normal full-artifact verification. All existing
 release formats and coverage gates are unchanged. Cold recovery additionally
 depends on availability of the pinned upstream Git commit; warm serving does
 not fetch source or execute Lean. The v1 reader first tries the current scanner;
-if the recorded member hash differs, it tries the bounded historical scanner
-from before #347 (no inline attributes or declaration-boundary correction).
+if the recorded member hash differs, it tries the scanner from before #502
+(no explicit `public` modifier), then the version from before #347 (also no
+inline attributes or declaration-boundary correction).
 This compatibility policy is recovery-only: the exact immutable member hash
 must match, and newly built artifacts always use the current scanner.
-Do not claim a successful recovery when the upstream is unavailable or neither
+Do not claim a successful recovery when the upstream is unavailable or no
 reconstruction matches the recorded bytes. This route stores
 the research graph without requiring an additional public copy of all source
 text.
