@@ -246,5 +246,11 @@
     "declaration": "FloatLib.Floats.Formats.BinaryInterchange.Model.halfUlpAt_mono",
     "path": "FloatLib/Floats/Formats/BinaryInterchange/Analysis/HalfUlp.lean",
     "corpus_class": "PARTIAL_PROOF_CORPUS"
+  },
+  "openai-extended-riemann-hypothesis": {
+    "declaration": "OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis",
+    "path": "OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean",
+    "corpus_class": "PARTIAL_PROOF_CORPUS",
+    "issue": 502
   }
 }
